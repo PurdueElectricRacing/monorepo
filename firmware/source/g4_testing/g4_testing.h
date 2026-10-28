@@ -20,6 +20,7 @@
 #define TEST_SOC_UKF         15
 #define TEST_BUSOFF          16
 #define TEST_RCC             17
+#define TEST_PEER            18
 
 // Change this define to set the test compiled
 #define G4_TESTING_CHOSEN TEST_BLINKY
