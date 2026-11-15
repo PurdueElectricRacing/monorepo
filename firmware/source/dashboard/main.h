@@ -11,18 +11,8 @@
 #define MAIN_H
 
 #include <stdint.h>
-#include "phal_G4/adc/adc.h"
-#include "phal_G4/gpio/gpio.h"
-
-typedef volatile struct {
-    uint16_t throttle1;
-    uint16_t throttle2;
-    uint16_t brake1_pressure;
-    uint16_t brake2_pressure;
-} raw_adc_values_t;
-extern volatile raw_adc_values_t raw_adc_values;
-
-extern PHAL_ADC_Handle_t adc_handle;
+#include "common/phal_G4/adc/adc.h"
+#include "common/phal_G4/gpio/gpio.h"
 
 // On-board Status LEDs
 #define HEARTBEAT_LED_PORT  (GPIOC)
@@ -87,19 +77,21 @@ extern PHAL_ADC_Handle_t adc_handle;
 #define TV1_MINUS_PIN     BUTTON_6_PIN
 
 // Throttle
-#define THROTTLE1_PORT        (GPIOC) // THRTL_MCU
-#define THROTTLE1_PIN         (0)
-#define THROTTLE1_ADC_CHANNEL (6)
-#define THROTTLE2_PORT        (GPIOC) // THRTL_INV_MCU
+#define THROTTLE1_PORT        (GPIOC) // THROTTLE
+#define THROTTLE1_PIN         (2)
+#define THROTTLE2_PORT        (GPIOC) // THROTTLE_INV
 #define THROTTLE2_PIN         (1)
-#define THROTTLE2_ADC_CHANNEL (7)
+
+// Brake
+#define REGEN1_PORT        (GPIOC)
+#define REGEN1_PIN         (3)
+#define REGEN2_PORT        (GPIOA)
+#define REGEN2_PIN         (0)
 
 // Brake Pressure
-#define BRAKE1_PRESSURE_PORT        (GPIOC) // BRAKE1_MCU
-#define BRAKE1_PRESSURE_PIN         (2)
-#define BRAKE1_PRESSURE_ADC_CHANNEL (8)
-#define BRAKE2_PRESSURE_PORT        (GPIOC) // BRAKE2_MCU
-#define BRAKE2_PRESSURE_PIN         (3)
-#define BRAKE2_PRESSURE_ADC_CHANNEL (9)
+#define BRAKE1_PRESSURE_PORT        (GPIOA)
+#define BRAKE1_PRESSURE_PIN         (1)
+#define BRAKE2_PRESSURE_PORT        (GPIOA)
+#define BRAKE2_PRESSURE_PIN         (2)
 
 #endif // MAIN_H
