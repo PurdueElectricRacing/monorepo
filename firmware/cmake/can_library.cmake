@@ -28,10 +28,10 @@ macro(create_can_node_lib NODE_NAME)
 	
 	# Give each node its own CAN and fault state.
 	add_library(${LIB_NAME} STATIC 
-        ${CAN_LIB_DIR}/source/can_init.c
-        ${CAN_LIB_DIR}/source/can_rx.c
-        ${CAN_LIB_DIR}/source/can_tx.c
-        ${FAULT_LIB_DIR}/source/faults_common.c
+        ${CAN_LIB_DIR}/can_init.c
+        ${CAN_LIB_DIR}/can_rx.c
+        ${CAN_LIB_DIR}/can_tx.c
+        ${FAULT_LIB_DIR}/faults_common.c
         ${FAULT_LIB_DIR}/generated/fault_data.c
     )
 

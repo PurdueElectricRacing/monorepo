@@ -6,9 +6,9 @@ Standardized framework for CAN communication within PER vehicles.
 - `artifacts/superdbc/`: Generated SuperDBC definitions and schema, relative to the repository root.
 
 **Core Files:**
-- [`can_init.c`](source/can_init.c) / [`can_common.h`](can_common.h): Bus/peripheral initialization and `CAN_init()`.
-- [`can_rx.c`](source/can_rx.c): CAN RX task and the shared `can_data` instance.
-- [`can_tx.c`](source/can_tx.c): CAN TX task and per-peripheral software queues.
+- [`can_init.c`](can_init.c) / [`can_common.h`](can_common.h): Bus/peripheral initialization and `CAN_init()`.
+- [`can_rx.c`](can_rx.c): CAN RX task and the shared `can_data` instance.
+- [`can_tx.c`](can_tx.c): CAN TX task and per-peripheral software queues.
 - [`can_codec.h`](can_codec.h): Signal packing and unpacking helpers.
 - `firmware/cmake/can_library.cmake`: CMake integration and node library generation.
 
