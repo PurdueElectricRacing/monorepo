@@ -211,13 +211,11 @@ impl Hil {
             return;
         }
 
-        let (
-            mut total_expects_passed,
-            mut total_expects,
-            mut total_tx_passed,
-            mut total_tx,
-            mut subtests_all_passed,
-        ) = (0, 0, 0, 0, 0);
+        let mut total_expects_passed = 0;
+        let mut total_expects = 0;
+        let mut total_tx_passed = 0;
+        let mut total_tx = 0;
+        let mut subtests_all_passed = 0;
         for t in tests {
             let passed_expects = t
                 .in_progress_expects
