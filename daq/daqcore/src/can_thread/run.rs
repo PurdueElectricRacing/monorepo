@@ -206,28 +206,29 @@ fn run_with_connection(
         // Ordinary sends are suspended while firmware owns transmission.
         let updating = firmware.active();
         if connection.connected() && !updating {
-            for (key, tx_frame) in sends.due(now) {
+            for ((key, slot), tx_frame) in sends.due(now) {
+                let is_hil = can_thread::tx::is_hil_slot(slot);
                 match connection.write(tx_frame) {
                     Ok(()) => {
-                        let amount_left = sends.commit(key.0, key.1, time::Instant::now());
+                        let amount_left = sends.commit(key, slot, time::Instant::now());
                         emit!(can_thread::CanThreadEvent::MessageSent {
-                            key: key.0,
+                            key,
                             timestamp: crate::time::Time::now(),
                             amount_left,
-                            slot_index: key.1,
+                            is_hil,
                         });
                     }
                     Err(error) => {
                         let unsupported = matches!(error, driver::DriverError::Unsupported(_));
 
                         emit!(can_thread::CanThreadEvent::SendFailed {
-                            key: key.0,
+                            key,
                             error: error.to_string(),
                             retrying: !unsupported,
-                            is_hil: key.1 > 0,
+                            is_hil,
                         });
                         if unsupported {
-                            sends.delete_all(key.0);
+                            sends.delete_slot(key, slot);
                         } else {
                             connection.failed(time::Instant::now());
                             emit!(can_thread::CanThreadEvent::ConnectionFailed(

@@ -410,9 +410,12 @@ impl SendUi {
             key,
             timestamp,
             amount_left,
-            slot_index,
+            is_hil,
         } = msg
         {
+            if *is_hil {
+                return;
+            }
             if let Some(rx_amount_left) = amount_left {
                 for sending_msg in &mut self.sending_messages {
                     if sending_msg.key == *key {
@@ -422,13 +425,9 @@ impl SendUi {
                     }
                 }
             } else {
-                // Skip any slot not equal to 0
-                // as they refer to HIL TX messages
-                if *slot_index == 0 {
-                    // If amount_left is None, it means the message is done sending,
-                    // so we remove it from the list
-                    self.sending_messages.retain(|msg| msg.key != *key);
-                }
+                // If amount_left is None, it means the message is done sending,
+                // so we remove it from the list
+                self.sending_messages.retain(|msg| msg.key != *key);
             }
         }
     }

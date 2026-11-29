@@ -136,7 +136,7 @@ pub enum CanThreadEvent {
         key: superdbc::message::MessageKey,
         timestamp: time::Time,
         amount_left: Option<can_thread::tx::SendAmount>,
-        slot_index: u8,
+        is_hil: bool,
     },
     SendFailed {
         key: superdbc::message::MessageKey,

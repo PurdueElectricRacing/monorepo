@@ -1,6 +1,13 @@
 use crate::{frame, superdbc};
 use std::{collections::BTreeMap, time};
 
+// Slot 0 is reserved for Send UI messages; slots 1..=u8::MAX hold HIL TX messages.
+const USER_SEND_SLOT: u8 = 0;
+
+pub fn is_hil_slot(slot: u8) -> bool {
+    slot != USER_SEND_SLOT
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SendAmount {
     Infinite { period: usize },
@@ -71,47 +78,43 @@ impl SendTable {
             msg.msg_bytes,
         )?;
 
-        // Allow HIL messages to populate slots past slot 0
-        // which is reserved for traditional messages sent
-        // from Send UI
         if msg.is_hil {
-            for i in 1..=u8::MAX {
-                if let std::collections::btree_map::Entry::Vacant(e) = self.0.entry((msg.key, i)) {
-                    e.insert(Scheduled {
+            for slot in 1..=u8::MAX {
+                if let std::collections::btree_map::Entry::Vacant(entry) =
+                    self.0.entry((msg.key, slot))
+                {
+                    entry.insert(Scheduled {
                         frame,
                         amount: msg.amount,
                         sent: None,
                     });
-                    break;
-                }
-
-                if i == u8::MAX {
-                    return Err("No more space in send table".to_owned());
+                    return Ok(());
                 }
             }
-        } else {
-            self.0.insert(
-                (msg.key, 0),
-                Scheduled {
-                    frame,
-                    amount: msg.amount,
-                    sent: None,
-                },
-            );
+            return Err("No more space in send table".to_owned());
         }
+
+        self.0.insert(
+            (msg.key, USER_SEND_SLOT),
+            Scheduled {
+                frame,
+                amount: msg.amount,
+                sent: None,
+            },
+        );
         Ok(())
     }
 
     pub fn delete(&mut self, key: superdbc::message::MessageKey) {
-        self.0.remove(&(key, 0));
+        self.0.remove(&(key, USER_SEND_SLOT));
     }
 
-    pub fn delete_all(&mut self, key: superdbc::message::MessageKey) {
-        self.0.retain(|(message_key, _), _| *message_key != key);
+    pub fn delete_slot(&mut self, key: superdbc::message::MessageKey, slot: u8) {
+        self.0.remove(&(key, slot));
     }
 
     pub fn delete_hil(&mut self) {
-        self.0.retain(|(_, index), _| *index == 0);
+        self.0.retain(|(_, slot), _| !is_hil_slot(*slot));
     }
 
     pub fn due(
