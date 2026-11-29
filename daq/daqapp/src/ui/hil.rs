@@ -219,28 +219,26 @@ impl Hil {
             mut subtests_all_passed,
         ) = (0, 0, 0, 0, 0);
         for t in tests {
-            let test_expects = t.in_progress_expects.len();
-            let test_tx = t.tx_completed.len();
             let passed_expects = t
                 .in_progress_expects
                 .iter()
                 .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
                 .count();
-            let passed_tx = t
-                .tx_completed
+            let passed_tx_expects = t
+                .tx_expects
                 .iter()
-                .filter(|(_, result)| matches!(result, daqcore::hil::run::TxResult::Sent))
+                .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
                 .count();
 
             total_expects_passed += passed_expects;
-            total_expects += test_expects;
-            total_tx_passed += passed_tx;
-            total_tx += test_tx;
-            if total_expects_passed == total_expects && total_tx_passed == total_tx {
+            total_expects += t.in_progress_expects.len();
+            total_tx_passed += passed_tx_expects;
+            total_tx += t.tx_expects.len();
+            if !t.has_failed() {
                 subtests_all_passed += 1;
             }
         }
-        let color = if total_expects_passed == total_expects && total_tx_passed == total_tx {
+        let color = if subtests_all_passed == tests.len() {
             eframe::egui::Color32::GREEN
         } else {
             eframe::egui::Color32::RED
@@ -306,6 +304,7 @@ impl Hil {
 
         let total_expects = test.in_progress_expects.len();
         let total_tx = test.tx_completed.len();
+        let total_tx_expects = test.tx_expects.len();
         let passed_expects = test
             .in_progress_expects
             .iter()
@@ -322,10 +321,7 @@ impl Hil {
             .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
             .count();
 
-        let color = if passed_expects == total_expects
-            && passed_tx == total_tx
-            && passed_tx_expects == total_tx
-        {
+        let color = if !test.has_failed() {
             eframe::egui::Color32::GREEN
         } else {
             eframe::egui::Color32::RED
@@ -335,7 +331,12 @@ impl Hil {
             color,
             format!(
                 "Test finished: {} passed of {} expects | {} sent of {} TX messages | {} received of {} TX messages",
-                passed_expects, total_expects, passed_tx, total_tx, passed_tx_expects, total_tx
+                passed_expects,
+                total_expects,
+                passed_tx,
+                total_tx,
+                passed_tx_expects,
+                total_tx_expects
             ),
         );
     }
