@@ -222,8 +222,8 @@
                     "common_message": "diag_name"
                 },
                 {
-                    "message_name": "dash_broadcast_tec_error",
-                    "common_message": "error_counter_val"
+                    "message_name": "dash_can_tec",
+                    "common_message": "can_tec"
                 }
             ],
             "rx": [

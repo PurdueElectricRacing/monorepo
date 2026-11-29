@@ -72,7 +72,7 @@
             ]
         },
         {
-            "name": "error_counter_val",
+            "name": "can_tec",
             "description": "CAN transmit error counter (TEC) per logical bus (0 if bus unused on node)",
             "priority": 4,
             "period_ms": 5000,
