@@ -131,7 +131,11 @@
                     "common_message": "diag_name"
                 },
                 {
-                    "message_name": "driveline_broadcast_tec_error",
+                    "message_name": "front_driveline_broadcast_tec_error",
+                    "common_message": "error_counter_val"
+                },
+                {
+                    "message_name": "rear_driveline_broadcast_tec_error",
                     "common_message": "error_counter_val"
                 }
             ],
