@@ -72,6 +72,34 @@
             ]
         },
         {
+            "name": "can_tec",
+            "description": "CAN transmit error counter (TEC) per logical bus (0 if bus unused on node)",
+            "priority": 4,
+            "period_ms": 5000,
+            "signals": [
+                {
+                    "signal_name": "vcan_tec",
+                    "data_type": "uint8_t",
+                    "description": "VCAN transmit error counter"
+                },
+                {
+                    "signal_name": "mcan_tec",
+                    "data_type": "uint8_t",
+                    "description": "MCAN transmit error counter"
+                },
+                {
+                    "signal_name": "ccan_tec",
+                    "data_type": "uint8_t",
+                    "description": "CCAN transmit error counter"
+                },
+                {
+                    "signal_name": "scan_tec",
+                    "data_type": "uint8_t",
+                    "description": "SCAN transmit error counter"
+                }
+            ]
+        },
+        {
             "name": "can_overflow",
             "description": "count of dropped CAN packets due to queue overflow",
             "priority": 4,

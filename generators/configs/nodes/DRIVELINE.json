@@ -129,6 +129,14 @@
                 {
                     "message_name": "driveline_diag_name",
                     "common_message": "diag_name"
+                },
+                {
+                    "message_name": "front_driveline_can_tec",
+                    "common_message": "can_tec"
+                },
+                {
+                    "message_name": "rear_driveline_can_tec",
+                    "common_message": "can_tec"
                 }
             ],
             "rx": [

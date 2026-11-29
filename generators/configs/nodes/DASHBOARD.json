@@ -220,6 +220,10 @@
                 {
                     "message_name": "dashboard_diag_name",
                     "common_message": "diag_name"
+                },
+                {
+                    "message_name": "dash_can_tec",
+                    "common_message": "can_tec"
                 }
             ],
             "rx": [

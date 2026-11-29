@@ -454,6 +454,10 @@
                 {
                     "message_name": "a_box_diag_name",
                     "common_message": "diag_name"
+                },
+                {
+                    "message_name": "a_box_can_tec",
+                    "common_message": "can_tec"
                 }
             ],
             "rx": []
