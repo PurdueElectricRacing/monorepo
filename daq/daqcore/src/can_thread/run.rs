@@ -1,7 +1,7 @@
 use crate::{
     can,
-    can_thread::{self, DatabaseUpdate, tx::AddSendMessage},
-    driver, hil, superdbc,
+    can_thread::{self, tx::AddSendMessage},
+    driver, hil,
 };
 use std::{sync::mpsc, thread, time};
 
@@ -29,8 +29,7 @@ fn run_with_connection(
     mut connection: can_thread::connection::ConnectionManager,
 ) {
     let events = can_thread::events::Events(out);
-    let mut database: Option<superdbc::database::Database> = Option::default();
-    let mut selected_selection: can_thread::BusSelection = can_thread::BusSelection::default();
+    let mut decoder = can_thread::decode::FrameDecoder::default();
     let mut sends = can_thread::tx::SendTable::default();
     let mut load = can::bus_load::BusLoadTracker::new(time::Instant::now());
     let mut logger = config.log_folder.map(can::logger::DaqLogger::new);
@@ -80,82 +79,14 @@ fn run_with_connection(
                     request_id,
                     selection,
                 } => {
-                    // Load and validate file replacements on the worker
-                    // Failures leave both the definitions and bus selection unchanged.
-                    let update: DatabaseUpdate = match &selection {
-                        can_thread::DatabaseRequest::Load {
-                            path,
-                            preferred_selection,
-                        } => {
-                            let loaded_database = match superdbc::database::Database::load(path)
-                                .map_err(|error| error.to_string())
-                            {
-                                Ok(database) => database,
-                                Err(error) => {
-                                    emit!(can_thread::CanThreadEvent::DatabaseSelected {
-                                        request_id,
-                                        result: Err(error)
-                                    });
-                                    continue;
-                                }
-                            };
-
-                            let fallback_preset = match preferred_selection {
-                                Some(can_thread::BusSelection::Single(_)) => None,
-                                _ => Some(can_thread::BusSelection::Vehicle),
-                            };
-                            selected_selection = match [*preferred_selection, fallback_preset]
-                                .into_iter()
-                                .flatten()
-                                .find(|sel| sel.resolve_buses(&loaded_database).is_some())
-                                .or_else(|| {
-                                    can_thread::BusSelection::default_single(&loaded_database)
-                                })
-                                .ok_or_else(|| "SuperDBC contains no selectable buses".to_owned())
-                            {
-                                Ok(selection) => selection,
-                                Err(error) => {
-                                    emit!(can_thread::CanThreadEvent::DatabaseSelected {
-                                        request_id,
-                                        result: Err(error)
-                                    });
-                                    continue;
-                                }
-                            };
-
-                            let loaded_update = can_thread::DatabaseUpdate::Loaded {
-                                database: Box::new(loaded_database.clone()),
-                                selection: selected_selection,
-                            };
-
-                            database = Some(loaded_database);
-
-                            loaded_update
-                        }
-
-                        can_thread::DatabaseRequest::Bus { selection } => {
-                            if database.is_none() {
-                                emit!(can_thread::CanThreadEvent::DatabaseSelected {
-                                    request_id,
-                                    result: Err("No SuperDBC database is loaded".to_owned())
-                                });
-                                continue;
-                            } else if let Some(db) = &database
-                                && selection.resolve_buses(db).is_none()
-                            {
-                                emit!(can_thread::CanThreadEvent::DatabaseSelected {
-                                    request_id,
-                                    result: Err(format!(
-                                        "SuperDBC does not support {:?}",
-                                        selection
-                                    ))
-                                });
-                                continue;
-                            }
-                            selected_selection = *selection;
-                            can_thread::DatabaseUpdate::Bus {
-                                selection: *selection,
-                            }
+                    let update = match decoder.select(&selection) {
+                        Ok(update) => update,
+                        Err(error) => {
+                            emit!(can_thread::CanThreadEvent::DatabaseSelected {
+                                request_id,
+                                result: Err(error)
+                            });
+                            continue;
                         }
                     };
 
@@ -164,8 +95,8 @@ fn run_with_connection(
                     hil.handle_command(
                         hil::engine::HilCommand::Stop,
                         now,
-                        database.as_ref(),
-                        &selected_selection,
+                        decoder.database(),
+                        &decoder.selection(),
                     );
                     hil_capture_complete = false;
                     hil_finished = false;
@@ -199,7 +130,7 @@ fn run_with_connection(
                 },
                 can_thread::CanThreadCommand::Hil(command) => {
                     let now = time::Instant::now();
-                    hil.handle_command(command, now, database.as_ref(), &selected_selection);
+                    hil.handle_command(command, now, decoder.database(), &decoder.selection());
                     if !hil.is_running() {
                         sends.delete_hil();
                     }
@@ -233,10 +164,7 @@ fn run_with_connection(
 
         // Reconnect the selected source when its retry delay has elapsed.
         let now = time::Instant::now();
-        if let Some(result) = connection.connect(
-            now,
-            &can_thread::decode::active_buses(database.as_ref(), selected_selection),
-        ) {
+        if let Some(result) = connection.connect(now, &decoder.active_buses()) {
             match result {
                 Ok(()) => {
                     if let Some(logger) = &mut logger {
@@ -252,7 +180,7 @@ fn run_with_connection(
         if hil.is_running() {
             if !hil_finished {
                 let mut tx_messages: Vec<AddSendMessage> = Vec::new();
-                match hil.queue_tx(now, database.as_ref(), &selected_selection) {
+                match hil.queue_tx(now, decoder.database(), &decoder.selection()) {
                     Ok((messages, errors)) => {
                         tx_messages = messages;
                         for error in errors {
@@ -360,11 +288,7 @@ fn run_with_connection(
                 Ok(frames) => {
                     got_frames = !frames.is_empty();
                     for frame in frames {
-                        let raw_bus_id = can_thread::decode::raw_frame_bus(
-                            database.as_ref(),
-                            selected_selection,
-                            &frame,
-                        );
+                        let raw_bus_id = decoder.raw_frame_bus(&frame);
                         // Bus ID is 3 bits so 0-7 supported
                         if raw_bus_id <= 7
                             && let Some(logger) = &mut logger
@@ -381,21 +305,12 @@ fn run_with_connection(
                             emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
                         }
 
-                        let Some(bus_id) = can_thread::decode::resolve_frame_bus(
-                            database.as_ref(),
-                            selected_selection,
-                            &frame,
-                        ) else {
+                        let Some(bus_id) = decoder.resolve_frame_bus(&frame) else {
                             continue;
                         };
                         load.record_frame(bus_id, frame.data.len(), time::Instant::now());
 
-                        let frame = can_thread::decode::decode(
-                            database.as_ref(),
-                            frame,
-                            bus_id,
-                            crate::time::Time::now(),
-                        );
+                        let frame = decoder.decode(frame, bus_id, crate::time::Time::now());
                         if !updating {
                             hil.process_parsed(&frame, time::Instant::now());
                         }
@@ -414,7 +329,7 @@ fn run_with_connection(
         }
 
         if let Some(buses) = load.poll(
-            &can_thread::decode::active_buses(database.as_ref(), selected_selection),
+            &decoder.active_buses(),
             connection.driver_speed(),
             time::Instant::now(),
         ) {
