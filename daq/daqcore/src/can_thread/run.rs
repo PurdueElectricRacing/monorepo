@@ -183,12 +183,14 @@ fn run_with_connection(
             if !hil_capture_complete
                 && (complete || now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL)
             {
+                if complete {
+                    for entry in hil_tx_queue.drain(..) {
+                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
+                    }
+                }
                 emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
                 hil_last = now;
                 hil_capture_complete = complete;
-                if complete {
-                    hil_tx_queue.clear();
-                }
             }
         }
 
@@ -227,11 +229,11 @@ fn run_with_connection(
             }
 
             while connection.connected()
-                && let Some(tx_frame) = hil_tx_queue.front()
+                && let Some(entry) = hil_tx_queue.pop_front()
             {
-                match connection.write(tx_frame.clone()) {
+                match connection.write(entry.frame.clone()) {
                     Ok(()) => {
-                        hil_tx_queue.pop_front();
+                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Sent);
                     }
                     Err(error) => {
                         let unsupported = matches!(error, driver::DriverError::Unsupported(_));
@@ -239,8 +241,13 @@ fn run_with_connection(
                             "HIL TX send failed: {error}"
                         )));
                         if unsupported {
-                            hil_tx_queue.pop_front();
+                            hil.record_tx(
+                                entry.test_index,
+                                entry.message,
+                                hil::run::TxResult::Failed,
+                            );
                         } else {
+                            hil_tx_queue.push_front(entry);
                             connection.failed(time::Instant::now());
                             emit!(can_thread::CanThreadEvent::ConnectionFailed(
                                 error.to_string()

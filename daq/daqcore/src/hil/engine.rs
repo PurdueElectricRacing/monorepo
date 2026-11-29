@@ -12,6 +12,12 @@ pub enum HilCommand {
     Stop,
 }
 
+pub struct HilQueuedTx {
+    pub test_index: usize,
+    pub message: hil::config::TxMessage,
+    pub frame: frame::CanFrameTx,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum HilStatus {
     Idle,
@@ -156,7 +162,7 @@ impl HilEngine {
         now: time::Instant,
         database: Option<&Database>,
         selection: &BusSelection,
-    ) -> Result<(Vec<frame::CanFrameTx>, Vec<String>), String> {
+    ) -> Result<(Vec<HilQueuedTx>, Vec<String>), String> {
         let Some((database, active_buses)) = database.and_then(|database| {
             selection
                 .resolve_buses(database)
@@ -187,8 +193,9 @@ impl HilEngine {
         match mode {
             ExecutionMode::Parallel => {
                 let elapsed = now.saturating_duration_since(*start_time);
-                for test in tests.iter_mut() {
+                for (test_index, test) in tests.iter_mut().enumerate() {
                     Self::queue_test_tx(
+                        test_index,
                         test,
                         elapsed,
                         database,
@@ -203,6 +210,7 @@ impl HilEngine {
                 if let Some(test) = tests.get_mut(*active_test) {
                     let elapsed = now.saturating_duration_since(*active_start_time);
                     Self::queue_test_tx(
+                        *active_test,
                         test,
                         elapsed,
                         database,
@@ -218,13 +226,28 @@ impl HilEngine {
         Ok((tx_frames, errors))
     }
 
+    pub fn record_tx(
+        &mut self,
+        test_index: usize,
+        message: hil::config::TxMessage,
+        result: hil::run::TxResult,
+    ) {
+        if let HilState::Running { tests, .. } = &mut self.state
+            && let Some(test) = tests.get_mut(test_index)
+        {
+            test.tx_completed.push((message, result));
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn queue_test_tx(
+        test_index: usize,
         test: &mut hil::run::HilRunningTest,
         elapsed: time::Duration,
         database: &Database,
         active_buses: &[&Bus],
         selection: &BusSelection,
-        tx_frames: &mut Vec<frame::CanFrameTx>,
+        tx_frames: &mut Vec<HilQueuedTx>,
         errors: &mut Vec<String>,
     ) {
         if test.tx_remaining.is_empty() {
@@ -243,9 +266,11 @@ impl HilEngine {
 
             match Self::encode_tx_frame(&tx_message, database, active_buses, selection) {
                 Ok(tx_frame) => {
-                    tx_frames.push(tx_frame);
-                    test.tx_completed
-                        .push((tx_message, hil::run::TxResult::Sent));
+                    tx_frames.push(HilQueuedTx {
+                        test_index,
+                        message: tx_message,
+                        frame: tx_frame,
+                    });
                 }
                 Err(error) => {
                     errors.push(format!(
