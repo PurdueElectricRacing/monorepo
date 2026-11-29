@@ -298,9 +298,7 @@ fn run_with_connection(
                     got_frames = !frames.is_empty();
                     for frame in frames {
                         let raw_bus_id = decoder.raw_frame_bus(&frame);
-                        // Bus ID is 3 bits so 0-7 supported
-                        if raw_bus_id <= 7
-                            && let Some(logger) = &mut logger
+                        if let Some(logger) = &mut logger
                             && let Err(error) = logger.log_frame(&frame, raw_bus_id)
                         {
                             emit!(can_thread::CanThreadEvent::Diagnostic(error));
