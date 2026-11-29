@@ -232,7 +232,11 @@ impl HilRunningTest {
         let mut in_progress = 0;
         let mut completed = 0;
 
-        for expect in self.in_progress_expects.iter().chain(self.tx_expects.iter()) {
+        for expect in self
+            .in_progress_expects
+            .iter()
+            .chain(self.tx_expects.iter())
+        {
             match expect.result {
                 ExpectResult::NotInWindow => not_in_window += 1,
                 ExpectResult::InProgress => in_progress += 1,
