@@ -1,11 +1,13 @@
-use crate::hil::config::ExecutionMode;
-use crate::{can_thread::BusSelection, frame, hil};
-use std::{path, time};
-
 use crate::{
-    can_thread::tx::{AddSendMessage, SendAmount::Once},
-    superdbc::database::Database,
+    can_thread::{
+        BusSelection,
+        tx::{AddSendMessage, SendAmount},
+    },
+    frame,
+    hil::{self, config::ExecutionMode},
+    superdbc::database::{Bus, Database},
 };
+use std::{path, time};
 
 pub enum HilCommand {
     StartTest(hil::config::TestInfo),
@@ -55,7 +57,7 @@ enum HilState {
         preset: Option<hil::config::PresetInfo>,
         tests: Vec<hil::run::HilRunningTest>,
         active_test: usize,
-        active_start_time: std::time::Instant,
+        active_start_time: time::Instant,
         stopped_early: bool,
     },
 }
@@ -154,17 +156,19 @@ impl HilEngine {
 
     pub fn queue_tx(
         &mut self,
-        now: std::time::Instant,
+        now: time::Instant,
         database: Option<&Database>,
         selection: &BusSelection,
     ) -> Result<(Vec<AddSendMessage>, Vec<String>), String> {
-        let Some(database) =
-            database.filter(|database| selection.resolve_buses(database).is_some())
-        else {
+        let Some((database, active_buses)) = database.and_then(|database| {
+            selection
+                .resolve_buses(database)
+                .map(|buses| (database, buses))
+        }) else {
             return Err("Decoder has not been loaded properly".to_owned());
         };
 
-        if let HilState::Running {
+        let HilState::Running {
             start_time,
             preset,
             tests,
@@ -172,125 +176,110 @@ impl HilEngine {
             active_start_time,
             stopped_early,
         } = &mut self.state
-        {
-            let mut tx_messages: Vec<AddSendMessage> = Vec::new();
-            let mut errors = Vec::new();
+        else {
+            return Err("Hil is not running".to_owned());
+        };
 
-            if *stopped_early {
-                return Ok((tx_messages, errors));
-            }
-
-            let mode = match preset.as_ref() {
-                Some(preset_info) => &preset_info.mode,
-                None => &ExecutionMode::Parallel,
-            };
-
-            match mode {
-                ExecutionMode::Parallel => {
-                    for test in tests.iter_mut() {
-                        if !test.tx_remaining.is_empty() {
-                            let pending = std::mem::take(&mut test.tx_remaining);
-                            let mut remaining = Vec::new();
-                            let elapsed_ms: f64 =
-                                now.saturating_duration_since(*start_time).as_secs_f64() * 1000f64;
-
-                            for tx_message in pending {
-                                if elapsed_ms < tx_message.timestamp {
-                                    remaining.push(tx_message);
-                                    continue;
-                                }
-
-                                match Self::hil_tx_to_send_message(&tx_message, database, selection)
-                                {
-                                    Ok(message) => {
-                                        tx_messages.push(message);
-                                        test.tx_completed
-                                            .push((tx_message, hil::run::TxResult::Sent));
-                                    }
-                                    Err(error) => {
-                                        errors.push(format!(
-                                            "Error while encoding and converting TX message {}: {}",
-                                            tx_message.msg_name.as_str(),
-                                            error
-                                        ));
-                                        test.tx_completed
-                                            .push((tx_message, hil::run::TxResult::Failed));
-                                    }
-                                }
-                            }
-
-                            test.tx_remaining = remaining;
-                        }
-                    }
-                }
-
-                ExecutionMode::SequentialAlways | ExecutionMode::SequentialStopFail => {
-                    if let Some(test) = tests.get_mut(*active_test)
-                        && !test.tx_remaining.is_empty()
-                    {
-                        let pending = std::mem::take(&mut test.tx_remaining);
-                        let mut remaining = Vec::new();
-                        let elapsed_ms: f64 = now
-                            .saturating_duration_since(*active_start_time)
-                            .as_secs_f64()
-                            * 1000f64;
-
-                        for tx_message in pending {
-                            if elapsed_ms < tx_message.timestamp {
-                                remaining.push(tx_message);
-                                continue;
-                            }
-
-                            match Self::hil_tx_to_send_message(&tx_message, database, selection) {
-                                Ok(message) => {
-                                    tx_messages.push(message);
-                                    test.tx_completed
-                                        .push((tx_message, hil::run::TxResult::Sent));
-                                }
-                                Err(error) => {
-                                    errors.push(format!(
-                                        "Error while encoding and converting TX message {}: {}",
-                                        tx_message.msg_name.as_str(),
-                                        error
-                                    ));
-                                    test.tx_completed
-                                        .push((tx_message, hil::run::TxResult::Failed));
-                                }
-                            }
-                        }
-
-                        test.tx_remaining = remaining;
-                    }
-                }
-            }
-
-            Ok((tx_messages, errors))
-        } else {
-            Err("Hil is not running".to_owned())
+        let mut tx_messages = Vec::new();
+        let mut errors = Vec::new();
+        if *stopped_early {
+            return Ok((tx_messages, errors));
         }
+
+        let mode = preset.as_ref().map_or(ExecutionMode::Parallel, |p| p.mode);
+        match mode {
+            ExecutionMode::Parallel => {
+                let elapsed = now.saturating_duration_since(*start_time);
+                for test in tests.iter_mut() {
+                    Self::queue_test_tx(
+                        test,
+                        elapsed,
+                        database,
+                        &active_buses,
+                        selection,
+                        &mut tx_messages,
+                        &mut errors,
+                    );
+                }
+            }
+            ExecutionMode::SequentialAlways | ExecutionMode::SequentialStopFail => {
+                if let Some(test) = tests.get_mut(*active_test) {
+                    let elapsed = now.saturating_duration_since(*active_start_time);
+                    Self::queue_test_tx(
+                        test,
+                        elapsed,
+                        database,
+                        &active_buses,
+                        selection,
+                        &mut tx_messages,
+                        &mut errors,
+                    );
+                }
+            }
+        }
+
+        Ok((tx_messages, errors))
+    }
+
+    fn queue_test_tx(
+        test: &mut hil::run::HilRunningTest,
+        elapsed: time::Duration,
+        database: &Database,
+        active_buses: &[&Bus],
+        selection: &BusSelection,
+        tx_messages: &mut Vec<AddSendMessage>,
+        errors: &mut Vec<String>,
+    ) {
+        if test.tx_remaining.is_empty() {
+            return;
+        }
+
+        let elapsed_ms = elapsed.as_secs_f64() * 1000.0;
+        let pending = std::mem::take(&mut test.tx_remaining);
+        let mut remaining = Vec::new();
+
+        for tx_message in pending {
+            if elapsed_ms < tx_message.timestamp {
+                remaining.push(tx_message);
+                continue;
+            }
+
+            match Self::hil_tx_to_send_message(&tx_message, database, active_buses, selection) {
+                Ok(message) => {
+                    tx_messages.push(message);
+                    test.tx_completed
+                        .push((tx_message, hil::run::TxResult::Sent));
+                }
+                Err(error) => {
+                    errors.push(format!(
+                        "Error while encoding and converting TX message {}: {}",
+                        tx_message.msg_name, error
+                    ));
+                    test.tx_completed
+                        .push((tx_message, hil::run::TxResult::Failed));
+                }
+            }
+        }
+
+        test.tx_remaining = remaining;
     }
 
     fn hil_tx_to_send_message(
         tx_message: &hil::config::TxMessage,
         database: &Database,
+        active_buses: &[&Bus],
         selection: &BusSelection,
     ) -> Result<AddSendMessage, String> {
-        let Some(active_buses) = selection.resolve_buses(database) else {
-            return Err("CAN Bus not selected".to_string());
-        };
-
-        let message = database
-            .messages()
-            .find(|message| {
-                active_buses
-                    .iter()
-                    .any(|bus| bus.bus_id() == message.key().bus_id)
-                    && message.name() == tx_message.msg_name
-            })
-            .ok_or(format!(
-                "Message name not found on CAN bus selection {:?}",
-                selection
-            ))?;
+        let message = active_buses
+            .iter()
+            .flat_map(|bus| bus.messages())
+            .find(|message| message.name() == tx_message.msg_name)
+            .ok_or_else(|| {
+                format!(
+                    "Message '{}' not found on CAN bus selection {:?}",
+                    tx_message.msg_name, selection
+                )
+            })?;
 
         let key = message.key();
         let values: Vec<(&str, f64)> = tx_message
@@ -304,7 +293,7 @@ impl HilEngine {
             .map_err(|error| error.to_string())?;
 
         Ok(AddSendMessage {
-            amount: Once,
+            amount: SendAmount::Once,
             key,
             is_extended_id: message.is_extended_id(),
             msg_bytes: encoded_message,
