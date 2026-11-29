@@ -1,7 +1,5 @@
 use crate::{can, can_thread, driver, hil};
-use std::{collections::VecDeque, sync::mpsc, thread, time};
-
-const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
+use std::{sync::mpsc, thread, time};
 
 pub fn run(
     config: can_thread::CanThreadConfig,
@@ -29,9 +27,6 @@ fn run_with_connection(
     let mut logger = config.log_folder.map(can::logger::DaqLogger::new);
     let mut firmware = can_thread::firmware_session::FirmwareSession::default();
     let mut hil = hil::engine::HilEngine::new(config.hil_dir);
-    let mut hil_tx_queue = VecDeque::new();
-    let mut hil_last = time::Instant::now();
-    let mut hil_capture_complete = false;
     let mut pending = None;
 
     'worker: loop {
@@ -85,14 +80,12 @@ fn run_with_connection(
 
                     sends.clear();
                     let now = time::Instant::now();
-                    hil.handle_command(
+                    let hil_snapshot = hil.handle_command(
                         hil::engine::HilCommand::Stop,
                         now,
                         decoder.database(),
                         &decoder.selection(),
                     );
-                    hil_tx_queue.clear();
-                    hil_capture_complete = false;
                     load.reset(now);
                     if let Some(logger) = &mut logger {
                         logger.flush();
@@ -101,7 +94,7 @@ fn run_with_connection(
                         request_id,
                         result: Ok(update)
                     });
-                    emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
+                    emit!(can_thread::CanThreadEvent::Hil(hil_snapshot));
                 }
                 can_thread::CanThreadCommand::AddSendMessage(message) => {
                     let key = message.key;
@@ -119,12 +112,13 @@ fn run_with_connection(
                     None => logger = Some(can::logger::DaqLogger::new(path)),
                 },
                 can_thread::CanThreadCommand::Hil(command) => {
-                    let now = time::Instant::now();
-                    hil.handle_command(command, now, decoder.database(), &decoder.selection());
-                    hil_tx_queue.clear();
-                    emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
-                    hil_last = now;
-                    hil_capture_complete = false;
+                    let snapshot = hil.handle_command(
+                        command,
+                        time::Instant::now(),
+                        decoder.database(),
+                        &decoder.selection(),
+                    );
+                    emit!(can_thread::CanThreadEvent::Hil(snapshot));
                 }
                 can_thread::CanThreadCommand::StartFirmwareUpdate(package) => {
                     let progress = firmware.start(
@@ -162,33 +156,12 @@ fn run_with_connection(
             }
         }
 
-        hil.tick(now);
-        if hil.is_running() {
-            if !hil.all_finished() {
-                match hil.queue_tx(now, decoder.database(), &decoder.selection()) {
-                    Ok((frames, errors)) => {
-                        for error in errors {
-                            emit!(can_thread::CanThreadEvent::Diagnostic(error));
-                        }
-                        hil_tx_queue.extend(frames);
-                    }
-                    Err(error) => emit!(can_thread::CanThreadEvent::Diagnostic(error)),
-                }
-            }
-
-            let complete = hil.all_finished() && hil.capture_complete(now);
-            if !hil_capture_complete
-                && (complete || now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL)
-            {
-                if complete {
-                    for entry in hil_tx_queue.drain(..) {
-                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
-                    }
-                }
-                emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
-                hil_last = now;
-                hil_capture_complete = complete;
-            }
+        let hil_poll = hil.poll(now, decoder.database(), &decoder.selection());
+        for error in hil_poll.diagnostics {
+            emit!(can_thread::CanThreadEvent::Diagnostic(error));
+        }
+        if let Some(snapshot) = hil_poll.snapshot {
+            emit!(can_thread::CanThreadEvent::Hil(snapshot));
         }
 
         // Ordinary sends are suspended while firmware owns transmission.
@@ -226,7 +199,7 @@ fn run_with_connection(
             }
 
             while connection.connected()
-                && let Some(entry) = hil_tx_queue.pop_front()
+                && let Some(entry) = hil.pop_tx()
             {
                 match connection.write(entry.frame.clone()) {
                     Ok(()) => {
@@ -244,7 +217,7 @@ fn run_with_connection(
                                 hil::run::TxResult::Failed,
                             );
                         } else {
-                            hil_tx_queue.push_front(entry);
+                            hil.requeue_tx(entry);
                             connection.failed(time::Instant::now());
                             emit!(can_thread::CanThreadEvent::ConnectionFailed(
                                 error.to_string()
