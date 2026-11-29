@@ -1,8 +1,4 @@
-use crate::{
-    can,
-    can_thread::{self, tx::AddSendMessage},
-    driver, hil,
-};
+use crate::{can, can_thread, driver, hil};
 use std::{sync::mpsc, thread, time};
 
 const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
@@ -36,9 +32,7 @@ fn run_with_connection(
     let mut firmware = can_thread::firmware_session::FirmwareSession::default();
     let mut hil = hil::engine::HilEngine::new(config.hil_dir);
     let mut hil_last = time::Instant::now();
-    let mut hil_finished = false;
     let mut hil_capture_complete = false;
-    let mut last_hil_snapshot_sent = false;
     let mut pending = None;
 
     'worker: loop {
@@ -99,8 +93,6 @@ fn run_with_connection(
                         &decoder.selection(),
                     );
                     hil_capture_complete = false;
-                    hil_finished = false;
-                    last_hil_snapshot_sent = false;
                     load.reset(now);
                     if let Some(logger) = &mut logger {
                         logger.flush();
@@ -137,8 +129,6 @@ fn run_with_connection(
                     emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
                     hil_last = now;
                     hil_capture_complete = false;
-                    hil_finished = false;
-                    last_hil_snapshot_sent = false;
                 }
                 can_thread::CanThreadCommand::StartFirmwareUpdate(package) => {
                     let progress = firmware.start(
@@ -178,39 +168,39 @@ fn run_with_connection(
 
         hil.tick(now);
         if hil.is_running() {
-            if !hil_finished {
-                let mut tx_messages: Vec<AddSendMessage> = Vec::new();
+            if !hil.all_finished() {
                 match hil.queue_tx(now, decoder.database(), &decoder.selection()) {
                     Ok((messages, errors)) => {
-                        tx_messages = messages;
                         for error in errors {
                             emit!(can_thread::CanThreadEvent::Diagnostic(error));
+                        }
+                        for message in messages {
+                            let key = message.key;
+                            if let Err(error) = sends.add(message) {
+                                emit!(can_thread::CanThreadEvent::SendFailed {
+                                    key,
+                                    error,
+                                    retrying: false,
+                                    is_hil: true,
+                                });
+                            }
                         }
                     }
                     Err(error) => emit!(can_thread::CanThreadEvent::Diagnostic(error)),
                 }
-                for message in tx_messages {
-                    let key = message.key;
-                    if let Err(error) = sends.add(message) {
-                        emit!(can_thread::CanThreadEvent::SendFailed {
-                            key,
-                            error,
-                            retrying: false,
-                            is_hil: true,
-                        });
-                    }
-                }
             }
 
-            if !last_hil_snapshot_sent && now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL {
+            let complete = hil.all_finished() && hil.capture_complete(now);
+            if !hil_capture_complete
+                && (complete || now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL)
+            {
                 emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
                 hil_last = now;
-                if hil_finished && hil_capture_complete {
-                    last_hil_snapshot_sent = true;
+                hil_capture_complete = complete;
+                if complete {
+                    sends.delete_hil();
                 }
             }
-
-            hil_finished = hil.all_finished();
         }
 
         // Ordinary sends are suspended while firmware owns transmission.
