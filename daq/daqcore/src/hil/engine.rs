@@ -200,7 +200,8 @@ impl HilEngine {
                 ..
             } => {
                 !*capture_reported
-                    && (complete || now.saturating_duration_since(*last_snapshot) >= UPDATE_INTERVAL)
+                    && (complete
+                        || now.saturating_duration_since(*last_snapshot) >= UPDATE_INTERVAL)
             }
             HilState::Idle { .. } => false,
         };
