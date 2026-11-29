@@ -1,11 +1,12 @@
-use crate::{
-    hil::{self, config::TxExpectation},
-    superdbc,
-};
+use crate::{hil, superdbc};
 use std::{path, time};
 
-const TX_EXPECT_WINDOW_DELTA: f64 = 50.0f64;
-const TX_EXPECT_SIGNAL_DELTA: f64 = 0.0001f64;
+// Must exceed the worker loop's worst-case latency between a TX becoming due
+// and its echo being decoded (driver::READ_TIMEOUT + idle wait, plus margin).
+const TX_EXPECT_WINDOW_DELTA_MS: f64 = 50.0;
+// Floating-point tolerance when comparing decoded TX echo signals against
+// configured physical values.
+const TX_EXPECT_SIGNAL_DELTA: f64 = 0.0001;
 
 #[derive(PartialEq, Eq, Clone, Copy)]
 pub enum ExpectResult {
@@ -27,7 +28,7 @@ pub fn signal_in_range(value: Option<f64>, range: [f64; 2]) -> bool {
     value.is_some_and(|value| value.is_finite() && value >= range[0] && value <= range[1])
 }
 
-pub fn tx_expects_signal_apply_delta(signal: f64) -> [f64; 2] {
+fn tx_signal_range(signal: f64) -> [f64; 2] {
     [
         signal - TX_EXPECT_SIGNAL_DELTA,
         signal + TX_EXPECT_SIGNAL_DELTA,
@@ -61,23 +62,11 @@ pub struct InProgressExpect {
 }
 
 #[derive(Clone)]
-pub struct TxExpect {
-    pub expect: hil::config::TxExpectation,
-    pub result: ExpectResult,
-
-    pub messages: Vec<CapturedMessage>,
-
-    // The index of the message to display in the HIL testing UI,
-    // based on the active AcceptPolicy for the expectation.
-    pub selected_message_index: Option<usize>,
-}
-
-#[derive(Clone)]
 pub struct HilRunningTest {
     pub test_info: hil::config::TestInfo,
     pub tx_remaining: Vec<hil::config::TxMessage>,
     pub tx_completed: Vec<(hil::config::TxMessage, TxResult)>,
-    pub tx_expects: Vec<TxExpect>,
+    pub tx_expects: Vec<InProgressExpect>,
     pub in_progress_expects: Vec<InProgressExpect>,
 }
 
@@ -129,16 +118,22 @@ impl HilRunningTest {
         let mut tx_remaining = test.tx;
         tx_remaining.sort_by(|a, b| a.timestamp.total_cmp(&b.timestamp));
 
-        let mut tx_expects = Vec::new();
-
-        for tx in tx_remaining.iter() {
-            tx_expects.push(TxExpect::new(TxExpectation {
-                window: [tx.timestamp, tx.timestamp + TX_EXPECT_WINDOW_DELTA],
-                msg_name: tx.msg_name.clone(),
-                signals: tx.signals.clone(),
-                accept: hil::config::AcceptPolicy::Any,
-            }));
-        }
+        let tx_expects = tx_remaining
+            .iter()
+            .map(|tx| {
+                let signals = tx
+                    .signals
+                    .iter()
+                    .map(|(name, value)| (name.clone(), tx_signal_range(*value)))
+                    .collect();
+                InProgressExpect::new(hil::config::Expectation {
+                    window: [tx.timestamp, tx.timestamp + TX_EXPECT_WINDOW_DELTA_MS],
+                    msg_name: tx.msg_name.clone(),
+                    signals,
+                    accept: hil::config::AcceptPolicy::Any,
+                })
+            })
+            .collect();
 
         Self {
             test_info,
@@ -152,30 +147,14 @@ impl HilRunningTest {
     pub fn update_expect_statuses(&mut self, elapsed: time::Duration) {
         let ts = elapsed.as_millis();
 
-        for expect in &mut self.in_progress_expects {
+        for expect in self
+            .in_progress_expects
+            .iter_mut()
+            .chain(self.tx_expects.iter_mut())
+        {
             if expect.result.is_finished() {
                 continue;
-            };
-
-            // Check if window for HIL test expired, resolve test state accordingly.
-            if ts > expect.expect.window[1] as u128 {
-                expect.result = match expect.selected_message() {
-                    None => ExpectResult::FailedNoMessage,
-                    Some(message) if message.is_valid() => ExpectResult::Passed,
-                    Some(_) => ExpectResult::FailedValueOutOfRange,
-                };
-
-            // If the test window is not expired, and the current time is after
-            // the window start, we should start checking for matching messages.
-            } else if ts >= expect.expect.window[0] as u128 {
-                expect.result = ExpectResult::InProgress;
             }
-        }
-
-        for expect in &mut self.tx_expects {
-            if expect.result.is_finished() {
-                continue;
-            };
 
             // Check if window for HIL test expired, resolve test state accordingly.
             if ts > expect.expect.window[1] as u128 {
@@ -201,88 +180,50 @@ impl HilRunningTest {
         self.update_expect_statuses(elapsed);
 
         let ts = elapsed.as_millis();
-        for expect in &mut self.in_progress_expects {
-            if ts >= expect.expect.window[0] as u128
-                && ts <= expect.expect.window[1] as u128
-                && expect.matches_message(decoded)
+        for expect in self
+            .in_progress_expects
+            .iter_mut()
+            .chain(self.tx_expects.iter_mut())
+        {
+            if ts < expect.expect.window[0] as u128
+                || ts > expect.expect.window[1] as u128
+                || !expect.matches_message(decoded)
             {
-                let mut valid = true;
-                let mut signals = indexmap::IndexMap::new();
-
-                for (sig_name, sig_range) in &expect.expect.signals {
-                    let value = decoded.signal(sig_name).map(|signal| signal.physical());
-                    valid &= signal_in_range(value, *sig_range);
-                    signals.insert(sig_name.clone(), value);
-                }
-
-                let message = CapturedMessage {
-                    elapsed_ms: ts,
-                    signals,
-                    valid,
-                };
-                if !expect.result.is_finished() {
-                    expect.selected_message_index = Some(expect.messages.len());
-                    expect.result = match expect.expect.accept {
-                        // Immediately validates the first message that arrives.
-                        hil::config::AcceptPolicy::First => {
-                            if message.is_valid() {
-                                ExpectResult::Passed
-                            } else {
-                                ExpectResult::FailedValueOutOfRange
-                            }
-                        }
-                        hil::config::AcceptPolicy::Any if message.is_valid() => {
-                            ExpectResult::Passed
-                        }
-                        // Expectations with AcceptPolicy::Last are evaluated after
-                        // the window closes.
-                        _ => ExpectResult::InProgress,
-                    };
-                }
-                expect.messages.push(message);
+                continue;
             }
-        }
 
-        for expect in &mut self.tx_expects {
-            if ts >= expect.expect.window[0] as u128
-                && ts <= expect.expect.window[1] as u128
-                && expect.matches_message(decoded)
-            {
-                let mut valid = true;
-                let mut signals = indexmap::IndexMap::new();
+            let mut valid = true;
+            let mut signals = indexmap::IndexMap::new();
 
-                for (sig_name, sig_range) in &expect.expect.signals {
-                    let value = decoded.signal(sig_name).map(|signal| signal.physical());
-                    valid &= signal_in_range(value, tx_expects_signal_apply_delta(*sig_range));
-                    signals.insert(sig_name.clone(), value);
-                }
-
-                let message = CapturedMessage {
-                    elapsed_ms: ts,
-                    signals,
-                    valid,
-                };
-                if !expect.result.is_finished() {
-                    expect.selected_message_index = Some(expect.messages.len());
-                    expect.result = match expect.expect.accept {
-                        // Immediately validates the first message that arrives.
-                        hil::config::AcceptPolicy::First => {
-                            if message.is_valid() {
-                                ExpectResult::Passed
-                            } else {
-                                ExpectResult::FailedValueOutOfRange
-                            }
-                        }
-                        hil::config::AcceptPolicy::Any if message.is_valid() => {
-                            ExpectResult::Passed
-                        }
-                        // Expectations with AcceptPolicy::Last are evaluated after
-                        // the window closes.
-                        _ => ExpectResult::InProgress,
-                    };
-                }
-                expect.messages.push(message);
+            for (sig_name, sig_range) in &expect.expect.signals {
+                let value = decoded.signal(sig_name).map(|signal| signal.physical());
+                valid &= signal_in_range(value, *sig_range);
+                signals.insert(sig_name.clone(), value);
             }
+
+            let message = CapturedMessage {
+                elapsed_ms: ts,
+                signals,
+                valid,
+            };
+            if !expect.result.is_finished() {
+                expect.selected_message_index = Some(expect.messages.len());
+                expect.result = match expect.expect.accept {
+                    // Immediately validates the first message that arrives.
+                    hil::config::AcceptPolicy::First => {
+                        if message.is_valid() {
+                            ExpectResult::Passed
+                        } else {
+                            ExpectResult::FailedValueOutOfRange
+                        }
+                    }
+                    hil::config::AcceptPolicy::Any if message.is_valid() => ExpectResult::Passed,
+                    // Expectations with AcceptPolicy::Last are evaluated after
+                    // the window closes.
+                    _ => ExpectResult::InProgress,
+                };
+            }
+            expect.messages.push(message);
         }
     }
 
@@ -291,7 +232,7 @@ impl HilRunningTest {
         let mut in_progress = 0;
         let mut completed = 0;
 
-        for expect in &self.in_progress_expects {
+        for expect in self.in_progress_expects.iter().chain(self.tx_expects.iter()) {
             match expect.result {
                 ExpectResult::NotInWindow => not_in_window += 1,
                 ExpectResult::InProgress => in_progress += 1,
@@ -306,69 +247,38 @@ impl HilRunningTest {
     pub fn capture_complete(&self, elapsed: time::Duration) -> bool {
         self.in_progress_expects
             .iter()
+            .chain(self.tx_expects.iter())
             .all(|e| elapsed.as_millis() > e.expect.window[1] as u128)
-            && self
-                .tx_expects
-                .iter()
-                .all(|e| elapsed.as_millis() > e.expect.window[1] as u128)
     }
 
     pub fn is_finished(&self) -> bool {
-        self.in_progress_expects
-            .iter()
-            .all(|e| e.result.is_finished())
-            && self.tx_remaining.is_empty()
-            && self.tx_expects.iter().all(|e| e.result.is_finished())
+        self.tx_remaining.is_empty()
+            && self
+                .in_progress_expects
+                .iter()
+                .chain(self.tx_expects.iter())
+                .all(|e| e.result.is_finished())
     }
 
     pub fn has_failed(&self) -> bool {
-        self.in_progress_expects.iter().any(|e| {
-            matches!(
-                e.result,
-                ExpectResult::FailedNoMessage | ExpectResult::FailedValueOutOfRange
-            )
-        }) || self
-            .tx_completed
+        self.tx_completed
             .iter()
             .any(|(_, result)| matches!(result, TxResult::Failed))
-            || self.tx_expects.iter().any(|e| {
-                matches!(
-                    e.result,
-                    ExpectResult::FailedNoMessage | ExpectResult::FailedValueOutOfRange
-                )
-            })
-            || self.tx_expects.iter().any(|e| {
-                matches!(
-                    e.result,
-                    ExpectResult::FailedNoMessage | ExpectResult::FailedValueOutOfRange
-                )
-            })
+            || self
+                .in_progress_expects
+                .iter()
+                .chain(self.tx_expects.iter())
+                .any(|e| {
+                    matches!(
+                        e.result,
+                        ExpectResult::FailedNoMessage | ExpectResult::FailedValueOutOfRange
+                    )
+                })
     }
 }
 
 impl InProgressExpect {
     pub fn new(expect: hil::config::Expectation) -> Self {
-        Self {
-            expect,
-            result: ExpectResult::NotInWindow,
-            messages: Vec::new(),
-            selected_message_index: None,
-        }
-    }
-
-    /// Returns the current message displayed in the UI, or None.
-    pub fn selected_message(&self) -> Option<&CapturedMessage> {
-        self.selected_message_index
-            .and_then(|i| self.messages.get(i))
-    }
-
-    pub fn matches_message(&self, decoded: &superdbc::decode::DecodedMessage) -> bool {
-        self.expect.msg_name == decoded.name()
-    }
-}
-
-impl TxExpect {
-    pub fn new(expect: hil::config::TxExpectation) -> Self {
         Self {
             expect,
             result: ExpectResult::NotInWindow,
