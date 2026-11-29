@@ -73,24 +73,29 @@
         },
         {
             "name": "error_counter_val",
-            "description": "TX error counter value for each board",
+            "description": "CAN transmit error counter (TEC) per logical bus (0 if bus unused on node)",
             "priority": 4,
             "period_ms": 5000,
             "signals": [
                 {
-                    "signal_name": "fdcan1_error_counter",
+                    "signal_name": "vcan_tec",
                     "data_type": "uint8_t",
-                    "description": "fdcan1 TEC"
+                    "description": "VCAN transmit error counter"
                 },
                 {
-                    "signal_name": "fdcan2_error_counter",
+                    "signal_name": "mcan_tec",
                     "data_type": "uint8_t",
-                    "description": "fdcan2 TEC"
+                    "description": "MCAN transmit error counter"
                 },
                 {
-                    "signal_name": "fdcan3_error_counter",
+                    "signal_name": "ccan_tec",
                     "data_type": "uint8_t",
-                    "description": "fdcan3 TEC"
+                    "description": "CCAN transmit error counter"
+                },
+                {
+                    "signal_name": "scan_tec",
+                    "data_type": "uint8_t",
+                    "description": "SCAN transmit error counter"
                 }
             ]
         },

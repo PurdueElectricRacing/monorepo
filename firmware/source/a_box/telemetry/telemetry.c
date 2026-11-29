@@ -101,8 +101,10 @@ static_assert(A_BOX_BROADCAST_TEC_ERROR_PERIOD_MS == TELEMETRY_02HZ_PERIOD_MS);
 void report_telemetry_02hz(void) {
     CAN_SEND_abox_version(FIRMWARE_GIT_HASH, BL_getGitHash(), APPLICATION_BOOTLOADABLE);
     CAN_SEND_a_box_can_overflow(can_stats.rx_overflow, can_stats.tx_overflow);
-    uint8_t err1 = PHAL_FDCAN_txErrorCounter(FDCAN1);
-    uint8_t err2 = PHAL_FDCAN_txErrorCounter(FDCAN2);
-    uint8_t err3 = PHAL_FDCAN_txErrorCounter(FDCAN3);
-    CAN_SEND_a_box_broadcast_tec_error(err1, err2, err3);
+    CAN_SEND_a_box_broadcast_tec_error(
+        PHAL_FDCAN_txErrorCounter(FDCAN1), // VCAN
+        0,                                 // MCAN
+        PHAL_FDCAN_txErrorCounter(FDCAN2), // CCAN
+        PHAL_FDCAN_txErrorCounter(FDCAN3)  // SCAN
+    );
 }

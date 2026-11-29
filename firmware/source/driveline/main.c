@@ -183,10 +183,12 @@ static_assert(REAR_DRIVELINE_BROADCAST_TEC_ERROR_PERIOD_MS == 5000U);
 void report_telemetry_02hz() {
     SEND_VERSION(FIRMWARE_GIT_HASH, BL_getGitHash(), APPLICATION_BOOTLOADABLE);
     SEND_CAN_OVERFLOW(can_stats.rx_overflow, can_stats.tx_overflow);
-    uint8_t err1 = PHAL_FDCAN_txErrorCounter(FDCAN1);
-    uint8_t err2 = 0; // not initialized
-    uint8_t err3 = 0; // not initialized
-    SEND_BROADCAST_TEC_ERROR(err1, err2, err3);
+    SEND_BROADCAST_TEC_ERROR(
+        0,                                // VCAN
+        0,                                // MCAN
+        0,                                // CCAN
+        PHAL_FDCAN_txErrorCounter(FDCAN1) // SCAN
+    );
 }
 
 void shockpots_periodic() {
