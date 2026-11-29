@@ -26,14 +26,14 @@
 <area shape="poly" id="edge40_Node000001_Node000077" title=" " alt="" coords="35,984,39,1021,49,1071,70,1124,85,1149,104,1169,126,1183,123,1187,101,1174,81,1152,66,1127,44,1073,33,1022,29,985"/>
 <area shape="rect" id="Node000089" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="128,1232,276,1258"/>
 <area shape="poly" id="edge46_Node000001_Node000089" title=" " alt="" coords="34,985,35,1029,43,1093,52,1127,65,1161,82,1192,105,1219,116,1227,112,1232,101,1223,78,1195,60,1163,47,1129,38,1094,29,1030,28,985"/>
-<area shape="rect" id="Node000091" href="$main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968" title="Reports telemetry data at 1 Hz rate Includes: AMK diagnostics." alt="" coords="132,1281,273,1307"/>
-<area shape="poly" id="edge47_Node000001_Node000091" title=" " alt="" coords="35,984,43,1045,57,1131,78,1215,90,1247,105,1268,119,1279,116,1284,101,1272,86,1249,72,1216,52,1132,37,1046,30,985"/>
-<area shape="rect" id="Node000093" href="$dashboard_2telemetry_2telemetry_8c.html#a3a415946b37ab8a337c020a53dd8e7d1" title="Reports telemetry data at 25 Hz rate Includes: Brake pressure." alt="" coords="128,1331,276,1356"/>
-<area shape="poly" id="edge48_Node000001_Node000093" title=" " alt="" coords="35,985,41,1054,54,1155,75,1254,89,1292,105,1318,116,1327,113,1331,101,1321,84,1294,70,1255,48,1156,36,1055,30,985"/>
-<area shape="rect" id="Node000095" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="147,1380,258,1406"/>
-<area shape="poly" id="edge49_Node000001_Node000095" title=" " alt="" coords="34,984,39,1063,51,1178,60,1238,72,1293,87,1337,105,1367,117,1377,133,1384,131,1389,115,1382,101,1371,82,1339,67,1294,55,1239,45,1179,34,1063,29,985"/>
-<area shape="rect" id="Node000096" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="164,1429,240,1455"/>
-<area shape="poly" id="edge50_Node000001_Node000096" title=" " alt="" coords="34,985,37,1072,48,1202,57,1270,69,1332,85,1382,105,1416,125,1431,149,1438,148,1443,123,1435,101,1420,80,1385,64,1333,51,1270,42,1202,32,1072,29,985"/>
+<area shape="rect" id="Node000093" href="$main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968" title="Reports telemetry data at 1 Hz rate Includes: AMK diagnostics." alt="" coords="132,1281,273,1307"/>
+<area shape="poly" id="edge47_Node000001_Node000093" title=" " alt="" coords="35,984,43,1045,57,1131,78,1215,90,1247,105,1268,119,1279,116,1284,101,1272,86,1249,72,1216,52,1132,37,1046,30,985"/>
+<area shape="rect" id="Node000095" href="$dashboard_2telemetry_2telemetry_8c.html#a3a415946b37ab8a337c020a53dd8e7d1" title="Reports telemetry data at 25 Hz rate Includes: Brake pressure." alt="" coords="128,1331,276,1356"/>
+<area shape="poly" id="edge48_Node000001_Node000095" title=" " alt="" coords="35,985,41,1054,54,1155,75,1254,89,1292,105,1318,116,1327,113,1331,101,1321,84,1294,70,1255,48,1156,36,1055,30,985"/>
+<area shape="rect" id="Node000097" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="147,1380,258,1406"/>
+<area shape="poly" id="edge49_Node000001_Node000097" title=" " alt="" coords="34,984,39,1063,51,1178,60,1238,72,1293,87,1337,105,1367,117,1377,133,1384,131,1389,115,1382,101,1371,82,1339,67,1294,55,1239,45,1179,34,1063,29,985"/>
+<area shape="rect" id="Node000098" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="164,1429,240,1455"/>
+<area shape="poly" id="edge50_Node000001_Node000098" title=" " alt="" coords="34,985,37,1072,48,1202,57,1270,69,1332,85,1382,105,1416,125,1431,149,1438,148,1443,123,1435,101,1420,80,1385,64,1333,51,1270,42,1202,32,1072,29,985"/>
 <area shape="rect" id="Node000003" href="$can__init_8c.html#a8f52e08219489a941feaacbd258da0d2" title=" " alt="" coords="403,5,514,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="224,101,280,70,349,40,387,28,389,34,351,45,282,75,227,106"/>
 <area shape="rect" id="Node000004" href="$can__init_8c.html#ac02deb396ce5c9f7ded85fc8263edf2a" title=" " alt="" coords="408,55,509,80"/>

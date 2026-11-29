@@ -34,14 +34,14 @@
 <area shape="poly" id="edge47_Node000001_Node000195" title=" " alt="" coords="29,1294,31,1244,41,1171,62,1087,79,1047,100,1009,117,990,137,975,140,979,121,994,105,1012,84,1049,67,1089,46,1172,36,1245,34,1294"/>
 <area shape="rect" id="Node000198" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="106,1640,254,1666"/>
 <area shape="poly" id="edge49_Node000001_Node000198" title=" " alt="" coords="35,1321,42,1385,56,1477,77,1568,90,1603,105,1627,106,1629,102,1632,101,1630,85,1606,72,1570,51,1478,37,1386,30,1321"/>
-<area shape="rect" id="Node000200" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,1689,258,1715"/>
-<area shape="poly" id="edge50_Node000001_Node000200" title=" " alt="" coords="35,1321,40,1394,53,1501,74,1607,88,1648,105,1677,106,1678,102,1682,101,1680,83,1651,69,1608,48,1502,35,1394,29,1321"/>
-<area shape="rect" id="Node000202" href="$a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary." alt="" coords="110,129,251,155"/>
-<area shape="poly" id="edge51_Node000001_Node000202" title=" " alt="" coords="29,1294,47,983,68,739,100,486,136,305,169,169,174,171,141,306,105,487,74,739,52,984,34,1295"/>
-<area shape="rect" id="Node000203" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="125,1739,236,1764"/>
-<area shape="poly" id="edge55_Node000001_Node000203" title=" " alt="" coords="34,1321,39,1403,50,1524,59,1588,71,1646,86,1694,105,1726,113,1733,109,1737,101,1729,82,1696,66,1647,54,1589,45,1525,33,1403,29,1321"/>
-<area shape="rect" id="Node000204" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="142,1788,218,1814"/>
-<area shape="poly" id="edge56_Node000001_Node000204" title=" " alt="" coords="34,1320,37,1411,47,1547,56,1619,69,1684,85,1739,105,1775,116,1784,129,1791,127,1796,113,1789,101,1779,80,1741,63,1686,51,1620,42,1548,32,1411,29,1321"/>
+<area shape="rect" id="Node000202" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,1689,258,1715"/>
+<area shape="poly" id="edge50_Node000001_Node000202" title=" " alt="" coords="35,1321,40,1394,53,1501,74,1607,88,1648,105,1677,106,1678,102,1682,101,1680,83,1651,69,1608,48,1502,35,1394,29,1321"/>
+<area shape="rect" id="Node000204" href="$a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary." alt="" coords="110,129,251,155"/>
+<area shape="poly" id="edge51_Node000001_Node000204" title=" " alt="" coords="29,1294,47,983,68,739,100,486,136,305,169,169,174,171,141,306,105,487,74,739,52,984,34,1295"/>
+<area shape="rect" id="Node000205" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="125,1739,236,1764"/>
+<area shape="poly" id="edge55_Node000001_Node000205" title=" " alt="" coords="34,1321,39,1403,50,1524,59,1588,71,1646,86,1694,105,1726,113,1733,109,1737,101,1729,82,1696,66,1647,54,1589,45,1525,33,1403,29,1321"/>
+<area shape="rect" id="Node000206" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="142,1788,218,1814"/>
+<area shape="poly" id="edge56_Node000001_Node000206" title=" " alt="" coords="34,1320,37,1411,47,1547,56,1619,69,1684,85,1739,105,1775,116,1784,129,1791,127,1796,113,1789,101,1779,80,1741,63,1686,51,1620,42,1548,32,1411,29,1321"/>
 <area shape="rect" id="Node000003" href="$adbms6380_8c.html#ad44be82376949cf91d9b4a0216f7ba26" title="Initialize the ADBMS6380 device driver instance, SPI buffers, and CS line." alt="" coords="346,5,466,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="226,36,330,24,330,29,227,41"/>
 <area shape="rect" id="Node000007" href="$adbms_8h.html#a3ee2e22d744f2e7e3a6710af6aca2d8d" title="Get the average onboard PCB temperature across all chips in Celsius." alt="" coords="308,647,504,672"/>
@@ -102,7 +102,7 @@
 <area shape="poly" id="edge38_Node000097_Node000092" title=" " alt="" coords="240,1317,260,1330,278,1353,284,1377,291,1400,308,1421,334,1436,332,1440,304,1426,286,1403,279,1379,273,1356,256,1333,237,1322"/>
 <area shape="poly" id="edge41_Node000116_Node000072" title=" " alt="" coords="228,890,325,888,325,893,228,896"/>
 <area shape="poly" id="edge48_Node000195_Node000005" title=" " alt="" coords="236,949,324,942,324,947,236,954"/>
-<area shape="poly" id="edge52_Node000202_Node000008" title=" " alt="" coords="210,126,305,89,328,82,329,87,307,94,212,131"/>
-<area shape="poly" id="edge53_Node000202_Node000013" title=" " alt="" coords="251,132,296,126,297,132,252,137"/>
-<area shape="poly" id="edge54_Node000202_Node000016" title=" " alt="" coords="252,147,298,152,298,157,251,152"/>
+<area shape="poly" id="edge52_Node000204_Node000008" title=" " alt="" coords="210,126,305,89,328,82,329,87,307,94,212,131"/>
+<area shape="poly" id="edge53_Node000204_Node000013" title=" " alt="" coords="251,132,296,126,297,132,252,137"/>
+<area shape="poly" id="edge54_Node000204_Node000016" title=" " alt="" coords="252,147,298,152,298,157,251,152"/>
 </map>

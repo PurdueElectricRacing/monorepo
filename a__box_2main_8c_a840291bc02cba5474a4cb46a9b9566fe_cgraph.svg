@@ -370,73 +370,73 @@ var sectionId = 'dynsection-4';
 </a>
 </g>
 </g>
-<!-- Node200 -->
-<g id="Node000200" class="node">
-<title>Node200</title>
-<g id="a_Node000200"><a xlink:href="a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" target="_top" xlink:title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry.">
+<!-- Node202 -->
+<g id="Node000202" class="node">
+<title>Node202</title>
+<g id="a_Node000202"><a xlink:href="a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" target="_top" xlink:title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry.">
 <polygon fill="#fff0f0" stroke="red" points="189.5,-93.25 73,-93.25 73,-74 189.5,-74 189.5,-93.25"/>
 <text text-anchor="middle" x="131.25" y="-79.75" font-family="Helvetica,sans-Serif" font-size="10.00">report_telemetry_100hz</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node200 -->
-<g id="edge50_Node000001_Node000200" class="edge">
-<title>Node1&#45;&gt;Node200</title>
-<g id="a_edge50_Node000001_Node000200"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node202 -->
+<g id="edge50_Node000001_Node000202" class="edge">
+<title>Node1&#45;&gt;Node202</title>
+<g id="a_edge50_Node000001_Node000202"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M20.08,-369.61C22.88,-324.74 36.37,-142.71 73,-101.62 73.36,-101.23 73.72,-100.84 74.09,-100.46"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="75.96,-103.44 81.75,-94.56 71.69,-97.89 75.96,-103.44"/>
-</a>
-</g>
-</g>
-<!-- Node202 -->
-<g id="Node000202" class="node">
-<title>Node202</title>
-<g id="a_Node000202"><a xlink:href="a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" target="_top" xlink:title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary.">
-<polygon fill="#fff0f0" stroke="red" points="184.25,-1263.25 78.25,-1263.25 78.25,-1244 184.25,-1244 184.25,-1263.25"/>
-<text text-anchor="middle" x="131.25" y="-1249.75" font-family="Helvetica,sans-Serif" font-size="10.00">report_telemetry_8hz</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node202 -->
-<g id="edge51_Node000001_Node000202" class="edge">
-<title>Node1&#45;&gt;Node202</title>
-<g id="a_edge51_Node000001_Node000202"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M19.87,-389.46C22.14,-447.51 35.41,-751.06 73,-995.62 86.7,-1084.78 113.12,-1189.15 124.65,-1232.8"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="121.25,-1233.65 127.21,-1242.41 128.01,-1231.84 121.25,-1233.65"/>
-</a>
-</g>
-</g>
-<!-- Node203 -->
-<g id="Node000203" class="node">
-<title>Node203</title>
-<g id="a_Node000203"><a xlink:href="watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="173,-56.25 89.5,-56.25 89.5,-37 173,-37 173,-56.25"/>
-<text text-anchor="middle" x="131.25" y="-42.75" font-family="Helvetica,sans-Serif" font-size="10.00">WDG_get_CSR</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node203 -->
-<g id="edge55_Node000001_Node000203" class="edge">
-<title>Node1&#45;&gt;Node203</title>
-<g id="a_edge55_Node000001_Node000203"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M19.83,-369.61C21.65,-321.19 31.8,-111.86 73,-64.62 74.89,-62.46 77.03,-60.55 79.36,-58.87"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="80.71,-62.13 87.73,-54.19 77.29,-56.02 80.71,-62.13"/>
 </a>
 </g>
 </g>
 <!-- Node204 -->
 <g id="Node000204" class="node">
 <title>Node204</title>
-<g id="a_Node000204"><a xlink:href="watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" target="_top" xlink:title=" ">
+<g id="a_Node000204"><a xlink:href="a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" target="_top" xlink:title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary.">
+<polygon fill="#fff0f0" stroke="red" points="184.25,-1263.25 78.25,-1263.25 78.25,-1244 184.25,-1244 184.25,-1263.25"/>
+<text text-anchor="middle" x="131.25" y="-1249.75" font-family="Helvetica,sans-Serif" font-size="10.00">report_telemetry_8hz</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node204 -->
+<g id="edge51_Node000001_Node000204" class="edge">
+<title>Node1&#45;&gt;Node204</title>
+<g id="a_edge51_Node000001_Node000204"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M19.87,-389.46C22.14,-447.51 35.41,-751.06 73,-995.62 86.7,-1084.78 113.12,-1189.15 124.65,-1232.8"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="121.25,-1233.65 127.21,-1242.41 128.01,-1231.84 121.25,-1233.65"/>
+</a>
+</g>
+</g>
+<!-- Node205 -->
+<g id="Node000205" class="node">
+<title>Node205</title>
+<g id="a_Node000205"><a xlink:href="watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="173,-56.25 89.5,-56.25 89.5,-37 173,-37 173,-56.25"/>
+<text text-anchor="middle" x="131.25" y="-42.75" font-family="Helvetica,sans-Serif" font-size="10.00">WDG_get_CSR</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node205 -->
+<g id="edge55_Node000001_Node000205" class="edge">
+<title>Node1&#45;&gt;Node205</title>
+<g id="a_edge55_Node000001_Node000205"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M19.83,-369.61C21.65,-321.19 31.8,-111.86 73,-64.62 74.89,-62.46 77.03,-60.55 79.36,-58.87"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="80.71,-62.13 87.73,-54.19 77.29,-56.02 80.71,-62.13"/>
+</a>
+</g>
+</g>
+<!-- Node206 -->
+<g id="Node000206" class="node">
+<title>Node206</title>
+<g id="a_Node000206"><a xlink:href="watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="159.88,-19.25 102.62,-19.25 102.62,0 159.88,0 159.88,-19.25"/>
 <text text-anchor="middle" x="131.25" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">WDG_init</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node204 -->
-<g id="edge56_Node000001_Node000204" class="edge">
-<title>Node1&#45;&gt;Node204</title>
-<g id="a_edge56_Node000001_Node000204"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node206 -->
+<g id="edge56_Node000001_Node000206" class="edge">
+<title>Node1&#45;&gt;Node206</title>
+<g id="a_edge56_Node000001_Node000206"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M19.63,-369.83C20.53,-318.54 27.15,-81.13 73,-27.62 77.92,-21.88 84.65,-17.95 91.77,-15.26"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="92.26,-18.77 100.86,-12.58 90.28,-12.05 92.26,-18.77"/>
 </a>
@@ -985,28 +985,28 @@ var sectionId = 'dynsection-4';
 </a>
 </g>
 </g>
-<!-- Node202&#45;&gt;Node8 -->
-<g id="edge52_Node000202_Node000008" class="edge">
-<title>Node202&#45;&gt;Node8</title>
-<g id="a_edge52_Node000202_Node000008"><a xlink:title=" ">
+<!-- Node204&#45;&gt;Node8 -->
+<g id="edge52_Node000204_Node000008" class="edge">
+<title>Node204&#45;&gt;Node8</title>
+<g id="a_edge52_Node000204_Node000008"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M154.14,-1263.62C172.83,-1271.89 200.55,-1283.55 225.5,-1291.62 230.92,-1293.38 236.62,-1295.06 242.35,-1296.63"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="241.29,-1299.98 251.86,-1299.14 243.08,-1293.21 241.29,-1299.98"/>
 </a>
 </g>
 </g>
-<!-- Node202&#45;&gt;Node13 -->
-<g id="edge53_Node000202_Node000013" class="edge">
-<title>Node202&#45;&gt;Node13</title>
-<g id="a_edge53_Node000202_Node000013"><a xlink:title=" ">
+<!-- Node204&#45;&gt;Node13 -->
+<g id="edge53_Node000204_Node000013" class="edge">
+<title>Node204&#45;&gt;Node13</title>
+<g id="a_edge53_Node000204_Node000013"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M184.63,-1259.58C195.32,-1260.8 206.8,-1262.11 218.23,-1263.41"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="217.76,-1266.88 228.09,-1264.53 218.55,-1259.92 217.76,-1266.88"/>
 </a>
 </g>
 </g>
-<!-- Node202&#45;&gt;Node16 -->
-<g id="edge54_Node000202_Node000016" class="edge">
-<title>Node202&#45;&gt;Node16</title>
-<g id="a_edge54_Node000202_Node000016"><a xlink:title=" ">
+<!-- Node204&#45;&gt;Node16 -->
+<g id="edge54_Node000204_Node000016" class="edge">
+<title>Node204&#45;&gt;Node16</title>
+<g id="a_edge54_Node000204_Node000016"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M184.63,-1247.98C195.72,-1246.78 207.67,-1245.5 219.51,-1244.22"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="219.73,-1247.72 229.3,-1243.16 218.98,-1240.76 219.73,-1247.72"/>
 </a>
