@@ -60,15 +60,22 @@ impl SendTable {
         let empty_period = periodic && msg.amount.period() == 0;
 
         if empty_count || empty_period {
+            self.0.remove(&msg.key);
             return Err("send count and period must be positive".into());
         }
 
-        let frame = frame::CanFrameTx::data(
+        let frame = match frame::CanFrameTx::data(
             Some(msg.key.bus_id),
             msg.key.identity,
             msg.is_extended_id,
             msg.msg_bytes,
-        )?;
+        ) {
+            Ok(frame) => frame,
+            Err(error) => {
+                self.0.remove(&msg.key);
+                return Err(error);
+            }
+        };
 
         self.0.insert(
             msg.key,
@@ -83,6 +90,10 @@ impl SendTable {
 
     pub fn delete(&mut self, key: superdbc::message::MessageKey) {
         self.0.remove(&key);
+    }
+
+    pub fn clear(&mut self) {
+        self.0.clear();
     }
 
     pub fn due(

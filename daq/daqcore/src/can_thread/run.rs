@@ -2,8 +2,6 @@ use crate::{can, can_thread, driver, hil};
 use std::{collections::VecDeque, sync::mpsc, thread, time};
 
 const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
-const FIRMWARE_FRAMES_PER_BURST: usize = 8;
-const FIRMWARE_FRAME_DELAY: time::Duration = time::Duration::from_millis(4);
 
 pub fn run(
     config: can_thread::CanThreadConfig,
@@ -85,7 +83,7 @@ fn run_with_connection(
                         }
                     };
 
-                    sends = can_thread::tx::SendTable::default();
+                    sends.clear();
                     let now = time::Instant::now();
                     hil.handle_command(
                         hil::engine::HilCommand::Stop,
@@ -108,7 +106,6 @@ fn run_with_connection(
                 can_thread::CanThreadCommand::AddSendMessage(message) => {
                     let key = message.key;
                     if let Err(error) = sends.add(message) {
-                        sends.delete(key);
                         emit!(can_thread::CanThreadEvent::SendFailed {
                             key,
                             error,
@@ -261,7 +258,7 @@ fn run_with_connection(
 
         // Pace firmware words in bounded bursts to protect the target RX queue.
         if firmware.active() && connection.connected() {
-            for _ in 0..FIRMWARE_FRAMES_PER_BURST {
+            for _ in 0..can_thread::firmware_session::FRAMES_PER_BURST {
                 let result = firmware.tick(time::Instant::now());
                 if let Some(progress) = result.progress {
                     emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
@@ -276,8 +273,7 @@ fn run_with_connection(
                     .map_err(driver::DriverError::Write)
                     .and_then(|frame| connection.write(frame));
                 if let Err(error) = result {
-                    if let Some(mut progress) = firmware.cancel() {
-                        progress.error = Some(format!("firmware write failed: {error}"));
+                    if let Some(progress) = firmware.fail(&error) {
                         emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
                     }
                     connection.failed(time::Instant::now());
@@ -286,7 +282,7 @@ fn run_with_connection(
                     ));
                     break;
                 }
-                thread::sleep(FIRMWARE_FRAME_DELAY);
+                thread::sleep(can_thread::firmware_session::FRAME_DELAY);
             }
         }
 

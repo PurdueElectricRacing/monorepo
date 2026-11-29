@@ -1,5 +1,8 @@
-use crate::firmware;
+use crate::{driver, firmware};
 use std::time;
+
+pub const FRAMES_PER_BURST: usize = 8;
+pub const FRAME_DELAY: time::Duration = time::Duration::from_millis(4);
 
 #[derive(Default)]
 pub struct FirmwareSession(Option<firmware::updater::FirmwareUpdater>);
@@ -57,6 +60,12 @@ impl FirmwareSession {
 
     pub fn cancel(&mut self) -> Option<firmware::FirmwareProgress> {
         self.0.take().map(|mut u| u.cancel())
+    }
+
+    pub fn fail(&mut self, error: &driver::DriverError) -> Option<firmware::FirmwareProgress> {
+        let mut progress = self.cancel()?;
+        progress.error = Some(format!("firmware write failed: {error}"));
+        Some(progress)
     }
 
     pub fn tick(&mut self, now: time::Instant) -> firmware::updater::TickResult {
