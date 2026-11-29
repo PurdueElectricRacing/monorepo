@@ -100,6 +100,7 @@ static_assert(A_BOX_CAN_OVERFLOW_PERIOD_MS == TELEMETRY_02HZ_PERIOD_MS);
 static_assert(A_BOX_CAN_TEC_PERIOD_MS == TELEMETRY_02HZ_PERIOD_MS);
 void report_telemetry_02hz(void) {
     CAN_SEND_abox_version(FIRMWARE_GIT_HASH, BL_getGitHash(), APPLICATION_BOOTLOADABLE);
+
     CAN_SEND_a_box_can_overflow(can_stats.rx_overflow, can_stats.tx_overflow);
     CAN_SEND_a_box_can_tec(
         PHAL_FDCAN_txErrorCounter(FDCAN1), // VCAN

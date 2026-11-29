@@ -129,8 +129,8 @@ void report_telemetry_02hz(void) {
     );
 
     CAN_SEND_main_version(FIRMWARE_GIT_HASH, BL_getGitHash(), APPLICATION_BOOTLOADABLE);
-    CAN_SEND_main_can_overflow(can_stats.rx_overflow, can_stats.tx_overflow);
 
+    CAN_SEND_main_can_overflow(can_stats.rx_overflow, can_stats.tx_overflow);
     CAN_SEND_main_can_tec(
         PHAL_FDCAN_txErrorCounter(FDCAN1), // VCAN
         PHAL_FDCAN_txErrorCounter(FDCAN2), // MCAN

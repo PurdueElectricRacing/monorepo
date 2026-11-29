@@ -182,6 +182,7 @@ static_assert(FRONT_DRIVELINE_CAN_TEC_PERIOD_MS == 5000U);
 static_assert(REAR_DRIVELINE_CAN_TEC_PERIOD_MS == 5000U);
 void report_telemetry_02hz() {
     SEND_VERSION(FIRMWARE_GIT_HASH, BL_getGitHash(), APPLICATION_BOOTLOADABLE);
+
     SEND_CAN_OVERFLOW(can_stats.rx_overflow, can_stats.tx_overflow);
     SEND_CAN_TEC(
         0,                                // VCAN
