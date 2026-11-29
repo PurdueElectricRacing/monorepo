@@ -282,7 +282,6 @@ impl SendUi {
                                 key,
                                 is_extended_id: selected_msg.is_extended_id(),
                                 msg_bytes,
-                                is_hil: false,
                             };
 
                             self.selected_msg = None;
@@ -347,7 +346,6 @@ impl SendUi {
                                     key: self.sending_messages[idx].key,
                                     is_extended_id: self.sending_messages[idx].is_extended_id,
                                     msg_bytes,
-                                    is_hil: false,
                                 },
                             ))
                             .unwrap_or_else(|error| log::error!("Failed to submit send: {error}"));
@@ -389,33 +387,24 @@ impl SendUi {
             key,
             error,
             retrying,
-            is_hil,
         } = msg
         {
-            if !retrying && !is_hil {
+            if !retrying {
                 self.sending_messages.retain(|m| m.key != *key);
             }
-            if *is_hil {
-                log::error!("Send HIL message {key} failed: {error}");
-            } else {
-                log::error!(
-                    "Send bus {} 0x{:03X} failed: {error}",
-                    key.bus_id,
-                    key.identity
-                );
-            }
+            log::error!(
+                "Send bus {} 0x{:03X} failed: {error}",
+                key.bus_id,
+                key.identity
+            );
         }
 
         if let daqcore::can_thread::CanThreadEvent::MessageSent {
             key,
             timestamp,
             amount_left,
-            is_hil,
         } = msg
         {
-            if *is_hil {
-                return;
-            }
             if let Some(rx_amount_left) = amount_left {
                 for sending_msg in &mut self.sending_messages {
                     if sending_msg.key == *key {

@@ -1,8 +1,5 @@
 use crate::{
-    can_thread::{
-        BusSelection,
-        tx::{AddSendMessage, SendAmount},
-    },
+    can_thread::BusSelection,
     frame,
     hil::{self, config::ExecutionMode},
     superdbc::database::{Bus, Database},
@@ -159,7 +156,7 @@ impl HilEngine {
         now: time::Instant,
         database: Option<&Database>,
         selection: &BusSelection,
-    ) -> Result<(Vec<AddSendMessage>, Vec<String>), String> {
+    ) -> Result<(Vec<frame::CanFrameTx>, Vec<String>), String> {
         let Some((database, active_buses)) = database.and_then(|database| {
             selection
                 .resolve_buses(database)
@@ -180,10 +177,10 @@ impl HilEngine {
             return Err("Hil is not running".to_owned());
         };
 
-        let mut tx_messages = Vec::new();
+        let mut tx_frames = Vec::new();
         let mut errors = Vec::new();
         if *stopped_early {
-            return Ok((tx_messages, errors));
+            return Ok((tx_frames, errors));
         }
 
         let mode = preset.as_ref().map_or(ExecutionMode::Parallel, |p| p.mode);
@@ -197,7 +194,7 @@ impl HilEngine {
                         database,
                         &active_buses,
                         selection,
-                        &mut tx_messages,
+                        &mut tx_frames,
                         &mut errors,
                     );
                 }
@@ -211,14 +208,14 @@ impl HilEngine {
                         database,
                         &active_buses,
                         selection,
-                        &mut tx_messages,
+                        &mut tx_frames,
                         &mut errors,
                     );
                 }
             }
         }
 
-        Ok((tx_messages, errors))
+        Ok((tx_frames, errors))
     }
 
     fn queue_test_tx(
@@ -227,7 +224,7 @@ impl HilEngine {
         database: &Database,
         active_buses: &[&Bus],
         selection: &BusSelection,
-        tx_messages: &mut Vec<AddSendMessage>,
+        tx_frames: &mut Vec<frame::CanFrameTx>,
         errors: &mut Vec<String>,
     ) {
         if test.tx_remaining.is_empty() {
@@ -244,9 +241,9 @@ impl HilEngine {
                 continue;
             }
 
-            match Self::hil_tx_to_send_message(&tx_message, database, active_buses, selection) {
-                Ok(message) => {
-                    tx_messages.push(message);
+            match Self::encode_tx_frame(&tx_message, database, active_buses, selection) {
+                Ok(tx_frame) => {
+                    tx_frames.push(tx_frame);
                     test.tx_completed
                         .push((tx_message, hil::run::TxResult::Sent));
                 }
@@ -264,12 +261,12 @@ impl HilEngine {
         test.tx_remaining = remaining;
     }
 
-    fn hil_tx_to_send_message(
+    fn encode_tx_frame(
         tx_message: &hil::config::TxMessage,
         database: &Database,
         active_buses: &[&Bus],
         selection: &BusSelection,
-    ) -> Result<AddSendMessage, String> {
+    ) -> Result<frame::CanFrameTx, String> {
         let message = active_buses
             .iter()
             .flat_map(|bus| bus.messages())
@@ -292,13 +289,12 @@ impl HilEngine {
             .encode(key.bus_id, key.identity, &values)
             .map_err(|error| error.to_string())?;
 
-        Ok(AddSendMessage {
-            amount: SendAmount::Once,
-            key,
-            is_extended_id: message.is_extended_id(),
-            msg_bytes: encoded_message,
-            is_hil: true,
-        })
+        frame::CanFrameTx::data(
+            Some(key.bus_id),
+            key.identity,
+            message.is_extended_id(),
+            encoded_message,
+        )
     }
 
     pub fn process_parsed(&mut self, parsed: &frame::ParsedFrame, now: time::Instant) {

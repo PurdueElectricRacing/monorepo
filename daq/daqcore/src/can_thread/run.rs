@@ -1,5 +1,5 @@
 use crate::{can, can_thread, driver, hil};
-use std::{sync::mpsc, thread, time};
+use std::{collections::VecDeque, sync::mpsc, thread, time};
 
 const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
 const FIRMWARE_FRAMES_PER_BURST: usize = 8;
@@ -31,6 +31,7 @@ fn run_with_connection(
     let mut logger = config.log_folder.map(can::logger::DaqLogger::new);
     let mut firmware = can_thread::firmware_session::FirmwareSession::default();
     let mut hil = hil::engine::HilEngine::new(config.hil_dir);
+    let mut hil_tx_queue = VecDeque::new();
     let mut hil_last = time::Instant::now();
     let mut hil_capture_complete = false;
     let mut pending = None;
@@ -92,6 +93,7 @@ fn run_with_connection(
                         decoder.database(),
                         &decoder.selection(),
                     );
+                    hil_tx_queue.clear();
                     hil_capture_complete = false;
                     load.reset(now);
                     if let Some(logger) = &mut logger {
@@ -111,7 +113,6 @@ fn run_with_connection(
                             key,
                             error,
                             retrying: false,
-                            is_hil: false,
                         });
                     }
                 }
@@ -123,9 +124,7 @@ fn run_with_connection(
                 can_thread::CanThreadCommand::Hil(command) => {
                     let now = time::Instant::now();
                     hil.handle_command(command, now, decoder.database(), &decoder.selection());
-                    if !hil.is_running() {
-                        sends.delete_hil();
-                    }
+                    hil_tx_queue.clear();
                     emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
                     hil_last = now;
                     hil_capture_complete = false;
@@ -170,21 +169,11 @@ fn run_with_connection(
         if hil.is_running() {
             if !hil.all_finished() {
                 match hil.queue_tx(now, decoder.database(), &decoder.selection()) {
-                    Ok((messages, errors)) => {
+                    Ok((frames, errors)) => {
                         for error in errors {
                             emit!(can_thread::CanThreadEvent::Diagnostic(error));
                         }
-                        for message in messages {
-                            let key = message.key;
-                            if let Err(error) = sends.add(message) {
-                                emit!(can_thread::CanThreadEvent::SendFailed {
-                                    key,
-                                    error,
-                                    retrying: false,
-                                    is_hil: true,
-                                });
-                            }
-                        }
+                        hil_tx_queue.extend(frames);
                     }
                     Err(error) => emit!(can_thread::CanThreadEvent::Diagnostic(error)),
                 }
@@ -198,7 +187,7 @@ fn run_with_connection(
                 hil_last = now;
                 hil_capture_complete = complete;
                 if complete {
-                    sends.delete_hil();
+                    hil_tx_queue.clear();
                 }
             }
         }
@@ -206,16 +195,14 @@ fn run_with_connection(
         // Ordinary sends are suspended while firmware owns transmission.
         let updating = firmware.active();
         if connection.connected() && !updating {
-            for ((key, slot), tx_frame) in sends.due(now) {
-                let is_hil = can_thread::tx::is_hil_slot(slot);
+            for (key, tx_frame) in sends.due(now) {
                 match connection.write(tx_frame) {
                     Ok(()) => {
-                        let amount_left = sends.commit(key, slot, time::Instant::now());
+                        let amount_left = sends.commit(key, time::Instant::now());
                         emit!(can_thread::CanThreadEvent::MessageSent {
                             key,
                             timestamp: crate::time::Time::now(),
                             amount_left,
-                            is_hil,
                         });
                     }
                     Err(error) => {
@@ -225,10 +212,34 @@ fn run_with_connection(
                             key,
                             error: error.to_string(),
                             retrying: !unsupported,
-                            is_hil,
                         });
                         if unsupported {
-                            sends.delete_slot(key, slot);
+                            sends.delete(key);
+                        } else {
+                            connection.failed(time::Instant::now());
+                            emit!(can_thread::CanThreadEvent::ConnectionFailed(
+                                error.to_string()
+                            ));
+                            break;
+                        }
+                    }
+                }
+            }
+
+            while connection.connected()
+                && let Some(tx_frame) = hil_tx_queue.front()
+            {
+                match connection.write(tx_frame.clone()) {
+                    Ok(()) => {
+                        hil_tx_queue.pop_front();
+                    }
+                    Err(error) => {
+                        let unsupported = matches!(error, driver::DriverError::Unsupported(_));
+                        emit!(can_thread::CanThreadEvent::Diagnostic(format!(
+                            "HIL TX send failed: {error}"
+                        )));
+                        if unsupported {
+                            hil_tx_queue.pop_front();
                         } else {
                             connection.failed(time::Instant::now());
                             emit!(can_thread::CanThreadEvent::ConnectionFailed(
