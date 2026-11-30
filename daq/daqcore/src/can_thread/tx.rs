@@ -55,27 +55,22 @@ pub struct SendTable(BTreeMap<superdbc::message::MessageKey, Scheduled>);
 
 impl SendTable {
     pub fn add(&mut self, msg: AddSendMessage) -> Result<(), String> {
+        self.0.remove(&msg.key);
+
         let empty_count = matches!(msg.amount, SendAmount::Finite { amount: 0, .. });
         let periodic = !matches!(msg.amount, SendAmount::Once);
         let empty_period = periodic && msg.amount.period() == 0;
 
         if empty_count || empty_period {
-            self.0.remove(&msg.key);
             return Err("send count and period must be positive".into());
         }
 
-        let frame = match frame::CanFrameTx::data(
+        let frame = frame::CanFrameTx::data(
             Some(msg.key.bus_id),
             msg.key.identity,
             msg.is_extended_id,
             msg.msg_bytes,
-        ) {
-            Ok(frame) => frame,
-            Err(error) => {
-                self.0.remove(&msg.key);
-                return Err(error);
-            }
-        };
+        )?;
 
         self.0.insert(
             msg.key,
