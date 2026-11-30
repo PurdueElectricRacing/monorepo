@@ -10,9 +10,15 @@ pub enum HilCommand {
 }
 
 pub struct HilQueuedTx {
-    pub test_index: usize,
-    pub message: hil::config::TxMessage,
-    pub frame: frame::CanFrameTx,
+    test_index: usize,
+    message: hil::config::TxMessage,
+    frame: frame::CanFrameTx,
+}
+
+impl HilQueuedTx {
+    pub fn frame(&self) -> &frame::CanFrameTx {
+        &self.frame
+    }
 }
 
 pub struct HilPollResult {
@@ -319,18 +325,13 @@ impl HilRun {
 
     fn fail_pending_tx(&mut self) {
         while let Some(entry) = self.tx_queue.pop_front() {
-            self.record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
+            self.record_tx(entry, hil::run::TxResult::Failed);
         }
     }
 
-    fn record_tx(
-        &mut self,
-        test_index: usize,
-        message: hil::config::TxMessage,
-        result: hil::run::TxResult,
-    ) {
-        if let Some(test) = self.tests.get_mut(test_index) {
-            test.tx_completed.push((message, result));
+    fn record_tx(&mut self, entry: HilQueuedTx, result: hil::run::TxResult) {
+        if let Some(test) = self.tests.get_mut(entry.test_index) {
+            test.tx_completed.push((entry.message, result));
         }
     }
 
@@ -368,6 +369,11 @@ impl HilEngine {
             state: HilState::Idle { start_error: None },
             base,
         }
+    }
+
+    pub fn stop(&mut self) -> HilSnapshot {
+        self.state = HilState::Idle { start_error: None };
+        HilSnapshot::idle()
     }
 
     pub fn handle_command(
@@ -463,14 +469,9 @@ impl HilEngine {
         }
     }
 
-    pub fn record_tx(
-        &mut self,
-        test_index: usize,
-        message: hil::config::TxMessage,
-        result: hil::run::TxResult,
-    ) {
+    pub fn record_tx(&mut self, entry: HilQueuedTx, result: hil::run::TxResult) {
         if let HilState::Running(run) = &mut self.state {
-            run.record_tx(test_index, message, result);
+            run.record_tx(entry, result);
         }
     }
 

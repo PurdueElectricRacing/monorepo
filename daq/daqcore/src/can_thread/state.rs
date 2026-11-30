@@ -139,12 +139,7 @@ impl CanThreadState {
 
         self.sends.clear();
         let now = time::Instant::now();
-        let hil_snapshot = self.hil.handle_command(
-            hil::engine::HilCommand::Stop,
-            now,
-            self.decoder.database(),
-            &self.decoder.selection(),
-        );
+        let hil_snapshot = self.hil.stop();
         self.load.reset(now);
         if let Some(logger) = &mut self.logger {
             logger.flush();
@@ -282,10 +277,9 @@ impl CanThreadState {
     }
 
     fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> WorkerResult {
-        match self.connection.write(entry.frame.clone()) {
+        match self.connection.write(entry.frame().clone()) {
             Ok(()) => {
-                self.hil
-                    .record_tx(entry.test_index, entry.message, hil::run::TxResult::Sent);
+                self.hil.record_tx(entry, hil::run::TxResult::Sent);
                 Ok(())
             }
             Err(error) => {
@@ -295,8 +289,7 @@ impl CanThreadState {
                 )))?;
 
                 if unsupported {
-                    self.hil
-                        .record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
+                    self.hil.record_tx(entry, hil::run::TxResult::Failed);
                     return Ok(());
                 }
 
