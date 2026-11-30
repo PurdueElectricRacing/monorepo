@@ -119,7 +119,7 @@ impl Hil {
         let mut stop_requested = false;
 
         ui.add_space(4.0);
-        if self.snapshot.capture_complete {
+        if self.snapshot.capture_complete && all_finished {
             ui.horizontal(|ui| {
                 if ui.button("Exit").clicked() {
                     stop_requested = true;
@@ -141,8 +141,12 @@ impl Hil {
                     // purposes.
                     let end = tests
                         .iter()
-                        .flat_map(|t| &t.in_progress_expects)
-                        .map(|e| e.expect.window[1] as u128)
+                        .flat_map(|t| {
+                            t.in_progress_expects
+                                .iter()
+                                .map(|e| e.expect.window[1] as u128)
+                                .chain(t.tx_expects.iter().map(|e| e.expect.window[1] as u128))
+                        })
                         .max()
                         .unwrap_or(0);
                     ui.label(format!(
@@ -207,22 +211,32 @@ impl Hil {
             return;
         }
 
-        let (mut total_passed, mut total_expects, mut subtests_all_passed) = (0, 0, 0);
+        let mut total_expects_passed = 0;
+        let mut total_expects = 0;
+        let mut total_tx_passed = 0;
+        let mut total_tx = 0;
+        let mut subtests_all_passed = 0;
         for t in tests {
-            let total = t.in_progress_expects.len();
-            let passed = t
+            let passed_expects = t
                 .in_progress_expects
                 .iter()
                 .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
                 .count();
-            total_passed += passed;
-            total_expects += total;
-            if passed == total {
+            let passed_tx_expects = t
+                .tx_expects
+                .iter()
+                .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
+                .count();
+
+            total_expects_passed += passed_expects;
+            total_expects += t.in_progress_expects.len();
+            total_tx_passed += passed_tx_expects;
+            total_tx += t.tx_expects.len();
+            if !t.has_failed() {
                 subtests_all_passed += 1;
             }
         }
-
-        let color = if total_passed == total_expects {
+        let color = if subtests_all_passed == tests.len() {
             eframe::egui::Color32::GREEN
         } else {
             eframe::egui::Color32::RED
@@ -231,9 +245,11 @@ impl Hil {
         ui.colored_label(
             color,
             format!(
-                "Executed tests: {}/{} expects passed, {}/{} subtests fully passed",
-                total_passed,
+                "Executed tests: {}/{} expects passed, {}/{} TX passed, {}/{} subtests fully passed",
+                total_expects_passed,
                 total_expects,
+                total_tx_passed,
+                total_tx,
                 subtests_all_passed,
                 tests.len()
             ),
@@ -254,7 +270,13 @@ impl Hil {
                 Self::show_test_finished_summary(ui, test);
 
                 ui.add_space(4.0);
-                Self::show_expects_table(ui, test);
+                Self::show_expects_table(ui, "hil_messages", &test.in_progress_expects);
+
+                if !test.tx_expects.is_empty() {
+                    ui.add_space(10.0);
+                    ui.label("TX expects");
+                    Self::show_expects_table(ui, "hil_tx_messages", &test.tx_expects);
+                }
             });
     }
 
@@ -278,14 +300,26 @@ impl Hil {
             return;
         }
 
-        let total = test.in_progress_expects.len();
-        let passed = test
+        let total_expects = test.in_progress_expects.len();
+        let total_tx = test.tx_completed.len();
+        let total_tx_expects = test.tx_expects.len();
+        let passed_expects = test
             .in_progress_expects
             .iter()
             .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
             .count();
+        let passed_tx = test
+            .tx_completed
+            .iter()
+            .filter(|(_, result)| matches!(result, daqcore::hil::run::TxResult::Sent))
+            .count();
+        let passed_tx_expects = test
+            .tx_expects
+            .iter()
+            .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
+            .count();
 
-        let color = if passed == total {
+        let color = if !test.has_failed() {
             eframe::egui::Color32::GREEN
         } else {
             eframe::egui::Color32::RED
@@ -293,17 +327,29 @@ impl Hil {
 
         ui.colored_label(
             color,
-            format!("Test finished: {} passed of {} expects", passed, total),
+            format!(
+                "Test finished: {} passed of {} expects | {} sent of {} TX messages | {} received of {} TX messages",
+                passed_expects,
+                total_expects,
+                passed_tx,
+                total_tx,
+                passed_tx_expects,
+                total_tx_expects
+            ),
         );
     }
 
-    fn show_expects_table(ui: &mut eframe::egui::Ui, test: &daqcore::hil::run::HilRunningTest) {
+    fn show_expects_table(
+        ui: &mut eframe::egui::Ui,
+        id_salt: &str,
+        expects: &[daqcore::hil::run::InProgressExpect],
+    ) {
         // Only row addresses are built here; message contents are drawn lazily
         // by the table for the rows currently in view.
         let mut rows = Vec::new();
         let mut expanded = Vec::new();
-        for (index, ipe) in test.in_progress_expects.iter().enumerate() {
-            let id = ui.id().with(("hil_history", index));
+        for (index, ipe) in expects.iter().enumerate() {
+            let id = ui.id().with((id_salt, "history", index));
             let other_count = ipe
                 .messages
                 .len()
@@ -325,7 +371,7 @@ impl Hil {
         let line_height =
             ui.text_style_height(&eframe::egui::TextStyle::Body) + ui.spacing().item_spacing.y;
         let heights = rows.iter().map(|(index, message)| {
-            let signals = test.in_progress_expects[*index].expect.signals.len().max(1);
+            let signals = expects[*index].expect.signals.len().max(1);
             let lines = if message.is_none() {
                 // Ensures that each row is always at least 3 lines tall.
                 (signals * 2).max(3)
@@ -335,7 +381,7 @@ impl Hil {
             ((lines as f32) * line_height) + 8.0
         });
         egui_extras::TableBuilder::new(ui)
-            .id_salt("hil_messages")
+            .id_salt(id_salt)
             .cell_layout(eframe::egui::Layout::top_down(eframe::egui::Align::Min))
             // Message
             .column(
@@ -372,7 +418,7 @@ impl Hil {
             .body(|body| {
                 body.heterogeneous_rows(heights, |mut row| {
                     let (expect_index, message_index) = rows[row.index()];
-                    let ipe = &test.in_progress_expects[expect_index];
+                    let ipe = &expects[expect_index];
                     let primary = message_index.is_none();
                     let message = message_index
                         .map(|i| &ipe.messages[i])

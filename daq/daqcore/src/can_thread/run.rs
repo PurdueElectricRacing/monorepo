@@ -1,5 +1,5 @@
 use crate::{can, can_thread, driver, hil};
-use std::{sync::mpsc, thread, time};
+use std::{collections::VecDeque, sync::mpsc, thread, time};
 
 const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
 const FIRMWARE_FRAMES_PER_BURST: usize = 8;
@@ -31,6 +31,7 @@ fn run_with_connection(
     let mut logger = config.log_folder.map(can::logger::DaqLogger::new);
     let mut firmware = can_thread::firmware_session::FirmwareSession::default();
     let mut hil = hil::engine::HilEngine::new(config.hil_dir);
+    let mut hil_tx_queue = VecDeque::new();
     let mut hil_last = time::Instant::now();
     let mut hil_capture_complete = false;
     let mut pending = None;
@@ -83,9 +84,16 @@ fn run_with_connection(
                             continue;
                         }
                     };
+
                     sends = can_thread::tx::SendTable::default();
                     let now = time::Instant::now();
-                    hil.handle_command(hil::engine::HilCommand::Stop, now);
+                    hil.handle_command(
+                        hil::engine::HilCommand::Stop,
+                        now,
+                        decoder.database(),
+                        &decoder.selection(),
+                    );
+                    hil_tx_queue.clear();
                     hil_capture_complete = false;
                     load.reset(now);
                     if let Some(logger) = &mut logger {
@@ -104,7 +112,7 @@ fn run_with_connection(
                         emit!(can_thread::CanThreadEvent::SendFailed {
                             key,
                             error,
-                            retrying: false
+                            retrying: false,
                         });
                     }
                 }
@@ -115,7 +123,8 @@ fn run_with_connection(
                 },
                 can_thread::CanThreadCommand::Hil(command) => {
                     let now = time::Instant::now();
-                    hil.handle_command(command, now);
+                    hil.handle_command(command, now, decoder.database(), &decoder.selection());
+                    hil_tx_queue.clear();
                     emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
                     hil_last = now;
                     hil_capture_complete = false;
@@ -157,13 +166,32 @@ fn run_with_connection(
         }
 
         hil.tick(now);
-        if hil.is_running()
-            && !hil_capture_complete
-            && now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL
-        {
-            emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
-            hil_last = now;
-            hil_capture_complete = hil.capture_complete(now);
+        if hil.is_running() {
+            if !hil.all_finished() {
+                match hil.queue_tx(now, decoder.database(), &decoder.selection()) {
+                    Ok((frames, errors)) => {
+                        for error in errors {
+                            emit!(can_thread::CanThreadEvent::Diagnostic(error));
+                        }
+                        hil_tx_queue.extend(frames);
+                    }
+                    Err(error) => emit!(can_thread::CanThreadEvent::Diagnostic(error)),
+                }
+            }
+
+            let complete = hil.all_finished() && hil.capture_complete(now);
+            if !hil_capture_complete
+                && (complete || now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL)
+            {
+                if complete {
+                    for entry in hil_tx_queue.drain(..) {
+                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
+                    }
+                }
+                emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
+                hil_last = now;
+                hil_capture_complete = complete;
+            }
         }
 
         // Ordinary sends are suspended while firmware owns transmission.
@@ -176,7 +204,7 @@ fn run_with_connection(
                         emit!(can_thread::CanThreadEvent::MessageSent {
                             key,
                             timestamp: crate::time::Time::now(),
-                            amount_left
+                            amount_left,
                         });
                     }
                     Err(error) => {
@@ -190,6 +218,36 @@ fn run_with_connection(
                         if unsupported {
                             sends.delete(key);
                         } else {
+                            connection.failed(time::Instant::now());
+                            emit!(can_thread::CanThreadEvent::ConnectionFailed(
+                                error.to_string()
+                            ));
+                            break;
+                        }
+                    }
+                }
+            }
+
+            while connection.connected()
+                && let Some(entry) = hil_tx_queue.pop_front()
+            {
+                match connection.write(entry.frame.clone()) {
+                    Ok(()) => {
+                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Sent);
+                    }
+                    Err(error) => {
+                        let unsupported = matches!(error, driver::DriverError::Unsupported(_));
+                        emit!(can_thread::CanThreadEvent::Diagnostic(format!(
+                            "HIL TX send failed: {error}"
+                        )));
+                        if unsupported {
+                            hil.record_tx(
+                                entry.test_index,
+                                entry.message,
+                                hil::run::TxResult::Failed,
+                            );
+                        } else {
+                            hil_tx_queue.push_front(entry);
                             connection.failed(time::Instant::now());
                             emit!(can_thread::CanThreadEvent::ConnectionFailed(
                                 error.to_string()

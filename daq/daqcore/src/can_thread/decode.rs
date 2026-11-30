@@ -7,6 +7,14 @@ pub struct FrameDecoder {
 }
 
 impl FrameDecoder {
+    pub fn database(&self) -> Option<&superdbc::database::Database> {
+        self.database.as_ref()
+    }
+
+    pub fn selection(&self) -> can_thread::BusSelection {
+        self.selection
+    }
+
     /// Load and validate file replacements on the worker
     /// Failures leave both the definitions and bus selection unchanged.
     pub fn select(
