@@ -53,64 +53,55 @@ impl HilSnapshot {
     }
 }
 
-struct TxEncodeContext<'a> {
-    database: &'a superdbc::database::Database,
-    active_buses: Vec<&'a superdbc::database::Bus>,
-    selection: &'a can_thread::BusSelection,
+fn resolve_decoder<'a>(
+    database: Option<&'a superdbc::database::Database>,
+    selection: &can_thread::BusSelection,
+) -> Result<
+    (
+        &'a superdbc::database::Database,
+        Vec<&'a superdbc::database::Bus>,
+    ),
+    String,
+> {
+    database
+        .and_then(|db| selection.resolve_buses(db).map(|buses| (db, buses)))
+        .ok_or_else(|| "Decoder has not been loaded properly".to_owned())
 }
 
-impl<'a> TxEncodeContext<'a> {
-    fn new(
-        database: Option<&'a superdbc::database::Database>,
-        selection: &'a can_thread::BusSelection,
-    ) -> Result<Self, String> {
-        let Some((database, active_buses)) = database.and_then(|database| {
-            selection
-                .resolve_buses(database)
-                .map(|buses| (database, buses))
-        }) else {
-            return Err("Decoder has not been loaded properly".to_owned());
-        };
+fn encode_tx_frame(
+    tx_message: &hil::config::TxMessage,
+    database: &superdbc::database::Database,
+    active_buses: &[&superdbc::database::Bus],
+    selection: &can_thread::BusSelection,
+) -> Result<frame::CanFrameTx, String> {
+    let message = active_buses
+        .iter()
+        .flat_map(|bus| bus.messages())
+        .find(|message| message.name() == tx_message.msg_name)
+        .ok_or_else(|| {
+            format!(
+                "Message '{}' not found on CAN bus selection {:?}",
+                tx_message.msg_name, selection
+            )
+        })?;
 
-        Ok(Self {
-            database,
-            active_buses,
-            selection,
-        })
-    }
+    let key = message.key();
+    let values: Vec<(&str, f64)> = tx_message
+        .signals
+        .iter()
+        .map(|(name, value)| (name.as_str(), *value))
+        .collect();
 
-    fn encode(&self, tx_message: &hil::config::TxMessage) -> Result<frame::CanFrameTx, String> {
-        let message = self
-            .active_buses
-            .iter()
-            .flat_map(|bus| bus.messages())
-            .find(|message| message.name() == tx_message.msg_name)
-            .ok_or_else(|| {
-                format!(
-                    "Message '{}' not found on CAN bus selection {:?}",
-                    tx_message.msg_name, self.selection
-                )
-            })?;
+    let encoded_message = database
+        .encode(key.bus_id, key.identity, &values)
+        .map_err(|error| error.to_string())?;
 
-        let key = message.key();
-        let values: Vec<(&str, f64)> = tx_message
-            .signals
-            .iter()
-            .map(|(name, value)| (name.as_str(), *value))
-            .collect();
-
-        let encoded_message = self
-            .database
-            .encode(key.bus_id, key.identity, &values)
-            .map_err(|error| error.to_string())?;
-
-        frame::CanFrameTx::data(
-            Some(key.bus_id),
-            key.identity,
-            message.is_extended_id(),
-            encoded_message,
-        )
-    }
+    frame::CanFrameTx::data(
+        Some(key.bus_id),
+        key.identity,
+        message.is_extended_id(),
+        encoded_message,
+    )
 }
 
 struct HilRun {
@@ -233,45 +224,63 @@ impl HilRun {
     fn queue_tx(
         &mut self,
         now: time::Instant,
-        ctx: &TxEncodeContext<'_>,
+        database: Option<&superdbc::database::Database>,
+        selection: &can_thread::BusSelection,
         errors: &mut Vec<String>,
     ) {
         if self.stopped_early {
             return;
         }
 
+        let (database, active_buses) = match resolve_decoder(database, selection) {
+            Ok(resolved) => resolved,
+            Err(error) => {
+                errors.push(error);
+                return;
+            }
+        };
+
         match self.mode() {
             hil::config::ExecutionMode::Parallel => {
                 let elapsed = now.saturating_duration_since(self.start_time);
-                for (test_index, test) in self.tests.iter_mut().enumerate() {
-                    Self::queue_test_tx(test_index, test, elapsed, ctx, &mut self.tx_queue, errors);
+                for test_index in 0..self.tests.len() {
+                    self.queue_test_tx(
+                        test_index,
+                        elapsed,
+                        database,
+                        &active_buses,
+                        selection,
+                        errors,
+                    );
                 }
             }
             hil::config::ExecutionMode::SequentialAlways
             | hil::config::ExecutionMode::SequentialStopFail => {
-                if let Some(test) = self.tests.get_mut(self.active_test) {
-                    let elapsed = now.saturating_duration_since(self.active_start_time);
-                    Self::queue_test_tx(
-                        self.active_test,
-                        test,
-                        elapsed,
-                        ctx,
-                        &mut self.tx_queue,
-                        errors,
-                    );
-                }
+                let elapsed = now.saturating_duration_since(self.active_start_time);
+                self.queue_test_tx(
+                    self.active_test,
+                    elapsed,
+                    database,
+                    &active_buses,
+                    selection,
+                    errors,
+                );
             }
         }
     }
 
     fn queue_test_tx(
+        &mut self,
         test_index: usize,
-        test: &mut hil::run::HilRunningTest,
         elapsed: time::Duration,
-        ctx: &TxEncodeContext<'_>,
-        tx_queue: &mut VecDeque<HilQueuedTx>,
+        database: &superdbc::database::Database,
+        active_buses: &[&superdbc::database::Bus],
+        selection: &can_thread::BusSelection,
         errors: &mut Vec<String>,
     ) {
+        let Some(test) = self.tests.get_mut(test_index) else {
+            return;
+        };
         if test.tx_remaining.is_empty() {
             return;
         }
@@ -286,9 +295,9 @@ impl HilRun {
                 continue;
             }
 
-            match ctx.encode(&tx_message) {
+            match encode_tx_frame(&tx_message, database, active_buses, selection) {
                 Ok(tx_frame) => {
-                    tx_queue.push_back(HilQueuedTx {
+                    self.tx_queue.push_back(HilQueuedTx {
                         test_index,
                         message: tx_message,
                         frame: tx_frame,
@@ -417,10 +426,7 @@ impl HilEngine {
 
         let mut diagnostics = Vec::new();
         if !run.all_finished() {
-            match TxEncodeContext::new(database, selection) {
-                Ok(ctx) => run.queue_tx(now, &ctx, &mut diagnostics),
-                Err(error) => diagnostics.push(error),
-            }
+            run.queue_tx(now, database, selection, &mut diagnostics);
         }
 
         let complete = run.all_finished() && run.capture_complete(now);
@@ -489,8 +495,8 @@ impl HilEngine {
         database: Option<&superdbc::database::Database>,
         selection: &can_thread::BusSelection,
     ) -> bool {
-        if TxEncodeContext::new(database, selection).is_err() {
-            self.fail_start("Decoder has not been loaded properly".to_owned());
+        if let Err(error) = resolve_decoder(database, selection) {
+            self.fail_start(error);
             return false;
         }
         true
