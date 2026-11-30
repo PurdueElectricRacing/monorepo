@@ -234,19 +234,26 @@ impl CanThreadState {
         }
 
         for (key, tx_frame) in self.sends.due(now) {
-            if !self.send_scheduled_frame(key, tx_frame)? {
+            self.send_scheduled_frame(key, tx_frame)?;
+            if !self.connection.connected() {
                 return Ok(());
             }
         }
 
-        self.step_hil_sends()
+        while self.connection.connected()
+            && let Some(entry) = self.hil.pop_tx()
+        {
+            self.send_hil_frame(entry)?;
+        }
+
+        Ok(())
     }
 
     fn send_scheduled_frame(
         &mut self,
         key: superdbc::message::MessageKey,
         tx_frame: frame::CanFrameTx,
-    ) -> WorkerResult<bool> {
+    ) -> WorkerResult {
         match self.connection.write(tx_frame) {
             Ok(()) => {
                 let amount_left = self.sends.commit(key, time::Instant::now());
@@ -254,8 +261,7 @@ impl CanThreadState {
                     key,
                     timestamp: crate::time::Time::now(),
                     amount_left,
-                })?;
-                Ok(true)
+                })
             }
             Err(error) => {
                 let unsupported = matches!(error, driver::DriverError::Unsupported(_));
@@ -267,32 +273,20 @@ impl CanThreadState {
 
                 if unsupported {
                     self.sends.delete(key);
-                    return Ok(true);
+                    return Ok(());
                 }
 
-                self.fail_connection(error)?;
-                Ok(false)
+                self.fail_connection(error)
             }
         }
     }
 
-    fn step_hil_sends(&mut self) -> WorkerResult {
-        while self.connection.connected()
-            && let Some(entry) = self.hil.pop_tx()
-        {
-            if !self.send_hil_frame(entry)? {
-                break;
-            }
-        }
-        Ok(())
-    }
-
-    fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> WorkerResult<bool> {
+    fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> WorkerResult {
         match self.connection.write(entry.frame.clone()) {
             Ok(()) => {
                 self.hil
                     .record_tx(entry.test_index, entry.message, hil::run::TxResult::Sent);
-                Ok(true)
+                Ok(())
             }
             Err(error) => {
                 let unsupported = matches!(error, driver::DriverError::Unsupported(_));
@@ -303,12 +297,11 @@ impl CanThreadState {
                 if unsupported {
                     self.hil
                         .record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
-                    return Ok(true);
+                    return Ok(());
                 }
 
                 self.hil.requeue_tx(entry);
-                self.fail_connection(error)?;
-                Ok(false)
+                self.fail_connection(error)
             }
         }
     }
