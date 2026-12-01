@@ -2,7 +2,7 @@ use crate::can_thread;
 use std::{ops, sync::mpsc, time};
 
 const DISCONNECTED_WAIT: time::Duration = time::Duration::from_millis(50);
-const CONNECTED_IDLE_WAIT: time::Duration = time::Duration::from_millis(2);
+const CONNECTED_IDLE_WAIT: time::Duration = time::Duration::from_millis(1);
 
 pub fn run(
     config: can_thread::CanThreadConfig,
