@@ -64,7 +64,6 @@ impl DaqLogger {
     }
 
     pub fn log_frame(&mut self, frame: &frame::CanFrame, bus_id: u8) -> Result<(), String> {
-        // The binary log format only supports classic CAN frames on 3-bit bus IDs (0-7).
         if matches!(frame.kind, frame::FrameKind::Fd { .. })
             || bus_id > log_parse::consts::MAX_BUS_ID
         {
