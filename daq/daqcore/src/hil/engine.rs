@@ -287,11 +287,10 @@ impl HilRun {
         let Some(test) = self.tests.get_mut(test_index) else {
             return;
         };
-        if test.tx_remaining.is_empty() {
+        let elapsed_ms = elapsed.as_secs_f64() * 1000.0;
+        if !test.tx_remaining.iter().any(|m| elapsed_ms >= m.timestamp) {
             return;
         }
-
-        let elapsed_ms = elapsed.as_secs_f64() * 1000.0;
         let pending = mem::take(&mut test.tx_remaining);
         let mut remaining = Vec::new();
 
@@ -407,9 +406,7 @@ impl HilEngine {
                 }
                 self.state = HilState::Running(HilRun::new(Some(preset), tests, now));
             }
-            HilCommand::Stop => {
-                self.state = HilState::Idle { start_error: None };
-            }
+            HilCommand::Stop => return self.stop(),
         }
 
         self.snapshot(now)

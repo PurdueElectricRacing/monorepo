@@ -144,9 +144,8 @@ impl CanThreadState {
         };
 
         self.sends.clear();
-        let now = time::Instant::now();
         let hil_snapshot = self.hil.stop();
-        self.load.reset(now);
+        self.load.reset(time::Instant::now());
         if let Some(logger) = &mut self.logger {
             logger.flush();
         }
