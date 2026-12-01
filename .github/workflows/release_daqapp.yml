@@ -1,0 +1,68 @@
+name: Release DAQApp
+
+on:
+    push:
+        tags: ["daqapp-v*"]
+    workflow_dispatch:
+
+env:
+    BIN_NAME: daqapp
+
+jobs:
+    release:
+        name: Release DAQApp
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        permissions:
+            contents: write
+        container:
+            image: irvingywang/per-firmware:latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Cache Cargo
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      /opt/cargo/registry
+                      /opt/cargo/git
+                      daqapp/target
+                  key: ${{ runner.os }}-daqapp-release-${{ hashFiles('daqapp/Cargo.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-daqapp-release-
+
+            - name: Run tests
+              working-directory: daqapp
+              run: cargo test --release
+
+            - name: Build release binary
+              working-directory: daqapp
+              run: cargo build --release
+
+            - name: Install zip
+              run: command -v zip || (apt-get update && apt-get install -y zip)
+
+            - name: Package zip
+              working-directory: daqapp
+              run: |
+                  STAGE="daqapp-linux-x64"
+                  mkdir "$STAGE"
+                  cp "target/release/${BIN_NAME}" "$STAGE/"
+                  cp -r assets "$STAGE/assets"
+                  cp -r hil_config "$STAGE/hil_config"
+                  zip -r "$STAGE.zip" "$STAGE"
+
+            - name: Upload zip as artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: daqapp-linux-x64
+                  path: daqapp/daqapp-linux-x64.zip
+
+            - name: Publish GitHub Release
+              if: startsWith(github.ref, 'refs/tags/daqapp-v')
+              uses: softprops/action-gh-release@v2
+              with:
+                  files: daqapp/daqapp-linux-x64.zip
+                  generate_release_notes: true
