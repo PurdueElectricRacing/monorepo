@@ -296,7 +296,7 @@
                             "data_type": "bool"
                         },
                         {
-                            "signal_name": "isospi_break_detected",
+                            "signal_name": "is_isospi_break_detected",
                             "description": "High if an isoSPI harness break is detected in the daisy chain",
                             "data_type": "bool"
                         },
