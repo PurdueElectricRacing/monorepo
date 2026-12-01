@@ -1,8 +1,5 @@
 use crate::{can, can_thread, connection, driver, firmware, frame, hil, superdbc};
-use std::{path, sync::mpsc, thread, time};
-
-pub struct WorkerStop;
-pub type WorkerResult<T = ()> = Result<T, WorkerStop>;
+use std::{ops, path, sync::mpsc, thread, time};
 
 pub struct CanThreadState {
     out: mpsc::Sender<can_thread::CanThreadEvent>,
@@ -37,9 +34,12 @@ impl CanThreadState {
         self.connection.connected()
     }
 
-    pub fn handle_command(&mut self, command: can_thread::CanThreadCommand) -> WorkerResult {
+    pub fn handle_command(
+        &mut self,
+        command: can_thread::CanThreadCommand,
+    ) -> ops::ControlFlow<()> {
         match command {
-            can_thread::CanThreadCommand::Stop => Err(WorkerStop),
+            can_thread::CanThreadCommand::Stop => ops::ControlFlow::Break(()),
             can_thread::CanThreadCommand::Connect(source) => self.connect_source(source),
             can_thread::CanThreadCommand::SelectDatabase {
                 request_id,
@@ -48,11 +48,11 @@ impl CanThreadState {
             can_thread::CanThreadCommand::AddSendMessage(message) => self.add_send_message(message),
             can_thread::CanThreadCommand::DeleteSendMessage { key } => {
                 self.sends.delete(key);
-                Ok(())
+                ops::ControlFlow::Continue(())
             }
             can_thread::CanThreadCommand::UpdateLogFolder(path) => {
                 self.update_log_folder(path);
-                Ok(())
+                ops::ControlFlow::Continue(())
             }
             can_thread::CanThreadCommand::Hil(command) => {
                 let snapshot = self.hil.handle_command(
@@ -74,8 +74,8 @@ impl CanThreadState {
     }
 
     /// Advance one tick of scheduled work and CAN I/O.
-    /// Returns `Ok(true)` if any CAN frames were read from the driver.
-    pub fn step(&mut self) -> WorkerResult<bool> {
+    /// Returns `Continue(true)` if any CAN frames were read from the driver.
+    pub fn step(&mut self) -> ops::ControlFlow<(), bool> {
         let now = time::Instant::now();
         self.step_connection(now)?;
         self.step_hil(now)?;
@@ -83,7 +83,7 @@ impl CanThreadState {
         self.step_firmware()?;
         let got_frames = self.step_read()?;
         self.step_bus_load()?;
-        Ok(got_frames)
+        ops::ControlFlow::Continue(got_frames)
     }
 
     /// Cancel active operations, flush logs, and close the driver on all shutdown paths.
@@ -102,18 +102,24 @@ impl CanThreadState {
         self.connection.close();
     }
 
-    fn emit(&self, event: can_thread::CanThreadEvent) -> WorkerResult {
-        self.out.send(event).map_err(|_| WorkerStop)
+    fn emit(&self, event: can_thread::CanThreadEvent) -> ops::ControlFlow<()> {
+        match self.out.send(event) {
+            Ok(()) => ops::ControlFlow::Continue(()),
+            Err(_) => ops::ControlFlow::Break(()),
+        }
     }
 
-    fn fail_connection(&mut self, error: driver::DriverError) -> WorkerResult {
+    fn fail_connection(&mut self, error: driver::DriverError) -> ops::ControlFlow<()> {
         self.connection.failed(time::Instant::now());
         self.emit(can_thread::CanThreadEvent::ConnectionFailed(
             error.to_string(),
         ))
     }
 
-    fn connect_source(&mut self, source: Option<connection::ConnectionSource>) -> WorkerResult {
+    fn connect_source(
+        &mut self,
+        source: Option<connection::ConnectionSource>,
+    ) -> ops::ControlFlow<()> {
         self.cancel_firmware_update()?;
         let now = time::Instant::now();
         self.connection.select(source.clone(), now);
@@ -126,7 +132,7 @@ impl CanThreadState {
         &mut self,
         request_id: u64,
         selection: &can_thread::DatabaseRequest,
-    ) -> WorkerResult {
+    ) -> ops::ControlFlow<()> {
         let update = match self.decoder.select(selection) {
             Ok(update) => update,
             Err(error) => {
@@ -152,7 +158,10 @@ impl CanThreadState {
         self.emit(can_thread::CanThreadEvent::Hil(hil_snapshot))
     }
 
-    fn add_send_message(&mut self, message: can_thread::tx::AddSendMessage) -> WorkerResult {
+    fn add_send_message(
+        &mut self,
+        message: can_thread::tx::AddSendMessage,
+    ) -> ops::ControlFlow<()> {
         let key = message.key;
         if let Err(error) = self.sends.add(message) {
             self.emit(can_thread::CanThreadEvent::SendFailed {
@@ -161,7 +170,7 @@ impl CanThreadState {
                 retrying: false,
             })?;
         }
-        Ok(())
+        ops::ControlFlow::Continue(())
     }
 
     fn update_log_folder(&mut self, path: path::PathBuf) {
@@ -175,7 +184,7 @@ impl CanThreadState {
         &mut self,
         package: firmware::protocol::FirmwarePackage,
         armed: bool,
-    ) -> WorkerResult {
+    ) -> ops::ControlFlow<()> {
         let progress = self.firmware.start(
             package,
             armed,
@@ -185,17 +194,17 @@ impl CanThreadState {
         self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))
     }
 
-    fn cancel_firmware_update(&mut self) -> WorkerResult {
+    fn cancel_firmware_update(&mut self) -> ops::ControlFlow<()> {
         if let Some(progress) = self.firmware.cancel() {
             self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))?;
         }
-        Ok(())
+        ops::ControlFlow::Continue(())
     }
 
     // Reconnect the selected source when its retry delay has elapsed.
-    fn step_connection(&mut self, now: time::Instant) -> WorkerResult {
+    fn step_connection(&mut self, now: time::Instant) -> ops::ControlFlow<()> {
         let Some(result) = self.connection.connect(now, &self.decoder.active_buses()) else {
-            return Ok(());
+            return ops::ControlFlow::Continue(());
         };
 
         match result {
@@ -209,7 +218,7 @@ impl CanThreadState {
         }
     }
 
-    fn step_hil(&mut self, now: time::Instant) -> WorkerResult {
+    fn step_hil(&mut self, now: time::Instant) -> ops::ControlFlow<()> {
         let poll = self
             .hil
             .poll(now, self.decoder.database(), &self.decoder.selection());
@@ -219,19 +228,19 @@ impl CanThreadState {
         if let Some(snapshot) = poll.snapshot {
             self.emit(can_thread::CanThreadEvent::Hil(snapshot))?;
         }
-        Ok(())
+        ops::ControlFlow::Continue(())
     }
 
     // Ordinary and HIL sends are suspended while firmware owns transmission.
-    fn step_sends(&mut self, now: time::Instant) -> WorkerResult {
+    fn step_sends(&mut self, now: time::Instant) -> ops::ControlFlow<()> {
         if !self.connection.connected() || self.firmware.active() {
-            return Ok(());
+            return ops::ControlFlow::Continue(());
         }
 
         for (key, tx_frame) in self.sends.due(now) {
             self.send_scheduled_frame(key, tx_frame)?;
             if !self.connection.connected() {
-                return Ok(());
+                return ops::ControlFlow::Continue(());
             }
         }
 
@@ -241,14 +250,14 @@ impl CanThreadState {
             self.send_hil_frame(entry)?;
         }
 
-        Ok(())
+        ops::ControlFlow::Continue(())
     }
 
     fn send_scheduled_frame(
         &mut self,
         key: superdbc::message::MessageKey,
         tx_frame: frame::CanFrameTx,
-    ) -> WorkerResult {
+    ) -> ops::ControlFlow<()> {
         match self.connection.write(tx_frame) {
             Ok(()) => {
                 let amount_left = self.sends.commit(key, time::Instant::now());
@@ -268,7 +277,7 @@ impl CanThreadState {
 
                 if unsupported {
                     self.sends.delete(key);
-                    return Ok(());
+                    return ops::ControlFlow::Continue(());
                 }
 
                 self.fail_connection(error)
@@ -276,11 +285,11 @@ impl CanThreadState {
         }
     }
 
-    fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> WorkerResult {
+    fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> ops::ControlFlow<()> {
         match self.connection.write(entry.frame().clone()) {
             Ok(()) => {
                 self.hil.record_tx(entry, hil::run::TxResult::Sent);
-                Ok(())
+                ops::ControlFlow::Continue(())
             }
             Err(error) => {
                 let unsupported = matches!(error, driver::DriverError::Unsupported(_));
@@ -290,7 +299,7 @@ impl CanThreadState {
 
                 if unsupported {
                     self.hil.record_tx(entry, hil::run::TxResult::Failed);
-                    return Ok(());
+                    return ops::ControlFlow::Continue(());
                 }
 
                 self.hil.requeue_tx(entry);
@@ -300,9 +309,9 @@ impl CanThreadState {
     }
 
     // Pace firmware words in bounded bursts to protect the target RX queue.
-    fn step_firmware(&mut self) -> WorkerResult {
+    fn step_firmware(&mut self) -> ops::ControlFlow<()> {
         if !self.firmware.active() || !self.connection.connected() {
-            return Ok(());
+            return ops::ControlFlow::Continue(());
         }
 
         for _ in 0..can_thread::firmware_session::FRAMES_PER_BURST {
@@ -331,13 +340,13 @@ impl CanThreadState {
             thread::sleep(can_thread::firmware_session::FRAME_DELAY);
         }
 
-        Ok(())
+        ops::ControlFlow::Continue(())
     }
 
     // Each received frame is logged, decoded, then moved into an event.
-    fn step_read(&mut self) -> WorkerResult<bool> {
+    fn step_read(&mut self) -> ops::ControlFlow<(), bool> {
         if !self.connection.connected() {
-            return Ok(false);
+            return ops::ControlFlow::Continue(false);
         }
 
         match self.connection.read() {
@@ -346,17 +355,17 @@ impl CanThreadState {
                 for frame in frames {
                     self.process_frame(frame)?;
                 }
-                Ok(got_frames)
+                ops::ControlFlow::Continue(got_frames)
             }
-            Err(driver::DriverError::Timeout) => Ok(false),
+            Err(driver::DriverError::Timeout) => ops::ControlFlow::Continue(false),
             Err(error) => {
                 self.fail_connection(error)?;
-                Ok(false)
+                ops::ControlFlow::Continue(false)
             }
         }
     }
 
-    fn process_frame(&mut self, frame: frame::CanFrame) -> WorkerResult {
+    fn process_frame(&mut self, frame: frame::CanFrame) -> ops::ControlFlow<()> {
         let raw_bus_id = self.decoder.raw_frame_bus(&frame);
         if let Some(logger) = &mut self.logger
             && let Err(error) = logger.log_frame(&frame, raw_bus_id)
@@ -372,7 +381,7 @@ impl CanThreadState {
         }
 
         let Some(bus_id) = self.decoder.resolve_frame_bus(&frame) else {
-            return Ok(());
+            return ops::ControlFlow::Continue(());
         };
         self.load.record_frame(bus_id, frame.data.len(), now);
 
@@ -384,7 +393,7 @@ impl CanThreadState {
         self.emit(can_thread::CanThreadEvent::Frame(parsed))
     }
 
-    fn step_bus_load(&mut self) -> WorkerResult {
+    fn step_bus_load(&mut self) -> ops::ControlFlow<()> {
         if let Some(buses) = self.load.poll(
             &self.decoder.active_buses(),
             self.connection.driver_speed(),
@@ -395,6 +404,6 @@ impl CanThreadState {
                 buses,
             })?;
         }
-        Ok(())
+        ops::ControlFlow::Continue(())
     }
 }

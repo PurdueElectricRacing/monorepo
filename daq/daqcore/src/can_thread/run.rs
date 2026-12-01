@@ -1,5 +1,5 @@
 use crate::can_thread;
-use std::{sync::mpsc, time};
+use std::{ops, sync::mpsc, time};
 
 const DISCONNECTED_WAIT: time::Duration = time::Duration::from_millis(50);
 const CONNECTED_IDLE_WAIT: time::Duration = time::Duration::from_millis(2);
@@ -12,18 +12,18 @@ pub fn run(
     let mut state = can_thread::state::CanThreadState::new(config, out);
 
     loop {
-        if drain_commands(&mut state, &commands).is_err() {
+        if drain_commands(&mut state, &commands).is_break() {
             break;
         }
 
-        let Ok(got_frames) = state.step() else {
+        let ops::ControlFlow::Continue(got_frames) = state.step() else {
             break;
         };
 
         let wait = poll_wait(state.connected(), got_frames);
         match commands.recv_timeout(wait) {
             Ok(command) => {
-                if state.handle_command(command).is_err() {
+                if state.handle_command(command).is_break() {
                     break;
                 }
             }
@@ -39,12 +39,12 @@ pub fn run(
 fn drain_commands(
     state: &mut can_thread::state::CanThreadState,
     commands: &mpsc::Receiver<can_thread::CanThreadCommand>,
-) -> can_thread::state::WorkerResult {
+) -> ops::ControlFlow<()> {
     loop {
         match commands.try_recv() {
             Ok(command) => state.handle_command(command)?,
-            Err(mpsc::TryRecvError::Empty) => return Ok(()),
-            Err(mpsc::TryRecvError::Disconnected) => return Err(can_thread::state::WorkerStop),
+            Err(mpsc::TryRecvError::Empty) => return ops::ControlFlow::Continue(()),
+            Err(mpsc::TryRecvError::Disconnected) => return ops::ControlFlow::Break(()),
         }
     }
 }
