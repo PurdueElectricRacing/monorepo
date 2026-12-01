@@ -77,5 +77,6 @@ var searchData=
   ['torque_5ffrom_74',['torque_from',['../dearunits_8h.html#ab5ae66e63cf385040f82b38cdda6b8f6',1,'dearunits.h']]],
   ['torque_5fvectoring_5frequest_75',['torque_vectoring_request',['../torque__controller_8c.html#a16fd4fa36b6ed93d97747d568d8a2746',1,'torque_controller.c']]],
   ['transfer_5ftx_76',['transfer_tx',['../adbms6380_8c.html#af3ac94078b13ac245b54b2248db0ce11',1,'adbms6380.c']]],
-  ['tx_5firq_5fhandler_77',['tx_irq_handler',['../can_8c.html#affe063fbeee14da999c1a5006a63720f',1,'can.c']]]
+  ['transfer_5ftx_5fspi_77',['transfer_tx_spi',['../adbms6380_8c.html#a88440a84103ba9460c528e05dde0937f',1,'adbms6380.c']]],
+  ['tx_5firq_5fhandler_78',['tx_irq_handler',['../can_8c.html#affe063fbeee14da999c1a5006a63720f',1,'can.c']]]
 ];

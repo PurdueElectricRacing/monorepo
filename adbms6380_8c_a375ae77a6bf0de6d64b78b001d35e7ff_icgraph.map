@@ -1,0 +1,16 @@
+<map id="write_rega_spi" name="write_rega_spi">
+<area shape="rect" id="Node000001" title=" " alt="" coords="831,29,936,55"/>
+<area shape="rect" id="Node000002" href="$adbms6380_8c.html#a4790855abf91e0638244eae6f1d3b168" title="Encode and write REGA configuration to all chips in the daisy chain." alt="" coords="399,5,562,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="815,41,563,26,563,20,815,35"/>
+<area shape="rect" id="Node000006" href="$adbms6380_8c.html#aaf2f013440db5a8148695885126dcd62" title=" " alt="" coords="612,55,783,80"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="816,54,784,58,783,53,815,49"/>
+<area shape="rect" id="Node000003" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="229,31,349,56"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="384,34,350,38,349,33,383,28"/>
+<area shape="rect" id="Node000004" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="103,31,181,56"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="213,46,181,46,181,41,213,41"/>
+<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,31,55,56"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,46,55,46,55,41,87,41"/>
+<area shape="rect" id="Node000007" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config..." alt="" coords="397,55,564,80"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="596,70,564,70,564,65,596,65"/>
+<area shape="poly" id="edge7_Node000007_Node000003" title=" " alt="" coords="382,58,349,54,350,48,382,52"/>
+</map>

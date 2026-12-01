@@ -1,6 +1,6 @@
 var adbms_8c =
 [
-    [ "ADBMS_init", "adbms_8c.html#a2fe87f399de3fa5272ffe1e544846962", null ],
+    [ "ADBMS_init", "adbms_8c.html#a80347f87d3a3dd526315bec095e061c1", null ],
     [ "ADBMS_periodic", "adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf", null ],
     [ "calculate_balance_cells", "adbms_8c.html#a5a1c2e7071fb18eb012ee073720adae7", null ],
     [ "clear_discharging", "adbms_8c.html#a24f96fa184191f280ead1ffbc61572fe", null ],

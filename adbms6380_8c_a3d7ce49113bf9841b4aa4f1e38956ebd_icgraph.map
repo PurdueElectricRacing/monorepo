@@ -1,14 +1,21 @@
 <map id="prepare_data_packet" name="prepare_data_packet">
-<area shape="rect" id="Node000001" title=" " alt="" coords="609,31,751,56"/>
-<area shape="rect" id="Node000002" href="$adbms6380_8c.html#a4790855abf91e0638244eae6f1d3b168" title="Encode and write REGA configuration to all chips in the daisy chain." alt="" coords="397,5,561,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="593,35,561,31,561,26,594,30"/>
-<area shape="rect" id="Node000006" href="$adbms6380_8c.html#a0cdbd620cf34a8065b37c2eeab6a8ab6" title="Encode and write REGB configuration (OV/UV thresholds + discharge bits) to all chips." alt="" coords="397,55,561,80"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="593,56,561,60,561,55,593,51"/>
-<area shape="rect" id="Node000003" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="229,31,349,56"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="383,34,350,38,350,33,382,28"/>
-<area shape="rect" id="Node000004" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="103,31,181,56"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="213,46,181,46,181,41,213,41"/>
-<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,31,55,56"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,46,55,46,55,41,87,41"/>
-<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="382,58,350,54,350,48,383,53"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="984,31,1127,56"/>
+<area shape="rect" id="Node000002" href="$adbms6380_8c.html#a0cdbd620cf34a8065b37c2eeab6a8ab6" title="Encode and write REGB configuration (OV/UV thresholds + discharge bits) to all chips." alt="" coords="399,5,562,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="969,42,563,24,563,19,969,37"/>
+<area shape="rect" id="Node000006" href="$adbms6380_8c.html#a375ae77a6bf0de6d64b78b001d35e7ff" title=" " alt="" coords="831,56,936,82"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="969,59,937,64,936,58,969,54"/>
+<area shape="rect" id="Node000003" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="229,56,349,82"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="415,38,341,58,339,53,414,33"/>
+<area shape="rect" id="Node000004" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="103,56,181,82"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="213,72,181,72,181,66,213,66"/>
+<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,56,55,82"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,72,55,72,55,66,87,66"/>
+<area shape="rect" id="Node000007" href="$adbms6380_8c.html#a4790855abf91e0638244eae6f1d3b168" title="Encode and write REGA configuration to all chips in the daisy chain." alt="" coords="616,56,779,82"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="816,72,779,72,779,66,816,66"/>
+<area shape="rect" id="Node000008" href="$adbms6380_8c.html#aaf2f013440db5a8148695885126dcd62" title=" " alt="" coords="612,105,783,131"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="818,89,749,107,748,102,817,84"/>
+<area shape="poly" id="edge7_Node000007_Node000003" title=" " alt="" coords="600,72,350,72,350,66,600,66"/>
+<area shape="rect" id="Node000009" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config..." alt="" coords="397,107,564,132"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="596,121,564,122,564,116,596,116"/>
+<area shape="poly" id="edge10_Node000009_Node000003" title=" " alt="" coords="414,105,339,85,341,80,415,100"/>
 </map>

@@ -133,9 +133,9 @@ Functions</h2></td></tr>
 <tr class="separator:a3272eb51efea4b74c1cb6af0c194af27"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a24ab4be4b383a504ca126921724f36af" id="r_a24ab4be4b383a504ca126921724f36af"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24ab4be4b383a504ca126921724f36af">is_valid_temp</a> (float temp)</td></tr>
 <tr class="separator:a24ab4be4b383a504ca126921724f36af"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2fe87f399de3fa5272ffe1e544846962" id="r_a2fe87f399de3fa5272ffe1e544846962"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2fe87f399de3fa5272ffe1e544846962">ADBMS_init</a> (<a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms, <a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *spi)</td></tr>
-<tr class="memdesc:a2fe87f399de3fa5272ffe1e544846962"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the ADBMS driver instance and underlying ADBMS6380 device chain.  <br /></td></tr>
-<tr class="separator:a2fe87f399de3fa5272ffe1e544846962"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a80347f87d3a3dd526315bec095e061c1" id="r_a80347f87d3a3dd526315bec095e061c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80347f87d3a3dd526315bec095e061c1">ADBMS_init</a> (<a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms, <a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *spi_ccw, <a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *spi_cw)</td></tr>
+<tr class="memdesc:a80347f87d3a3dd526315bec095e061c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the ADBMS driver instance and underlying ADBMS6380 device chain.  <br /></td></tr>
+<tr class="separator:a80347f87d3a3dd526315bec095e061c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab54ce393023f40b4bb60ac0e2ede56bf" id="r_ab54ce393023f40b4bb60ac0e2ede56bf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab54ce393023f40b4bb60ac0e2ede56bf">ADBMS_periodic</a> (<a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms, float min_voltage_for_balance, float min_delta_for_balance)</td></tr>
 <tr class="memdesc:ab54ce393023f40b4bb60ac0e2ede56bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Periodic service routine for connection, measurements, and balancing.  <br /></td></tr>
 <tr class="separator:ab54ce393023f40b4bb60ac0e2ede56bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -167,8 +167,8 @@ Variables</h2></td></tr>
 <div class="textblock"><p>Primary logic and interface for ADBMS battery management system driver. </p>
 <dl class="section author"><dt>Author</dt><dd>Millan Kumar (<a href="#" onclick="location.href='mai'+'lto:'+'kum'+'ar'+'798'+'@p'+'urd'+'ue'+'.ed'+'u'; return false;">kumar<span class="obfuscator">.nosp@m.</span>798@<span class="obfuscator">.nosp@m.</span>purdu<span class="obfuscator">.nosp@m.</span>e.ed<span class="obfuscator">.nosp@m.</span>u</a>) </dd></dl>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a2fe87f399de3fa5272ffe1e544846962" name="a2fe87f399de3fa5272ffe1e544846962"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2fe87f399de3fa5272ffe1e544846962">&#9670;&#160;</a></span>ADBMS_init()</h2>
+<a id="a80347f87d3a3dd526315bec095e061c1" name="a80347f87d3a3dd526315bec095e061c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80347f87d3a3dd526315bec095e061c1">&#9670;&#160;</a></span>ADBMS_init()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -181,29 +181,35 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>spi</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>spi_ccw</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>spi_cw</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Initialize the ADBMS driver instance and underlying ADBMS6380 device chain. </p>
-<p>Sets the driver state to CONNECTING, clears discharge and error flags, deasserts CS, and configures the internal SPI TX/RX buffers.</p>
+<p>Sets the driver state to CONNECTING, clears discharge and error flags, deasserts CS on both SPI ports, and configures the internal SPI TX/RX buffers.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bms</td><td>Non-null pointer to driver state to initialize. </td></tr>
-    <tr><td class="paramname">spi</td><td>Non-null SPI configuration used for ADBMS transactions. </td></tr>
+    <tr><td class="paramname">spi_ccw</td><td>Non-null CCW SPI configuration. </td></tr>
+    <tr><td class="paramname">spi_cw</td><td>Non-null CW SPI configuration. </td></tr>
   </table>
   </dd>
 </dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adbms_8c_a2fe87f399de3fa5272ffe1e544846962_cgraph.svg" width="591" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adbms_8c_a80347f87d3a3dd526315bec095e061c1_cgraph.svg" width="591" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adbms_8c_a2fe87f399de3fa5272ffe1e544846962_icgraph.svg" width="200" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adbms_8c_a80347f87d3a3dd526315bec095e061c1_icgraph.svg" width="200" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -413,7 +419,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms_8c_a8e32099ef8c96913484c6551d8e94196_cgraph.svg" width="100%" height="495"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms_8c_a8e32099ef8c96913484c6551d8e94196_cgraph.svg" width="100%" height="485"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>

@@ -1,108 +1,107 @@
 <map id="main" name="main">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,1295,55,1320"/>
-<area shape="rect" id="Node000002" href="$adbms_8c.html#a2fe87f399de3fa5272ffe1e544846962" title="Initialize the ADBMS driver instance and underlying ADBMS6380 device chain." alt="" coords="134,31,226,56"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="29,1294,34,1074,46,702,55,506,67,331,82,194,91,147,100,116,120,87,144,64,148,68,124,90,105,118,96,148,87,195,73,331,61,507,51,702,39,1074,34,1294"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="141,499,220,524"/>
-<area shape="poly" id="edge3_Node000001_Node000006" title=" " alt="" coords="31,1294,56,1124,100,868,139,680,170,539,175,540,144,681,105,869,62,1125,36,1295"/>
-<area shape="rect" id="Node000005" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="340,925,472,951"/>
-<area shape="poly" id="edge45_Node000001_Node000005" title=" " alt="" coords="29,1294,32,1251,42,1189,64,1121,80,1089,101,1059,137,1036,200,1005,305,960,326,953,327,958,307,965,203,1010,139,1041,105,1063,84,1091,69,1123,47,1191,37,1252,34,1295"/>
-<area shape="rect" id="Node000074" href="$can__init_8c.html#ace7de72cc97ae2a35d63c3a4a4772a31" title=" " alt="" coords="144,1073,217,1099"/>
-<area shape="poly" id="edge22_Node000001_Node000074" title=" " alt="" coords="31,1294,52,1221,73,1175,101,1132,134,1105,137,1109,105,1136,77,1177,57,1222,36,1295"/>
-<area shape="rect" id="Node000079" href="$charging__fsm_8c.html#a8dc3e50da5228cd6681c9df3a5db5dd2" title=" " alt="" coords="105,1147,256,1172"/>
-<area shape="poly" id="edge27_Node000001_Node000079" title=" " alt="" coords="33,1293,56,1239,75,1208,101,1181,106,1178,109,1182,104,1186,80,1212,61,1242,38,1295"/>
-<area shape="rect" id="Node000089" href="$faults__common_8h.html#af1f330045faf14dff0057e5b9e39a713" title=" " alt="" coords="111,1196,250,1222"/>
-<area shape="poly" id="edge33_Node000001_Node000089" title=" " alt="" coords="38,1293,64,1262,101,1231,109,1226,112,1231,104,1235,68,1265,42,1296"/>
-<area shape="rect" id="Node000090" href="$a__box_2main_8c.html#a2bffc10d5bd4106753b7c30e86903bea" title=" " alt="" coords="115,1245,246,1271"/>
-<area shape="poly" id="edge34_Node000001_Node000090" title=" " alt="" coords="54,1296,102,1280,120,1274,122,1279,104,1285,56,1301"/>
-<area shape="rect" id="Node000091" href="$hv__soc_8c.html#a857c59ccd18545af13ec2e639750bdda" title=" " alt="" coords="137,1344,224,1370"/>
-<area shape="poly" id="edge35_Node000001_Node000091" title=" " alt="" coords="56,1314,104,1330,123,1337,121,1342,102,1335,54,1319"/>
-<area shape="rect" id="Node000097" href="$hv__soc_8c.html#aa3f1976eeba2a82f11f7c4e115d51eab" title=" " alt="" coords="123,1295,238,1320"/>
-<area shape="poly" id="edge37_Node000001_Node000097" title=" " alt="" coords="55,1305,107,1305,107,1310,55,1310"/>
-<area shape="rect" id="Node000114" href="$imd_8c.html#a8e85faef813ea02335ba963b2ffdeb20" title=" " alt="" coords="147,1393,214,1419"/>
-<area shape="poly" id="edge39_Node000001_Node000114" title=" " alt="" coords="42,1319,68,1350,104,1380,133,1393,131,1398,101,1384,64,1353,38,1322"/>
-<area shape="rect" id="Node000116" href="$imd_8c.html#a27a1e852f51f1793ae060eb58571afcb" title=" " alt="" coords="133,881,228,907"/>
-<area shape="poly" id="edge40_Node000001_Node000116" title=" " alt="" coords="30,1294,36,1220,49,1111,70,1003,84,959,101,929,118,913,122,917,105,932,89,961,76,1004,55,1112,41,1220,35,1294"/>
-<area shape="rect" id="Node000122" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="123,1443,238,1468"/>
-<area shape="poly" id="edge42_Node000001_Node000122" title=" " alt="" coords="38,1320,61,1373,80,1403,104,1429,111,1434,107,1438,101,1434,75,1407,56,1376,33,1322"/>
-<area shape="rect" id="Node000167" href="$phal__G4_2adc_2adc_8c.html#a429677cda7cd755ee9c4148b73159e76" title="Start an asynchronous circular&#45;DMA conversion into buffer" alt="" coords="104,1492,256,1518"/>
-<area shape="poly" id="edge43_Node000001_Node000167" title=" " alt="" coords="36,1320,42,1353,54,1395,74,1440,88,1461,105,1479,108,1481,104,1486,101,1483,84,1464,70,1443,49,1397,36,1354,30,1321"/>
-<area shape="rect" id="Node000172" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="120,1541,241,1567"/>
-<area shape="poly" id="edge44_Node000001_Node000172" title=" " alt="" coords="34,1320,37,1361,48,1416,69,1476,85,1504,105,1528,108,1532,105,1536,101,1532,80,1507,64,1479,42,1418,32,1361,29,1321"/>
-<area shape="rect" id="Node000183" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="123,1591,238,1616"/>
-<area shape="poly" id="edge46_Node000001_Node000183" title=" " alt="" coords="33,1321,34,1369,42,1438,50,1475,63,1512,81,1547,105,1578,111,1583,108,1587,101,1581,77,1550,58,1514,45,1477,36,1439,28,1369,28,1321"/>
-<area shape="rect" id="Node000195" href="$phal__F4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="125,943,236,968"/>
-<area shape="poly" id="edge47_Node000001_Node000195" title=" " alt="" coords="29,1294,31,1244,41,1171,62,1087,79,1047,100,1009,117,990,137,975,140,979,121,994,105,1012,84,1049,67,1089,46,1172,36,1245,34,1294"/>
-<area shape="rect" id="Node000198" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="106,1640,254,1666"/>
-<area shape="poly" id="edge49_Node000001_Node000198" title=" " alt="" coords="35,1321,42,1385,56,1477,77,1568,90,1603,105,1627,106,1629,102,1632,101,1630,85,1606,72,1570,51,1478,37,1386,30,1321"/>
-<area shape="rect" id="Node000202" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,1689,258,1715"/>
-<area shape="poly" id="edge50_Node000001_Node000202" title=" " alt="" coords="35,1321,40,1394,53,1501,74,1607,88,1648,105,1677,106,1678,102,1682,101,1680,83,1651,69,1608,48,1502,35,1394,29,1321"/>
-<area shape="rect" id="Node000204" href="$a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary." alt="" coords="110,129,251,155"/>
-<area shape="poly" id="edge51_Node000001_Node000204" title=" " alt="" coords="29,1294,47,983,68,739,100,486,136,305,169,169,174,171,141,306,105,487,74,739,52,984,34,1295"/>
-<area shape="rect" id="Node000205" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="125,1739,236,1764"/>
-<area shape="poly" id="edge55_Node000001_Node000205" title=" " alt="" coords="34,1321,39,1403,50,1524,59,1588,71,1646,86,1694,105,1726,113,1733,109,1737,101,1729,82,1696,66,1647,54,1589,45,1525,33,1403,29,1321"/>
-<area shape="rect" id="Node000206" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="142,1788,218,1814"/>
-<area shape="poly" id="edge56_Node000001_Node000206" title=" " alt="" coords="34,1320,37,1411,47,1547,56,1619,69,1684,85,1739,105,1775,116,1784,129,1791,127,1796,113,1789,101,1779,80,1741,63,1686,51,1620,42,1548,32,1411,29,1321"/>
-<area shape="rect" id="Node000003" href="$adbms6380_8c.html#ad44be82376949cf91d9b4a0216f7ba26" title="Initialize the ADBMS6380 device driver instance, SPI buffers, and CS line." alt="" coords="346,5,466,31"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,1347,55,1372"/>
+<area shape="rect" id="Node000002" href="$adbms_8c.html#a80347f87d3a3dd526315bec095e061c1" title="Initialize the ADBMS driver instance and underlying ADBMS6380 device chain." alt="" coords="134,31,226,56"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="29,1346,33,1117,45,728,54,524,66,340,82,198,90,148,100,116,120,87,144,64,148,68,124,90,105,118,96,149,87,199,72,341,60,524,50,728,38,1117,34,1346"/>
+<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="141,581,220,607"/>
+<area shape="poly" id="edge3_Node000001_Node000006" title=" " alt="" coords="31,1346,100,975,171,622,176,623,105,976,36,1347"/>
+<area shape="rect" id="Node000081" href="$can__init_8c.html#ace7de72cc97ae2a35d63c3a4a4772a31" title=" " alt="" coords="144,1124,217,1150"/>
+<area shape="poly" id="edge25_Node000001_Node000081" title=" " alt="" coords="30,1346,34,1309,45,1259,67,1206,82,1181,101,1159,127,1143,130,1148,104,1163,86,1184,71,1208,51,1261,39,1310,35,1347"/>
+<area shape="rect" id="Node000086" href="$charging__fsm_8c.html#a8dc3e50da5228cd6681c9df3a5db5dd2" title=" " alt="" coords="105,1173,256,1199"/>
+<area shape="poly" id="edge30_Node000001_Node000086" title=" " alt="" coords="31,1345,39,1317,52,1280,72,1242,101,1208,104,1205,108,1210,105,1212,77,1245,57,1282,44,1319,37,1347"/>
+<area shape="rect" id="Node000096" href="$faults__common_8h.html#af1f330045faf14dff0057e5b9e39a713" title=" " alt="" coords="111,1223,250,1248"/>
+<area shape="poly" id="edge35_Node000001_Node000096" title=" " alt="" coords="35,1345,60,1302,78,1278,101,1257,107,1254,110,1258,104,1262,82,1282,64,1305,40,1347"/>
+<area shape="rect" id="Node000097" href="$a__box_2main_8c.html#a2bffc10d5bd4106753b7c30e86903bea" title=" " alt="" coords="115,1272,246,1298"/>
+<area shape="poly" id="edge36_Node000001_Node000097" title=" " alt="" coords="45,1344,71,1325,101,1306,113,1301,115,1306,104,1311,74,1329,48,1348"/>
+<area shape="rect" id="Node000098" href="$hv__soc_8c.html#a857c59ccd18545af13ec2e639750bdda" title=" " alt="" coords="137,1321,224,1347"/>
+<area shape="poly" id="edge37_Node000001_Node000098" title=" " alt="" coords="55,1353,121,1341,122,1347,56,1358"/>
+<area shape="rect" id="Node000104" href="$hv__soc_8c.html#aa3f1976eeba2a82f11f7c4e115d51eab" title=" " alt="" coords="123,1371,238,1396"/>
+<area shape="poly" id="edge38_Node000001_Node000104" title=" " alt="" coords="55,1361,108,1369,107,1374,55,1366"/>
+<area shape="rect" id="Node000121" href="$imd_8c.html#a8e85faef813ea02335ba963b2ffdeb20" title=" " alt="" coords="147,1420,214,1446"/>
+<area shape="poly" id="edge39_Node000001_Node000121" title=" " alt="" coords="49,1371,74,1389,104,1406,133,1418,131,1423,101,1411,71,1393,46,1375"/>
+<area shape="rect" id="Node000123" href="$imd_8c.html#a27a1e852f51f1793ae060eb58571afcb" title=" " alt="" coords="133,988,228,1014"/>
+<area shape="poly" id="edge40_Node000001_Node000123" title=" " alt="" coords="28,1346,29,1294,38,1217,47,1173,60,1129,77,1087,101,1047,115,1032,131,1020,134,1024,118,1036,105,1050,82,1089,65,1131,52,1174,43,1217,35,1294,34,1346"/>
+<area shape="rect" id="Node000129" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="123,1469,238,1495"/>
+<area shape="poly" id="edge42_Node000001_Node000129" title=" " alt="" coords="40,1371,64,1413,82,1436,104,1456,111,1460,108,1465,101,1460,79,1440,60,1416,35,1374"/>
+<area shape="rect" id="Node000174" href="$phal__G4_2adc_2adc_8c.html#a429677cda7cd755ee9c4148b73159e76" title="Start an asynchronous circular&#45;DMA conversion into buffer" alt="" coords="104,1519,256,1544"/>
+<area shape="poly" id="edge43_Node000001_Node000174" title=" " alt="" coords="37,1372,44,1400,57,1436,77,1473,105,1506,108,1508,105,1513,101,1509,73,1476,52,1438,39,1402,31,1373"/>
+<area shape="rect" id="Node000179" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="120,1568,241,1594"/>
+<area shape="poly" id="edge44_Node000001_Node000179" title=" " alt="" coords="35,1372,39,1408,51,1458,71,1510,86,1534,105,1555,108,1558,105,1562,101,1559,82,1537,67,1512,46,1459,34,1409,30,1373"/>
+<area shape="rect" id="Node000190" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="123,1617,238,1643"/>
+<area shape="poly" id="edge45_Node000001_Node000190" title=" " alt="" coords="34,1373,36,1417,45,1479,54,1513,66,1546,83,1577,105,1604,111,1610,108,1614,101,1608,78,1580,61,1548,48,1514,39,1480,30,1417,28,1373"/>
+<area shape="rect" id="Node000202" href="$phal__F4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="125,1061,236,1087"/>
+<area shape="poly" id="edge46_Node000001_Node000202" title=" " alt="" coords="29,1346,32,1303,42,1241,63,1172,80,1139,101,1110,121,1092,125,1097,105,1113,84,1142,68,1174,47,1242,37,1303,34,1347"/>
+<area shape="rect" id="Node000205" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="106,1667,254,1692"/>
+<area shape="poly" id="edge48_Node000001_Node000205" title=" " alt="" coords="35,1372,58,1517,78,1600,91,1632,105,1654,106,1655,102,1659,101,1657,86,1634,73,1602,52,1518,30,1373"/>
+<area shape="rect" id="Node000209" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,1716,258,1742"/>
+<area shape="poly" id="edge49_Node000001_Node000209" title=" " alt="" coords="35,1372,41,1441,55,1541,76,1639,89,1677,105,1703,106,1705,102,1708,101,1706,84,1680,70,1640,49,1542,36,1442,30,1373"/>
+<area shape="rect" id="Node000211" href="$a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary." alt="" coords="110,129,251,155"/>
+<area shape="poly" id="edge50_Node000001_Node000211" title=" " alt="" coords="29,1346,51,1047,72,812,100,568,138,338,170,170,176,171,143,339,105,569,77,813,56,1047,35,1347"/>
+<area shape="rect" id="Node000212" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="125,1765,236,1791"/>
+<area shape="poly" id="edge54_Node000001_Node000212" title=" " alt="" coords="35,1373,40,1450,52,1564,73,1678,87,1722,105,1752,113,1760,109,1764,101,1756,82,1725,68,1679,46,1565,34,1451,29,1373"/>
+<area shape="rect" id="Node000213" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="142,1815,218,1840"/>
+<area shape="poly" id="edge55_Node000001_Node000213" title=" " alt="" coords="34,1373,38,1458,49,1588,58,1655,70,1717,86,1767,105,1802,116,1811,129,1818,127,1822,113,1815,101,1805,81,1770,65,1718,53,1656,43,1588,33,1459,29,1373"/>
+<area shape="rect" id="Node000003" href="$adbms6380_8c.html#a82a556fee5323465b61989f8baf56307" title="Initialize the ADBMS6380 device driver instance, SPI buffers, and CS lines." alt="" coords="346,5,466,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="226,36,330,24,330,29,227,41"/>
-<area shape="rect" id="Node000007" href="$adbms_8h.html#a3ee2e22d744f2e7e3a6710af6aca2d8d" title="Get the average onboard PCB temperature across all chips in Celsius." alt="" coords="308,647,504,672"/>
-<area shape="poly" id="edge4_Node000006_Node000007" title=" " alt="" coords="193,523,238,577,271,607,307,633,317,638,315,643,305,638,267,612,234,581,189,526"/>
+<area shape="rect" id="Node000007" href="$adbms_8h.html#a3ee2e22d744f2e7e3a6710af6aca2d8d" title="Get the average onboard PCB temperature across all chips in Celsius." alt="" coords="308,828,504,854"/>
+<area shape="poly" id="edge4_Node000006_Node000007" title=" " alt="" coords="187,606,200,647,224,704,259,764,282,791,308,815,312,818,309,822,304,819,278,795,255,767,219,706,195,649,182,608"/>
 <area shape="rect" id="Node000008" href="$adbms_8h.html#a6e1fad78e5f407e881ae751613b9679b" title="Get the average cell thermistor temperature across all modules in Celsius." alt="" coords="314,55,498,80"/>
-<area shape="poly" id="edge5_Node000006_Node000008" title=" " alt="" coords="181,498,196,415,223,292,260,170,281,122,304,90,307,87,310,91,308,93,286,125,265,172,228,294,201,417,186,499"/>
-<area shape="rect" id="Node000009" href="$adbms_8h.html#ae867cfd5dfd4bbb8406630813b7306ba" title="Get the average cell voltage across all modules in volts." alt="" coords="320,696,491,722"/>
-<area shape="poly" id="edge6_Node000006_Node000009" title=" " alt="" coords="190,524,205,556,231,600,265,645,308,683,314,687,311,691,304,687,261,648,226,603,201,559,185,526"/>
-<area shape="rect" id="Node000010" href="$adbms_8h.html#aaeacae70284b52c91b4a0ff0950f7bac" title="Check whether a cell voltage read command failed PEC." alt="" coords="321,746,490,786"/>
-<area shape="poly" id="edge7_Node000006_Node000010" title=" " alt="" coords="188,524,201,564,225,620,261,680,283,708,308,732,312,735,308,739,304,736,279,712,256,683,221,623,196,566,183,526"/>
-<area shape="rect" id="Node000011" href="$adbms_8h.html#a45f191f07396bfe915faa373500b9306" title="Check whether a GPIO voltage read command failed PEC." alt="" coords="319,811,492,852"/>
-<area shape="poly" id="edge8_Node000006_Node000011" title=" " alt="" coords="186,524,196,574,218,647,234,687,254,727,278,764,308,796,312,800,309,804,304,800,274,767,249,730,229,690,213,649,191,576,181,525"/>
-<area shape="rect" id="Node000012" href="$adbms_8h.html#af08c56c172cb5084064331e3c8dfa6a9" title="Get the maximum onboard PCB temperature across all chips in Celsius." alt="" coords="306,203,505,228"/>
-<area shape="poly" id="edge9_Node000006_Node000012" title=" " alt="" coords="181,498,191,449,213,378,229,340,249,302,274,268,304,237,308,234,312,239,308,242,278,271,254,305,234,342,218,380,196,450,186,499"/>
-<area shape="rect" id="Node000013" href="$adbms_8h.html#ac23feea83e55e6257895353a2b614dd8" title="Get the maximum cell thermistor temperature across all modules in Celsius." alt="" coords="312,104,499,130"/>
-<area shape="poly" id="edge10_Node000006_Node000013" title=" " alt="" coords="179,498,184,434,200,337,216,284,238,231,267,182,304,139,307,137,310,141,308,143,271,185,243,233,221,285,206,338,189,434,184,498"/>
-<area shape="rect" id="Node000014" href="$adbms_8h.html#a849fdc4ff065bcfdd5b778ad53b2a256" title="Get the maximum cell voltage across all modules in volts." alt="" coords="319,252,492,278"/>
-<area shape="poly" id="edge11_Node000006_Node000014" title=" " alt="" coords="182,498,195,457,219,399,255,339,278,311,304,287,309,283,312,288,308,291,282,314,259,342,224,402,200,458,187,499"/>
-<area shape="rect" id="Node000015" href="$adbms_8h.html#ac3ce06dfe35a7d0d516c67462dd40023" title="Get the minimum onboard PCB temperature across all chips in Celsius." alt="" coords="308,301,504,327"/>
-<area shape="poly" id="edge12_Node000006_Node000015" title=" " alt="" coords="185,497,201,464,226,420,261,375,304,336,311,332,314,336,308,340,265,378,231,423,205,467,190,499"/>
-<area shape="rect" id="Node000016" href="$adbms_8h.html#ab5d2269c4b2a78ed6c22353246b4ebfd" title="Get the minimum cell thermistor temperature across all modules in Celsius." alt="" coords="314,153,498,179"/>
-<area shape="poly" id="edge13_Node000006_Node000016" title=" " alt="" coords="180,498,187,441,207,357,223,311,244,266,271,224,304,188,308,185,311,190,308,192,275,228,248,269,227,313,212,359,192,442,185,498"/>
-<area shape="rect" id="Node000017" href="$adbms_8h.html#a5e14636e406801b3bb12fd2aa81b11f5" title="Get the minimum cell voltage across all modules in volts." alt="" coords="320,351,491,376"/>
-<area shape="poly" id="edge14_Node000006_Node000017" title=" " alt="" coords="189,497,234,442,267,411,305,385,315,380,317,385,307,390,271,416,238,446,193,500"/>
-<area shape="rect" id="Node000018" href="$adbms_8h.html#a78b7ab5a53ff58a2a0ad67d4da07258a" title="Get the current ADBMS driver state." alt="" coords="341,400,470,426"/>
-<area shape="poly" id="edge15_Node000006_Node000018" title=" " alt="" coords="198,496,245,465,305,434,325,427,327,432,307,439,248,470,201,500"/>
-<area shape="rect" id="Node000019" href="$adbms_8h.html#a97180ef109e7503d66e3ebc853c09244" title="Get the sum of all cell voltages across all modules in volts." alt="" coords="318,449,493,475"/>
-<area shape="poly" id="edge16_Node000006_Node000019" title=" " alt="" coords="219,500,328,476,329,482,221,506"/>
-<area shape="rect" id="Node000020" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="346,499,466,524"/>
-<area shape="poly" id="edge17_Node000006_Node000020" title=" " alt="" coords="220,509,330,509,330,514,220,514"/>
-<area shape="rect" id="Node000071" href="$faults__common_8h.html#a34304ae5ca942d0605c4f3c030a71eb3" title=" " alt="" coords="366,548,446,574"/>
-<area shape="poly" id="edge18_Node000006_Node000071" title=" " alt="" coords="221,517,351,546,350,551,219,523"/>
-<area shape="rect" id="Node000072" href="$phal__F4_2gpio_2gpio_8h.html#ae0248cf81cc1a151853cf4909bd66690" title="Read the state of the input register for the specific GPIO pin." alt="" coords="341,876,470,902"/>
-<area shape="poly" id="edge19_Node000006_Node000072" title=" " alt="" coords="185,524,190,586,208,677,224,727,245,776,273,822,308,861,328,875,325,879,304,866,268,825,240,778,219,729,203,678,185,586,179,525"/>
-<area shape="poly" id="edge20_Node000006_Node000005" title=" " alt="" coords="184,525,187,593,192,643,202,698,217,756,239,813,269,866,308,912,327,925,324,929,304,916,264,869,234,815,212,757,197,699,187,644,181,594,179,525"/>
-<area shape="rect" id="Node000073" href="$faults__common_8h.html#aa4e183a4c59cfe0ed7f3c02f15ad4171" title=" " alt="" coords="360,597,452,623"/>
-<area shape="poly" id="edge21_Node000006_Node000073" title=" " alt="" coords="201,523,248,553,307,584,345,596,343,601,305,589,245,558,198,527"/>
-<area shape="rect" id="Node000075" href="$can__init_8c.html#a8f52e08219489a941feaacbd258da0d2" title=" " alt="" coords="350,1123,461,1148"/>
-<area shape="poly" id="edge23_Node000074_Node000075" title=" " alt="" coords="218,1091,336,1118,334,1123,217,1097"/>
-<area shape="rect" id="Node000076" href="$can__init_8c.html#ac02deb396ce5c9f7ded85fc8263edf2a" title=" " alt="" coords="355,975,456,1000"/>
-<area shape="poly" id="edge24_Node000074_Node000076" title=" " alt="" coords="210,1070,257,1045,280,1026,305,1009,339,997,341,1002,307,1014,283,1031,259,1050,212,1075"/>
-<area shape="rect" id="Node000077" href="$can__rx_8c.html#a41290208a3af5ab8710a8eacc7bd76c8" title=" " alt="" coords="360,1024,451,1050"/>
-<area shape="poly" id="edge25_Node000074_Node000077" title=" " alt="" coords="217,1076,345,1047,346,1053,218,1081"/>
-<area shape="rect" id="Node000078" href="$can__tx_8c.html#a4b594cd4b29fc669fcd91dbf783c47d8" title=" " alt="" coords="360,1073,451,1099"/>
-<area shape="poly" id="edge26_Node000074_Node000078" title=" " alt="" coords="217,1084,345,1084,345,1089,217,1089"/>
-<area shape="rect" id="Node000080" href="$charging__fsm_8c.html#a97fe3a486a7c526d82f57401ca1ada35" title=" " alt="" coords="332,1271,480,1296"/>
-<area shape="poly" id="edge28_Node000079_Node000080" title=" " alt="" coords="241,1171,260,1181,277,1201,284,1221,292,1240,308,1257,319,1264,316,1269,304,1262,287,1243,279,1223,272,1204,256,1186,238,1175"/>
-<area shape="rect" id="Node000083" href="$charging__fsm_8c.html#a1eeb74bea95978e6037605518acaa940" title=" " alt="" coords="332,1320,479,1361"/>
-<area shape="poly" id="edge29_Node000079_Node000083" title=" " alt="" coords="244,1171,260,1182,273,1198,280,1214,285,1246,289,1277,296,1292,308,1307,320,1316,316,1320,304,1311,291,1295,284,1278,279,1246,275,1215,268,1200,256,1185,241,1175"/>
-<area shape="rect" id="Node000084" href="$charging__fsm_8c.html#ab8d997ca74a3fb5e295f9298810ade03" title=" " alt="" coords="336,1385,475,1411"/>
-<area shape="poly" id="edge30_Node000079_Node000084" title=" " alt="" coords="246,1171,260,1182,277,1206,285,1231,286,1255,284,1279,282,1303,284,1326,291,1348,308,1371,324,1383,321,1387,304,1375,286,1351,278,1327,277,1303,279,1279,281,1255,279,1232,272,1208,256,1185,242,1175"/>
-<area shape="rect" id="Node000086" href="$charging__fsm_8c.html#acfc841627e534342d5178be3b0255c54" title=" " alt="" coords="318,1172,494,1198"/>
-<area shape="poly" id="edge31_Node000079_Node000086" title=" " alt="" coords="257,1165,302,1171,302,1176,256,1171"/>
-<area shape="rect" id="Node000088" href="$charging__fsm_8c.html#afc1d97b27be1eae8bcbf02119804f921" title=" " alt="" coords="320,1221,491,1247"/>
-<area shape="poly" id="edge32_Node000079_Node000088" title=" " alt="" coords="230,1170,259,1181,283,1195,307,1208,325,1214,323,1219,305,1213,281,1199,257,1186,229,1175"/>
-<area shape="rect" id="Node000092" href="$hv__soc_8c.html#ae0d503a101a12040863015e0daf84423" title=" " alt="" coords="348,1435,463,1460"/>
-<area shape="poly" id="edge36_Node000091_Node000092" title=" " alt="" coords="226,1364,259,1379,274,1390,284,1401,293,1411,307,1421,334,1432,332,1437,305,1426,290,1415,280,1404,271,1394,257,1383,224,1369"/>
-<area shape="poly" id="edge38_Node000097_Node000092" title=" " alt="" coords="240,1317,260,1330,278,1353,284,1377,291,1400,308,1421,334,1436,332,1440,304,1426,286,1403,279,1379,273,1356,256,1333,237,1322"/>
-<area shape="poly" id="edge41_Node000116_Node000072" title=" " alt="" coords="228,890,325,888,325,893,228,896"/>
-<area shape="poly" id="edge48_Node000195_Node000005" title=" " alt="" coords="236,949,324,942,324,947,236,954"/>
-<area shape="poly" id="edge52_Node000204_Node000008" title=" " alt="" coords="210,126,305,89,328,82,329,87,307,94,212,131"/>
-<area shape="poly" id="edge53_Node000204_Node000013" title=" " alt="" coords="251,132,296,126,297,132,252,137"/>
-<area shape="poly" id="edge54_Node000204_Node000016" title=" " alt="" coords="252,147,298,152,298,157,251,152"/>
+<area shape="poly" id="edge5_Node000006_Node000008" title=" " alt="" coords="180,581,193,484,218,336,235,259,255,188,278,129,304,90,306,88,310,92,308,93,282,132,260,189,240,260,223,337,198,485,186,581"/>
+<area shape="rect" id="Node000009" href="$adbms_8h.html#ae867cfd5dfd4bbb8406630813b7306ba" title="Get the average cell voltage across all modules in volts." alt="" coords="320,877,491,903"/>
+<area shape="poly" id="edge6_Node000006_Node000009" title=" " alt="" coords="186,607,196,656,218,726,234,764,254,801,278,835,308,864,312,867,308,871,304,868,274,838,249,803,229,766,213,728,191,657,181,608"/>
+<area shape="rect" id="Node000010" href="$adbms_8h.html#a23fc70679484e6947d43064e8b9bf878" title="Get the broken isoSPI link index (0..ADBMS_CHIP_COUNT or ADBMS6380_NO_BREAK_INDEX when no break)" alt="" coords="321,927,490,952"/>
+<area shape="poly" id="edge7_Node000006_Node000010" title=" " alt="" coords="185,607,192,664,212,747,227,792,248,837,275,878,308,914,311,916,308,920,304,917,271,881,244,839,223,794,207,749,187,665,180,608"/>
+<area shape="rect" id="Node000011" href="$adbms_8h.html#ad2d074a0a792320cc3a22b0c8c4acd2e" title="Check whether an isoSPI harness break is currently detected." alt="" coords="553,565,735,591"/>
+<area shape="poly" id="edge19_Node000006_Node000011" title=" " alt="" coords="179,581,182,517,187,471,197,422,213,371,235,321,265,277,304,240,356,211,381,204,405,202,430,204,454,212,507,240,543,271,573,309,596,352,613,396,635,482,644,549,638,550,630,483,608,398,591,354,568,312,539,275,504,244,452,217,428,210,405,207,382,209,358,216,308,244,269,280,240,324,218,372,202,423,193,472,187,517,184,581"/>
+<area shape="rect" id="Node000012" href="$adbms_8h.html#aaeacae70284b52c91b4a0ff0950f7bac" title="Check whether a cell voltage read command failed PEC." alt="" coords="321,254,490,294"/>
+<area shape="poly" id="edge9_Node000006_Node000012" title=" " alt="" coords="181,581,191,530,213,456,229,416,249,376,274,339,304,306,309,302,312,306,308,309,278,342,254,379,234,418,218,458,196,531,186,582"/>
+<area shape="rect" id="Node000013" href="$adbms_8h.html#a45f191f07396bfe915faa373500b9306" title="Check whether a GPIO voltage read command failed PEC." alt="" coords="319,319,492,360"/>
+<area shape="poly" id="edge10_Node000006_Node000013" title=" " alt="" coords="183,580,196,539,221,483,256,422,279,394,304,369,308,366,312,371,308,374,283,398,261,425,225,485,201,541,188,582"/>
+<area shape="rect" id="Node000014" href="$adbms_8h.html#af08c56c172cb5084064331e3c8dfa6a9" title="Get the maximum onboard PCB temperature across all chips in Celsius." alt="" coords="306,384,505,410"/>
+<area shape="poly" id="edge11_Node000006_Node000014" title=" " alt="" coords="185,580,201,547,226,503,261,457,304,419,311,414,314,419,308,423,265,461,231,506,205,549,190,582"/>
+<area shape="rect" id="Node000015" href="$adbms_8h.html#ac23feea83e55e6257895353a2b614dd8" title="Get the maximum cell thermistor temperature across all modules in Celsius." alt="" coords="312,104,499,130"/>
+<area shape="poly" id="edge12_Node000006_Node000015" title=" " alt="" coords="181,581,195,492,221,359,238,290,258,226,280,174,304,139,306,137,310,141,308,143,284,177,263,228,243,291,226,360,200,493,186,581"/>
+<area shape="rect" id="Node000016" href="$adbms_8h.html#a849fdc4ff065bcfdd5b778ad53b2a256" title="Get the maximum cell voltage across all modules in volts." alt="" coords="319,433,492,459"/>
+<area shape="poly" id="edge13_Node000006_Node000016" title=" " alt="" coords="189,579,234,525,267,494,305,468,315,463,317,467,307,472,271,498,238,529,193,583"/>
+<area shape="rect" id="Node000017" href="$adbms_8h.html#ac3ce06dfe35a7d0d516c67462dd40023" title="Get the minimum onboard PCB temperature across all chips in Celsius." alt="" coords="308,483,504,508"/>
+<area shape="poly" id="edge14_Node000006_Node000017" title=" " alt="" coords="198,579,245,548,305,517,322,511,324,516,307,522,248,553,201,583"/>
+<area shape="rect" id="Node000018" href="$adbms_8h.html#ab5d2269c4b2a78ed6c22353246b4ebfd" title="Get the minimum cell thermistor temperature across all modules in Celsius." alt="" coords="314,153,498,179"/>
+<area shape="poly" id="edge15_Node000006_Node000018" title=" " alt="" coords="179,581,183,513,200,411,215,354,237,297,266,243,304,196,319,184,323,189,308,200,271,246,242,299,220,355,205,412,188,514,184,581"/>
+<area shape="rect" id="Node000019" href="$adbms_8h.html#a5e14636e406801b3bb12fd2aa81b11f5" title="Get the minimum cell voltage across all modules in volts." alt="" coords="320,532,491,558"/>
+<area shape="poly" id="edge16_Node000006_Node000019" title=" " alt="" coords="219,583,328,559,329,564,221,588"/>
+<area shape="rect" id="Node000020" href="$adbms_8h.html#a78b7ab5a53ff58a2a0ad67d4da07258a" title="Get the current ADBMS driver state." alt="" coords="341,581,470,607"/>
+<area shape="poly" id="edge17_Node000006_Node000020" title=" " alt="" coords="220,592,325,592,325,597,220,597"/>
+<area shape="rect" id="Node000021" href="$adbms_8h.html#a97180ef109e7503d66e3ebc853c09244" title="Get the sum of all cell voltages across all modules in volts." alt="" coords="318,631,493,656"/>
+<area shape="poly" id="edge18_Node000006_Node000021" title=" " alt="" coords="221,600,329,624,328,629,219,605"/>
+<area shape="rect" id="Node000022" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="346,680,466,706"/>
+<area shape="poly" id="edge20_Node000006_Node000022" title=" " alt="" coords="201,605,248,636,307,666,332,675,330,680,305,671,245,640,198,610"/>
+<area shape="rect" id="Node000078" href="$faults__common_8h.html#a34304ae5ca942d0605c4f3c030a71eb3" title=" " alt="" coords="366,729,446,755"/>
+<area shape="poly" id="edge21_Node000006_Node000078" title=" " alt="" coords="193,606,238,660,271,690,307,716,351,732,350,737,305,721,267,694,234,663,189,609"/>
+<area shape="rect" id="Node000079" href="$phal__F4_2gpio_2gpio_8h.html#ae0248cf81cc1a151853cf4909bd66690" title="Read the state of the input register for the specific GPIO pin." alt="" coords="341,976,470,1002"/>
+<area shape="poly" id="edge22_Node000006_Node000079" title=" " alt="" coords="184,607,189,671,206,767,221,820,243,872,271,921,308,963,328,976,325,980,304,967,267,924,238,875,216,822,200,769,184,672,179,608"/>
+<area shape="rect" id="Node000005" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="340,1025,472,1051"/>
+<area shape="poly" id="edge23_Node000006_Node000005" title=" " alt="" coords="184,607,186,679,190,730,200,788,215,849,237,908,268,964,308,1012,327,1025,324,1029,304,1016,263,967,232,911,210,850,194,789,185,731,180,679,179,608"/>
+<area shape="rect" id="Node000080" href="$faults__common_8h.html#aa4e183a4c59cfe0ed7f3c02f15ad4171" title=" " alt="" coords="360,779,452,804"/>
+<area shape="poly" id="edge24_Node000006_Node000080" title=" " alt="" coords="190,606,205,639,231,682,265,727,307,765,345,781,343,786,305,770,261,731,226,685,201,642,185,609"/>
+<area shape="poly" id="edge8_Node000010_Node000011" title=" " alt="" coords="487,924,504,913,536,879,563,840,586,797,603,754,626,670,637,606,642,607,631,671,608,755,590,800,568,843,540,883,507,918,490,928"/>
+<area shape="rect" id="Node000082" href="$can__init_8c.html#a8f52e08219489a941feaacbd258da0d2" title=" " alt="" coords="350,1223,461,1248"/>
+<area shape="poly" id="edge26_Node000081_Node000082" title=" " alt="" coords="219,1142,259,1159,275,1172,284,1185,293,1197,307,1209,336,1221,334,1226,305,1214,289,1201,280,1188,271,1175,257,1163,216,1147"/>
+<area shape="rect" id="Node000083" href="$can__init_8c.html#ac02deb396ce5c9f7ded85fc8263edf2a" title=" " alt="" coords="355,1075,456,1100"/>
+<area shape="poly" id="edge27_Node000081_Node000083" title=" " alt="" coords="217,1126,339,1099,340,1104,218,1132"/>
+<area shape="rect" id="Node000084" href="$can__rx_8c.html#a41290208a3af5ab8710a8eacc7bd76c8" title=" " alt="" coords="360,1124,451,1150"/>
+<area shape="poly" id="edge28_Node000081_Node000084" title=" " alt="" coords="217,1134,345,1134,345,1140,217,1140"/>
+<area shape="rect" id="Node000085" href="$can__tx_8c.html#a4b594cd4b29fc669fcd91dbf783c47d8" title=" " alt="" coords="360,1173,451,1199"/>
+<area shape="poly" id="edge29_Node000081_Node000085" title=" " alt="" coords="218,1142,346,1170,345,1176,217,1147"/>
+<area shape="rect" id="Node000087" href="$charging__fsm_8c.html#a97fe3a486a7c526d82f57401ca1ada35" title=" " alt="" coords="332,1436,480,1462"/>
+<area shape="poly" id="edge31_Node000086_Node000087" title=" " alt="" coords="246,1198,260,1208,279,1236,286,1264,287,1291,284,1319,281,1345,282,1372,289,1397,308,1423,319,1432,316,1436,304,1427,285,1400,276,1372,276,1345,278,1318,282,1291,281,1265,274,1238,256,1212,243,1202"/>
+<area shape="rect" id="Node000090" href="$charging__fsm_8c.html#a1eeb74bea95978e6037605518acaa940" title=" " alt="" coords="332,1272,479,1313"/>
+<area shape="poly" id="edge32_Node000086_Node000090" title=" " alt="" coords="237,1197,259,1208,275,1221,284,1234,293,1246,308,1259,319,1265,316,1270,304,1263,289,1250,280,1237,271,1224,257,1212,235,1202"/>
+<area shape="rect" id="Node000091" href="$charging__fsm_8c.html#ab8d997ca74a3fb5e295f9298810ade03" title=" " alt="" coords="336,1337,475,1363"/>
+<area shape="poly" id="edge33_Node000086_Node000091" title=" " alt="" coords="244,1197,260,1208,272,1223,279,1238,284,1267,289,1296,296,1310,308,1323,323,1333,320,1338,304,1327,291,1313,284,1298,279,1268,274,1239,268,1226,256,1212,241,1202"/>
+<area shape="rect" id="Node000093" href="$charging__fsm_8c.html#acfc841627e534342d5178be3b0255c54" title=" " alt="" coords="318,1387,494,1412"/>
+<area shape="poly" id="edge34_Node000086_Node000093" title=" " alt="" coords="245,1197,260,1208,276,1230,283,1251,284,1293,285,1335,293,1354,308,1374,310,1376,307,1380,304,1377,288,1357,280,1336,279,1294,278,1252,271,1232,256,1212,242,1202"/>
+<area shape="poly" id="edge41_Node000123_Node000079" title=" " alt="" coords="228,996,325,990,326,996,228,1001"/>
+<area shape="poly" id="edge47_Node000202_Node000005" title=" " alt="" coords="236,1063,324,1049,324,1054,237,1068"/>
+<area shape="poly" id="edge51_Node000211_Node000008" title=" " alt="" coords="210,126,305,89,328,82,329,87,307,94,212,131"/>
+<area shape="poly" id="edge52_Node000211_Node000015" title=" " alt="" coords="251,132,296,126,297,132,252,137"/>
+<area shape="poly" id="edge53_Node000211_Node000018" title=" " alt="" coords="252,147,298,152,298,157,251,152"/>
 </map>

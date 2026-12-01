@@ -1,74 +1,84 @@
 <map id="PHAL_DMA_setTxferLength" name="PHAL_DMA_setTxferLength">
-<area shape="rect" id="Node000001" title=" " alt="" coords="1906,180,2093,206"/>
-<area shape="rect" id="Node000002" href="$phal__F4_2usart_2usart_8c.html#a7bb78a5ea8399c2c2fd4ca94be3ffed3" title=" " alt="" coords="1732,81,1846,107"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1961,174,1857,121,1830,110,1832,105,1859,116,1963,169"/>
-<area shape="rect" id="Node000003" href="$phal__F4_2dma_2dma_8c.html#a5eef9fdb02d8b29dc11d7e69328e7504" title=" " alt="" coords="1734,131,1844,156"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1926,178,1844,159,1845,154,1927,173"/>
-<area shape="rect" id="Node000012" href="$phal__F4_2spi_2spi_8c.html#aa44c022e7bafc2f33240d3fa837a4244" title="Transfer data_len bytes from out_data to SPI device and place MISO data in in_data This function just..." alt="" coords="1720,204,1858,230"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="1890,208,1859,212,1858,206,1890,203"/>
-<area shape="rect" id="Node000032" href="$phal__F4_2usart_2usart_8c.html#abbaa51dfa3243c22b4015aaff9eba9da" title="Starts a tx using dma, use PHAL_usartTxDmaComplete to ensure the previous transmission is complete." alt="" coords="1722,253,1856,279"/>
-<area shape="poly" id="edge40_Node000001_Node000032" title=" " alt="" coords="1946,214,1829,255,1828,250,1945,209"/>
-<area shape="rect" id="Node000004" href="$phal__F4_2usart_2usart_8c.html#a1e13f03e291a90dcd93ffccf1b8edf65" title="Initialize a USART Peripheral with desired settings." alt="" coords="1510,56,1637,82"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1731,127,1719,122,1695,108,1671,95,1636,84,1638,79,1673,90,1698,103,1722,117,1734,122"/>
-<area shape="rect" id="Node000005" href="$phal__F4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="1518,105,1629,131"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1718,138,1629,127,1630,122,1719,133"/>
-<area shape="rect" id="Node000008" href="$sdio_8c.html#ad6c4df3070c195bbc2067e19a702f495" title="Configures the DMA2 Channel4 for SDIO Rx request." alt="" coords="1475,155,1672,180"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="1719,154,1673,159,1673,154,1718,149"/>
-<area shape="rect" id="Node000010" href="$sdio_8c.html#ac9ea7d624e0f216c27188ecadd1a3cbe" title="Configures the DMA 2 Channel 6 for SDIO Tx request." alt="" coords="1476,5,1672,31"/>
-<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="1723,125,1719,121,1702,102,1694,82,1687,63,1671,46,1649,34,1652,29,1674,41,1691,60,1699,80,1707,99,1722,118,1727,121"/>
-<area shape="rect" id="Node000006" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="1330,55,1380,80"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1503,105,1379,76,1380,70,1504,99"/>
-<area shape="rect" id="Node000007" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,213,55,239"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="1503,121,1160,121,288,121,252,124,216,131,148,157,91,188,50,215,47,211,88,184,146,152,215,126,251,118,288,116,1160,116,1503,116"/>
-<area shape="rect" id="Node000009" href="$sdio_8c.html#a56b7336165f2631d9142a513ea2d0d17" title="Allows to read blocks from a specified address in a card. The Data transfer can be managed by DMA mod..." alt="" coords="1283,156,1427,182"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="1459,171,1427,171,1427,166,1459,166"/>
-<area shape="rect" id="Node000011" href="$sdio_8c.html#a64baac72a75a2c522e837935009cbe93" title="Allows to write blocks starting from a specified address in a card. The Data transfer can be managed ..." alt="" coords="1283,5,1427,31"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1460,21,1427,21,1427,16,1460,16"/>
-<area shape="rect" id="Node000013" href="$phal__F4_2spi_2spi_8c.html#ac35bd14ad3b560e0ad69320caef4d4ac" title="Blocking function to read a single byte from a SPI device. Useful for Initilization functions that ju..." alt="" coords="1502,303,1646,328"/>
-<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="1729,239,1722,243,1708,255,1699,268,1689,281,1674,294,1647,306,1645,301,1671,289,1686,278,1694,265,1704,252,1719,239,1726,234"/>
-<area shape="rect" id="Node000014" href="$phal__G4_2spi_2spi_8c.html#a099e78dc7abe0245acc89e47528b1867" title="Perform a blocking DMA&#45;backed SPI transfer. (Wrapper around PHAL_SPI_transfer.)" alt="" coords="1480,253,1667,279"/>
-<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="1715,236,1634,255,1632,250,1714,231"/>
-<area shape="rect" id="Node000031" href="$phal__F4_2spi_2spi_8c.html#a214be7044d1c8a6193ccf7f3e883fab2" title="Blocking function to write a single byte to a SPI device. Useful for Initilization functions that jus..." alt="" coords="1500,204,1647,230"/>
-<area shape="poly" id="edge39_Node000012_Node000031" title=" " alt="" coords="1705,220,1648,220,1648,214,1705,214"/>
-<area shape="rect" id="Node000015" href="$adbms6380_8c.html#a1492bca11de6c99b8e7bf86d8f2533f7" title=" " alt="" coords="1302,253,1408,279"/>
-<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="1465,269,1409,269,1409,264,1465,264"/>
-<area shape="rect" id="Node000026" href="$adbms6380_8c.html#af3ac94078b13ac245b54b2248db0ce11" title=" " alt="" coords="1117,436,1200,462"/>
-<area shape="poly" id="edge29_Node000014_Node000026" title=" " alt="" coords="1495,286,1476,293,1389,329,1306,370,1183,438,1181,433,1303,365,1387,324,1474,288,1494,281"/>
-<area shape="rect" id="Node000016" href="$adbms6380_8c.html#a4e8e83783b9da5c69b8a6bef35f010f5" title=" " alt="" coords="1082,253,1235,279"/>
-<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="1286,269,1235,269,1235,264,1286,264"/>
-<area shape="rect" id="Node000017" href="$adbms6380_8c.html#a4011d4493881a897342178e4e04f150a" title="Read all cell voltages from each chip." alt="" coords="875,206,1030,246"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="1074,252,1030,244,1031,239,1075,247"/>
-<area shape="rect" id="Node000021" href="$adbms6380_8c.html#a74b0ad1cee164427d5c561a707f72675" title="Read all GPIO/aux voltages from each chip." alt="" coords="873,320,1032,361"/>
-<area shape="poly" id="edge21_Node000016_Node000021" title=" " alt="" coords="1107,287,1012,322,1010,317,1106,282"/>
-<area shape="rect" id="Node000024" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Read back REGA from all chips and compare with cached configuration." alt="" coords="634,277,800,303"/>
-<area shape="poly" id="edge25_Node000016_Node000024" title=" " alt="" coords="1067,274,801,288,801,283,1066,268"/>
-<area shape="rect" id="Node000025" href="$adbms6380_8c.html#ab8ca2a5aa91fd37ad09a7f7285bfd5f8" title="Read back REGB from all chips and compare with cached configuration." alt="" coords="397,159,564,184"/>
-<area shape="poly" id="edge27_Node000016_Node000025" title=" " alt="" coords="1127,246,1084,219,1033,197,972,181,908,171,780,160,661,160,564,165,564,160,661,154,780,155,908,165,973,176,1035,192,1087,214,1130,241"/>
-<area shape="rect" id="Node000018" href="$adbms_8c.html#a8e32099ef8c96913484c6551d8e94196" title=" " alt="" coords="677,216,758,242"/>
-<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="860,230,758,231,758,226,860,225"/>
-<area shape="rect" id="Node000019" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="229,328,349,354"/>
-<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="662,239,540,261,469,277,398,297,318,330,316,325,396,292,467,272,539,256,661,234"/>
-<area shape="rect" id="Node000020" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="103,239,181,264"/>
-<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="252,322,163,267,166,262,255,317"/>
-<area shape="poly" id="edge20_Node000020_Node000007" title=" " alt="" coords="87,242,54,234,56,229,88,237"/>
-<area shape="rect" id="Node000022" href="$adbms6380_8c.html#a3032c5c23786e6e09339992bd8ba8d84" title="Read all GPIO voltages, start the next ADAX conversion, and convert to cell and onboard temperatures." alt="" coords="612,379,823,404"/>
-<area shape="poly" id="edge22_Node000021_Node000022" title=" " alt="" coords="858,364,781,381,780,375,857,359"/>
-<area shape="rect" id="Node000023" href="$adbms_8c.html#a7f12e5ede5ee02045acd6f4bf4e145c7" title=" " alt="" coords="434,379,527,404"/>
-<area shape="poly" id="edge23_Node000022_Node000023" title=" " alt="" coords="596,394,527,394,527,389,596,389"/>
-<area shape="poly" id="edge24_Node000023_Node000019" title=" " alt="" coords="418,378,340,357,341,352,419,373"/>
-<area shape="poly" id="edge26_Node000024_Node000019" title=" " alt="" coords="619,301,398,325,350,332,349,327,397,320,618,295"/>
-<area shape="poly" id="edge28_Node000025_Node000019" title=" " alt="" coords="437,194,399,219,369,247,341,278,302,329,297,326,337,274,365,243,396,215,434,190"/>
-<area shape="rect" id="Node000027" href="$adbms6380_8c.html#a797933ebb8aeaf7dc228e5f9f51e47e2" title="Issue the ADAX command to start GPIO/aux voltage conversions across all chips." alt="" coords="871,436,1034,462"/>
-<area shape="poly" id="edge30_Node000026_Node000027" title=" " alt="" coords="1102,452,1035,452,1035,446,1102,446"/>
-<area shape="rect" id="Node000028" href="$adbms6380_8c.html#aa09b3f9f5c953309bb1b5fa61f310d54" title="Issue the ADCV command to start cell voltage conversions across all chips." alt="" coords="635,328,800,354"/>
-<area shape="poly" id="edge33_Node000026_Node000028" title=" " alt="" coords="1102,438,822,369,774,357,775,352,824,364,1103,433"/>
-<area shape="rect" id="Node000029" href="$adbms6380_8c.html#a4790855abf91e0638244eae6f1d3b168" title="Encode and write REGA configuration to all chips in the daisy chain." alt="" coords="399,483,562,508"/>
-<area shape="poly" id="edge35_Node000026_Node000029" title=" " alt="" coords="1103,465,1035,477,906,489,777,496,563,499,563,494,776,490,905,484,1034,472,1102,460"/>
-<area shape="rect" id="Node000030" href="$adbms6380_8c.html#a0cdbd620cf34a8065b37c2eeab6a8ab6" title="Encode and write REGB configuration (OV/UV thresholds + discharge bits) to all chips." alt="" coords="399,536,562,562"/>
-<area shape="poly" id="edge37_Node000026_Node000030" title=" " alt="" coords="1115,470,1035,497,907,521,778,536,659,545,563,550,562,545,659,540,777,531,906,515,1034,492,1113,465"/>
-<area shape="poly" id="edge32_Node000027_Node000019" title=" " alt="" coords="856,462,758,466,641,464,517,450,456,437,396,419,368,406,342,389,302,356,305,352,345,385,370,402,398,414,457,432,518,445,642,459,758,461,855,456"/>
-<area shape="poly" id="edge31_Node000027_Node000022" title=" " alt="" coords="882,434,773,408,774,402,883,429"/>
-<area shape="poly" id="edge34_Node000028_Node000019" title=" " alt="" coords="620,344,350,344,350,338,620,338"/>
-<area shape="poly" id="edge36_Node000029_Node000019" title=" " alt="" coords="421,479,396,464,364,438,336,408,297,356,301,353,340,404,368,434,399,460,423,474"/>
-<area shape="poly" id="edge38_Node000030_Node000019" title=" " alt="" coords="408,531,396,523,357,481,326,434,305,389,292,355,297,353,310,387,331,431,361,478,399,519,411,527"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="2066,231,2253,256"/>
+<area shape="rect" id="Node000002" href="$phal__F4_2usart_2usart_8c.html#a7bb78a5ea8399c2c2fd4ca94be3ffed3" title=" " alt="" coords="1892,132,2006,158"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2121,225,2017,171,1990,161,1992,156,2019,166,2124,220"/>
+<area shape="rect" id="Node000003" href="$phal__F4_2dma_2dma_8c.html#a5eef9fdb02d8b29dc11d7e69328e7504" title=" " alt="" coords="1894,181,2004,207"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2086,229,2004,210,2005,204,2088,224"/>
+<area shape="rect" id="Node000012" href="$phal__F4_2spi_2spi_8c.html#aa44c022e7bafc2f33240d3fa837a4244" title="Transfer data_len bytes from out_data to SPI device and place MISO data in in_data This function just..." alt="" coords="1881,255,2018,280"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2051,259,2019,262,2018,257,2050,253"/>
+<area shape="rect" id="Node000036" href="$phal__F4_2usart_2usart_8c.html#abbaa51dfa3243c22b4015aaff9eba9da" title="Starts a tx using dma, use PHAL_usartTxDmaComplete to ensure the previous transmission is complete." alt="" coords="1882,304,2016,330"/>
+<area shape="poly" id="edge46_Node000001_Node000036" title=" " alt="" coords="2107,265,1990,306,1988,301,2105,260"/>
+<area shape="rect" id="Node000004" href="$phal__F4_2usart_2usart_8c.html#a1e13f03e291a90dcd93ffccf1b8edf65" title="Initialize a USART Peripheral with desired settings." alt="" coords="1671,205,1797,231"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1879,205,1798,214,1797,208,1879,199"/>
+<area shape="rect" id="Node000005" href="$phal__F4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="1679,56,1789,82"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1884,176,1879,172,1862,152,1855,133,1847,114,1831,96,1811,85,1789,78,1790,73,1813,80,1834,92,1852,111,1860,131,1867,150,1882,168,1887,171"/>
+<area shape="rect" id="Node000008" href="$sdio_8c.html#ad6c4df3070c195bbc2067e19a702f495" title="Configures the DMA2 Channel4 for SDIO Rx request." alt="" coords="1635,107,1833,132"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="1892,178,1879,173,1856,159,1832,146,1799,135,1801,130,1834,141,1858,154,1882,168,1894,173"/>
+<area shape="rect" id="Node000010" href="$sdio_8c.html#ac9ea7d624e0f216c27188ecadd1a3cbe" title="Configures the DMA 2 Channel 6 for SDIO Tx request." alt="" coords="1636,156,1832,182"/>
+<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="1878,189,1832,183,1833,178,1879,183"/>
+<area shape="rect" id="Node000006" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="1490,5,1540,31"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1663,55,1539,26,1541,21,1665,50"/>
+<area shape="rect" id="Node000007" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,196,55,222"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="1663,72,1343,72,288,71,249,75,211,86,175,102,142,121,84,163,46,197,43,193,81,159,139,117,173,97,210,81,248,70,288,66,1343,66,1663,66"/>
+<area shape="rect" id="Node000009" href="$sdio_8c.html#a56b7336165f2631d9142a513ea2d0d17" title="Allows to read blocks from a specified address in a card. The Data transfer can be managed by DMA mod..." alt="" coords="1443,107,1587,132"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="1619,122,1588,122,1588,117,1619,117"/>
+<area shape="rect" id="Node000011" href="$sdio_8c.html#a64baac72a75a2c522e837935009cbe93" title="Allows to write blocks starting from a specified address in a card. The Data transfer can be managed ..." alt="" coords="1443,156,1587,182"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1620,172,1587,172,1587,166,1620,166"/>
+<area shape="rect" id="Node000013" href="$phal__F4_2spi_2spi_8c.html#ac35bd14ad3b560e0ad69320caef4d4ac" title="Blocking function to read a single byte from a SPI device. Useful for Initilization functions that ju..." alt="" coords="1662,304,1806,330"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="1876,287,1794,306,1793,301,1874,282"/>
+<area shape="rect" id="Node000014" href="$phal__G4_2spi_2spi_8c.html#a099e78dc7abe0245acc89e47528b1867" title="Perform a blocking DMA&#45;backed SPI transfer. (Wrapper around PHAL_SPI_transfer.)" alt="" coords="1640,353,1828,379"/>
+<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="1889,289,1882,294,1868,306,1859,319,1850,332,1834,344,1810,355,1808,350,1831,340,1846,328,1855,316,1864,303,1879,289,1887,285"/>
+<area shape="rect" id="Node000035" href="$phal__F4_2spi_2spi_8c.html#a214be7044d1c8a6193ccf7f3e883fab2" title="Blocking function to write a single byte to a SPI device. Useful for Initilization functions that jus..." alt="" coords="1660,255,1808,280"/>
+<area shape="poly" id="edge45_Node000012_Node000035" title=" " alt="" coords="1865,270,1808,270,1808,265,1865,265"/>
+<area shape="rect" id="Node000015" href="$adbms6380_8c.html#acb1537868f43678bde2a04211685a978" title=" " alt="" coords="1454,336,1577,362"/>
+<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="1624,360,1577,356,1577,351,1625,355"/>
+<area shape="rect" id="Node000028" href="$adbms6380_8c.html#a88440a84103ba9460c528e05dde0937f" title=" " alt="" coords="1289,412,1395,438"/>
+<area shape="poly" id="edge32_Node000014_Node000028" title=" " alt="" coords="1629,385,1396,420,1395,414,1628,379"/>
+<area shape="rect" id="Node000016" href="$adbms6380_8c.html#aaf2f013440db5a8148695885126dcd62" title=" " alt="" coords="869,336,1040,362"/>
+<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="1438,352,1041,352,1041,346,1438,346"/>
+<area shape="rect" id="Node000020" href="$adbms6380_8c.html#a1492bca11de6c99b8e7bf86d8f2533f7" title=" " alt="" coords="1289,253,1395,279"/>
+<area shape="poly" id="edge20_Node000015_Node000020" title=" " alt="" coords="1471,331,1370,282,1372,277,1474,326"/>
+<area shape="rect" id="Node000017" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config..." alt="" coords="632,287,798,312"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="873,335,781,316,782,310,874,330"/>
+<area shape="rect" id="Node000018" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="229,337,349,363"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="617,306,511,314,398,327,341,339,340,334,397,322,510,308,616,301"/>
+<area shape="rect" id="Node000019" href="$a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4" title=" " alt="" coords="103,221,181,247"/>
+<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="258,330,158,249,161,245,261,325"/>
+<area shape="poly" id="edge19_Node000019_Node000007" title=" " alt="" coords="87,224,54,217,56,212,88,219"/>
+<area shape="rect" id="Node000021" href="$adbms6380_8c.html#a4e8e83783b9da5c69b8a6bef35f010f5" title=" " alt="" coords="1088,221,1241,247"/>
+<area shape="poly" id="edge21_Node000020_Node000021" title=" " alt="" coords="1273,256,1239,250,1240,245,1274,251"/>
+<area shape="poly" id="edge29_Node000021_Node000017" title=" " alt="" coords="1073,241,975,248,869,262,760,289,759,284,869,257,974,243,1072,235"/>
+<area shape="rect" id="Node000022" href="$adbms6380_8c.html#a4011d4493881a897342178e4e04f150a" title="Read all cell voltages from each chip." alt="" coords="877,156,1032,197"/>
+<area shape="poly" id="edge22_Node000021_Node000022" title=" " alt="" coords="1099,219,1031,200,1033,195,1101,214"/>
+<area shape="rect" id="Node000024" href="$adbms6380_8c.html#a74b0ad1cee164427d5c561a707f72675" title="Read all GPIO/aux voltages from each chip." alt="" coords="875,271,1034,312"/>
+<area shape="poly" id="edge25_Node000021_Node000024" title=" " alt="" coords="1101,254,1033,273,1031,268,1099,249"/>
+<area shape="rect" id="Node000027" href="$adbms6380_8c.html#ab8ca2a5aa91fd37ad09a7f7285bfd5f8" title="Read back REGB from all chips and compare with cached configuration." alt="" coords="632,117,798,143"/>
+<area shape="poly" id="edge30_Node000021_Node000027" title=" " alt="" coords="1138,212,1094,177,1068,160,1039,147,978,132,915,124,854,122,799,124,799,118,854,116,915,118,979,126,1041,142,1070,155,1098,173,1141,208"/>
+<area shape="rect" id="Node000023" href="$adbms_8c.html#a8e32099ef8c96913484c6551d8e94196" title=" " alt="" coords="675,184,756,210"/>
+<area shape="poly" id="edge23_Node000022_Node000023" title=" " alt="" coords="862,187,756,196,756,191,861,182"/>
+<area shape="poly" id="edge24_Node000023_Node000018" title=" " alt="" coords="661,214,540,249,398,299,316,339,313,334,396,294,538,244,660,208"/>
+<area shape="rect" id="Node000025" href="$adbms6380_8c.html#a3032c5c23786e6e09339992bd8ba8d84" title="Read all GPIO voltages, start the next ADAX conversion, and convert to cell and onboard temperatures." alt="" coords="610,336,821,362"/>
+<area shape="poly" id="edge26_Node000024_Node000025" title=" " alt="" coords="861,318,822,327,777,338,776,333,820,322,859,313"/>
+<area shape="rect" id="Node000026" href="$adbms_8c.html#a7f12e5ede5ee02045acd6f4bf4e145c7" title=" " alt="" coords="433,337,526,363"/>
+<area shape="poly" id="edge27_Node000025_Node000026" title=" " alt="" coords="594,352,526,353,526,347,594,347"/>
+<area shape="poly" id="edge28_Node000026_Node000018" title=" " alt="" coords="417,353,350,353,350,348,417,348"/>
+<area shape="poly" id="edge31_Node000027_Node000018" title=" " alt="" coords="646,150,527,190,461,218,399,252,370,273,343,297,304,339,300,335,340,293,367,269,396,248,459,214,525,185,645,145"/>
+<area shape="rect" id="Node000029" href="$adbms6380_8c.html#a0cdbd620cf34a8065b37c2eeab6a8ab6" title="Encode and write REGB configuration (OV/UV thresholds + discharge bits) to all chips." alt="" coords="398,537,561,563"/>
+<area shape="poly" id="edge33_Node000028_Node000029" title=" " alt="" coords="1308,448,1276,465,1241,478,1149,502,1054,520,958,533,864,543,693,553,561,555,561,549,693,548,864,538,957,528,1053,515,1148,496,1240,473,1274,460,1305,444"/>
+<area shape="rect" id="Node000030" href="$adbms6380_8c.html#af3ac94078b13ac245b54b2248db0ce11" title=" " alt="" coords="1123,437,1206,463"/>
+<area shape="poly" id="edge35_Node000028_Node000030" title=" " alt="" coords="1274,437,1206,447,1206,442,1273,432"/>
+<area shape="rect" id="Node000033" href="$adbms6380_8c.html#a375ae77a6bf0de6d64b78b001d35e7ff" title=" " alt="" coords="1112,387,1217,412"/>
+<area shape="poly" id="edge41_Node000028_Node000033" title=" " alt="" coords="1273,418,1217,410,1218,404,1273,412"/>
+<area shape="poly" id="edge34_Node000029_Node000018" title=" " alt="" coords="401,532,396,528,356,488,326,442,305,398,292,364,297,363,310,395,331,439,361,485,399,524,404,527"/>
+<area shape="rect" id="Node000031" href="$adbms6380_8c.html#a797933ebb8aeaf7dc228e5f9f51e47e2" title="Issue the ADAX command to start GPIO/aux voltage conversions across all chips." alt="" coords="873,437,1036,463"/>
+<area shape="poly" id="edge36_Node000030_Node000031" title=" " alt="" coords="1108,453,1037,453,1037,448,1108,448"/>
+<area shape="rect" id="Node000032" href="$adbms6380_8c.html#aa09b3f9f5c953309bb1b5fa61f310d54" title="Issue the ADCV command to start cell voltage conversions across all chips." alt="" coords="397,488,562,514"/>
+<area shape="poly" id="edge39_Node000030_Node000032" title=" " alt="" coords="1109,466,1041,478,910,491,779,499,562,504,562,499,779,493,909,486,1040,473,1108,461"/>
+<area shape="poly" id="edge38_Node000031_Node000018" title=" " alt="" coords="858,464,760,470,643,469,518,457,456,444,396,427,368,415,342,398,302,365,305,361,345,394,371,410,398,422,457,439,519,451,643,464,759,465,857,459"/>
+<area shape="poly" id="edge37_Node000031_Node000025" title=" " alt="" coords="907,433,747,365,749,360,909,428"/>
+<area shape="poly" id="edge40_Node000032_Node000018" title=" " alt="" coords="418,484,396,471,364,445,336,416,297,365,301,362,340,412,368,441,399,467,421,479"/>
+<area shape="poly" id="edge44_Node000033_Node000016" title=" " alt="" coords="1096,386,1010,365,1012,360,1097,381"/>
+<area shape="rect" id="Node000034" href="$adbms6380_8c.html#a4790855abf91e0638244eae6f1d3b168" title="Encode and write REGA configuration to all chips in the daisy chain." alt="" coords="398,387,561,412"/>
+<area shape="poly" id="edge42_Node000033_Node000034" title=" " alt="" coords="1096,402,561,402,561,397,1096,397"/>
+<area shape="poly" id="edge43_Node000034_Node000018" title=" " alt="" coords="411,385,341,366,342,361,413,380"/>
 </map>

@@ -166,8 +166,14 @@ Variables</h2></td></tr>
 <tr class="separator:a74b59d963c2e2e12058d027a4392f3e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a40a59859bbadb9d8ab250430b7793916" id="r_a40a59859bbadb9d8ab250430b7793916"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40a59859bbadb9d8ab250430b7793916">spi1_tx_dma</a></td></tr>
 <tr class="separator:a40a59859bbadb9d8ab250430b7793916"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad139ebffcf7f11feddfec40191b40aef" id="r_ad139ebffcf7f11feddfec40191b40aef"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad139ebffcf7f11feddfec40191b40aef">bms_spi_config</a></td></tr>
-<tr class="separator:ad139ebffcf7f11feddfec40191b40aef"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41c180daa4b59a5d834a81421fde1979" id="r_a41c180daa4b59a5d834a81421fde1979"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41c180daa4b59a5d834a81421fde1979">bms_spi_ccw_config</a></td></tr>
+<tr class="separator:a41c180daa4b59a5d834a81421fde1979"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0e3a2725d996464d76bfd1ef15e1aa74" id="r_a0e3a2725d996464d76bfd1ef15e1aa74"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e3a2725d996464d76bfd1ef15e1aa74">spi2_rx_dma</a></td></tr>
+<tr class="separator:a0e3a2725d996464d76bfd1ef15e1aa74"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1f243bb04769d24d3217e916072ca44a" id="r_a1f243bb04769d24d3217e916072ca44a"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f243bb04769d24d3217e916072ca44a">spi2_tx_dma</a></td></tr>
+<tr class="separator:a1f243bb04769d24d3217e916072ca44a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af3a2b54397df25e2501391202d285717" id="r_af3a2b54397df25e2501391202d285717"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3a2b54397df25e2501391202d285717">bms_spi_cw_config</a></td></tr>
+<tr class="separator:af3a2b54397df25e2501391202d285717"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae25b2d4ee7535b3161795c5914bbd1d1" id="r_ae25b2d4ee7535b3161795c5914bbd1d1"><td class="memItemLeft" align="right" valign="top">volatile <a class="el" href="structadc1__dma__buffer__t.html">adc1_dma_buffer_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae25b2d4ee7535b3161795c5914bbd1d1">adc1_dma_buffer</a></td></tr>
 <tr class="separator:ae25b2d4ee7535b3161795c5914bbd1d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aac4007a039922c17a75b7297b2cb0d72" id="r_aac4007a039922c17a75b7297b2cb0d72"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="structPHAL__ADC__ChannelConfig__t.html">PHAL_ADC_ChannelConfig_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a> []</td></tr>
@@ -636,7 +642,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="aa__box_2main_8c_html_aac4007a039922c17a75b7297b2cb0d72"><div class="ttname"><a href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc_channels[]</div><div class="ttdef"><b>Definition</b> main.c:66</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_aac4007a039922c17a75b7297b2cb0d72"><div class="ttname"><a href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc_channels[]</div><div class="ttdef"><b>Definition</b> main.c:99</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -654,14 +660,14 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="ad139ebffcf7f11feddfec40191b40aef" name="ad139ebffcf7f11feddfec40191b40aef"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad139ebffcf7f11feddfec40191b40aef">&#9670;&#160;</a></span>bms_spi_config</h2>
+<a id="a41c180daa4b59a5d834a81421fde1979" name="a41c180daa4b59a5d834a81421fde1979"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41c180daa4b59a5d834a81421fde1979">&#9670;&#160;</a></span>bms_spi_ccw_config</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> bms_spi_config</td>
+          <td class="memname"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> bms_spi_ccw_config</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -683,6 +689,36 @@ Here is the call graph for this function:</div>
 <div class="ttc" id="aa__box_2main_8h_html_a898214e0ac884181dd81f34d8821829f"><div class="ttname"><a href="a__box_2main_8h.html#a898214e0ac884181dd81f34d8821829f">SPI1_CS_PORT</a></div><div class="ttdeci">#define SPI1_CS_PORT</div><div class="ttdef"><b>Definition</b> main.h:32</div></div>
 <div class="ttc" id="aphal__G4_2spi_2spi_8h_html_a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f"><div class="ttname"><a href="phal__G4_2spi_2spi_8h.html#a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f">SPI_CPHA_FIRST_EDGE</a></div><div class="ttdeci">@ SPI_CPHA_FIRST_EDGE</div><div class="ttdef"><b>Definition</b> spi.h:35</div></div>
 <div class="ttc" id="aphal__G4_2spi_2spi_8h_html_a4e5a98687b27cf02a47ed2a539426653ac140bfd59e1a5baa75aedc6f0421a061"><div class="ttname"><a href="phal__G4_2spi_2spi_8h.html#a4e5a98687b27cf02a47ed2a539426653ac140bfd59e1a5baa75aedc6f0421a061">SPI_CPOL_IDLE_LOW</a></div><div class="ttdeci">@ SPI_CPOL_IDLE_LOW</div><div class="ttdef"><b>Definition</b> spi.h:27</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="af3a2b54397df25e2501391202d285717" name="af3a2b54397df25e2501391202d285717"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3a2b54397df25e2501391202d285717">&#9670;&#160;</a></span>bms_spi_cw_config</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> bms_spi_cw_config</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">    .data_len      = 8,</div>
+<div class="line">    .nss_sw        = <span class="keyword">false</span>, </div>
+<div class="line">    .nss_gpio_port = <a class="code hl_define" href="a__box_2main_8h.html#a5c4e93f996f0605f569c9cbb6f94d2e9">SPI2_CS_PORT</a>,</div>
+<div class="line">    .nss_gpio_pin  = <a class="code hl_define" href="a__box_2main_8h.html#a90220cf36047806f0b786fd90a29233c">SPI2_CS_PIN</a>,</div>
+<div class="line">    .rx_dma        = &amp;<a class="code hl_variable" href="#a0e3a2725d996464d76bfd1ef15e1aa74">spi2_rx_dma</a>,</div>
+<div class="line">    .tx_dma        = &amp;<a class="code hl_variable" href="#a1f243bb04769d24d3217e916072ca44a">spi2_tx_dma</a>,</div>
+<div class="line">    .periph        = SPI2,</div>
+<div class="line">    .cpol          = <a class="code hl_enumvalue" href="phal__G4_2spi_2spi_8h.html#a4e5a98687b27cf02a47ed2a539426653ac140bfd59e1a5baa75aedc6f0421a061">SPI_CPOL_IDLE_LOW</a>,</div>
+<div class="line">    .cpha          = <a class="code hl_enumvalue" href="phal__G4_2spi_2spi_8h.html#a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f">SPI_CPHA_FIRST_EDGE</a>,</div>
+<div class="line">    .data_rate     = 500&#39;000, </div>
+<div class="line">}</div>
+<div class="ttc" id="aa__box_2main_8c_html_a0e3a2725d996464d76bfd1ef15e1aa74"><div class="ttname"><a href="#a0e3a2725d996464d76bfd1ef15e1aa74">spi2_rx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_rx_dma</div><div class="ttdef"><b>Definition</b> main.c:64</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_a1f243bb04769d24d3217e916072ca44a"><div class="ttname"><a href="#a1f243bb04769d24d3217e916072ca44a">spi2_tx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_tx_dma</div><div class="ttdef"><b>Definition</b> main.c:74</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a5c4e93f996f0605f569c9cbb6f94d2e9"><div class="ttname"><a href="a__box_2main_8h.html#a5c4e93f996f0605f569c9cbb6f94d2e9">SPI2_CS_PORT</a></div><div class="ttdeci">#define SPI2_CS_PORT</div><div class="ttdef"><b>Definition</b> main.h:42</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a90220cf36047806f0b786fd90a29233c"><div class="ttname"><a href="a__box_2main_8h.html#a90220cf36047806f0b786fd90a29233c">SPI2_CS_PIN</a></div><div class="ttdeci">#define SPI2_CS_PIN</div><div class="ttdef"><b>Definition</b> main.h:43</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -821,6 +857,70 @@ Here is the call graph for this function:</div>
 <div class="line">    },</div>
 <div class="line">}</div>
 <div class="ttc" id="adma__wiring_8h_html_a063b8c0e555a110a470ad767e9a6dc4c"><div class="ttname"><a href="dma__wiring_8h.html#a063b8c0e555a110a470ad767e9a6dc4c">SPI1_TX_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t SPI1_TX_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:144</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a0e3a2725d996464d76bfd1ef15e1aa74" name="a0e3a2725d996464d76bfd1ef15e1aa74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e3a2725d996464d76bfd1ef15e1aa74">&#9670;&#160;</a></span>spi2_rx_dma</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a> spi2_rx_dma</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">    .wiring = &amp;<a class="code hl_variable" href="dma__wiring_8h.html#ac7315ad82bd9c940e0944bd3fe8fdda1">SPI2_RX_DMA_WIRING</a>,</div>
+<div class="line">    .params = {</div>
+<div class="line">        .priority  = <a class="code hl_enumvalue" href="phal__G4_2dma_2dma_8h.html#add384422e2edbc33e683b72d9a241594a9f5a4768d89b1a1fb7439907ceba6c76">DMA_PRIORITY_HIGH</a>,</div>
+<div class="line">        .mode      = <a class="code hl_enumvalue" href="phal__G4_2dma_2dma_8h.html#a86c80a85f36932193bad2d032cff626ea712d4572ce85937168ea1e885ecbf763">DMA_MODE_NORMAL</a>,</div>
+<div class="line">        .mem_inc   = <span class="keyword">true</span>,</div>
+<div class="line">        .tx_isr_en = <span class="keyword">true</span>,</div>
+<div class="line">    },</div>
+<div class="line">}</div>
+<div class="ttc" id="adma__wiring_8h_html_ac7315ad82bd9c940e0944bd3fe8fdda1"><div class="ttname"><a href="dma__wiring_8h.html#ac7315ad82bd9c940e0944bd3fe8fdda1">SPI2_RX_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t SPI2_RX_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:153</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a1f243bb04769d24d3217e916072ca44a" name="a1f243bb04769d24d3217e916072ca44a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f243bb04769d24d3217e916072ca44a">&#9670;&#160;</a></span>spi2_tx_dma</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a> spi2_tx_dma</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">    .wiring = &amp;<a class="code hl_variable" href="dma__wiring_8h.html#a04f94043d9ec460add1dc9a4f5e1d5a4">SPI2_TX_DMA_WIRING</a>,</div>
+<div class="line">    .params = {</div>
+<div class="line">        .priority  = <a class="code hl_enumvalue" href="phal__G4_2dma_2dma_8h.html#add384422e2edbc33e683b72d9a241594a9f5a4768d89b1a1fb7439907ceba6c76">DMA_PRIORITY_HIGH</a>,</div>
+<div class="line">        .mode      = <a class="code hl_enumvalue" href="phal__G4_2dma_2dma_8h.html#a86c80a85f36932193bad2d032cff626ea712d4572ce85937168ea1e885ecbf763">DMA_MODE_NORMAL</a>,</div>
+<div class="line">        .mem_inc   = <span class="keyword">true</span>,</div>
+<div class="line">        .tx_isr_en = <span class="keyword">true</span>,</div>
+<div class="line">    },</div>
+<div class="line">}</div>
+<div class="ttc" id="adma__wiring_8h_html_a04f94043d9ec460add1dc9a4f5e1d5a4"><div class="ttname"><a href="dma__wiring_8h.html#a04f94043d9ec460add1dc9a4f5e1d5a4">SPI2_TX_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t SPI2_TX_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:162</div></div>
 </div><!-- fragment -->
 </div>
 </div>

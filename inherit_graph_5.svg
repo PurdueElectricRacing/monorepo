@@ -11,7 +11,7 @@
 <!-- Node0 -->
 <g id="Node000000" class="node">
 <title>Node0</title>
-<g id="a_Node000000"><a xlink:href="structadbms6380__t.html" target="_top" xlink:title="Daisy&#45;chain ADBMS6380 device driver state, SPI transport, buffers, and error flags.">
+<g id="a_Node000000"><a xlink:href="structadbms6380__t.html" target="_top" xlink:title="Daisy&#45;chain ADBMS6380 device driver state, SPI transports, buffers, and error flags.">
 <polygon fill="white" stroke="#666666" points="74.5,-19.25 0,-19.25 0,0 74.5,0 74.5,-19.25"/>
 <text text-anchor="middle" x="37.25" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">adbms6380_t</text>
 </a>

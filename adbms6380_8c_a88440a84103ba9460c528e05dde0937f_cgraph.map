@@ -1,0 +1,24 @@
+<map id="transfer_tx_spi" name="transfer_tx_spi">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,152,112,178"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2spi_2spi_8c.html#a099e78dc7abe0245acc89e47528b1867" title="Perform a blocking DMA&#45;backed SPI transfer. (Wrapper around PHAL_SPI_transfer.)" alt="" coords="160,101,347,127"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,149,186,129,187,134,112,154"/>
+<area shape="rect" id="Node000009" href="$adbms6380_8c.html#a0fbc190f11658ecf5ce9c00849595363" title=" " alt="" coords="418,152,509,178"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="112,162,403,162,403,168,112,168"/>
+<area shape="rect" id="Node000010" href="$adbms6380_8c.html#a1277b27c98c88984589d85ad6adcdb5f" title=" " alt="" coords="210,203,297,228"/>
+<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="112,176,195,198,194,203,110,181"/>
+<area shape="rect" id="Node000003" href="$phal__F4_2spi_2spi_8c.html#a35fd94eb02f487e09065ddc0ecb92e53" title="Check for current SPI transaction to complete." alt="" coords="618,5,738,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="313,98,602,32,603,38,314,103"/>
+<area shape="rect" id="Node000004" href="$phal__F4_2spi_2spi_8c.html#aa44c022e7bafc2f33240d3fa837a4244" title="Transfer data_len bytes from out_data to SPI device and place MISO data in in_data This function just..." alt="" coords="395,103,532,128"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="348,112,379,112,379,118,348,117"/>
+<area shape="poly" id="edge8_Node000004_Node000003" title=" " alt="" coords="480,100,524,70,579,40,602,31,604,36,581,45,527,74,484,104"/>
+<area shape="rect" id="Node000005" href="$phal__F4_2dma_2dma_8c.html#a87b11fd9c27f60363585940890fd2343" title=" " alt="" coords="603,55,753,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="524,99,602,82,603,87,525,105"/>
+<area shape="rect" id="Node000006" href="$phal__F4_2dma_2dma_8c.html#a2a989d2d9b7c591de33e96581ac3bb11" title=" " alt="" coords="580,104,776,130"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="533,113,565,113,565,119,533,119"/>
+<area shape="rect" id="Node000007" href="$phal__F4_2dma_2dma_8c.html#a14faecce0cd8bd38b14c987e17ce1033" title=" " alt="" coords="584,153,772,179"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="522,126,606,147,605,152,521,132"/>
+<area shape="rect" id="Node000008" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="612,203,744,228"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="513,127,534,137,549,151,558,164,567,177,582,189,599,197,596,202,579,194,563,181,554,167,545,154,531,142,511,131"/>
+<area shape="poly" id="edge10_Node000009_Node000008" title=" " alt="" coords="511,173,606,196,605,201,509,178"/>
+<area shape="poly" id="edge12_Node000010_Node000008" title=" " alt="" coords="297,213,597,213,597,218,297,218"/>
+</map>

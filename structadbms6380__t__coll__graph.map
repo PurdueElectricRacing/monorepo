@@ -1,7 +1,7 @@
 <map id="adbms6380_t" name="adbms6380_t">
-<area shape="rect" id="Node000001" title="Daisy&#45;chain ADBMS6380 device driver state, SPI transport, buffers, and error flags." alt="" coords="229,286,329,312"/>
+<area shape="rect" id="Node000001" title="Daisy&#45;chain ADBMS6380 device driver state, SPI transports, buffers, and error flags." alt="" coords="229,301,329,327"/>
 <area shape="rect" id="Node000002" href="$structSPI__InitConfig__t.html" title="Configuration entry for SPI initilization." alt="" coords="107,198,222,223"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="194,231,264,284,261,288,191,235"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,234,224,275,258,298,255,303,221,279,181,238"/>
 <area shape="rect" id="Node000003" href="$structdma__init__t.html" title=" " alt="" coords="73,94,154,120"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="123,134,138,172,155,196,151,199,133,175,118,136"/>
 <area shape="rect" id="Node000004" href="$structPHAL__DMA__Handle__t.html" title="A configured DMA transfer: fixed wiring + chosen parameters." alt="" coords="179,94,331,120"/>
@@ -13,7 +13,7 @@
 <area shape="rect" id="Node000007" href="$structPHAL__DMA__Callback__t.html" title="A DMA channel interrupt callback and the context passed to it." alt="" coords="357,5,518,31"/>
 <area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="399,41,282,96,280,91,397,36"/>
 <area shape="rect" id="Node000008" href="$structstrbuf__t.html" title=" " alt="" coords="246,198,312,223"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="282,239,282,286,276,286,276,239"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="282,239,282,301,276,301,276,239"/>
 <area shape="rect" id="Node000009" href="$structadbms6380__chip__t.html" title="Per&#45;chip device&#45;level measurements, register cache, and mismatch flags." alt="" coords="335,198,466,223"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="377,235,339,265,302,288,299,283,336,260,374,231"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="382,237,339,279,304,303,301,298,336,275,379,233"/>
 </map>

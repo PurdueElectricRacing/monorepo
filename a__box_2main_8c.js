@@ -18,11 +18,14 @@ var a__box_2main_8c =
     [ "adc_channels", "a__box_2main_8c.html#aac4007a039922c17a75b7297b2cb0d72", null ],
     [ "adc_config", "a__box_2main_8c.html#a8bc9fb223f56d390b7afb8df193b3aec", null ],
     [ "adc_handle", "a__box_2main_8c.html#ae13307269d9ab97e7be91b0569eca21b", null ],
-    [ "bms_spi_config", "a__box_2main_8c.html#ad139ebffcf7f11feddfec40191b40aef", null ],
+    [ "bms_spi_ccw_config", "a__box_2main_8c.html#a41c180daa4b59a5d834a81421fde1979", null ],
+    [ "bms_spi_cw_config", "a__box_2main_8c.html#af3a2b54397df25e2501391202d285717", null ],
     [ "g_bms", "a__box_2main_8c.html#a54910fb29db8c9eac2409cc73cc828c5", null ],
     [ "gpio_config", "a__box_2main_8c.html#a0445edd8b78aacc940a1a3848a9b9166", null ],
     [ "MIN_DELTA_FOR_BALANCE", "a__box_2main_8c.html#af63a5e708a1a061eacf7c3437a371490", null ],
     [ "MIN_V_FOR_BALANCE", "a__box_2main_8c.html#aa3fb4752f26486b9d8283433f0d7a39e", null ],
     [ "spi1_rx_dma", "a__box_2main_8c.html#a74b59d963c2e2e12058d027a4392f3e8", null ],
-    [ "spi1_tx_dma", "a__box_2main_8c.html#a40a59859bbadb9d8ab250430b7793916", null ]
+    [ "spi1_tx_dma", "a__box_2main_8c.html#a40a59859bbadb9d8ab250430b7793916", null ],
+    [ "spi2_rx_dma", "a__box_2main_8c.html#a0e3a2725d996464d76bfd1ef15e1aa74", null ],
+    [ "spi2_tx_dma", "a__box_2main_8c.html#a1f243bb04769d24d3217e916072ca44a", null ]
 ];

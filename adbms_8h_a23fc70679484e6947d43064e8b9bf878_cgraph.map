@@ -1,0 +1,5 @@
+<map id="ADBMS_get_break_index" name="ADBMS_get_break_index">
+<area shape="rect" id="Node000001" title="Get the broken isoSPI link index (0..ADBMS_CHIP_COUNT or ADBMS6380_NO_BREAK_INDEX when no break)" alt="" coords="5,5,175,31"/>
+<area shape="rect" id="Node000002" href="$adbms_8h.html#ad2d074a0a792320cc3a22b0c8c4acd2e" title="Check whether an isoSPI harness break is currently detected." alt="" coords="223,5,404,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="175,16,207,16,207,21,175,21"/>
+</map>

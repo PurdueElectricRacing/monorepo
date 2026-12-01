@@ -144,14 +144,14 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-chip device-level measurements, register cache, and mismatch flags.  <a href="structadbms6380__chip__t.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structadbms6380__t.html">adbms6380_t</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Daisy-chain ADBMS6380 device driver state, SPI transport, buffers, and error flags.  <a href="structadbms6380__t.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Daisy-chain ADBMS6380 device driver state, SPI transports, buffers, and error flags.  <a href="structadbms6380__t.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ad44be82376949cf91d9b4a0216f7ba26" id="r_ad44be82376949cf91d9b4a0216f7ba26"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad44be82376949cf91d9b4a0216f7ba26">ADBMS6380_init</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev, <a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *spi)</td></tr>
-<tr class="memdesc:ad44be82376949cf91d9b4a0216f7ba26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the ADBMS6380 device driver instance, SPI buffers, and CS line.  <br /></td></tr>
-<tr class="separator:ad44be82376949cf91d9b4a0216f7ba26"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a82a556fee5323465b61989f8baf56307" id="r_a82a556fee5323465b61989f8baf56307"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82a556fee5323465b61989f8baf56307">ADBMS6380_init</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev, <a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *spi_ccw, <a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *spi_cw)</td></tr>
+<tr class="memdesc:a82a556fee5323465b61989f8baf56307"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the ADBMS6380 device driver instance, SPI buffers, and CS lines.  <br /></td></tr>
+<tr class="separator:a82a556fee5323465b61989f8baf56307"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a092e9d0a8566b9f48e23ce2efe66d2af" id="r_a092e9d0a8566b9f48e23ce2efe66d2af"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a092e9d0a8566b9f48e23ce2efe66d2af">ADBMS6380_wake</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev)</td></tr>
 <tr class="memdesc:a092e9d0a8566b9f48e23ce2efe66d2af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wake the daisy-chained set of ADBMS6380 devices.  <br /></td></tr>
 <tr class="separator:a092e9d0a8566b9f48e23ce2efe66d2af"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -159,7 +159,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a4790855abf91e0638244eae6f1d3b168"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode and write REGA configuration to all chips in the daisy chain.  <br /></td></tr>
 <tr class="separator:a4790855abf91e0638244eae6f1d3b168"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0963dcf6690f0adb7561f61b472427e8" id="r_a0963dcf6690f0adb7561f61b472427e8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0963dcf6690f0adb7561f61b472427e8">ADBMS6380_verify_rega</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev)</td></tr>
-<tr class="memdesc:a0963dcf6690f0adb7561f61b472427e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read back REGA from all chips and compare with cached configuration.  <br /></td></tr>
+<tr class="memdesc:a0963dcf6690f0adb7561f61b472427e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached configuration.  <br /></td></tr>
 <tr class="separator:a0963dcf6690f0adb7561f61b472427e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0cdbd620cf34a8065b37c2eeab6a8ab6" id="r_a0cdbd620cf34a8065b37c2eeab6a8ab6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cdbd620cf34a8065b37c2eeab6a8ab6">ADBMS6380_write_regb</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev, const <a class="el" href="structadbms6380__regb__config__t.html">adbms6380_regb_config_t</a> *cfg)</td></tr>
 <tr class="memdesc:a0cdbd620cf34a8065b37c2eeab6a8ab6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode and write REGB configuration (OV/UV thresholds + discharge bits) to all chips.  <br /></td></tr>
@@ -215,6 +215,8 @@ Variables</h2></td></tr>
 <tr class="separator:a0cd7bdc76cf148c656db6c9e813ff6c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa9df37f95df5429d05c606b24498b9e6" id="r_aa9df37f95df5429d05c606b24498b9e6"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9df37f95df5429d05c606b24498b9e6">ADBMS6380_SPI_RX_BUFFER_SIZE</a></td></tr>
 <tr class="separator:aa9df37f95df5429d05c606b24498b9e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a29f21bd94b4b53877d6913fa674c3ff8" id="r_a29f21bd94b4b53877d6913fa674c3ff8"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29f21bd94b4b53877d6913fa674c3ff8">ADBMS6380_NO_BREAK_INDEX</a> = 0x0FU</td></tr>
+<tr class="separator:a29f21bd94b4b53877d6913fa674c3ff8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Low level BMS driver specific to ADBMS6380 chip. </p>
@@ -282,8 +284,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ad44be82376949cf91d9b4a0216f7ba26" name="ad44be82376949cf91d9b4a0216f7ba26"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad44be82376949cf91d9b4a0216f7ba26">&#9670;&#160;</a></span>ADBMS6380_init()</h2>
+<a id="a82a556fee5323465b61989f8baf56307" name="a82a556fee5323465b61989f8baf56307"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82a556fee5323465b61989f8baf56307">&#9670;&#160;</a></span>ADBMS6380_init()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -296,29 +298,35 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>spi</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>spi_ccw</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>spi_cw</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initialize the ADBMS6380 device driver instance, SPI buffers, and CS line. </p>
-<p>Deasserts CS high, initializes the internal TX strbuf, and clears discharge and error flags across all chips.</p>
+<p>Initialize the ADBMS6380 device driver instance, SPI buffers, and CS lines. </p>
+<p>Deasserts both CS lines high, initializes the internal TX strbuf, and clears discharge and error flags across all chips.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dev</td><td>Non-null pointer to device state to initialize. </td></tr>
-    <tr><td class="paramname">spi</td><td>Non-null SPI configuration used for ADBMS transactions. </td></tr>
+    <tr><td class="paramname">spi_ccw</td><td>Non-null CCW SPI configuration. </td></tr>
+    <tr><td class="paramname">spi_cw</td><td>Non-null CW SPI configuration. </td></tr>
   </table>
   </dd>
 </dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_ad44be82376949cf91d9b4a0216f7ba26_cgraph.svg" width="451" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a82a556fee5323465b61989f8baf56307_cgraph.svg" width="451" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_ad44be82376949cf91d9b4a0216f7ba26_icgraph.svg" width="370" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a82a556fee5323465b61989f8baf56307_icgraph.svg" width="370" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -349,7 +357,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a4011d4493881a897342178e4e04f150a_cgraph.svg" width="100%" height="495"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a4011d4493881a897342178e4e04f150a_cgraph.svg" width="100%" height="485"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -385,7 +393,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a74b0ad1cee164427d5c561a707f72675_cgraph.svg" width="100%" height="495"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a74b0ad1cee164427d5c561a707f72675_cgraph.svg" width="100%" height="485"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -466,7 +474,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a797933ebb8aeaf7dc228e5f9f51e47e2_cgraph.svg" width="100%" height="477"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a797933ebb8aeaf7dc228e5f9f51e47e2_cgraph.svg" width="100%" height="503"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -506,7 +514,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_aa09b3f9f5c953309bb1b5fa61f310d54_cgraph.svg" width="100%" height="477"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_aa09b3f9f5c953309bb1b5fa61f310d54_cgraph.svg" width="100%" height="503"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -531,7 +539,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Read back REGA from all chips and compare with cached configuration. </p>
+<p>Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached configuration. </p>
 <p>Sets per-chip mismatch or PEC flags when the read-back fails or does not match the cached REGA data.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -543,7 +551,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a0963dcf6690f0adb7561f61b472427e8_cgraph.svg" width="100%" height="478"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a0963dcf6690f0adb7561f61b472427e8_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -580,7 +588,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_ab8ca2a5aa91fd37ad09a7f7285bfd5f8_cgraph.svg" width="100%" height="478"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_ab8ca2a5aa91fd37ad09a7f7285bfd5f8_cgraph.svg" width="100%" height="475"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -606,7 +614,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Wake the daisy-chained set of ADBMS6380 devices. </p>
-<p>Toggles CS with blocking delays to bring each chip out of sleep.</p>
+<p>Toggles CS with blocking delay to bring each chip out of sleep/idle. If the harness break is already known, wakes only the reachable chips in each direction.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dev</td><td>Non-null pointer to device state. </td></tr>
@@ -616,7 +624,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a092e9d0a8566b9f48e23ce2efe66d2af_cgraph.svg" width="494" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adbms6380_8h_a092e9d0a8566b9f48e23ce2efe66d2af_cgraph.svg" width="618" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
@@ -806,6 +814,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">size_t ADBMS6380_GPIO_COUNT = 10U</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a29f21bd94b4b53877d6913fa674c3ff8" name="a29f21bd94b4b53877d6913fa674c3ff8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29f21bd94b4b53877d6913fa674c3ff8">&#9670;&#160;</a></span>ADBMS6380_NO_BREAK_INDEX</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t ADBMS6380_NO_BREAK_INDEX = 0x0FU</td>
         </tr>
       </table>
   </td>

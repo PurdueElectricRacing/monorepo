@@ -49,7 +49,7 @@
 <script type="application/ecmascript">
 var viewWidth = 927;
 var viewHeight = 161;
-var sectionId = 'dynsection-41';
+var sectionId = 'dynsection-43';
 </script>
 <script type="application/ecmascript" xlink:href="svg.min.js"/>
 <svg id="graph" class="graph">
@@ -105,7 +105,7 @@ var sectionId = 'dynsection-41';
 <!-- Node10 -->
 <g id="Node000010" class="node">
 <title>Node10</title>
-<g id="a_Node000010"><a xlink:href="adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" target="_top" xlink:title="Read back REGA from all chips and compare with cached configuration.">
+<g id="a_Node000010"><a xlink:href="adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" target="_top" xlink:title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config...">
 <polygon fill="white" stroke="#666666" points="596.38,-57.25 471.62,-57.25 471.62,-38 596.38,-38 596.38,-57.25"/>
 <text text-anchor="middle" x="534" y="-43.75" font-family="Helvetica,sans-Serif" font-size="10.00">ADBMS6380_verify_rega</text>
 </a>

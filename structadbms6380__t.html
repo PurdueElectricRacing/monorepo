@@ -104,20 +104,22 @@ $(function(){initNavTree('structadbms6380__t.html',''); initResizable(true); });
 </div><!--header-->
 <div class="contents">
 
-<p>Daisy-chain ADBMS6380 device driver state, SPI transport, buffers, and error flags.  
+<p>Daisy-chain ADBMS6380 device driver state, SPI transports, buffers, and error flags.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="adbms6380_8h_source.html">adbms6380.h</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for adbms6380_t:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="structadbms6380__t__coll__graph.svg" width="524" height="318"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="structadbms6380__t__coll__graph.svg" width="524" height="332"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a96eb3d99262341991a966727f0f8b8c3" id="r_a96eb3d99262341991a966727f0f8b8c3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96eb3d99262341991a966727f0f8b8c3">spi</a></td></tr>
-<tr class="separator:a96eb3d99262341991a966727f0f8b8c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adbce6dc9cbd91d1929785c35571b5327" id="r_adbce6dc9cbd91d1929785c35571b5327"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbce6dc9cbd91d1929785c35571b5327">spi_ccw</a></td></tr>
+<tr class="separator:adbce6dc9cbd91d1929785c35571b5327"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23ade3a3ef17e9ec595c178226d111fd" id="r_a23ade3a3ef17e9ec595c178226d111fd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23ade3a3ef17e9ec595c178226d111fd">spi_cw</a></td></tr>
+<tr class="separator:a23ade3a3ef17e9ec595c178226d111fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aadaf052d82cf8f6f629f2918103af72c" id="r_aadaf052d82cf8f6f629f2918103af72c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structstrbuf__t.html">strbuf_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadaf052d82cf8f6f629f2918103af72c">tx_strbuf</a></td></tr>
 <tr class="separator:aadaf052d82cf8f6f629f2918103af72c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9c734c12e2497293d784cf294d95c64b" id="r_a9c734c12e2497293d784cf294d95c64b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structadbms6380__chip__t.html">adbms6380_chip_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c734c12e2497293d784cf294d95c64b">chips</a> [<a class="el" href="adbms__config_8h.html#aa1a279c187a35cbe461f78ef64d4d9c1">ADBMS_CHIP_COUNT</a>]</td></tr>
@@ -136,10 +138,27 @@ Public Attributes</h2></td></tr>
 <tr class="separator:af8fdcc02be17ccc7393dade454d898cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a89d29b74e0d359f80488358aa5af2b26" id="r_a89d29b74e0d359f80488358aa5af2b26"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89d29b74e0d359f80488358aa5af2b26">err_regb_pec</a></td></tr>
 <tr class="separator:a89d29b74e0d359f80488358aa5af2b26"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aefbd05aa604602f9bf85b877ae60bb19" id="r_aefbd05aa604602f9bf85b877ae60bb19"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefbd05aa604602f9bf85b877ae60bb19">ccw_chip_count</a></td></tr>
+<tr class="separator:aefbd05aa604602f9bf85b877ae60bb19"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Daisy-chain ADBMS6380 device driver state, SPI transport, buffers, and error flags. </p>
+<div class="textblock"><p>Daisy-chain ADBMS6380 device driver state, SPI transports, buffers, and error flags. </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="aefbd05aa604602f9bf85b877ae60bb19" name="aefbd05aa604602f9bf85b877ae60bb19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefbd05aa604602f9bf85b877ae60bb19">&#9670;&#160;</a></span>ccw_chip_count</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t adbms6380_t::ccw_chip_count</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Number of contiguous chips serviced in the CCW direction (0..ADBMS_CHIP_COUNT). The remaining (ADBMS_CHIP_COUNT - ccw_chip_count) chips are serviced in the CW direction. </p>
+
+</div>
+</div>
 <a id="a9c734c12e2497293d784cf294d95c64b" name="a9c734c12e2497293d784cf294d95c64b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9c734c12e2497293d784cf294d95c64b">&#9670;&#160;</a></span>chips</h2>
 
@@ -245,18 +264,33 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a96eb3d99262341991a966727f0f8b8c3" name="a96eb3d99262341991a966727f0f8b8c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96eb3d99262341991a966727f0f8b8c3">&#9670;&#160;</a></span>spi</h2>
+<a id="adbce6dc9cbd91d1929785c35571b5327" name="adbce6dc9cbd91d1929785c35571b5327"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbce6dc9cbd91d1929785c35571b5327">&#9670;&#160;</a></span>spi_ccw</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a>* adbms6380_t::spi</td>
+          <td class="memname"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a>* adbms6380_t::spi_ccw</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>SPI instance used for ADBMS communication (CS control is manual by ADBMS6380 driver). </p>
+<p>Counter-clockwise SPI instance (Chip 0 -&gt; Chip N-1, manual CS control). </p>
+
+</div>
+</div>
+<a id="a23ade3a3ef17e9ec595c178226d111fd" name="a23ade3a3ef17e9ec595c178226d111fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23ade3a3ef17e9ec595c178226d111fd">&#9670;&#160;</a></span>spi_cw</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structSPI__InitConfig__t.html">SPI_InitConfig_t</a>* adbms6380_t::spi_cw</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Clockwise SPI instance (Chip N-1 -&gt; Chip 0, manual CS control). </p>
 
 </div>
 </div>
