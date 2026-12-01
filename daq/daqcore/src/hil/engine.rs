@@ -1,5 +1,5 @@
 use crate::{can_thread, frame, hil, superdbc};
-use std::{collections::VecDeque, mem, path, time};
+use std::{collections::VecDeque, mem, ops, path, time};
 
 const UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
 
@@ -165,36 +165,47 @@ impl HilRun {
         }
     }
 
+    fn active_window(&self, now: time::Instant) -> (ops::Range<usize>, time::Duration) {
+        match self.mode() {
+            hil::config::ExecutionMode::Parallel => (
+                0..self.tests.len(),
+                now.saturating_duration_since(self.start_time),
+            ),
+            hil::config::ExecutionMode::SequentialAlways
+            | hil::config::ExecutionMode::SequentialStopFail => {
+                let range = if self.active_test < self.tests.len() {
+                    self.active_test..self.active_test + 1
+                } else {
+                    0..0
+                };
+                (range, now.saturating_duration_since(self.active_start_time))
+            }
+        }
+    }
+
     fn tick(&mut self, now: time::Instant) {
         if self.stopped_early {
             return;
         }
 
-        let mode = self.mode();
-        match mode {
-            hil::config::ExecutionMode::Parallel => {
-                let elapsed = now.saturating_duration_since(self.start_time);
-                for test in &mut self.tests {
-                    test.update_expect_statuses(elapsed);
-                }
-            }
-            hil::config::ExecutionMode::SequentialAlways
-            | hil::config::ExecutionMode::SequentialStopFail => {
-                let Some(test) = self.tests.get_mut(self.active_test) else {
-                    return;
-                };
-                test.update_expect_statuses(now.saturating_duration_since(self.active_start_time));
+        let (range, elapsed) = self.active_window(now);
+        for test in &mut self.tests[range] {
+            test.update_expect_statuses(elapsed);
+        }
 
-                if test.is_finished() {
-                    let stop_on_failure =
-                        matches!(mode, hil::config::ExecutionMode::SequentialStopFail);
-                    if stop_on_failure && test.has_failed() {
-                        self.stopped_early = true;
-                    } else {
-                        self.active_test += 1;
-                        self.active_start_time = now;
-                    }
-                }
+        let mode = self.mode();
+        if matches!(
+            mode,
+            hil::config::ExecutionMode::SequentialAlways
+                | hil::config::ExecutionMode::SequentialStopFail
+        ) && let Some(test) = self.tests.get(self.active_test)
+            && test.is_finished()
+        {
+            if matches!(mode, hil::config::ExecutionMode::SequentialStopFail) && test.has_failed() {
+                self.stopped_early = true;
+            } else {
+                self.active_test += 1;
+                self.active_start_time = now;
             }
         }
     }
@@ -208,22 +219,9 @@ impl HilRun {
             return;
         };
 
-        match self.mode() {
-            hil::config::ExecutionMode::Parallel => {
-                let elapsed = now.saturating_duration_since(self.start_time);
-                for test in &mut self.tests {
-                    test.process_can(decoded, elapsed);
-                }
-            }
-            hil::config::ExecutionMode::SequentialAlways
-            | hil::config::ExecutionMode::SequentialStopFail => {
-                if let Some(test) = self.tests.get_mut(self.active_test) {
-                    test.process_can(
-                        decoded,
-                        now.saturating_duration_since(self.active_start_time),
-                    );
-                }
-            }
+        let (range, elapsed) = self.active_window(now);
+        for test in &mut self.tests[range] {
+            test.process_can(decoded, elapsed);
         }
     }
 
@@ -246,32 +244,16 @@ impl HilRun {
             }
         };
 
-        match self.mode() {
-            hil::config::ExecutionMode::Parallel => {
-                let elapsed = now.saturating_duration_since(self.start_time);
-                for test_index in 0..self.tests.len() {
-                    self.queue_test_tx(
-                        test_index,
-                        elapsed,
-                        database,
-                        &active_buses,
-                        selection,
-                        errors,
-                    );
-                }
-            }
-            hil::config::ExecutionMode::SequentialAlways
-            | hil::config::ExecutionMode::SequentialStopFail => {
-                let elapsed = now.saturating_duration_since(self.active_start_time);
-                self.queue_test_tx(
-                    self.active_test,
-                    elapsed,
-                    database,
-                    &active_buses,
-                    selection,
-                    errors,
-                );
-            }
+        let (range, elapsed) = self.active_window(now);
+        for test_index in range {
+            self.queue_test_tx(
+                test_index,
+                elapsed,
+                database,
+                &active_buses,
+                selection,
+                errors,
+            );
         }
     }
 
