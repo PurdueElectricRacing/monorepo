@@ -89,7 +89,8 @@ impl CanThreadState {
     /// Cancel active operations, flush logs, and close the driver on all shutdown paths.
     pub fn shutdown(&mut self) {
         if let Some(progress) = self.firmware.cancel() {
-            // Best-effort during shutdown; the receiver may already be dropped.
+            // Best-effort during shutdown
+            // Receiver may already be dropped
             let _ = self
                 .out
                 .send(can_thread::CanThreadEvent::FirmwareProgress(progress));

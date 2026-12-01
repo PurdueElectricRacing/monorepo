@@ -53,8 +53,8 @@ fn poll_wait(connected: bool, got_frames: bool) -> time::Duration {
     if !connected {
         DISCONNECTED_WAIT
     } else if got_frames {
-        // Drain queued traffic without delaying the next read; commands and
-        // scheduled work still run between driver batches.
+        // Drain queued traffic without delaying the next read
+        // Commands and scheduled work still run between driver batches
         time::Duration::ZERO
     } else {
         CONNECTED_IDLE_WAIT
