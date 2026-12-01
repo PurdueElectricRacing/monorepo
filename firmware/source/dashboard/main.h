@@ -17,8 +17,6 @@
 typedef volatile struct {
     uint16_t throttle1;
     uint16_t throttle2;
-    uint16_t regen1;
-    uint16_t regen2;
     uint16_t brake1_pressure;
     uint16_t brake2_pressure;
 } raw_adc_values_t;
@@ -79,14 +77,6 @@ extern PHAL_ADC_Handle_t adc_handle;
 #define THROTTLE2_PORT        (GPIOC) // THROTTLE_INV
 #define THROTTLE2_PIN         (1)
 #define THROTTLE2_ADC_CHANNEL (7)
-
-// Brake
-#define REGEN1_PORT        (GPIOC)
-#define REGEN1_PIN         (3)
-#define REGEN1_ADC_CHANNEL (9)
-#define REGEN2_PORT        (GPIOA)
-#define REGEN2_PIN         (0)
-#define REGEN2_ADC_CHANNEL (1)
 
 // Brake Pressure
 #define BRAKE1_PRESSURE_PORT        (GPIOA)

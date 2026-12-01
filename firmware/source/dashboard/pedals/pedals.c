@@ -49,7 +49,7 @@ void pedals_periodic(void) {
     // snapshot ADC values into local memory
     uint16_t throttle1 = raw_adc_values.throttle1;
     uint16_t throttle2 = 4095 - raw_adc_values.throttle2; // Invert value for t2 (pull-up resistor)
-    uint16_t brake1    = raw_adc_values.regen1; // Existing harness mapping; verify for Dash27
+    uint16_t brake1 = raw_adc_values.brake1_pressure;
 
     // FSAE 2026 T.4.2.10: throttle open/short circuit detection
     update_fault(FAULT_ID_APPS_WIRING_T1, throttle1);

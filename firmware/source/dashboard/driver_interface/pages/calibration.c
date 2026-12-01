@@ -15,8 +15,7 @@
 /**
  * @brief Updates the LCD display with current pedal telemetry data when on CALIBRATION page
  *
- * Updates brake and throttle bars, raw ADC values, deviation percentages, and status
- * indicators for brake and throttle pedals. Also displays fault statuses if detected.
+ * Displays raw throttle and brake pressure ADC values and pedal fault statuses.
  *
  * @note Only executes when current page is PAGE_CALIBRATION
  */
@@ -43,8 +42,6 @@ void calibration_telemetry_update() {
 
     NXT_setTextFormatted(CALIBRATION_THROTTLE1, "%d", raw_adc_values.throttle1);
     NXT_setTextFormatted(CALIBRATION_THROTTLE2, "%d", 4095 - raw_adc_values.throttle2);
-    NXT_setTextFormatted(CALIBRATION_BRAKE1, "%d", raw_adc_values.regen1);
-    NXT_setTextFormatted(CALIBRATION_BRAKE2, "%d", raw_adc_values.regen2);
     NXT_setTextFormatted(CALIBRATION_BRAKE_PRS1, "%d", raw_adc_values.brake1_pressure);
     NXT_setTextFormatted(CALIBRATION_BRAKE_PRS2, "%d", raw_adc_values.brake2_pressure);
 }
