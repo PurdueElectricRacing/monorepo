@@ -113,7 +113,7 @@ void control_loop() {
     xVCU.REGEN_EN = is_regen_enabled;
 
     xVCU.THROT_RAW = can_data.pedals.throttle / 100.0f;
-    xVCU.REGEN_RAW = can_data.pedals.regen / 100.0f;
+    xVCU.REGEN_RAW = 0.0f; // Regen pedal removed
     xVCU.BRAKE_RAW = can_data.pedals.brake / 100.0f;
 
     xVCU.ST_RAW = can_data.LWS_Standard.LWS_ANGLE * UNPACK_COEFF_LWS_STANDARD_LWS_ANGLE * -1;

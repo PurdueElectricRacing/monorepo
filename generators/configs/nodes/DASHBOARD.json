@@ -21,16 +21,8 @@
                             "max": 100
                         },
                         {
-                            "signal_name": "regen",
-                            "description": "regen request from driver (first throw)",
-                            "data_type": "uint8_t",
-                            "unit": "%",
-                            "min": 0,
-                            "max": 100
-                        },
-                        {
                             "signal_name": "brake",
-                            "description": "mechanical braking from driver (second throw)",
+                            "description": "braking request from driver",
                             "data_type": "uint8_t",
                             "unit": "%",
                             "min": 0,
