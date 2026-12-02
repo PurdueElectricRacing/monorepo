@@ -122,10 +122,6 @@ Macros</h2></td></tr>
 <tr class="separator:a3e6f7286cdf6c48edc58370f1adf9b0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac488fe9ccd4b39c1306a002d0b915187" id="r_ac488fe9ccd4b39c1306a002d0b915187"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac488fe9ccd4b39c1306a002d0b915187">CALIBRATION_THROTTLE2</a>&#160;&#160;&#160;&quot;thr2&quot;</td></tr>
 <tr class="separator:ac488fe9ccd4b39c1306a002d0b915187"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a67dc59d015d5b5729c9019ed8b84d00d" id="r_a67dc59d015d5b5729c9019ed8b84d00d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67dc59d015d5b5729c9019ed8b84d00d">CALIBRATION_BRAKE1</a>&#160;&#160;&#160;&quot;brk1&quot;</td></tr>
-<tr class="separator:a67dc59d015d5b5729c9019ed8b84d00d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac2449d8b030465aa4e73a084f2855eb1" id="r_ac2449d8b030465aa4e73a084f2855eb1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2449d8b030465aa4e73a084f2855eb1">CALIBRATION_BRAKE2</a>&#160;&#160;&#160;&quot;brk2&quot;</td></tr>
-<tr class="separator:ac2449d8b030465aa4e73a084f2855eb1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aff824fd3ce3946300f1284fa8a3d86bc" id="r_aff824fd3ce3946300f1284fa8a3d86bc"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff824fd3ce3946300f1284fa8a3d86bc">CALIBRATION_BRAKE_PRS1</a>&#160;&#160;&#160;&quot;brkprs1&quot;</td></tr>
 <tr class="separator:aff824fd3ce3946300f1284fa8a3d86bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aea20931eef70002d55454e2be8caedd9" id="r_aea20931eef70002d55454e2be8caedd9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea20931eef70002d55454e2be8caedd9">CALIBRATION_BRAKE_PRS2</a>&#160;&#160;&#160;&quot;brkprs2&quot;</td></tr>
@@ -143,34 +139,6 @@ Functions</h2></td></tr>
 <div class="textblock"><p>Calibration page implementation. </p>
 <dl class="section author"><dt>Author</dt><dd>Irving Wang (<a href="#" onclick="location.href='mai'+'lto:'+'irv'+'in'+'gw@'+'pu'+'rdu'+'e.'+'edu'; return false;">irvin<span class="obfuscator">.nosp@m.</span>gw@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
-<a id="a67dc59d015d5b5729c9019ed8b84d00d" name="a67dc59d015d5b5729c9019ed8b84d00d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67dc59d015d5b5729c9019ed8b84d00d">&#9670;&#160;</a></span>CALIBRATION_BRAKE1</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define CALIBRATION_BRAKE1&#160;&#160;&#160;&quot;brk1&quot;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac2449d8b030465aa4e73a084f2855eb1" name="ac2449d8b030465aa4e73a084f2855eb1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac2449d8b030465aa4e73a084f2855eb1">&#9670;&#160;</a></span>CALIBRATION_BRAKE2</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define CALIBRATION_BRAKE2&#160;&#160;&#160;&quot;brk2&quot;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="aff824fd3ce3946300f1284fa8a3d86bc" name="aff824fd3ce3946300f1284fa8a3d86bc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aff824fd3ce3946300f1284fa8a3d86bc">&#9670;&#160;</a></span>CALIBRATION_BRAKE_PRS1</h2>
 
@@ -272,7 +240,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Updates the LCD display with current pedal telemetry data when on CALIBRATION page. </p>
-<p>Updates brake and throttle bars, raw ADC values, deviation percentages, and status indicators for brake and throttle pedals. Also displays fault statuses if detected.</p>
+<p>Displays raw throttle and brake pressure ADC values and pedal fault statuses.</p>
 <dl class="section note"><dt>Note</dt><dd>Only executes when current page is PAGE_CALIBRATION </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>

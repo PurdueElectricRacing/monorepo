@@ -1,16 +1,5 @@
 var NAVTREEINDEX17 =
 {
-"strbuf__test_8cpp.html#a1bb20f4455bae807dffd93384bee3b45":[35,0,1,0,16,0,0,12],
-"strbuf__test_8cpp.html#a1ea68a075c5d7d923fffcd3115a3f4da":[35,0,1,0,16,0,0,14],
-"strbuf__test_8cpp.html#a21e9c0745c5ff7b98f563544f7ea9b01":[35,0,1,0,16,0,0,8],
-"strbuf__test_8cpp.html#a390931f47d80bd9af45f432e54d9268c":[35,0,1,0,16,0,0,3],
-"strbuf__test_8cpp.html#a3962ac7f7188f5ffd3ce98c27a69198c":[35,0,1,0,16,0,0,6],
-"strbuf__test_8cpp.html#a403bda9342531c33106f7fd41d64abdc":[35,0,1,0,16,0,0,1],
-"strbuf__test_8cpp.html#a774be7cbc4e5188aa49c8d63dd31692d":[35,0,1,0,16,0,0,15],
-"strbuf__test_8cpp.html#a7f4826662c500d90fc986da0dcfb131e":[35,0,1,0,16,0,0,2],
-"strbuf__test_8cpp.html#a88eedfea24beeca03acb3cfe393c4133":[35,0,1,0,16,0,0,20],
-"strbuf__test_8cpp.html#a8d65c0f9892617d503844a73244b3f8e":[35,0,1,0,16,0,0,19],
-"strbuf__test_8cpp.html#a9706af79f27fd8263d0c5f35459677c5":[35,0,1,0,16,0,0,11],
 "strbuf__test_8cpp.html#a972b547a5356c46851237e1174c1d41a":[35,0,1,0,16,0,0,16],
 "strbuf__test_8cpp.html#a9ffd94958a53a130821aeef96a586e26":[35,0,1,0,16,0,0,17],
 "strbuf__test_8cpp.html#aa94bdd2a655551580fc3158baec13184":[35,0,1,0,16,0,0,18],
@@ -249,5 +238,16 @@ var NAVTREEINDEX17 =
 "structRTC__timestamp__t.html":[34,0,119],
 "structRTC__timestamp__t.html#a02769562ef56d7afc087ec869ef9df62":[34,0,119,1],
 "structRTC__timestamp__t.html#ae2c9fb1daa1c680d92ad4c4292b5f4d6":[34,0,119,0],
-"structRTOS__periodic__task__params__t.html":[34,0,120]
+"structRTOS__periodic__task__params__t.html":[34,0,120],
+"structRTOS__periodic__task__params__t.html#a15bd0d580207a39f196f03d444bd515d":[34,0,120,2],
+"structRTOS__periodic__task__params__t.html#a1e3fc436d61ce85e6296a3eee5a00ea3":[34,0,120,0],
+"structRTOS__periodic__task__params__t.html#afb0c517a9d89120fd9d19853158bc3f0":[34,0,120,1],
+"structRTOS__queue__params__t.html":[34,0,121],
+"structRTOS__queue__params__t.html#a38a73c764681e25d7124ec58901517e5":[34,0,121,1],
+"structRTOS__queue__params__t.html#a92b328b02aa36e4967e74b9b7511b296":[34,0,121,0],
+"structSD__CID.html":[34,0,123],
+"structSD__CID.html#a0f4bec1369ddd5e87a5c25237b82007e":[34,0,123,3],
+"structSD__CID.html#a3107b0641f90250b2d300fb6b8ae583d":[34,0,123,1],
+"structSD__CID.html#a65f682163c75efe0581133149247b6a0":[34,0,123,2],
+"structSD__CID.html#a9497cfec804967ba494f900e928306e4":[34,0,123,9]
 };

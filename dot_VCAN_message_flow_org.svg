@@ -711,7 +711,7 @@
 <path fill="#e0e0e0" stroke="#777777" d="M1675.5,-1407.25C1675.5,-1407.25 1529,-1407.25 1529,-1407.25 1523,-1407.25 1517,-1401.25 1517,-1395.25 1517,-1395.25 1517,-1364 1517,-1364 1517,-1358 1523,-1352 1529,-1352 1529,-1352 1675.5,-1352 1675.5,-1352 1681.5,-1352 1687.5,-1358 1687.5,-1364 1687.5,-1364 1687.5,-1395.25 1687.5,-1395.25 1687.5,-1401.25 1681.5,-1407.25 1675.5,-1407.25"/>
 <text text-anchor="middle" x="1602.25" y="-1389.95" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">pedals</text>
 <text text-anchor="middle" x="1602.25" y="-1374.2" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">ID 0x4C (standard)</text>
-<text text-anchor="middle" x="1602.25" y="-1358.45" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">15 ms · 3 bytes · priority 2</text>
+<text text-anchor="middle" x="1602.25" y="-1358.45" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">15 ms · 2 bytes · priority 2</text>
 </g>
 <!-- node:VCAN:DASHBOARD&#45;&gt;message:VCAN:pedals -->
 <g id="edge123" class="edge">

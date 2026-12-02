@@ -1,7 +1,5 @@
 var calibration_8h =
 [
-    [ "CALIBRATION_BRAKE1", "calibration_8h.html#a67dc59d015d5b5729c9019ed8b84d00d", null ],
-    [ "CALIBRATION_BRAKE2", "calibration_8h.html#ac2449d8b030465aa4e73a084f2855eb1", null ],
     [ "CALIBRATION_BRAKE_PRS1", "calibration_8h.html#aff824fd3ce3946300f1284fa8a3d86bc", null ],
     [ "CALIBRATION_BRAKE_PRS2", "calibration_8h.html#aea20931eef70002d55454e2be8caedd9", null ],
     [ "CALIBRATION_STATUS", "calibration_8h.html#aa6c8b89ef2400d3cbba33faec61e30e3", null ],

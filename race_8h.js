@@ -16,7 +16,6 @@ var race_8h =
     [ "PUMP_CHECK", "race_8h.html#a7c7550b4b1595f88da28c89b20dd2a99", null ],
     [ "RACE_STRING", "race_8h.html#a1982af4d7a313b7ec064857aa743d02b", null ],
     [ "RACE_TV_ON", "race_8h.html#a543f146e5787e37e3f59d6ddb65d2150", null ],
-    [ "RGN_BAR", "race_8h.html#adcbd24807c368922f903d005bb57ace5", null ],
     [ "RL_BAR", "race_8h.html#a7f1446c9ca232acfe50218b2dc8b1c7e", null ],
     [ "RR_BAR", "race_8h.html#a6f4deff86b034f68083e782d0acbd8af", null ],
     [ "SPEED", "race_8h.html#aac3553b3932cbfeeac4526ce7ca0336b", null ],
