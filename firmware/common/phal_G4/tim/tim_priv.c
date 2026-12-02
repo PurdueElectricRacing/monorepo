@@ -127,7 +127,6 @@ uint32_t PHAL_TIM_priv_getPrescaler(TIM_TypeDef *tim) {
     return tim->PSC;
 }
 
-// Which NVIC line carries this timer's update interrupt.
 static bool tim_get_irq(TIM_TypeDef *tim, IRQn_Type *irq) {
     if (tim == TIM1 || tim == TIM16) {
         *irq = TIM1_UP_TIM16_IRQn;
