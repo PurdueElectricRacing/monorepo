@@ -37,7 +37,6 @@ bool PHAL_TIM_init(TIM_TypeDef *tim, uint32_t frequency_hz) {
     prescaler = 0;
 
     // 16-bit timers can only count to 65535, so slow the clock down first.
-    // TIM2 and TIM5 are 32-bit and can hold the whole count.
     if (!PHAL_TIM_priv_is32Bit(tim) && ticks > 65536U) {
         prescaler = ticks / 65536U;
         if (prescaler > 65535U) {
