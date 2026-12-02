@@ -55,17 +55,19 @@ static inline bool is_buzzing_time_elapsed() {
 }
 
 static void update_brake_light() {
-    static constexpr uint16_t BRAKE_LIGHT_ON_THRESHOLD  = 30; // 30 %
-    static constexpr uint16_t BRAKE_LIGHT_OFF_THRESHOLD = 10; // 10 %
+    // Hysteresis
+    static constexpr uint16_t BRAKE_LIGHT_ON_THRESHOLD = 30;
+    static constexpr uint16_t BRAKE_LIGHT_OFF_THRESHOLD = 10;
 
-    if (can_data.pedals.regen > BRAKE_LIGHT_ON_THRESHOLD) {
-        if (!g_car.brake_light) {
-            g_car.brake_light = true;
-        }
-    } else if (can_data.pedals.regen < BRAKE_LIGHT_OFF_THRESHOLD) {
-        if (g_car.brake_light) {
-            g_car.brake_light = false;
-        }
+    if (can_data.pedals.is_stale()) {
+        g_car.brake_light = true;
+        return;
+    }
+
+    if (can_data.pedals.brake > BRAKE_LIGHT_ON_THRESHOLD) {
+        g_car.brake_light = true;
+    } else if (can_data.pedals.brake < BRAKE_LIGHT_OFF_THRESHOLD) {
+        g_car.brake_light = false;
     }
 }
 
@@ -100,7 +102,6 @@ void vehicle_fsm_periodic(void) {
     // set default states
     g_car.current_state = g_car.next_state;
     g_car.next_state    = g_car.current_state; // explicit self loop
-    g_car.brake_light   = false;
     g_car.buzzer_enable = false;
 
     torque_request_t torque_request = {0};

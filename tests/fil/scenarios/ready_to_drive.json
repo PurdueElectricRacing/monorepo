@@ -8,8 +8,7 @@
 
     {"type": "adc", "at_ms": 0, "board": "dashboard", "instance": "ADC1", "channel": 8, "value": 200},
     {"type": "adc", "at_ms": 0, "board": "dashboard", "instance": "ADC1", "channel": 7, "value": 775},
-    {"type": "adc", "at_ms": 0, "board": "dashboard", "instance": "ADC1", "channel": 2, "value": 2550},
-    {"type": "adc", "at_ms": 0, "board": "dashboard", "instance": "ADC1", "channel": 9, "value": 650},
+    {"type": "adc", "at_ms": 0, "board": "dashboard", "instance": "ADC1", "channel": 2, "value": 650},
 
     {"type": "can", "bus": "MCAN", "message": "INVA_INFO", "at_ms": 500, "repeat": {"every_ms": 500, "count": 13}, "values": {"AMK_Status_bSystemReady": true, "AMK_Status_bQuitDcOn": true, "AMK_Status_bQuitInverterOn": true}},
     {"type": "can", "bus": "MCAN", "message": "INVB_INFO", "at_ms": 510, "repeat": {"every_ms": 500, "count": 13}, "values": {"AMK_Status_bSystemReady": true, "AMK_Status_bQuitDcOn": true, "AMK_Status_bQuitInverterOn": true}},
