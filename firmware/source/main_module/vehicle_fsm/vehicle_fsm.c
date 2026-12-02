@@ -102,6 +102,7 @@ void vehicle_fsm_periodic(void) {
     // set default states
     g_car.current_state = g_car.next_state;
     g_car.next_state    = g_car.current_state; // explicit self loop
+    // don't reset brake light so it hysteresis's
     g_car.buzzer_enable = false;
 
     torque_request_t torque_request = {0};
