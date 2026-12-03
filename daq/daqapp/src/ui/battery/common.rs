@@ -497,6 +497,73 @@ pub fn reading(value: Option<f64>, precision: usize) -> String {
 mod tests {
     use super::*;
 
+    fn test_bms_status_message() -> daqcore::superdbc::message::Message {
+        let json = r#"{
+            "content_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "versions": { "schema_version": "1.1", "hash": "test000" },
+            "buses": {
+                "SCAN": {
+                    "bus_id": 3,
+                    "baud_rate": 500000,
+                    "nodes": [{ "name": "A_BOX", "is_external": false }],
+                    "messages": [{
+                        "id": 62,
+                        "is_extended_id": false,
+                        "message_name": "bms_status",
+                        "transmitter": "A_BOX",
+                        "receivers": [],
+                        "length_bytes": 4,
+                        "nominal_period_ms": 200,
+                        "priority": 1,
+                        "description": "BMS status",
+                        "signals": [
+                            { "signal_name": "RDCV_0_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 0, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_1_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 1, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_2_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 2, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_3_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 3, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_4_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 4, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_5_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 5, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_0_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 6, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_1_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 7, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_2_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 8, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_3_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 9, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "is_isospi_break_detected", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 10, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "isospi_break_index", "description": "", "data_type": "uint8_t", "raw_type": "unsigned", "start_bit": 11, "bit_length": 8, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": { "min": 0.0, "max": 15.0 }, "unit": "", "choices": null, "display_format": "integer" },
+                            { "signal_name": "bms_state", "description": "", "data_type": "bms_state_t", "raw_type": "unsigned", "start_bit": 19, "bit_length": 8, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": { "min": 0.0, "max": 3.0 }, "unit": "", "choices": { "0": "CONNECTING", "1": "READ_LOOP", "2": "RECOVERING", "3": "FATAL" }, "display_format": null }
+                        ]
+                    }]
+                }
+            }
+        }"#;
+        let db = daqcore::superdbc::database::Database::from_json(json).unwrap();
+        db.buses()[0].messages()[0].clone()
+    }
+
+    fn make_frame(
+        msg: &daqcore::superdbc::message::Message,
+        t: daqcore::time::Time,
+        pec_mask: u16,
+        break_detected: bool,
+        break_index: u8,
+        bms_state: u8,
+    ) -> daqcore::frame::ParsedFrame {
+        let packed: u32 = u32::from(pec_mask & 0x3FF)
+            | (u32::from(break_detected) << 10)
+            | (u32::from(break_index) << 11)
+            | (u32::from(bms_state) << 19);
+        let raw_bytes = packed.to_le_bytes().to_vec();
+        let decoded = Some(msg.decode(&raw_bytes).unwrap());
+        daqcore::frame::ParsedFrame {
+            timestamp: t,
+            bus_id: 3,
+            kind: daqcore::frame::FrameKind::Data,
+            dlc: 4,
+            identity: 62,
+            raw_bytes,
+            decoded,
+        }
+    }
+
     #[test]
     fn break_locations_map_to_modules_and_chips() {
         assert_eq!(break_location_label(0), "ABOX ↔ Mod 0");
@@ -506,5 +573,30 @@ mod tests {
         assert_eq!(break_location_label(8), "Mod 3 ↔ Mod 4");
         assert_eq!(break_location_label(9), "Mod 4 Chip 0 ↔ Chip 1");
         assert_eq!(break_location_label(10), "Mod 4 ↔ ABOX");
+    }
+
+    #[test]
+    fn bms_status_summary_tracks_latest_state_break_and_window_pecs() {
+        let msg = test_bms_status_message();
+        let t0 = daqcore::time::Time::now();
+        let t1 = t0.offset(200);
+
+        // Older frame: RDCV_1_PEC (bit 1) + RDAUX_2_PEC (bit 8) set, no break, RECOVERING (2)
+        let f0 = make_frame(&msg, t0, (1 << 1) | (1 << 8), false, 15, 2);
+        // Newer frame: clean PECs, break at Link 3, READ_LOOP (1)
+        let f1 = make_frame(&msg, t1, 0, true, 3, 1);
+
+        let (summary, last_update) = bms_status_summary(&[f0, f1]);
+        assert_eq!(last_update, Some(t1));
+        assert_eq!(summary.bms_state, Some(BmsState::ReadLoop));
+        assert_eq!(summary.break_detected, Some(true));
+        assert_eq!(summary.break_index, Some(3));
+        assert_eq!(summary.active_break(false), Some(3));
+        assert_eq!(summary.active_break(true), None);
+
+        assert!(!summary.any_live_pec_err());
+        assert_eq!(summary.window_pec_error_frames, 1);
+        assert_eq!(summary.window_rdcv_pec_counts[1], 1);
+        assert_eq!(summary.window_rdaux_pec_counts[2], 1);
     }
 }
