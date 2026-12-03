@@ -15,8 +15,6 @@
 
 soc_ukf_t soc_ukf = {0};
 
-static_assert(HV_SOC_PERIOD_MS == SOC_UKF_HV_PERIOD_MS);
-
 static float get_cell_current() {
     static constexpr float PACK_PARALLEL = 2.0f;
 

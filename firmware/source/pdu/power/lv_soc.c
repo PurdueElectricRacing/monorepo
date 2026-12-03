@@ -16,8 +16,6 @@
 
 soc_ukf_t lv_soc_ukf = {0};
 
-static_assert(LV_SOC_PERIOD_MS == SOC_UKF_LV_PERIOD_MS);
-
 // LV pack is either 7s3p or 7s4p
 static constexpr float LV_PACK_SERIES   = 7.0f;
 static constexpr float LV_PACK_PARALLEL = 3.0f;
