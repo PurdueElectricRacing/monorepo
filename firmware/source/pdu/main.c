@@ -23,7 +23,6 @@
 #include "cooling_fsm.h"
 #include "current_sense.h"
 #include "lv_batt.h"
-#include "lv_soc.h"
 #include "telemetry.h"
 
 PHAL_GPIO_InitConfig_t gpio_config[] = {
@@ -125,8 +124,7 @@ DEFINE_CAN_TASKS();
 RTOS_DEFINE_TASK(fault_library_periodic, PDU_FAULT_SYNC_PERIOD_MS, TASK_PRIORITY_NORMAL, STACK_1024);
 RTOS_DEFINE_TASK(cooling_fsm_periodic, COOLING_FSM_PERIOD_MS, TASK_PRIORITY_LOW, STACK_1024);
 RTOS_DEFINE_TASK(current_sense_periodic, CURRENT_SENSE_TASK_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
-RTOS_DEFINE_TASK(lv_batt_periodic, LV_BATT_TASK_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
-RTOS_DEFINE_TASK(lv_soc_periodic, LV_SOC_PERIOD_MS, TASK_PRIORITY_NORMAL, STACK_2048);
+RTOS_DEFINE_TASK(lv_batt_periodic, LV_BATT_TASK_PERIOD_MS, TASK_PRIORITY_NORMAL, STACK_2048);
 RTOS_DEFINE_TASK(SWITCH_enable_all, 0, TASK_PRIORITY_LOW, STACK_512);
 RTOS_DEFINE_TASK(report_telemetry_02hz, TELEMETRY_02HZ_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
 DEFINE_WATCHDOG_TASK();
@@ -150,7 +148,7 @@ int main() {
 
     CAN_init();
 
-    lv_soc_init();
+    lv_batt_init();
 
     // Disable all switches immediately on startup
     // SWITCH_enable_all will do the proper enabling of switches in a safe order
@@ -163,7 +161,6 @@ int main() {
     RTOS_START_TASK(fault_library_periodic);
     RTOS_START_TASK(current_sense_periodic);
     RTOS_START_TASK(lv_batt_periodic);
-    RTOS_START_TASK(lv_soc_periodic);
     RTOS_START_TASK(cooling_fsm_periodic);
     RTOS_START_TASK(SWITCH_enable_all);
     RTOS_START_TASK(report_telemetry_02hz);

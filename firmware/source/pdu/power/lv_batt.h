@@ -1,8 +1,9 @@
 /**
  * @file lv_batt.h
- * @brief LV battery voltage and current monitoring
+ * @brief LV battery voltage, current, and state of charge monitoring
  *
  * @author Millan Kumar (kumar798@purdue.edu)
+ * @author Irving Wang (irvingw@purdue.edu)
  */
 
 #ifndef LV_BATT_H
@@ -12,6 +13,7 @@
 
 #include "main.h"
 #include "can_library/generated/PDU.h"
+#include "soc_ukf/soc_ukf_lv.h"
 
 
 // 24V_VS divider: R1 = 47k (top), R2 = 3.4k (bottom)
@@ -38,7 +40,14 @@ static inline float lv_batt_adc_to_current(uint16_t adc_value) {
     return v_adc / (LV_BATT_CS_SHUNT_OHMS * LV_BATT_CS_AMP_GAIN);
 }
 
+// LV pack is either 7s3p or 7s4p
+static constexpr float LV_BATT_PACK_SERIES   = 7.0f;
+static constexpr float LV_BATT_PACK_PARALLEL = 3.0f;
+
 static constexpr uint32_t LV_BATT_TASK_PERIOD_MS = 20;
+static_assert(LV_BATT_TASK_PERIOD_MS == SOC_UKF_LV_PERIOD_MS);
+
+void lv_batt_init(void);
 void lv_batt_periodic(void);
 
 #endif // LV_BATT_H
