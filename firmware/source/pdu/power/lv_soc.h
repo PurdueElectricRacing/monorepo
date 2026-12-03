@@ -13,7 +13,7 @@
 #include "soc_ukf/soc_ukf_lv.h"
 
 
-static constexpr uint32_t LV_SOC_PERIOD_MS = 10;
+static constexpr uint32_t LV_SOC_PERIOD_MS = 20;
 static_assert(LV_SOC_PERIOD_MS == SOC_UKF_LV_PERIOD_MS);
 
 

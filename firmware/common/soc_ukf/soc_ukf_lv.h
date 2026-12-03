@@ -15,7 +15,7 @@
 #include "soc_ukf.h"
 
 // Rate the filter is tuned for, the calling task must run at this period
-static constexpr uint32_t SOC_UKF_LV_PERIOD_MS = 10;
+static constexpr uint32_t SOC_UKF_LV_PERIOD_MS = 20;
 
 static constexpr size_t SOC_UKF_LV_OCV_TO_SOC_SIZE = 11;
 static const lut_entry_t SOC_UKF_LV_OCV_TO_SOC_ENTRIES[SOC_UKF_LV_OCV_TO_SOC_SIZE] = {
