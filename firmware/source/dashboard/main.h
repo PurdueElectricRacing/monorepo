@@ -40,6 +40,10 @@ extern PHAL_ADC_Handle_t adc_handle;
 #define PRCHG_LED_PORT (GPIOC)
 #define PRCHG_LED_PIN  (6)
 
+// Dashboard SDC / Health Control (IS_DASH_GOOD_3V3)
+#define IS_DASH_GOOD_PORT (GPIOB)
+#define IS_DASH_GOOD_PIN  (11)
+
 // Main Button inputs
 #define UP_BUTTON_PORT     (GPIOA)
 #define UP_BUTTON_PIN      (3)
