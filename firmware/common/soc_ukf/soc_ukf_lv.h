@@ -3,6 +3,7 @@
  * @brief LV pack cell model, filter parameters, and OCV -> SoC table
  *
  * @author Millan Kumar (kumar798@purdue.edu)
+ * @author Irving Wang (irvingw@purdue.edu)
  */
 
 #ifndef SOC_UKF_LV_H

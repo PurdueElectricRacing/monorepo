@@ -3,6 +3,7 @@
  * @brief LV battery state of charge estimation
  *
  * @author Millan Kumar (kumar798@purdue.edu)
+ * @author Irving Wang (irvingw@purdue.edu)
  */
 
 #include "lv_soc.h"
