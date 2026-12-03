@@ -39,8 +39,6 @@ extern PHAL_ADC_Handle_t adc_handle;
 #define BMS_LED_PIN    (6)
 #define PRCHG_LED_PORT (GPIOC)
 #define PRCHG_LED_PIN  (4)
-#define REGEN_LED_PORT (GPIOC)
-#define REGEN_LED_PIN  (5)
 
 // Main Button inputs
 #define UP_BUTTON_PORT     (GPIOC)

@@ -39,7 +39,6 @@ PHAL_GPIO_InitConfig_t gpio_config[] = {
     PHAL_GPIO_INIT_OUTPUT(PRCHG_LED_PORT, PRCHG_LED_PIN, GPIO_OUTPUT_LOW_SPEED),
     PHAL_GPIO_INIT_OUTPUT(IMD_LED_PORT, IMD_LED_PIN, GPIO_OUTPUT_LOW_SPEED),
     PHAL_GPIO_INIT_OUTPUT(BMS_LED_PORT, BMS_LED_PIN, GPIO_OUTPUT_LOW_SPEED),
-    PHAL_GPIO_INIT_OUTPUT(REGEN_LED_PORT, REGEN_LED_PIN, GPIO_OUTPUT_LOW_SPEED),
 
     // Main Button inputs
     PHAL_GPIO_INIT_INPUT(SELECT_BUTTON_PORT, SELECT_BUTTON_PIN, GPIO_INPUT_PULL_UP),
@@ -161,30 +160,21 @@ int main(void) {
 void sweep_external_leds() {
     static uint32_t sweep_index = 0;
 
-    switch (sweep_index++ % 4) {
+    switch (sweep_index++ % 3) {
         case 0:
             PHAL_GPIO_write(PRCHG_LED_PORT, PRCHG_LED_PIN, 1);
             PHAL_GPIO_write(IMD_LED_PORT, IMD_LED_PIN, 0);
             PHAL_GPIO_write(BMS_LED_PORT, BMS_LED_PIN, 0);
-            PHAL_GPIO_write(REGEN_LED_PORT, REGEN_LED_PIN, 0);
             break;
         case 1:
             PHAL_GPIO_write(PRCHG_LED_PORT, PRCHG_LED_PIN, 0);
             PHAL_GPIO_write(IMD_LED_PORT, IMD_LED_PIN, 1);
             PHAL_GPIO_write(BMS_LED_PORT, BMS_LED_PIN, 0);
-            PHAL_GPIO_write(REGEN_LED_PORT, REGEN_LED_PIN, 0);
             break;
         case 2:
             PHAL_GPIO_write(PRCHG_LED_PORT, PRCHG_LED_PIN, 0);
             PHAL_GPIO_write(IMD_LED_PORT, IMD_LED_PIN, 0);
             PHAL_GPIO_write(BMS_LED_PORT, BMS_LED_PIN, 1);
-            PHAL_GPIO_write(REGEN_LED_PORT, REGEN_LED_PIN, 0);
-            break;
-        case 3:
-            PHAL_GPIO_write(PRCHG_LED_PORT, PRCHG_LED_PIN, 0);
-            PHAL_GPIO_write(IMD_LED_PORT, IMD_LED_PIN, 0);
-            PHAL_GPIO_write(BMS_LED_PORT, BMS_LED_PIN, 0);
-            PHAL_GPIO_write(REGEN_LED_PORT, REGEN_LED_PIN, 1);
             break;
     }
 }
