@@ -51,9 +51,9 @@ void report_telemetry_02hz(void) {
 
     CAN_SEND_dash_can_overflow(can_stats.rx_overflow, can_stats.tx_overflow);
     CAN_SEND_dash_can_tec(
-        PHAL_FDCAN_txErrorCounter(FDCAN2), // VCAN
-        0,                                 // MCAN
+        PHAL_FDCAN_txErrorCounter(FDCAN1), // VCAN
+        PHAL_FDCAN_txErrorCounter(FDCAN3), // MCAN
         0,                                 // CCAN
-        PHAL_FDCAN_txErrorCounter(FDCAN3)  // SCAN
+        PHAL_FDCAN_txErrorCounter(FDCAN2)  // SCAN
     );
 }

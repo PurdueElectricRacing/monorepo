@@ -5,11 +5,14 @@
   "elf": "../../../artifacts/firmware/dashboard/dashboard.elf",
   "vector_base": "0x08000000",
   "can": {
-    "FDCAN2": {
+    "FDCAN1": {
       "bus": "0"
     },
-    "FDCAN3": {
+    "FDCAN2": {
       "bus": "3"
+    },
+    "FDCAN3": {
+      "bus": "1"
     }
   }
 }

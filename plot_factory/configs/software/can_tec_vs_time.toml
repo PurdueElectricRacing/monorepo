@@ -71,6 +71,11 @@ color = "tab:purple"
 label = "MCAN TEC"
 
 [[panels.traces]]
+column = "SCAN.DASHBOARD.dash_can_tec.mcan_tec"
+label = "Dashboard"
+color = "tab:orange"
+
+[[panels.traces]]
 column = "VCAN.MAIN_MODULE.main_can_tec.mcan_tec"
 label = "Main Module"
 color = "tab:green"
