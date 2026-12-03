@@ -19,6 +19,9 @@ bool PHAL_GPIO_init(PHAL_GPIO_InitConfig_t config[], size_t config_len) {
         if (!PHAL_GPIO_priv_enableClock(bank)) {
             return false;
         }
+        if (bank == GPIOB && (pin == 4U || pin == 6U)) {
+            PHAL_GPIO_priv_disableUCPDDeadBattery();
+        }
 
         switch (config[i].type) {
             case GPIO_TYPE_INPUT:
