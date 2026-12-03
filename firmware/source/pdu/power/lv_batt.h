@@ -40,7 +40,7 @@ static inline float lv_batt_adc_to_current(uint16_t adc_value) {
     return v_adc / (LV_BATT_CS_SHUNT_OHMS * LV_BATT_CS_AMP_GAIN);
 }
 
-// LV pack is either 7s3p or 7s4p
+// TODO: account for the fact we will run 2 different LV PACK configurations (3p vs 4p)
 static constexpr float LV_BATT_PACK_SERIES   = 7.0f;
 static constexpr float LV_BATT_PACK_PARALLEL = 3.0f;
 
