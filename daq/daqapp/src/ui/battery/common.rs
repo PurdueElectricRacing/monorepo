@@ -100,6 +100,13 @@ impl BmsStatusSummary {
     pub fn any_live_pec_err(&self) -> bool {
         self.live_rdcv_pecs.iter().any(|&err| err) || self.live_rdaux_pecs.iter().any(|&err| err)
     }
+
+    pub fn active_break(&self, stale: bool) -> Option<usize> {
+        if stale || self.break_detected != Some(true) {
+            return None;
+        }
+        self.break_index
+    }
 }
 
 pub fn signal_bool(signal: &daqcore::superdbc::decode::DecodedSignalValue) -> bool {
@@ -352,6 +359,77 @@ pub fn status_header(
         };
         status_pill(ui, pec_color, false, &pec_text).on_hover_text(pec_tooltip(status));
     });
+}
+
+pub fn isospi_break_divider(
+    ui: &mut eframe::egui::Ui,
+    theme: &ui::theme::ThemeColors,
+    break_index: usize,
+) {
+    let color = theme.warning_color();
+    let dir_hint = if break_index == 0 {
+        "CW ↓"
+    } else if break_index < NUM_CHIPS {
+        "↑ CCW | CW ↓"
+    } else {
+        "↑ CCW"
+    };
+    let label = format!(
+        "isoSPI BREAK @ Link {break_index} ({}) — {dir_hint}",
+        break_location_label(break_index)
+    );
+
+    let width = ui.available_width().max(1.0);
+    let height = 20.0;
+    let (rect, resp) = ui.allocate_exact_size(
+        eframe::egui::vec2(width, height),
+        eframe::egui::Sense::hover(),
+    );
+
+    let painter = ui.painter();
+    let font_id = eframe::egui::FontId::proportional(10.0);
+    let galley = painter.layout_no_wrap(label, font_id, color);
+
+    let pad_x = 8.0;
+    let pad_y = 2.0;
+    let badge_w = galley.size().x + pad_x * 2.0;
+    let badge_h = (galley.size().y + pad_y * 2.0).min(height);
+    let badge_rect =
+        eframe::egui::Rect::from_center_size(rect.center(), eframe::egui::vec2(badge_w, badge_h));
+
+    let line_stroke = eframe::egui::Stroke::new(1.0_f32, color.linear_multiply(0.65));
+    let y = rect.center().y;
+    let gap = 6.0;
+    if badge_rect.left() - gap > rect.left() {
+        painter.line_segment(
+            [
+                eframe::egui::pos2(rect.left(), y),
+                eframe::egui::pos2(badge_rect.left() - gap, y),
+            ],
+            line_stroke,
+        );
+    }
+    if badge_rect.right() + gap < rect.right() {
+        painter.line_segment(
+            [
+                eframe::egui::pos2(badge_rect.right() + gap, y),
+                eframe::egui::pos2(rect.right(), y),
+            ],
+            line_stroke,
+        );
+    }
+
+    let bg = eframe::egui::Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 32);
+    painter.rect_filled(badge_rect, 4.0, bg);
+    painter.rect_stroke(
+        badge_rect,
+        4.0,
+        eframe::egui::Stroke::new(1.0_f32, color.linear_multiply(0.65)),
+        eframe::egui::StrokeKind::Inside,
+    );
+    painter.galley(badge_rect.center() - galley.size() * 0.5, galley, color);
+
+    resp.on_hover_text(break_routing_tooltip(break_index));
 }
 
 pub fn stat_card(
