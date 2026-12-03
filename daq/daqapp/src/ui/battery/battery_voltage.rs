@@ -157,7 +157,17 @@ impl BatteryVoltage {
 
             ui.add_space(12.0);
 
+            let active_break = bms_status.active_break(stale);
+
             for (module_index, module) in modules.iter().enumerate() {
+                let before_module_link = module_index * ui::battery::common::CHIPS_PER_MODULE;
+                let intra_module_link = before_module_link + 1;
+
+                if active_break == Some(before_module_link) {
+                    ui::battery::common::isospi_break_divider(ui, &theme, before_module_link);
+                    ui.add_space(6.0);
+                }
+
                 let voltages = module.iter().flatten().map(|cell| cell.voltage);
                 let module_min = voltages.clone().reduce(f64::min);
                 let module_max = voltages.clone().reduce(f64::max);
@@ -234,6 +244,14 @@ impl BatteryVoltage {
                                 cell_bar(ui, &theme, cell.as_ref(), stale, bar_width);
                             }
                         });
+                        if active_break == Some(intra_module_link) {
+                            ui.add_space(4.0);
+                            ui::battery::common::isospi_break_divider(
+                                ui,
+                                &theme,
+                                intra_module_link,
+                            );
+                        }
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             for cell in chip1_cells {
@@ -242,6 +260,15 @@ impl BatteryVoltage {
                         });
                     });
 
+                ui.add_space(6.0);
+            }
+
+            if active_break == Some(ui::battery::common::NUM_CHIPS) {
+                ui::battery::common::isospi_break_divider(
+                    ui,
+                    &theme,
+                    ui::battery::common::NUM_CHIPS,
+                );
                 ui.add_space(6.0);
             }
         });
