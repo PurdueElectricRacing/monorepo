@@ -55,28 +55,6 @@ typedef struct {
     float kappa;
 } soc_ukf_params_t;
 
-// todo fit the real params
-static constexpr soc_ukf_params_t LV_PARAMS = {
-    .ecm = {
-        .r0   = 0.015f,
-        .r1   = 0.015f,
-        .r2   = 0.015f,
-        .tau1 = 100.0f,
-        .tau2 = 1000.0f,
-        .Q    = 5.0f,
-    },
-    .prediction_dt = 0.01f,
-    .Q  = {{
-        {1e-6f, 0.0f,  0.0f},
-        {0.0f,  1e-6f, 0.0f},
-        {0.0f,  0.0f,  1e-6f},
-    }},
-    .R     = 1e-3f,
-    .alpha = 1.0f,
-    .beta  = 2.0f,
-    .kappa = 0.0f,
-};
-
 /**
  * @brief Initialize the SoC filter
  *
