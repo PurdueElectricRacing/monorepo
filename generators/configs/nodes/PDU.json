@@ -78,6 +78,28 @@
                     "priority": 5
                 },
                 {
+                    "message_name": "lv_batt_analog",
+                    "description": "LV battery voltage and current",
+                    "signals": [
+                        {
+                            "signal_name": "voltage",
+                            "description": "LV battery voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.01
+                        },
+                        {
+                            "signal_name": "current",
+                            "description": "LV battery current draw",
+                            "data_type": "uint16_t",
+                            "unit": "A",
+                            "scale": 0.001
+                        }
+                    ],
+                    "period_ms": 20,
+                    "priority": 5
+                },
+                {
                     "message_name": "pdu_can_overflow",
                     "common_message": "can_overflow"
                 },
