@@ -65,13 +65,13 @@ typedef struct {
     }
 #elif (APP_ID == APP_DASHBOARD)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_DASHBOARD
-/* VCAN: FDCAN2 on PB5/PB6. */
+/* VCAN: FDCAN1 on PA11/PA12. */
 #define BL_TRANSPORT_CONFIG \
     { \
-        .peripheral = FDCAN2, \
+        .peripheral = FDCAN1, \
         .baud_rate = FDCAN_BAUD_500K, \
-        .rx_gpio = PHAL_PIN_DEFS_FDCAN2_RX_PB5, \
-        .tx_gpio = PHAL_PIN_DEFS_FDCAN2_TX_PB6, \
+        .rx_gpio = PHAL_PIN_DEFS_FDCAN1_RX_PA11, \
+        .tx_gpio = PHAL_PIN_DEFS_FDCAN1_TX_PA12, \
         .is_extended_id = false, \
         .start_id = BL_DASHBOARD_START_MSG_ID, \
         .crc_id = BL_DASHBOARD_CRC_MSG_ID, \
