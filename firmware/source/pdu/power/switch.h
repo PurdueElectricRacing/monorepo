@@ -34,9 +34,8 @@ static constexpr float SWITCH_CURRENT_SENSE_GAIN  = 500.0f;
 static constexpr float SWITCH_SENSE_DIVIDER_GAIN  = SWITCH_IMON_R2_OHMS / (SWITCH_IMON_R1_OHMS + SWITCH_IMON_R2_OHMS);
 
 // High power switch outputs 4.75v on fault -> scaled by R1=180, R2=330
-static constexpr float SWITCH_FAULT_SENSE_V       = 4.75f;
-static constexpr float ADC_VREF_V                 = 3.3f;
-static constexpr float ADC_MAX_COUNTS             = 4095.0f;
+static constexpr float SWITCH_FAULT_SENSE_V = 4.75f;
+
 // todo: tune margin
 static constexpr float SWITCH_FAULT_MARGIN        = 0.95f;
 static constexpr float SWITCH_FAULT_CURRENT_THRESHOLD_MA =
