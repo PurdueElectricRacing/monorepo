@@ -71,8 +71,12 @@ impl BatteryTemps {
     ) -> egui_tiles::UiResponse {
         let (modules, therm_time) = module_temperatures(view.setpoint_frames);
         let (bms_summary, summary_time) = bms_temp_summary(view.setpoint_frames);
-        let (stale, elapsed) =
-            ui::battery::common::sample_age(therm_time.max(summary_time), view.view_time());
+        let (bms_status, status_time) =
+            ui::battery::common::bms_status_summary(view.setpoint_frames);
+        let (stale, elapsed) = ui::battery::common::sample_age(
+            therm_time.max(summary_time).max(status_time),
+            view.view_time(),
+        );
 
         let theme = ui::theme::get_theme(ui.ctx());
 
@@ -87,7 +91,7 @@ impl BatteryTemps {
             ui.heading(&self.title);
             ui.add_space(4.0);
 
-            ui::battery::common::stale_banner(ui, &theme, stale, elapsed);
+            ui::battery::common::status_header(ui, &theme, stale, elapsed, &bms_status);
 
             ui.add_space(8.0);
             ui.label(
