@@ -242,8 +242,8 @@
             "peripheral": "FDCAN3",
             "tx": [
                 {
-                    "message_name": "bms_isospi_status",
-                    "description": "PEC and isoSPI break statuses from BMS",
+                    "message_name": "bms_status",
+                    "description": "BMS FSM state, PEC flags, and isoSPI break status",
                     "signals": [
                         {
                             "signal_name": "RDCV_0_PEC",
@@ -306,6 +306,11 @@
                             "data_type": "uint8_t",
                             "min": 0,
                             "max": 15
+                        },
+                        {
+                            "signal_name": "bms_state",
+                            "description": "Current state of the ADBMS driver FSM",
+                            "data_type": "bms_state_t"
                         }
                     ],
                     "priority": 1,

@@ -232,8 +232,13 @@ int main(void) {
 
 static_assert(BMS_VOLTAGES_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_TEMPS_PERIOD_MS == BMS_PERIOD_MS);
-static_assert(BMS_ISOSPI_STATUS_PERIOD_MS == BMS_PERIOD_MS);
+static_assert(BMS_STATUS_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_PERIOD_MS > ADBMS6380_ADAX_ALL_CONV_TIME_MS);
+
+static_assert((uint8_t)BMS_STATE_CONNECTING == (uint8_t)ADBMS_STATE_CONNECTING);
+static_assert((uint8_t)BMS_STATE_READ_LOOP == (uint8_t)ADBMS_STATE_READ_LOOP);
+static_assert((uint8_t)BMS_STATE_RECOVERING == (uint8_t)ADBMS_STATE_RECOVERING);
+static_assert((uint8_t)BMS_STATE_FATAL == (uint8_t)ADBMS_STATE_FATAL);
 void bms_task(void) {
     // IMD
     bool imd_faulted = PHAL_GPIO_read(IMD_STATUS_PORT, IMD_STATUS_PIN) == false;
@@ -277,8 +282,9 @@ void bms_task(void) {
 
     bool isospi_break_detected = ADBMS_is_break_detected(&g_bms);
     uint8_t isospi_break_index = ADBMS_get_break_index(&g_bms);
+    adbms_state_t adbms_state  = ADBMS_get_state(&g_bms);
 
-    CAN_SEND_bms_isospi_status(
+    CAN_SEND_bms_status(
         ADBMS_get_cell_voltage_pec_err(&g_bms, 0U),
         ADBMS_get_cell_voltage_pec_err(&g_bms, 1U),
         ADBMS_get_cell_voltage_pec_err(&g_bms, 2U),
@@ -290,10 +296,11 @@ void bms_task(void) {
         ADBMS_get_gpio_voltage_pec_err(&g_bms, 2U),
         ADBMS_get_gpio_voltage_pec_err(&g_bms, 3U),
         isospi_break_detected,
-        isospi_break_index
+        isospi_break_index,
+        (bms_state_t)adbms_state
     );
 
-    bool bms_in_fatal = ADBMS_get_state(&g_bms) == ADBMS_STATE_FATAL;
+    bool bms_in_fatal = adbms_state == ADBMS_STATE_FATAL;
     update_fault(FAULT_ID_BMS_DISCONNECTED, bms_in_fatal);
 
     // Output high for fault
