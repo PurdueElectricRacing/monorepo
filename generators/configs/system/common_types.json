@@ -471,6 +471,28 @@
                     "value": 20
                 }
             ]
+        },
+        {
+            "name": "bms_state_t",
+            "base_type": "uint8_t",
+            "choices": [
+                {
+                    "name": "CONNECTING",
+                    "value": 0
+                },
+                {
+                    "name": "READ_LOOP",
+                    "value": 1
+                },
+                {
+                    "name": "RECOVERING",
+                    "value": 2
+                },
+                {
+                    "name": "FATAL",
+                    "value": 3
+                }
+            ]
         }
     ]
 }
