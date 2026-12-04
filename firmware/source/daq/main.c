@@ -107,13 +107,17 @@ SPI_InitConfig_t eth_spi_config = {
 
 RTOS_DEFINE_MUTEX(spi1_lock);
 volatile TaskHandle_t sd_task_handle = nullptr;
+volatile TaskHandle_t pwr_loss_task_handle = nullptr;
 
 static void configure_interrupts(void);
 void shutdown(void);
+void pwr_loss(void);
 
 RTOS_DEFINE_TASK(sd_card_periodic, SD_FSM_PERIOD_MS, TASK_PRIORITY_HIGH, STACK_4096); // SD WRITE
 RTOS_DEFINE_TASK(ethernet_periodic, 0, TASK_PRIORITY_NORMAL, STACK_4096); // BULLET COMMS 
 RTOS_DEFINE_TASK(RTC_sync, 0, TASK_PRIORITY_LOW, STACK_512);
+RTOS_DEFINE_TASK(pwr_loss, 0, TASK_PRIORITY_LOW, STACK_512);
+
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
 
@@ -133,20 +137,23 @@ int main() {
     if (!PHAL_configureRTC(&fallback_timestamp, false)) {
         HardFault_Handler();
     }
-    if (!PHAL_CAN_init(CAN1, SCAN_BAUD_RATE)) {
-        HardFault_Handler();
-    }
-    if (!PHAL_CAN_init(CAN2, VCAN_BAUD_RATE)) {
-        HardFault_Handler();
-    }
-    if (!PHAL_CAN_init(CAN3, MCAN_BAUD_RATE)) {
-        HardFault_Handler();
-    }
+    // if (!PHAL_CAN_init(CAN1, SCAN_BAUD_RATE)) {
+    //     HardFault_Handler();
+    // }
+    // if (!PHAL_CAN_init(CAN2, VCAN_BAUD_RATE)) {
+    //     HardFault_Handler();
+    // }
+    // if (!PHAL_CAN_init(CAN3, MCAN_BAUD_RATE)) {
+    //     HardFault_Handler();
+    // }
 
     PHAL_GPIO_write(ETH_RST_PORT, ETH_RST_PIN, 1);
 
+    // put scan n and vcan p low (we are using this to measure time)
+
     RTC_sync_init();
     SPMC_init(&g_spmc); // also enables CAN interrupts
+
     configure_interrupts();
 
     RTOS_INIT_MUTEX(spi1_lock);
@@ -154,6 +161,7 @@ int main() {
     RTOS_START_TASK(sd_card_periodic); // SD WRITE
     RTOS_START_TASK(ethernet_periodic); // BULLET COMMS
     RTOS_START_TASK(RTC_sync);
+    RTOS_START_TASK(pwr_loss);
     START_WATCHDOG_TASK();
     START_HEARTBEAT_TASK();
 
@@ -174,17 +182,37 @@ static void configure_interrupts(void) {
 }
 
 // disables high power devices to give time for the SD card to flush
-void power_loss_callback(void) {
-    // hold W5500 in reset
-    PHAL_GPIO_write(ETH_RST_PORT, ETH_RST_PIN, 0);
+void pwr_loss(void) {
 
-    // turn off LEDs
-    PHAL_GPIO_write(HEARTBEAT_LED_PORT, HEARTBEAT_LED_PIN, 0);
-    PHAL_GPIO_write(CONNECTION_LED_PORT, CONNECTION_LED_PIN, 0);
-    PHAL_GPIO_write(ERROR_LED_PORT, ERROR_LED_PIN, 0);
-    PHAL_GPIO_write(SD_ACTIVITY_LED_PORT, SD_ACTIVITY_LED_PIN, 0);
-    PHAL_GPIO_write(SD_ERROR_LED_PORT, SD_ERROR_LED_PIN, 0);
-    PHAL_GPIO_write(SD_DETECT_LED_PORT, SD_DETECT_LED_PIN, 0);
+    // save task handle for notification
+    pwr_loss_task_handle = xTaskGetCurrentTaskHandle();
+
+    while(1)
+    {
+        // block until notified by pwr loss ISR
+        uint32_t ulEvents = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        volatile int hi = 0;
+        if (ulEvents > 0)
+        {
+            hi++;
+            // hold W5500 in reset
+            PHAL_GPIO_write(ETH_RST_PORT, ETH_RST_PIN, 0);
+
+            // turn off LEDs
+            PHAL_GPIO_write(HEARTBEAT_LED_PORT, HEARTBEAT_LED_PIN, 0);
+            PHAL_GPIO_write(CONNECTION_LED_PORT, CONNECTION_LED_PIN, 0);
+            PHAL_GPIO_write(ERROR_LED_PORT, ERROR_LED_PIN, 0);
+            PHAL_GPIO_write(SD_ACTIVITY_LED_PORT, SD_ACTIVITY_LED_PIN, 0);
+            PHAL_GPIO_write(SD_ERROR_LED_PORT, SD_ERROR_LED_PIN, 0);
+            PHAL_GPIO_write(SD_DETECT_LED_PORT, SD_DETECT_LED_PIN, 0);
+
+
+            sd_power_loss_callback();
+
+            // turn on mcan led if reach here ig bro idk
+            PHAL_GPIO_write(MCAN_LED_PORT, MCAN_LED_PIN, 1);
+        }
+    } 
 }
 
 // Interrupt handler for power loss detection
@@ -192,6 +220,18 @@ void power_loss_callback(void) {
 void EXTI1_IRQHandler() {
     if (EXTI->PR & EXTI_PR_PR1) {
         EXTI->PR |= EXTI_PR_PR1; // Clear interrupt
+        // make scan led high when power failure detected
+        PHAL_GPIO_write(SCAN_LED_PORT, SCAN_LED_PIN, 1);
+
+        // notify power loss task to run
+        BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+        xTaskNotifyFromISR( pwr_loss_task_handle,
+                               1,
+                               eIncrement,
+                               &xHigherPriorityTaskWoken );
+
+        // mayne comment ts out
+        // portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
     }
 }
 
