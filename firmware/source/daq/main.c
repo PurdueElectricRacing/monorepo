@@ -112,11 +112,13 @@ volatile TaskHandle_t pwr_loss_task_handle = nullptr;
 static void configure_interrupts(void);
 void shutdown(void);
 void pwr_loss(void);
+void dummy_writes(void);
 
 RTOS_DEFINE_TASK(sd_card_periodic, SD_FSM_PERIOD_MS, TASK_PRIORITY_HIGH, STACK_4096); // SD WRITE
 RTOS_DEFINE_TASK(ethernet_periodic, 0, TASK_PRIORITY_NORMAL, STACK_4096); // BULLET COMMS 
 RTOS_DEFINE_TASK(RTC_sync, 0, TASK_PRIORITY_LOW, STACK_512);
 RTOS_DEFINE_TASK(pwr_loss, 0, TASK_PRIORITY_LOW, STACK_512);
+RTOS_DEFINE_TASK(dummy_writes, 0, TASK_PRIORITY_LOW, STACK_512);
 
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
@@ -162,6 +164,7 @@ int main() {
     RTOS_START_TASK(ethernet_periodic); // BULLET COMMS
     RTOS_START_TASK(RTC_sync);
     RTOS_START_TASK(pwr_loss);
+    RTOS_START_TASK(dummy_writes);
     START_WATCHDOG_TASK();
     START_HEARTBEAT_TASK();
 
@@ -179,6 +182,17 @@ static void configure_interrupts(void) {
     EXTI->FTSR |= EXTI_FTSR_TR1; // Enable the falling edge trigger (active low reset)
     NVIC_SetPriority(EXTI1_IRQn, 15); // allow other interrupts to preempt this one (especially systick and dma)
     NVIC_EnableIRQ(EXTI1_IRQn);
+}
+// dummy writes
+void dummy_writes(void) {
+    while (1) {
+        timestamped_frame_t dummy_frame = {0};
+        dummy_frame.ticks_ms = xTaskGetTickCount();
+        dummy_frame.identity = 0x12345678;
+        dummy_frame.payload = 0xDEADBEEFDEADBEEF;
+        SPMC_enqueue_from_ISR(&g_spmc, &dummy_frame);
+        RTOS_delay_ms(1);
+    }
 }
 
 // disables high power devices to give time for the SD card to flush
@@ -211,6 +225,8 @@ void pwr_loss(void) {
 
             // turn on mcan led if reach here ig bro idk
             PHAL_GPIO_write(MCAN_LED_PORT, MCAN_LED_PIN, 1);
+            volatile int he = 0;
+            he++;
         }
     } 
 }
