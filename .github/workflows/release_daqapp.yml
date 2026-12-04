@@ -24,11 +24,9 @@ jobs:
 
             - name: Debug environment
               run: |
-                  echo "PATH=$PATH"
-                  which cargo || echo "cargo not on PATH"
-                  ls /opt/cargo/bin 2>/dev/null || echo "no /opt/cargo/bin"
+                  ls daq
+                  ls daq/daqapp
                   which zip || echo "zip not installed"
-                  ls daqapp
 
             - name: Cache Cargo
               uses: actions/cache@v4
@@ -36,41 +34,42 @@ jobs:
                   path: |
                       /opt/cargo/registry
                       /opt/cargo/git
-                      daqapp/target
-                  key: ${{ runner.os }}-daqapp-release-${{ hashFiles('daqapp/Cargo.lock') }}
+                      daq/target
+                  key: ${{ runner.os }}-daq-release-${{ hashFiles('daq/Cargo.lock') }}
                   restore-keys: |
-                      ${{ runner.os }}-daqapp-release-
+                      ${{ runner.os }}-daq-release-
 
             - name: Run tests
-              working-directory: daqapp
-              run: cargo test --release
+              working-directory: daq
+              run: cargo test --release -p daqapp
 
             - name: Build release binary
-              working-directory: daqapp
-              run: cargo build --release
+              working-directory: daq
+              run: cargo build --release -p daqapp
 
             - name: Install zip
               run: command -v zip || (apt-get update && apt-get install -y zip)
 
             - name: Package zip
-              working-directory: daqapp
+              working-directory: daq
               run: |
                   STAGE="daqapp-linux-x64"
                   mkdir "$STAGE"
                   cp "target/release/${BIN_NAME}" "$STAGE/"
-                  cp -r assets "$STAGE/assets"
-                  cp -r hil_config "$STAGE/hil_config"
+                  if [ -d daqapp/assets ]; then cp -r daqapp/assets "$STAGE/assets"; fi
+                  if [ -d daqapp/hil_config ]; then cp -r daqapp/hil_config "$STAGE/hil_config"; fi
                   zip -r "$STAGE.zip" "$STAGE"
+                  unzip -l "$STAGE.zip" || true
 
             - name: Upload zip as artifact
               uses: actions/upload-artifact@v4
               with:
                   name: daqapp-linux-x64
-                  path: daqapp/daqapp-linux-x64.zip
+                  path: daq/daqapp-linux-x64.zip
 
             - name: Publish GitHub Release
               if: startsWith(github.ref, 'refs/tags/daqapp-v')
               uses: softprops/action-gh-release@v2
               with:
-                  files: daqapp/daqapp-linux-x64.zip
+                  files: daq/daqapp-linux-x64.zip
                   generate_release_notes: true
