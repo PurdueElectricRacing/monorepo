@@ -285,6 +285,9 @@ void bms_task(void) {
     adbms_state_t adbms_state  = ADBMS_get_state(&g_bms);
 
     CAN_SEND_bms_status(
+        (bms_state_t)adbms_state,
+        isospi_break_detected,
+        isospi_break_index,
         ADBMS_get_cell_voltage_pec_err(&g_bms, 0U),
         ADBMS_get_cell_voltage_pec_err(&g_bms, 1U),
         ADBMS_get_cell_voltage_pec_err(&g_bms, 2U),
@@ -294,10 +297,7 @@ void bms_task(void) {
         ADBMS_get_gpio_voltage_pec_err(&g_bms, 0U),
         ADBMS_get_gpio_voltage_pec_err(&g_bms, 1U),
         ADBMS_get_gpio_voltage_pec_err(&g_bms, 2U),
-        ADBMS_get_gpio_voltage_pec_err(&g_bms, 3U),
-        isospi_break_detected,
-        isospi_break_index,
-        (bms_state_t)adbms_state
+        ADBMS_get_gpio_voltage_pec_err(&g_bms, 3U)
     );
 
     bool bms_in_fatal = adbms_state == ADBMS_STATE_FATAL;
