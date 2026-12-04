@@ -517,19 +517,19 @@ mod tests {
                         "priority": 1,
                         "description": "BMS status",
                         "signals": [
-                            { "signal_name": "RDCV_0_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 0, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDCV_1_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 1, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDCV_2_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 2, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDCV_3_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 3, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDCV_4_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 4, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDCV_5_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 5, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDAUX_0_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 6, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDAUX_1_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 7, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDAUX_2_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 8, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "RDAUX_3_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 9, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "is_isospi_break_detected", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 10, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
-                            { "signal_name": "isospi_break_index", "description": "", "data_type": "uint8_t", "raw_type": "unsigned", "start_bit": 11, "bit_length": 8, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": { "min": 0.0, "max": 15.0 }, "unit": "", "choices": null, "display_format": "integer" },
-                            { "signal_name": "bms_state", "description": "", "data_type": "bms_state_t", "raw_type": "unsigned", "start_bit": 19, "bit_length": 8, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": { "min": 0.0, "max": 3.0 }, "unit": "", "choices": { "0": "CONNECTING", "1": "READ_LOOP", "2": "RECOVERING", "3": "FATAL" }, "display_format": null }
+                            { "signal_name": "bms_state", "description": "", "data_type": "adbms_state_t", "raw_type": "unsigned", "start_bit": 0, "bit_length": 8, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": { "min": 0.0, "max": 3.0 }, "unit": "", "choices": { "0": "CONNECTING", "1": "READ_LOOP", "2": "RECOVERING", "3": "FATAL" }, "display_format": null },
+                            { "signal_name": "is_isospi_break_detected", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 8, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "isospi_break_index", "description": "", "data_type": "uint8_t", "raw_type": "unsigned", "start_bit": 9, "bit_length": 8, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": { "min": 0.0, "max": 15.0 }, "unit": "", "choices": null, "display_format": "integer" },
+                            { "signal_name": "RDCV_0_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 17, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_1_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 18, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_2_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 19, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_3_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 20, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_4_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 21, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDCV_5_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 22, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_0_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 23, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_1_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 24, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_2_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 25, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null },
+                            { "signal_name": "RDAUX_3_PEC", "description": "", "data_type": "bool", "raw_type": "unsigned", "start_bit": 26, "bit_length": 1, "byte_order": "little_endian", "scale": 1.0, "offset": 0.0, "limits": null, "unit": "", "choices": { "0": "OFF", "1": "ON" }, "display_format": null }
                         ]
                     }]
                 }
@@ -547,10 +547,10 @@ mod tests {
         break_index: u8,
         bms_state: u8,
     ) -> daqcore::frame::ParsedFrame {
-        let packed: u32 = u32::from(pec_mask & 0x3FF)
-            | (u32::from(break_detected) << 10)
-            | (u32::from(break_index) << 11)
-            | (u32::from(bms_state) << 19);
+        let packed: u32 = u32::from(bms_state)
+            | (u32::from(break_detected) << 8)
+            | (u32::from(break_index) << 9)
+            | (u32::from(pec_mask & 0x3FF) << 17);
         let raw_bytes = packed.to_le_bytes().to_vec();
         let decoded = Some(msg.decode(&raw_bytes).unwrap());
         daqcore::frame::ParsedFrame {

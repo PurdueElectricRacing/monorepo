@@ -248,7 +248,7 @@
                         {
                             "signal_name": "bms_state",
                             "description": "Current state of the ADBMS driver FSM",
-                            "data_type": "bms_state_t"
+                            "data_type": "adbms_state_t"
                         },
                         {
                             "signal_name": "is_isospi_break_detected",

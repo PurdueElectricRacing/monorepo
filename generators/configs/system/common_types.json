@@ -473,7 +473,7 @@
             ]
         },
         {
-            "name": "bms_state_t",
+            "name": "adbms_state_t",
             "base_type": "uint8_t",
             "choices": [
                 {

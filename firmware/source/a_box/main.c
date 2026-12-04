@@ -234,11 +234,6 @@ static_assert(BMS_VOLTAGES_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_TEMPS_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_STATUS_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_PERIOD_MS > ADBMS6380_ADAX_ALL_CONV_TIME_MS);
-
-static_assert((uint8_t)BMS_STATE_CONNECTING == (uint8_t)ADBMS_STATE_CONNECTING);
-static_assert((uint8_t)BMS_STATE_READ_LOOP == (uint8_t)ADBMS_STATE_READ_LOOP);
-static_assert((uint8_t)BMS_STATE_RECOVERING == (uint8_t)ADBMS_STATE_RECOVERING);
-static_assert((uint8_t)BMS_STATE_FATAL == (uint8_t)ADBMS_STATE_FATAL);
 void bms_task(void) {
     // IMD
     bool imd_faulted = PHAL_GPIO_read(IMD_STATUS_PORT, IMD_STATUS_PIN) == false;
@@ -285,7 +280,7 @@ void bms_task(void) {
     adbms_state_t adbms_state  = ADBMS_get_state(&g_bms);
 
     CAN_SEND_bms_status(
-        (bms_state_t)adbms_state,
+        adbms_state,
         isospi_break_detected,
         isospi_break_index,
         ADBMS_get_cell_voltage_pec_err(&g_bms, 0U),
