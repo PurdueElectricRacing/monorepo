@@ -20,6 +20,17 @@
 
 #define NUM_CAN_BUSES 3U
 
+typedef struct {
+        FDCAN_GlobalTypeDef* peripheral;
+        activity_led_t led;
+    } can_bus_t;
+
+static const can_bus_t bus_map[NUM_CAN_BUSES] = {
+        [0] = {FDCAN1, ACTIVITY_VCAN},
+        [1] = {FDCAN2, ACTIVITY_MCAN},
+        [2] = {FDCAN3, ACTIVITY_SCAN},
+    };
+
 static usb_rx_queue_t g_usb_rx_queues[NUM_CAN_BUSES] = {
     [0] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U},
     [1] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U},
@@ -100,14 +111,6 @@ static void usb_rx_pop(size_t bus_idx, size_t expected_head) {
 
 // RX over USB -> CAN
 static void process_usb_rx_frames(void) {
-    static const struct {
-        FDCAN_GlobalTypeDef* peripheral;
-        activity_led_t led;
-    } bus_map[NUM_CAN_BUSES] = {
-        [0] = {FDCAN1, ACTIVITY_VCAN},
-        [1] = {FDCAN2, ACTIVITY_MCAN},
-        [2] = {FDCAN3, ACTIVITY_SCAN},
-    };
 
     bool any_received = false;
     uint32_t now = xTaskGetTickCount();
