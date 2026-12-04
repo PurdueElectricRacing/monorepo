@@ -6,7 +6,7 @@ on:
     workflow_dispatch:
 
 env:
-    BIN_NAME: daqapp
+    BIN_NAME: daqapp-rust
 
 jobs:
     release:
@@ -41,11 +41,11 @@ jobs:
 
             - name: Run tests
               working-directory: daq
-              run: cargo test --release -p daqapp
+              run: cargo test --release -p daqapp-rust
 
             - name: Build release binary
               working-directory: daq
-              run: cargo build --release -p daqapp
+              run: cargo build --release -p daqapp-rust
 
             - name: Install zip
               run: command -v zip || (apt-get update && apt-get install -y zip)
