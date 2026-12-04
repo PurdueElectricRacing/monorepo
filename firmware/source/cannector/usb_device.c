@@ -33,9 +33,9 @@ static const can_bus_t bus_map[NUM_CAN_BUSES] = {
     };
 
 static usb_rx_queue_t g_usb_rx_queues[NUM_CAN_BUSES] = {
-    [0] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U},
-    [1] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U},
-    [2] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U},
+    [0] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U, .bus_stalled = false},
+    [1] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U, .bus_stalled = false},
+    [2] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U, .bus_stalled = false},
 };
 
 static bool bus_id_to_index(uint32_t bus_id, size_t* idx_out) {
@@ -136,9 +136,20 @@ static void process_usb_rx_frames(void) {
             if (!PHAL_FDCAN_send(&msg)) {
                 // Hardware TX FIFO is full for this bus; stop servicing this
                 // queue for now so the remaining buses are not blocked
-                break;
+
+                //if it's not stalled, set it to stalled and wait a tick (hope it clears up next go)
+                if (!g_usb_rx_queues[bus_idx]. bus_stalled) {
+                    g_usb_rx_queues[bus_idx]. bus_stalled = true;
+                    break;
+                }
+
+                //If it's already stalled, pop the frame, show we're still doing stuff, and move on
+                any_received = true;
+                usb_rx_pop(bus_idx, head);
+                continue;
             }
 
+            g_usb_rx_queues[bus_idx].bus_stalled = false;
             any_received = true;
             usb_rx_pop(bus_idx, head);
             activity_leds_record(bus_map[bus_idx].led, now);
