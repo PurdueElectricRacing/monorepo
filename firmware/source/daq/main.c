@@ -118,7 +118,7 @@ RTOS_DEFINE_TASK(sd_card_periodic, SD_FSM_PERIOD_MS, TASK_PRIORITY_HIGH, STACK_4
 RTOS_DEFINE_TASK(ethernet_periodic, 0, TASK_PRIORITY_NORMAL, STACK_4096); // BULLET COMMS 
 RTOS_DEFINE_TASK(RTC_sync, 0, TASK_PRIORITY_LOW, STACK_512);
 RTOS_DEFINE_TASK(pwr_loss, 0, TASK_PRIORITY_LOW, STACK_512);
-RTOS_DEFINE_TASK(dummy_writes, 0, TASK_PRIORITY_LOW, STACK_512);
+RTOS_DEFINE_TASK(dummy_writes, 0, TASK_PRIORITY_LOW, STACK_4096);
 
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
@@ -150,8 +150,6 @@ int main() {
     // }
 
     PHAL_GPIO_write(ETH_RST_PORT, ETH_RST_PIN, 1);
-
-    // put scan n and vcan p low (we are using this to measure time)
 
     RTC_sync_init();
     SPMC_init(&g_spmc); // also enables CAN interrupts
@@ -220,8 +218,10 @@ void pwr_loss(void) {
             PHAL_GPIO_write(SD_ERROR_LED_PORT, SD_ERROR_LED_PIN, 0);
             PHAL_GPIO_write(SD_DETECT_LED_PORT, SD_DETECT_LED_PIN, 0);
 
-
-            sd_power_loss_callback();
+            // instead of power loss callback, notify SD card task to flush
+            // sd_power_loss_callback();
+            oopsie = true;
+            xTaskAbortDelay(sd_task_handle); // unblock the SD task to flush and close file
 
             // turn on mcan led if reach here ig bro idk
             PHAL_GPIO_write(MCAN_LED_PORT, MCAN_LED_PIN, 1);

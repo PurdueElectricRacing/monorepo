@@ -20,11 +20,14 @@ typedef enum {
     SD_STATE_CLOSING_FILE = 5,
     SD_STATE_UNMOUNTING   = 6,
     SD_STATE_RECOVERING   = 7,
-    SD_STATE_FATAL        = 8
+    SD_STATE_POWER_LOSS   = 8,
+    SD_STATE_FATAL        = 9
 } sd_state_t;
 
 static constexpr uint32_t SD_FSM_PERIOD_MS = 50;
 void sd_card_periodic(void);
-void sd_power_loss_callback(void);
+// void sd_power_loss_callback(void);
+
+extern volatile bool oopsie;
 
 #endif // SD_CARD_H
