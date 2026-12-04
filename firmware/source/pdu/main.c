@@ -124,7 +124,7 @@ DEFINE_CAN_TASKS();
 RTOS_DEFINE_TASK(fault_library_periodic, PDU_FAULT_SYNC_PERIOD_MS, TASK_PRIORITY_NORMAL, STACK_1024);
 RTOS_DEFINE_TASK(cooling_fsm_periodic, COOLING_FSM_PERIOD_MS, TASK_PRIORITY_LOW, STACK_1024);
 RTOS_DEFINE_TASK(current_sense_periodic, CURRENT_SENSE_TASK_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
-RTOS_DEFINE_TASK(lv_batt_periodic, LV_BATT_TASK_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
+RTOS_DEFINE_TASK(lv_batt_periodic, LV_BATT_TASK_PERIOD_MS, TASK_PRIORITY_NORMAL, STACK_2048);
 RTOS_DEFINE_TASK(SWITCH_enable_all, 0, TASK_PRIORITY_LOW, STACK_512);
 RTOS_DEFINE_TASK(report_telemetry_02hz, TELEMETRY_02HZ_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
 DEFINE_WATCHDOG_TASK();
@@ -147,6 +147,8 @@ int main() {
     }
 
     CAN_init();
+
+    lv_batt_init();
 
     // Disable all switches immediately on startup
     // SWITCH_enable_all will do the proper enabling of switches in a safe order
