@@ -128,12 +128,6 @@
                     "message_name": "pack_analog"
                 },
                 {
-                    "message_name": "motor_temps"
-                },
-                {
-                    "message_name": "igbt_temps"
-                },
-                {
                     "message_name": "inva_diagnostics"
                 },
                 {
@@ -236,6 +230,18 @@
                 },
                 {
                     "message_name": "INVD_CRIT"
+                },
+                {
+                    "message_name": "INVA_TEMPS"
+                },
+                {
+                    "message_name": "INVB_TEMPS"
+                },
+                {
+                    "message_name": "INVC_TEMPS"
+                },
+                {
+                    "message_name": "INVD_TEMPS"
                 }
             ]
         }
