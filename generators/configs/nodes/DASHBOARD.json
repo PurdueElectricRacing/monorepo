@@ -128,9 +128,6 @@
                     "message_name": "pack_analog"
                 },
                 {
-                    "message_name": "motor_speeds"
-                },
-                {
                     "message_name": "motor_temps"
                 },
                 {
@@ -227,7 +224,20 @@
         "MCAN": {
             "peripheral": "FDCAN3",
             "tx": [],
-            "rx": []
+            "rx": [
+                {
+                    "message_name": "INVA_CRIT"
+                },
+                {
+                    "message_name": "INVB_CRIT"
+                },
+                {
+                    "message_name": "INVC_CRIT"
+                },
+                {
+                    "message_name": "INVD_CRIT"
+                }
+            ]
         }
     },
     "fault_library_enabled": true,
