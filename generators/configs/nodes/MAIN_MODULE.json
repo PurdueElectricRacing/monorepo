@@ -112,20 +112,52 @@
                     "common_message": "node_version"
                 },
                 {
-                    "message_name": "inva_diagnostics",
-                    "common_message": "amk_diagnostics"
-                },
-                {
-                    "message_name": "invb_diagnostics",
-                    "common_message": "amk_diagnostics"
-                },
-                {
-                    "message_name": "invc_diagnostics",
-                    "common_message": "amk_diagnostics"
-                },
-                {
-                    "message_name": "invd_diagnostics",
-                    "common_message": "amk_diagnostics"
+                    "message_name": "amk_states",
+                    "description": "Main module AMK inverter FSM states and staleness flags",
+                    "signals": [
+                        {
+                            "signal_name": "inva_state",
+                            "description": "Front right (INVA) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "invb_state",
+                            "description": "Front left (INVB) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "invc_state",
+                            "description": "Rear left (INVC) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "invd_state",
+                            "description": "Rear right (INVD) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "inva_is_any_stale",
+                            "description": "Any message from INVA is stale on Main",
+                            "data_type": "bool"
+                        },
+                        {
+                            "signal_name": "invb_is_any_stale",
+                            "description": "Any message from INVB is stale on Main",
+                            "data_type": "bool"
+                        },
+                        {
+                            "signal_name": "invc_is_any_stale",
+                            "description": "Any message from INVC is stale on Main",
+                            "data_type": "bool"
+                        },
+                        {
+                            "signal_name": "invd_is_any_stale",
+                            "description": "Any message from INVD is stale on Main",
+                            "data_type": "bool"
+                        }
+                    ],
+                    "period_ms": 1000,
+                    "priority": 4
                 },
                 {
                     "message_name": "main_can_overflow",

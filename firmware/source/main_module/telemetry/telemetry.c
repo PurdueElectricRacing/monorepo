@@ -49,50 +49,19 @@ static inline bool any_amk_message_stale(AMK_t *amk) {
 
 /**
  * @brief Reports telemetry data at 1 Hz rate
- * Includes: AMK diagnostics
+ * Includes: AMK FSM states and staleness flags
  */
-static_assert(INVA_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
-static_assert(INVB_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
-static_assert(INVC_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
-static_assert(INVD_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
+static_assert(AMK_STATES_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
 void report_telemetry_1hz(void) {
-    AMK_t *amks[] = {
-        &g_powertrain.front_right,
-        &g_powertrain.front_left,
-        &g_powertrain.rear_left,
-        &g_powertrain.rear_right
-    };
-
-    CAN_SEND_inva_diagnostics(
-        amks[0]->err1->AMK_DiagnosticNumber,
-        amks[0]->state,
-        amks[0]->info->AMK_Status_bError,
-        amks[0]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[0])
-    );
-
-    CAN_SEND_invb_diagnostics(
-        amks[1]->err1->AMK_DiagnosticNumber,
-        amks[1]->state,
-        amks[1]->info->AMK_Status_bError,
-        amks[1]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[1])
-    );
-
-    CAN_SEND_invc_diagnostics(
-        amks[2]->err1->AMK_DiagnosticNumber,
-        amks[2]->state,
-        amks[2]->info->AMK_Status_bError,
-        amks[2]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[2])
-    );
-
-    CAN_SEND_invd_diagnostics(
-        amks[3]->err1->AMK_DiagnosticNumber,
-        amks[3]->state,
-        amks[3]->info->AMK_Status_bError,
-        amks[3]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[3])
+    CAN_SEND_amk_states(
+        g_powertrain.front_right.state,
+        g_powertrain.front_left.state,
+        g_powertrain.rear_left.state,
+        g_powertrain.rear_right.state,
+        any_amk_message_stale(&g_powertrain.front_right),
+        any_amk_message_stale(&g_powertrain.front_left),
+        any_amk_message_stale(&g_powertrain.rear_left),
+        any_amk_message_stale(&g_powertrain.rear_right)
     );
 }
 
