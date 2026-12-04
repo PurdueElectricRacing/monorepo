@@ -161,13 +161,13 @@ $(function(){initNavTree('node__defs_8h_source.html',''); initResizable(true); }
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="preprocessor">    }</span></div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor">#elif (APP_ID == APP_DASHBOARD)</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#define BL_TARGET_ID BOOTLOADER_TARGET_ID_DASHBOARD</span></div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">/* VCAN: FDCAN2 on PB5/PB6. */</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">/* VCAN: FDCAN1 on PA11/PA12. */</span></div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#define BL_TRANSPORT_CONFIG \</span></div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="preprocessor">    { \</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="preprocessor">        .peripheral = FDCAN2, \</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="preprocessor">        .peripheral = FDCAN1, \</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="preprocessor">        .baud_rate = FDCAN_BAUD_500K, \</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="preprocessor">        .rx_gpio = PHAL_PIN_DEFS_FDCAN2_RX_PB5, \</span></div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="preprocessor">        .tx_gpio = PHAL_PIN_DEFS_FDCAN2_TX_PB6, \</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="preprocessor">        .rx_gpio = PHAL_PIN_DEFS_FDCAN1_RX_PA11, \</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="preprocessor">        .tx_gpio = PHAL_PIN_DEFS_FDCAN1_TX_PA12, \</span></div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">        .is_extended_id = false, \</span></div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="preprocessor">        .start_id = BL_DASHBOARD_START_MSG_ID, \</span></div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor">        .crc_id = BL_DASHBOARD_CRC_MSG_ID, \</span></div>

@@ -46,6 +46,18 @@ var searchData=
   ['brake_5flight_5fpin_43',['BRAKE_LIGHT_PIN',['../main__module_2main_8h.html#a40511f39470605555d47027fefb4257e',1,'main.h']]],
   ['brake_5flight_5fport_44',['BRAKE_LIGHT_PORT',['../main__module_2main_8h.html#a1e66b797a9d0b76cdeef431fd5a9bd1c',1,'main.h']]],
   ['brk_5fbar_45',['BRK_BAR',['../race_8h.html#ab272c91d08313fdf7351798e4920bac9',1,'race.h']]],
-  ['buzzer_5fpin_46',['BUZZER_PIN',['../main__module_2main_8h.html#ab61d0981ed42df9e18211b273d22cfcd',1,'main.h']]],
-  ['buzzer_5fport_47',['BUZZER_PORT',['../main__module_2main_8h.html#abf0d28f731e836936a87086ea8b798da',1,'main.h']]]
+  ['button_5f1_5fpin_46',['BUTTON_1_PIN',['../dashboard_2main_8h.html#a0411f64ff1b702c2b2e6e721f032f750',1,'main.h']]],
+  ['button_5f1_5fport_47',['BUTTON_1_PORT',['../dashboard_2main_8h.html#af2580bbcac3dd2741b2fe842a4db4b38',1,'main.h']]],
+  ['button_5f2_5fpin_48',['BUTTON_2_PIN',['../dashboard_2main_8h.html#ac965fc518b25b1ec0de10e3ac841b170',1,'main.h']]],
+  ['button_5f2_5fport_49',['BUTTON_2_PORT',['../dashboard_2main_8h.html#a47b64053b5e470b031753da4511b0cca',1,'main.h']]],
+  ['button_5f3_5fpin_50',['BUTTON_3_PIN',['../dashboard_2main_8h.html#a0371ce39a54669bd1ef373bac05fdd4b',1,'main.h']]],
+  ['button_5f3_5fport_51',['BUTTON_3_PORT',['../dashboard_2main_8h.html#a0bbb8e62dad0a204f8bf6db9d9e3ebc9',1,'main.h']]],
+  ['button_5f4_5fpin_52',['BUTTON_4_PIN',['../dashboard_2main_8h.html#a6f97237f1f6f3380a8010ba147a088ad',1,'main.h']]],
+  ['button_5f4_5fport_53',['BUTTON_4_PORT',['../dashboard_2main_8h.html#a2a9dad21b794c33616368b73167ba553',1,'main.h']]],
+  ['button_5f5_5fpin_54',['BUTTON_5_PIN',['../dashboard_2main_8h.html#a64bfd99e907a1f489be3697bc8a35674',1,'main.h']]],
+  ['button_5f5_5fport_55',['BUTTON_5_PORT',['../dashboard_2main_8h.html#a2d491366f661e64a12877d846553d145',1,'main.h']]],
+  ['button_5f6_5fpin_56',['BUTTON_6_PIN',['../dashboard_2main_8h.html#a012720fc6f40e38a96708a5d72893403',1,'main.h']]],
+  ['button_5f6_5fport_57',['BUTTON_6_PORT',['../dashboard_2main_8h.html#a21c9b96c94226d6773e8f94901281b55',1,'main.h']]],
+  ['buzzer_5fpin_58',['BUZZER_PIN',['../main__module_2main_8h.html#ab61d0981ed42df9e18211b273d22cfcd',1,'main.h']]],
+  ['buzzer_5fport_59',['BUZZER_PORT',['../main__module_2main_8h.html#abf0d28f731e836936a87086ea8b798da',1,'main.h']]]
 ];

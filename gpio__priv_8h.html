@@ -140,6 +140,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a396ed356814413b8113510a00d0bf88f" id="r_a396ed356814413b8113510a00d0bf88f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a396ed356814413b8113510a00d0bf88f">PHAL_GPIO_priv_setAltFunction</a> (GPIO_TypeDef *bank, uint8_t pin, uint8_t af_num)</td></tr>
 <tr class="memdesc:a396ed356814413b8113510a00d0bf88f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set AFR's field for pin. Caller must have validated pin &lt;= 15.  <br /></td></tr>
 <tr class="separator:a396ed356814413b8113510a00d0bf88f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae367e35f3d88f9cb2d1caee61e78d63f" id="r_ae367e35f3d88f9cb2d1caee61e78d63f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae367e35f3d88f9cb2d1caee61e78d63f">PHAL_GPIO_priv_disableUCPDDeadBattery</a> (void)</td></tr>
+<tr class="memdesc:ae367e35f3d88f9cb2d1caee61e78d63f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable UCPD1 dead-battery ~5.1k pull-down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1).  <br /></td></tr>
+<tr class="separator:ae367e35f3d88f9cb2d1caee61e78d63f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1a107aaacbce8b2ab0a57869d63a064f" id="r_a1a107aaacbce8b2ab0a57869d63a064f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a107aaacbce8b2ab0a57869d63a064f">PHAL_GPIO_priv_read</a> (const GPIO_TypeDef *bank, uint8_t pin)</td></tr>
 <tr class="memdesc:a1a107aaacbce8b2ab0a57869d63a064f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read IDR's bit for pin. Caller must have validated pin &lt;= 15.  <br /></td></tr>
 <tr class="separator:a1a107aaacbce8b2ab0a57869d63a064f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -173,6 +176,30 @@ Variables</h2></td></tr>
 <div class="textblock"><p>G4 GPIO private/register level implementation. </p>
 <dl class="section author"><dt>Author</dt><dd>Millan Kumar (<a href="#" onclick="location.href='mai'+'lto:'+'kum'+'ar'+'798'+'@p'+'urd'+'ue'+'.ed'+'u'; return false;">kumar<span class="obfuscator">.nosp@m.</span>798@<span class="obfuscator">.nosp@m.</span>purdu<span class="obfuscator">.nosp@m.</span>e.ed<span class="obfuscator">.nosp@m.</span>u</a>) </dd></dl>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="ae367e35f3d88f9cb2d1caee61e78d63f" name="ae367e35f3d88f9cb2d1caee61e78d63f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae367e35f3d88f9cb2d1caee61e78d63f">&#9670;&#160;</a></span>PHAL_GPIO_priv_disableUCPDDeadBattery()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PHAL_GPIO_priv_disableUCPDDeadBattery </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Disable UCPD1 dead-battery ~5.1k pull-down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1). </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="gpio__priv_8h_ae367e35f3d88f9cb2d1caee61e78d63f_icgraph.svg" width="628" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
 <a id="ac9a1d8411608b7f8b53d5348601ce43e" name="ac9a1d8411608b7f8b53d5348601ce43e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac9a1d8411608b7f8b53d5348601ce43e">&#9670;&#160;</a></span>PHAL_GPIO_priv_enableClock()</h2>
 

@@ -45,16 +45,16 @@
 <text text-anchor="middle" x="246.39" y="-1308.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">ELCON_CHARGER</text>
 </g>
 <!-- bus:CCAN&#45;&#45;node:ELCON_CHARGER -->
-<g id="edge22" class="edge">
+<g id="edge23" class="edge">
 <title>bus:CCAN&#45;&#45;node:ELCON_CHARGER</title>
 <path fill="none" stroke="#2f70ad" d="M115.8,-1314C134.57,-1314 156.05,-1314 176.06,-1314"/>
 </g>
 <!-- bus:MCAN -->
 <g id="node2" class="node">
 <title>bus:MCAN</title>
-<ellipse fill="#b8d6ef" stroke="#777777" cx="62.76" cy="-153" rx="52.68" ry="27.93"/>
-<text text-anchor="middle" x="62.76" y="-155.45" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">MCAN</text>
-<text text-anchor="middle" x="62.76" y="-139.7" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">500 kbit/s</text>
+<ellipse fill="#b8d6ef" stroke="#777777" cx="62.76" cy="-180" rx="52.68" ry="27.93"/>
+<text text-anchor="middle" x="62.76" y="-182.45" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">MCAN</text>
+<text text-anchor="middle" x="62.76" y="-166.7" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">500 kbit/s</text>
 </g>
 <!-- node:CANNECTOR -->
 <g id="node16" class="node">
@@ -65,7 +65,18 @@
 <!-- bus:MCAN&#45;&#45;node:CANNECTOR -->
 <g id="edge14" class="edge">
 <title>bus:MCAN&#45;&#45;node:CANNECTOR</title>
-<path fill="none" stroke="#2f70ad" d="M67.48,-181.05C78.43,-259.61 112.85,-479.41 161.51,-531 170.12,-540.12 181.82,-546.17 193.74,-550.18"/>
+<path fill="none" stroke="#2f70ad" d="M63.15,-207.97C63.3,-273.59 72.97,-438.87 161.51,-531 170.2,-540.04 181.93,-546.07 193.86,-550.07"/>
+</g>
+<!-- node:DASHBOARD -->
+<g id="node19" class="node">
+<title>node:DASHBOARD</title>
+<polygon fill="#d5d5d5" stroke="#777777" points="297.51,-522 195.26,-522 195.26,-486 297.51,-486 297.51,-522"/>
+<text text-anchor="middle" x="246.39" y="-498.57" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">DASHBOARD</text>
+</g>
+<!-- bus:MCAN&#45;&#45;node:DASHBOARD -->
+<g id="edge19" class="edge">
+<title>bus:MCAN&#45;&#45;node:DASHBOARD</title>
+<path fill="none" stroke="#2f70ad" d="M64.85,-208.04C68.65,-266.38 85.65,-401.63 161.51,-477 170.63,-486.06 182.79,-492.08 195.02,-496.08"/>
 </g>
 <!-- node:INVERTER_A -->
 <g id="node24" class="node">
@@ -74,9 +85,9 @@
 <text text-anchor="middle" x="246.39" y="-66.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">INVERTER_A</text>
 </g>
 <!-- bus:MCAN&#45;&#45;node:INVERTER_A -->
-<g id="edge25" class="edge">
+<g id="edge26" class="edge">
 <title>bus:MCAN&#45;&#45;node:INVERTER_A</title>
-<path fill="none" stroke="#2f70ad" d="M98.22,-131.82C116.58,-121.09 139.8,-108.39 161.51,-99 172.18,-94.39 183.91,-90.13 195.13,-86.43"/>
+<path fill="none" stroke="#2f70ad" d="M88.32,-155.07C106.99,-137.33 134.07,-114.05 161.51,-99 171.84,-93.34 183.54,-88.64 194.86,-84.83"/>
 </g>
 <!-- node:INVERTER_B -->
 <g id="node25" class="node">
@@ -85,9 +96,9 @@
 <text text-anchor="middle" x="246.39" y="-12.57" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">INVERTER_B</text>
 </g>
 <!-- bus:MCAN&#45;&#45;node:INVERTER_B -->
-<g id="edge26" class="edge">
+<g id="edge27" class="edge">
 <title>bus:MCAN&#45;&#45;node:INVERTER_B</title>
-<path fill="none" stroke="#2f70ad" d="M81.34,-126.7C98.94,-102.28 128.15,-66.54 161.51,-45 171.66,-38.45 183.54,-33.36 195.1,-29.47"/>
+<path fill="none" stroke="#2f70ad" d="M76.8,-152.69C92.72,-122.18 122.4,-73.38 161.51,-45 171.42,-37.81 183.32,-32.48 195.01,-28.55"/>
 </g>
 <!-- node:INVERTER_C -->
 <g id="node26" class="node">
@@ -96,9 +107,9 @@
 <text text-anchor="middle" x="246.39" y="-174.57" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">INVERTER_C</text>
 </g>
 <!-- bus:MCAN&#45;&#45;node:INVERTER_C -->
-<g id="edge27" class="edge">
+<g id="edge28" class="edge">
 <title>bus:MCAN&#45;&#45;node:INVERTER_C</title>
-<path fill="none" stroke="#2f70ad" d="M113.87,-160.45C138.96,-164.18 169.29,-168.69 194.49,-172.43"/>
+<path fill="none" stroke="#2f70ad" d="M115.8,-180C140.54,-180 170.01,-180 194.58,-180"/>
 </g>
 <!-- node:INVERTER_D -->
 <g id="node27" class="node">
@@ -107,9 +118,9 @@
 <text text-anchor="middle" x="246.39" y="-120.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">INVERTER_D</text>
 </g>
 <!-- bus:MCAN&#45;&#45;node:INVERTER_D -->
-<g id="edge28" class="edge">
+<g id="edge29" class="edge">
 <title>bus:MCAN&#45;&#45;node:INVERTER_D</title>
-<path fill="none" stroke="#2f70ad" d="M113.87,-145.55C138.96,-141.82 169.29,-137.31 194.49,-133.57"/>
+<path fill="none" stroke="#2f70ad" d="M109.12,-166.51C135.07,-158.8 167.7,-149.1 194.52,-141.12"/>
 </g>
 <!-- node:MAIN_MODULE -->
 <g id="node30" class="node">
@@ -118,9 +129,9 @@
 <text text-anchor="middle" x="246.39" y="-228.57" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">MAIN_MODULE</text>
 </g>
 <!-- bus:MCAN&#45;&#45;node:MAIN_MODULE -->
-<g id="edge31" class="edge">
+<g id="edge32" class="edge">
 <title>bus:MCAN&#45;&#45;node:MAIN_MODULE</title>
-<path fill="none" stroke="#2f70ad" d="M98.22,-174.18C116.58,-184.91 139.8,-197.61 161.51,-207 169.52,-210.46 178.11,-213.72 186.64,-216.69"/>
+<path fill="none" stroke="#2f70ad" d="M109.12,-193.49C132.55,-200.45 161.42,-209.04 186.55,-216.51"/>
 </g>
 <!-- bus:SCAN -->
 <g id="node3" class="node">
@@ -172,16 +183,10 @@
 <title>bus:SCAN&#45;&#45;node:CANNECTOR</title>
 <path fill="none" stroke="#2f70ad" d="M66.98,-961.75C76.93,-879.23 109.66,-640.87 161.51,-585 170.04,-575.81 181.72,-569.73 193.64,-565.72"/>
 </g>
-<!-- node:DASHBOARD -->
-<g id="node19" class="node">
-<title>node:DASHBOARD</title>
-<polygon fill="#d5d5d5" stroke="#777777" points="297.51,-900 195.26,-900 195.26,-864 297.51,-864 297.51,-900"/>
-<text text-anchor="middle" x="246.39" y="-876.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">DASHBOARD</text>
-</g>
 <!-- bus:SCAN&#45;&#45;node:DASHBOARD -->
-<g id="edge19" class="edge">
+<g id="edge20" class="edge">
 <title>bus:SCAN&#45;&#45;node:DASHBOARD</title>
-<path fill="none" stroke="#2f70ad" d="M88.32,-965.07C106.99,-947.33 134.07,-924.05 161.51,-909 171.84,-903.34 183.54,-898.64 194.86,-894.83"/>
+<path fill="none" stroke="#2f70ad" d="M68.9,-962.09C86.9,-865.06 146.72,-547.38 161.51,-531 170.23,-521.35 182.4,-515.13 194.78,-511.13"/>
 </g>
 <!-- node:DRIVELINE -->
 <g id="node20" class="node">
@@ -190,7 +195,7 @@
 <text text-anchor="middle" x="246.39" y="-1092.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">DRIVELINE</text>
 </g>
 <!-- bus:SCAN&#45;&#45;node:DRIVELINE -->
-<g id="edge21" class="edge">
+<g id="edge22" class="edge">
 <title>bus:SCAN&#45;&#45;node:DRIVELINE</title>
 <path fill="none" stroke="#2f70ad" d="M88.32,-1014.93C106.99,-1032.67 134.07,-1055.95 161.51,-1071 173.99,-1077.84 188.47,-1083.28 201.85,-1087.42"/>
 </g>
@@ -201,7 +206,7 @@
 <text text-anchor="middle" x="246.39" y="-1038.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">E_METER</text>
 </g>
 <!-- bus:SCAN&#45;&#45;node:E_METER -->
-<g id="edge23" class="edge">
+<g id="edge24" class="edge">
 <title>bus:SCAN&#45;&#45;node:E_METER</title>
 <path fill="none" stroke="#2f70ad" d="M109.12,-1003.49C138.75,-1012.3 177.08,-1023.69 205.54,-1032.15"/>
 </g>
@@ -212,31 +217,31 @@
 <text text-anchor="middle" x="246.39" y="-984.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">IVT_S</text>
 </g>
 <!-- bus:SCAN&#45;&#45;node:IVT_S -->
-<g id="edge29" class="edge">
+<g id="edge30" class="edge">
 <title>bus:SCAN&#45;&#45;node:IVT_S</title>
 <path fill="none" stroke="#2f70ad" d="M115.8,-990C149.45,-990 191.84,-990 218.79,-990"/>
 </g>
 <!-- node:PDU -->
 <g id="node31" class="node">
 <title>node:PDU</title>
-<polygon fill="#d5d5d5" stroke="#777777" points="273.39,-846 219.39,-846 219.39,-810 273.39,-810 273.39,-846"/>
-<text text-anchor="middle" x="246.39" y="-822.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">PDU</text>
+<polygon fill="#d5d5d5" stroke="#777777" points="273.39,-900 219.39,-900 219.39,-864 273.39,-864 273.39,-900"/>
+<text text-anchor="middle" x="246.39" y="-876.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">PDU</text>
 </g>
 <!-- bus:SCAN&#45;&#45;node:PDU -->
-<g id="edge33" class="edge">
+<g id="edge34" class="edge">
 <title>bus:SCAN&#45;&#45;node:PDU</title>
-<path fill="none" stroke="#2f70ad" d="M76.8,-962.69C92.72,-932.18 122.4,-883.38 161.51,-855 178.6,-842.6 201.64,-835.72 219.24,-832.02"/>
+<path fill="none" stroke="#2f70ad" d="M88.32,-965.07C106.99,-947.33 134.07,-924.05 161.51,-909 179.62,-899.07 201.95,-892.1 219.02,-887.74"/>
 </g>
 <!-- node:TORQUE_VECTOR -->
 <g id="node32" class="node">
 <title>node:TORQUE_VECTOR</title>
-<polygon fill="#d5d5d5" stroke="#777777" points="317.01,-792 175.76,-792 175.76,-756 317.01,-756 317.01,-792"/>
-<text text-anchor="middle" x="246.39" y="-768.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">TORQUE_VECTOR</text>
+<polygon fill="#d5d5d5" stroke="#777777" points="317.01,-846 175.76,-846 175.76,-810 317.01,-810 317.01,-846"/>
+<text text-anchor="middle" x="246.39" y="-822.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">TORQUE_VECTOR</text>
 </g>
 <!-- bus:SCAN&#45;&#45;node:TORQUE_VECTOR -->
-<g id="edge35" class="edge">
+<g id="edge36" class="edge">
 <title>bus:SCAN&#45;&#45;node:TORQUE_VECTOR</title>
-<path fill="none" stroke="#2f70ad" d="M70.87,-961.96C82.74,-920.79 110.48,-844.2 161.51,-801 165.71,-797.44 170.39,-794.35 175.33,-791.67"/>
+<path fill="none" stroke="#2f70ad" d="M76.8,-962.69C92.72,-932.18 122.4,-883.38 161.51,-855 165.97,-851.77 170.83,-848.91 175.9,-846.38"/>
 </g>
 <!-- bus:TEST_CAN -->
 <g id="node4" class="node">
@@ -252,7 +257,7 @@
 <text text-anchor="middle" x="246.39" y="-1416.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">G4_TESTING</text>
 </g>
 <!-- bus:TEST_CAN&#45;&#45;node:G4_TESTING -->
-<g id="edge24" class="edge">
+<g id="edge25" class="edge">
 <title>bus:TEST_CAN&#45;&#45;node:G4_TESTING</title>
 <path fill="none" stroke="#2f70ad" d="M126.01,-1422C148.5,-1422 173.59,-1422 194.94,-1422"/>
 </g>
@@ -293,35 +298,35 @@
 <!-- node:BL_MAIN_MODULE -->
 <g id="node10" class="node">
 <title>node:BL_MAIN_MODULE</title>
-<polygon fill="#d5d5d5" stroke="#777777" points="318.14,-738 174.64,-738 174.64,-702 318.14,-702 318.14,-738"/>
-<text text-anchor="middle" x="246.39" y="-714.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BL_MAIN_MODULE</text>
+<polygon fill="#d5d5d5" stroke="#777777" points="318.14,-792 174.64,-792 174.64,-756 318.14,-756 318.14,-792"/>
+<text text-anchor="middle" x="246.39" y="-768.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BL_MAIN_MODULE</text>
 </g>
 <!-- bus:VCAN&#45;&#45;node:BL_MAIN_MODULE -->
 <g id="edge7" class="edge">
 <title>bus:VCAN&#45;&#45;node:BL_MAIN_MODULE</title>
-<path fill="none" stroke="#2f70ad" d="M88.32,-636.93C106.99,-654.67 134.07,-677.95 161.51,-693 167.28,-696.16 173.48,-699.03 179.79,-701.6"/>
+<path fill="none" stroke="#2f70ad" d="M76.8,-639.31C92.72,-669.82 122.4,-718.62 161.51,-747 165.97,-750.23 170.83,-753.09 175.9,-755.62"/>
 </g>
 <!-- node:BL_PDU -->
 <g id="node11" class="node">
 <title>node:BL_PDU</title>
-<polygon fill="#d5d5d5" stroke="#777777" points="281.01,-684 211.76,-684 211.76,-648 281.01,-648 281.01,-684"/>
-<text text-anchor="middle" x="246.39" y="-660.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BL_PDU</text>
+<polygon fill="#d5d5d5" stroke="#777777" points="281.01,-738 211.76,-738 211.76,-702 281.01,-702 281.01,-738"/>
+<text text-anchor="middle" x="246.39" y="-714.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BL_PDU</text>
 </g>
 <!-- bus:VCAN&#45;&#45;node:BL_PDU -->
 <g id="edge8" class="edge">
 <title>bus:VCAN&#45;&#45;node:BL_PDU</title>
-<path fill="none" stroke="#2f70ad" d="M109.12,-625.49C140.85,-634.92 182.56,-647.32 211.43,-655.91"/>
+<path fill="none" stroke="#2f70ad" d="M88.32,-636.93C106.99,-654.67 134.07,-677.95 161.51,-693 177.07,-701.53 195.75,-707.88 211.53,-712.26"/>
 </g>
 <!-- node:BL_TORQUE_VECTOR -->
 <g id="node13" class="node">
 <title>node:BL_TORQUE_VECTOR</title>
-<polygon fill="#d5d5d5" stroke="#777777" points="329.39,-630 163.39,-630 163.39,-594 329.39,-594 329.39,-630"/>
-<text text-anchor="middle" x="246.39" y="-606.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BL_TORQUE_VECTOR</text>
+<polygon fill="#d5d5d5" stroke="#777777" points="329.39,-684 163.39,-684 163.39,-648 329.39,-648 329.39,-684"/>
+<text text-anchor="middle" x="246.39" y="-660.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BL_TORQUE_VECTOR</text>
 </g>
 <!-- bus:VCAN&#45;&#45;node:BL_TORQUE_VECTOR -->
 <g id="edge10" class="edge">
 <title>bus:VCAN&#45;&#45;node:BL_TORQUE_VECTOR</title>
-<path fill="none" stroke="#2f70ad" d="M115.8,-612C130.58,-612 147.05,-612 163.16,-612"/>
+<path fill="none" stroke="#2f70ad" d="M109.12,-625.49C131.61,-632.17 159.1,-640.35 183.49,-647.6"/>
 </g>
 <!-- bus:VCAN&#45;&#45;node:BOOTLOADER -->
 <g id="edge12" class="edge">
@@ -331,13 +336,13 @@
 <!-- node:BOSCH_LWS -->
 <g id="node15" class="node">
 <title>node:BOSCH_LWS</title>
-<polygon fill="#d5d5d5" stroke="#777777" stroke-dasharray="5,2" points="297.51,-522 195.26,-522 195.26,-486 297.51,-486 297.51,-522"/>
-<text text-anchor="middle" x="246.39" y="-498.57" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BOSCH_LWS</text>
+<polygon fill="#d5d5d5" stroke="#777777" stroke-dasharray="5,2" points="297.51,-630 195.26,-630 195.26,-594 297.51,-594 297.51,-630"/>
+<text text-anchor="middle" x="246.39" y="-606.58" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">BOSCH_LWS</text>
 </g>
 <!-- bus:VCAN&#45;&#45;node:BOSCH_LWS -->
 <g id="edge13" class="edge">
 <title>bus:VCAN&#45;&#45;node:BOSCH_LWS</title>
-<path fill="none" stroke="#2f70ad" d="M88.32,-587.07C106.99,-569.33 134.07,-546.05 161.51,-531 171.84,-525.34 183.54,-520.64 194.86,-516.83"/>
+<path fill="none" stroke="#2f70ad" d="M115.8,-612C140.65,-612 170.26,-612 194.9,-612"/>
 </g>
 <!-- bus:VCAN&#45;&#45;node:CANNECTOR -->
 <g id="edge16" class="edge">
@@ -356,9 +361,9 @@
 <path fill="none" stroke="#2f70ad" d="M76.8,-584.69C92.72,-554.18 122.4,-505.38 161.51,-477 178.6,-464.6 201.64,-457.72 219.24,-454.02"/>
 </g>
 <!-- bus:VCAN&#45;&#45;node:DASHBOARD -->
-<g id="edge20" class="edge">
+<g id="edge21" class="edge">
 <title>bus:VCAN&#45;&#45;node:DASHBOARD</title>
-<path fill="none" stroke="#2f70ad" d="M67.23,-639.99C74.94,-690.23 98.12,-795.96 161.51,-855 170.8,-863.65 182.89,-869.53 194.97,-873.53"/>
+<path fill="none" stroke="#2f70ad" d="M88.32,-587.07C106.99,-569.33 134.07,-546.05 161.51,-531 171.84,-525.34 183.54,-520.64 194.86,-516.83"/>
 </g>
 <!-- node:IZZE_IMU -->
 <g id="node29" class="node">
@@ -367,24 +372,24 @@
 <text text-anchor="middle" x="246.39" y="-390.57" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">IZZE_IMU</text>
 </g>
 <!-- bus:VCAN&#45;&#45;node:IZZE_IMU -->
-<g id="edge30" class="edge">
+<g id="edge31" class="edge">
 <title>bus:VCAN&#45;&#45;node:IZZE_IMU</title>
 <path fill="none" stroke="#2f70ad" d="M70.87,-583.96C82.74,-542.79 110.48,-466.2 161.51,-423 174.24,-412.23 191.33,-405.73 206.77,-401.83"/>
 </g>
 <!-- bus:VCAN&#45;&#45;node:MAIN_MODULE -->
-<g id="edge32" class="edge">
+<g id="edge33" class="edge">
 <title>bus:VCAN&#45;&#45;node:MAIN_MODULE</title>
 <path fill="none" stroke="#2f70ad" d="M63.15,-584.03C63.3,-518.41 72.97,-353.13 161.51,-261 168.51,-253.72 177.47,-248.4 186.92,-244.51"/>
 </g>
 <!-- bus:VCAN&#45;&#45;node:PDU -->
-<g id="edge34" class="edge">
+<g id="edge35" class="edge">
 <title>bus:VCAN&#45;&#45;node:PDU</title>
-<path fill="none" stroke="#2f70ad" d="M70.87,-640.04C82.74,-681.21 110.48,-757.8 161.51,-801 177.74,-814.74 201.07,-821.52 219.01,-824.84"/>
+<path fill="none" stroke="#2f70ad" d="M67.23,-639.99C74.94,-690.23 98.12,-795.96 161.51,-855 177.18,-869.6 200.8,-876.3 218.98,-879.38"/>
 </g>
 <!-- bus:VCAN&#45;&#45;node:TORQUE_VECTOR -->
-<g id="edge36" class="edge">
+<g id="edge37" class="edge">
 <title>bus:VCAN&#45;&#45;node:TORQUE_VECTOR</title>
-<path fill="none" stroke="#2f70ad" d="M76.8,-639.31C92.72,-669.82 122.4,-718.62 161.51,-747 165.97,-750.23 170.83,-753.09 175.9,-755.62"/>
+<path fill="none" stroke="#2f70ad" d="M70.87,-640.04C82.74,-681.21 110.48,-757.8 161.51,-801 165.71,-804.56 170.39,-807.65 175.33,-810.33"/>
 </g>
 </g>
 </svg>

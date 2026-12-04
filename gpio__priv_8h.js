@@ -1,5 +1,6 @@
 var gpio__priv_8h =
 [
+    [ "PHAL_GPIO_priv_disableUCPDDeadBattery", "gpio__priv_8h.html#ae367e35f3d88f9cb2d1caee61e78d63f", null ],
     [ "PHAL_GPIO_priv_enableClock", "gpio__priv_8h.html#ac9a1d8411608b7f8b53d5348601ce43e", null ],
     [ "PHAL_GPIO_priv_read", "gpio__priv_8h.html#a1a107aaacbce8b2ab0a57869d63a064f", null ],
     [ "PHAL_GPIO_priv_setAltFunction", "gpio__priv_8h.html#a396ed356814413b8113510a00d0bf88f", null ],

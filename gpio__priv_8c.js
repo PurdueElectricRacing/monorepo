@@ -4,6 +4,7 @@ var gpio__priv_8c =
     [ "gpio_otype_bits", "gpio__priv_8c.html#a90e78e8eb05b4cb35e422fe0cc03fe11", null ],
     [ "gpio_pull_bits", "gpio__priv_8c.html#ab327360b29d2588b06a0687aa036e314", null ],
     [ "gpio_speed_bits", "gpio__priv_8c.html#a44cc6c129f8a36940f86366078bf68a5", null ],
+    [ "PHAL_GPIO_priv_disableUCPDDeadBattery", "gpio__priv_8c.html#ae367e35f3d88f9cb2d1caee61e78d63f", null ],
     [ "PHAL_GPIO_priv_enableClock", "gpio__priv_8c.html#ac9a1d8411608b7f8b53d5348601ce43e", null ],
     [ "PHAL_GPIO_priv_read", "gpio__priv_8c.html#a1a107aaacbce8b2ab0a57869d63a064f", null ],
     [ "PHAL_GPIO_priv_setAltFunction", "gpio__priv_8c.html#a396ed356814413b8113510a00d0bf88f", null ],

@@ -39,8 +39,10 @@ var searchData=
   ['invd_5ferror_36',['INVD_ERROR',['../source_2dashboard_2driver__interface_2pages_2amk_8h.html#a2882b387f369498aaf3bdac73187d4d3',1,'amk.h']]],
   ['invd_5fon_37',['INVD_ON',['../source_2dashboard_2driver__interface_2pages_2amk_8h.html#a973c2d3d77f3b63f812f3445ea9334ee',1,'amk.h']]],
   ['invd_5fstate_38',['INVD_STATE',['../source_2dashboard_2driver__interface_2pages_2amk_8h.html#ad279429acd97675fda4bba4f34c6f520',1,'amk.h']]],
-  ['isense_5fadc_5fchannel_39',['ISENSE_ADC_CHANNEL',['../a__box_2main_8h.html#a7e6064902708f4ae2c216ce0a2f8686c',1,'main.h']]],
-  ['isense_5fgpio_5fpin_40',['ISENSE_GPIO_PIN',['../a__box_2main_8h.html#abc6a7ba90261fb9feda4ef1623bd9ab8',1,'main.h']]],
-  ['isense_5fgpio_5fport_41',['ISENSE_GPIO_PORT',['../a__box_2main_8h.html#a407e835f0bf84d6b20450ec50407a309',1,'main.h']]],
-  ['izze_5fimu_5fconfig_42',['IZZE_IMU_CONFIG',['../g4__testing_8h.html#aca08c4804fee3d695d3277c241b784b1',1,'g4_testing.h']]]
+  ['is_5fdash_5fgood_5fpin_39',['IS_DASH_GOOD_PIN',['../dashboard_2main_8h.html#a65dcdaff823530bd0a9c287358612284',1,'main.h']]],
+  ['is_5fdash_5fgood_5fport_40',['IS_DASH_GOOD_PORT',['../dashboard_2main_8h.html#a1ebef21e8ce5ac0cc7bd82f2aa24f716',1,'main.h']]],
+  ['isense_5fadc_5fchannel_41',['ISENSE_ADC_CHANNEL',['../a__box_2main_8h.html#a7e6064902708f4ae2c216ce0a2f8686c',1,'main.h']]],
+  ['isense_5fgpio_5fpin_42',['ISENSE_GPIO_PIN',['../a__box_2main_8h.html#abc6a7ba90261fb9feda4ef1623bd9ab8',1,'main.h']]],
+  ['isense_5fgpio_5fport_43',['ISENSE_GPIO_PORT',['../a__box_2main_8h.html#a407e835f0bf84d6b20450ec50407a309',1,'main.h']]],
+  ['izze_5fimu_5fconfig_44',['IZZE_IMU_CONFIG',['../g4__testing_8h.html#aca08c4804fee3d695d3277c241b784b1',1,'g4_testing.h']]]
 ];
