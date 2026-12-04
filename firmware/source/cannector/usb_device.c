@@ -47,7 +47,7 @@ void usb_rx_enqueue(const cannector_tx_frame_t* frames, size_t count) {
     __disable_irq();
     for (size_t i = 0U; i < count; ++i) {
         size_t bus_idx = 0U;
-        if (!bus_id_to_index(frames[i].bus_id, &bus_idx)) {
+        if (!bus_id_to_index(frames[i].bus_id, &bus_idx) || !is_valid_tx_frame(&frames[i])) {
             // Discard messages for inactive or unmapped buses
             continue;
         }
