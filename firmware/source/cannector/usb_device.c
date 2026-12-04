@@ -46,9 +46,15 @@ void usb_rx_enqueue(const cannector_tx_frame_t* frames, size_t count) {
     uint32_t saved_primask = __get_PRIMASK();
     __disable_irq();
     for (size_t i = 0U; i < count; ++i) {
+
+        bool is_extended = (frames[i].is_extended_id != 0U);
+        uint32_t max_can_id = is_extended ? PHAL_FDCAN_MAX_EXT_ID : PHAL_FDCAN_MAX_STD_ID;
+
+
         size_t bus_idx = 0U;
-        if (!bus_id_to_index(frames[i].bus_id, &bus_idx) || !is_valid_tx_frame(&frames[i])) {
-            // Discard messages for inactive or unmapped buses
+        if (frames[i].dlc > 8U || frames[i].can_id > max_can_id ||
+            !bus_id_to_index(frames[i].bus_id, &bus_idx)) {
+            // Discard malformed frames && messages for inactive or unmapped buses
             continue;
         }
 
@@ -111,19 +117,10 @@ static void process_usb_rx_frames(void) {
         size_t head = 0U;
 
         while (usb_rx_peek(bus_idx, &rx_frame, &head)) {
-            bool is_extended = (rx_frame.is_extended_id != 0U);
-            uint32_t max_can_id = is_extended ? PHAL_FDCAN_MAX_EXT_ID : PHAL_FDCAN_MAX_STD_ID;
-
-            // Discard frames with invalid DLC or mismatching ID type
-            if (rx_frame.dlc > 8U || rx_frame.can_id > max_can_id) {
-                any_received = true;
-                usb_rx_pop(bus_idx, head);
-                continue;
-            }
 
             CanMsgTypeDef_t msg = {0};
             msg.Bus = bus_map[bus_idx].peripheral;
-            msg.IDE = is_extended;
+            msg.IDE = (rx_frame.is_extended_id != 0U);
             if (msg.IDE) {
                 msg.ExtId = rx_frame.can_id;
             } else {
