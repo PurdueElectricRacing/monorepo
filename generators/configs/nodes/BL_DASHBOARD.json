@@ -2,7 +2,7 @@
     "node_name": "BL_DASHBOARD",
     "busses": {
         "VCAN": {
-            "peripheral": "FDCAN2",
+            "peripheral": "FDCAN1",
             "tx": [
                 {
                     "message_name": "bl_dashboard_resp",

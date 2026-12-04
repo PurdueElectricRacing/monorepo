@@ -114,6 +114,23 @@ void PHAL_GPIO_priv_setAltFunction(GPIO_TypeDef *bank, uint8_t pin, uint8_t af_n
     bank->AFR[reg] = (bank->AFR[reg] & ~(GPIO_AFRL_AFSEL0_Msk << shift)) | ((uint32_t)af_num << shift);
 }
 
+void PHAL_GPIO_priv_disableUCPDDeadBattery(void) {
+    // Out of reset UCPD_DBDIS=0 (UCPD1_DBDIS)
+    // which results in internal ~5.1 kOhm Rd pull-downs on PB6 (CC1) and PB4 (CC2)
+    // RM0440, Sec 6.4.3
+
+    // APB1ENR1 = APB1 peripheral clock Enable Register 1
+    // PWREN = Power interface clock Enable bit
+    // - PWR peripheral (and PWR_CR3 below) isn't usable until this is set
+    RCC->APB1ENR1 |= RCC_APB1ENR1_PWREN;
+    (void)RCC->APB1ENR1;
+
+    // PWR_CR3 = Power control register 3
+    // UCPD_DBDIS = USB Type-C and Power Delivery Dead Battery DISable bit
+    // - setting UCPD_DBDIS=1 disconnects them so PB4/PB6 act as normal GPIOs
+    PWR->CR3 |= PWR_CR3_UCPD_DBDIS;
+}
+
 
 bool PHAL_GPIO_priv_read(const GPIO_TypeDef *bank, uint8_t pin) {
     // IDR = port Input Data Register 

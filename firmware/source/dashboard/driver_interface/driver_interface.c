@@ -166,15 +166,6 @@ void set_external_leds(void) {
 
     bool bms_faulted = is_latched(FAULT_ID_BMS_DISCONNECTED);
     PHAL_GPIO_write(BMS_LED_PORT, BMS_LED_PIN, bms_faulted);
-    
-    if (can_data.vcu_settings.is_stale) {
-        // default off
-        PHAL_GPIO_write(REGEN_LED_PORT, REGEN_LED_PIN, false);
-        return;
-    }
-
-    bool is_regen_enabled = can_data.vcu_settings.is_regen_enabled;
-    PHAL_GPIO_write(REGEN_LED_PORT, REGEN_LED_PIN, is_regen_enabled);
 }
 
 void driver_interface_periodic(void) {

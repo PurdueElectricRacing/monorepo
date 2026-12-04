@@ -54,6 +54,9 @@ void PHAL_GPIO_priv_setPull(GPIO_TypeDef *bank, uint8_t pin, PHAL_GPIO_InputPull
 /// Set AFR's field for pin. Caller must have validated pin <= 15.
 void PHAL_GPIO_priv_setAltFunction(GPIO_TypeDef *bank, uint8_t pin, uint8_t af_num);
 
+/// Disable UCPD1 dead-battery ~5.1k pull-down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1).
+void PHAL_GPIO_priv_disableUCPDDeadBattery(void);
+
 
 /// Read IDR's bit for pin. Caller must have validated pin <= 15.
 bool PHAL_GPIO_priv_read(const GPIO_TypeDef *bank, uint8_t pin);
