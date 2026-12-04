@@ -169,38 +169,22 @@ pub fn bms_status_summary(
     (summary, last_update)
 }
 
-pub fn break_location_label(break_index: usize) -> String {
-    if break_index == 0 {
-        "ABOX ↔ Mod 0".to_string()
-    } else if break_index < NUM_CHIPS && break_index % CHIPS_PER_MODULE == 1 {
-        format!("Mod {} Chip 0 ↔ Chip 1", break_index / CHIPS_PER_MODULE)
-    } else if break_index < NUM_CHIPS {
-        let mod_idx = break_index / CHIPS_PER_MODULE;
-        format!("Mod {} ↔ Mod {}", mod_idx - 1, mod_idx)
-    } else if break_index == NUM_CHIPS {
-        format!("Mod {} ↔ ABOX", NUM_MODULES - 1)
-    } else {
-        format!("Link {break_index}")
-    }
-}
-
 fn break_routing_tooltip(break_index: usize) -> String {
-    let loc = break_location_label(break_index);
     if break_index == 0 {
         format!(
-            "Link 0 open ({loc})\nCCW: 0 chips\nCW: {NUM_CHIPS} chips (Chips 0..{})",
+            "Link 0 open\nCCW: 0 chips\nCW: {NUM_CHIPS} chips (Chips 0..{})",
             NUM_CHIPS - 1
         )
     } else if break_index < NUM_CHIPS {
         let cw_count = NUM_CHIPS - break_index;
         format!(
-            "Link {break_index} open ({loc})\nCCW: {break_index} chips (Chips 0..{})\nCW: {cw_count} chips (Chips {break_index}..{})",
+            "Link {break_index} open\nCCW: {break_index} chips (Chips 0..{})\nCW: {cw_count} chips (Chips {break_index}..{})",
             break_index - 1,
             NUM_CHIPS - 1
         )
     } else if break_index == NUM_CHIPS {
         format!(
-            "Link {break_index} open ({loc})\nCCW: {NUM_CHIPS} chips (Chips 0..{})\nCW: 0 chips",
+            "Link {break_index} open\nCCW: {NUM_CHIPS} chips (Chips 0..{})\nCW: 0 chips",
             NUM_CHIPS - 1
         )
     } else {
@@ -315,9 +299,7 @@ pub fn status_header(
         match status.break_detected.filter(|_| !stale) {
             Some(true) => {
                 let text = match status.break_index {
-                    Some(idx) => {
-                        format!("isoSPI: BREAK @ Link {idx} ({})", break_location_label(idx))
-                    }
+                    Some(idx) => format!("isoSPI: BREAK @ Link {idx}"),
                     None => "isoSPI: BREAK".to_string(),
                 };
                 let resp = status_pill(ui, theme.warning_color(), false, &text);
@@ -374,10 +356,7 @@ pub fn isospi_break_divider(
     } else {
         "CCW above"
     };
-    let label = format!(
-        "isoSPI BREAK @ Link {break_index} ({}) — {dir_hint}",
-        break_location_label(break_index)
-    );
+    let label = format!("isoSPI BREAK @ Link {break_index} — {dir_hint}");
 
     let width = ui.available_width().max(1.0);
     let height = 20.0;
