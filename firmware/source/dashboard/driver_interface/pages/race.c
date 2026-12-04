@@ -66,18 +66,21 @@ static inline void update_car_state_telemetry() {
 }
 
 static inline void update_motor_telemetry() {
-    if (can_data.motor_temps.is_stale()) {
+    if (can_data.INVA_TEMPS.is_stale()
+        || can_data.INVB_TEMPS.is_stale()
+        || can_data.INVC_TEMPS.is_stale()
+        || can_data.INVD_TEMPS.is_stale()) {
         NXT_setFontColor(MOTOR_TEMP, WHITE);
         NXT_setText(MOTOR_TEMP, "S");
     } else {
         int16_t max_motor_temp = MAXOF(
-            can_data.motor_temps.front_right,
-            can_data.motor_temps.front_left,
-            can_data.motor_temps.rear_left,
-            can_data.motor_temps.rear_right
+            can_data.INVA_TEMPS.AMK_MotorTemp,
+            can_data.INVB_TEMPS.AMK_MotorTemp,
+            can_data.INVC_TEMPS.AMK_MotorTemp,
+            can_data.INVD_TEMPS.AMK_MotorTemp
         );
 
-        int16_t scaled_motor_temp = (int16_t)(max_motor_temp * UNPACK_COEFF_MOTOR_TEMPS_FRONT_RIGHT);
+        int16_t scaled_motor_temp = (int16_t)(max_motor_temp * UNPACK_COEFF_INVA_TEMPS_AMK_MOTORTEMP);
         uint16_t temp_color = temp_display_color(scaled_motor_temp);
         NXT_setFontColor(MOTOR_TEMP, temp_color);
         NXT_setTextFormatted(MOTOR_TEMP, "%dC", scaled_motor_temp);
@@ -85,18 +88,21 @@ static inline void update_motor_telemetry() {
 }
 
 static inline void update_igbt_telemetry() {
-    if (can_data.igbt_temps.is_stale()) {
+    if (can_data.INVA_TEMPS.is_stale()
+        || can_data.INVB_TEMPS.is_stale()
+        || can_data.INVC_TEMPS.is_stale()
+        || can_data.INVD_TEMPS.is_stale()) {
         NXT_setFontColor(IGBT_TEMP, WHITE);
         NXT_setText(IGBT_TEMP, "S");
     } else {
         int16_t max_igbt_temp = MAXOF(
-            can_data.igbt_temps.front_right,
-            can_data.igbt_temps.front_left,
-            can_data.igbt_temps.rear_left,
-            can_data.igbt_temps.rear_right
+            can_data.INVA_TEMPS.AMK_IGBTTemp,
+            can_data.INVB_TEMPS.AMK_IGBTTemp,
+            can_data.INVC_TEMPS.AMK_IGBTTemp,
+            can_data.INVD_TEMPS.AMK_IGBTTemp
         );
 
-        int16_t scaled_igbt_temp = (int16_t)(max_igbt_temp * UNPACK_COEFF_IGBT_TEMPS_FRONT_RIGHT);
+        int16_t scaled_igbt_temp = (int16_t)(max_igbt_temp * UNPACK_COEFF_INVA_TEMPS_AMK_IGBTTEMP);
         uint16_t temp_color = temp_display_color(scaled_igbt_temp);
         NXT_setFontColor(IGBT_TEMP, temp_color);
         NXT_setTextFormatted(IGBT_TEMP, "%dC", scaled_igbt_temp);
@@ -129,21 +135,24 @@ static inline void update_pack_telemetry() {
 }
 
 static inline void update_speed_telemetry() {
-    if (can_data.motor_speeds.is_stale()) {
+    if (can_data.INVA_CRIT.is_stale()
+        || can_data.INVB_CRIT.is_stale()
+        || can_data.INVC_CRIT.is_stale()
+        || can_data.INVD_CRIT.is_stale()) {
         NXT_setText(SPEED, "S");
         return;
     }
-    
-    if (can_data.motor_speeds.rear_left < 0) {
+
+    if (can_data.INVC_CRIT.AMK_ActualSpeed < 0) {
         NXT_setText(SPEED, "NEG");
         return;
     }
 
     int16_t max_motor_rpm = MAXOF(
-        can_data.motor_speeds.front_right,
-        can_data.motor_speeds.front_left,
-        can_data.motor_speeds.rear_left,
-        can_data.motor_speeds.rear_right
+        can_data.INVA_CRIT.AMK_ActualSpeed,
+        can_data.INVB_CRIT.AMK_ActualSpeed,
+        can_data.INVC_CRIT.AMK_ActualSpeed,
+        can_data.INVD_CRIT.AMK_ActualSpeed
     );
     revolutions_per_minute_t motor_rpm = {(float)max_motor_rpm};
 
