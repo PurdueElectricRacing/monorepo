@@ -92,7 +92,7 @@ void vcu_driver_request_CALLBACK(void) {
 static inline bool is_any_crit_stale() {
     return can_data.pedals.is_stale()
         || can_data.LWS_Standard.is_stale()
-        // TODO(2027 MCAN): check INV[A-D]_CRIT.is_stale()
+        // When TV is on MCAN in 2027 check INV[A-D]_CRIT.is_stale()
         || can_data.IZZE_angular_rate.is_stale();
 }
 
