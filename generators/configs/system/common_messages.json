@@ -302,39 +302,6 @@
             ]
         },
         {
-            "name": "amk_diagnostics",
-            "description": "VCAN diagnostics for AMK inverter",
-            "priority": 4,
-            "period_ms": 1000,
-            "signals": [
-                {
-                    "signal_name": "diagnostic_number",
-                    "description": "AMK diagnostic number",
-                    "data_type": "uint32_t"
-                },
-                {
-                    "signal_name": "amk_state",
-                    "description": "Current inverter state",
-                    "data_type": "AMK_state_t"
-                },
-                {
-                    "signal_name": "bError",
-                    "description": "AMK status error bit",
-                    "data_type": "bool"
-                },
-                {
-                    "signal_name": "InverterOn",
-                    "description": "AMK inverter on status",
-                    "data_type": "bool"
-                },
-                {
-                    "signal_name": "is_any_stale",
-                    "description": "any message from AMK is stale",
-                    "data_type": "bool"
-                }
-            ]
-        },
-        {
             "name": "amk_crit",
             "description": "Contains the status word and actual values",
             "priority": 1,

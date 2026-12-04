@@ -128,16 +128,7 @@
                     "message_name": "pack_analog"
                 },
                 {
-                    "message_name": "inva_diagnostics"
-                },
-                {
-                    "message_name": "invb_diagnostics"
-                },
-                {
-                    "message_name": "invc_diagnostics"
-                },
-                {
-                    "message_name": "invd_diagnostics"
+                    "message_name": "amk_states"
                 },
                 {
                     "message_name": "vcu_settings",
@@ -242,6 +233,30 @@
                 },
                 {
                     "message_name": "INVD_TEMPS"
+                },
+                {
+                    "message_name": "INVA_INFO"
+                },
+                {
+                    "message_name": "INVB_INFO"
+                },
+                {
+                    "message_name": "INVC_INFO"
+                },
+                {
+                    "message_name": "INVD_INFO"
+                },
+                {
+                    "message_name": "INVA_ERR_1"
+                },
+                {
+                    "message_name": "INVB_ERR_1"
+                },
+                {
+                    "message_name": "INVC_ERR_1"
+                },
+                {
+                    "message_name": "INVD_ERR_1"
                 }
             ]
         }
