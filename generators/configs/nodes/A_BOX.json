@@ -246,6 +246,23 @@
                     "description": "BMS FSM state, PEC flags, and isoSPI break status",
                     "signals": [
                         {
+                            "signal_name": "bms_state",
+                            "description": "Current state of the ADBMS driver FSM",
+                            "data_type": "bms_state_t"
+                        },
+                        {
+                            "signal_name": "is_isospi_break_detected",
+                            "description": "High if an isoSPI harness break is detected in the daisy chain",
+                            "data_type": "bool"
+                        },
+                        {
+                            "signal_name": "isospi_break_index",
+                            "description": "Broken isoSPI link index (15 when no break)",
+                            "data_type": "uint8_t",
+                            "min": 0,
+                            "max": 15
+                        },
+                        {
                             "signal_name": "RDCV_0_PEC",
                             "description": "High if the RDCV (cell voltage) group A (0) PEC is invalid",
                             "data_type": "bool"
@@ -294,23 +311,6 @@
                             "signal_name": "RDAUX_3_PEC",
                             "description": "High if the RDAUX (GPIO voltage) group D (3) PEC is invalid",
                             "data_type": "bool"
-                        },
-                        {
-                            "signal_name": "is_isospi_break_detected",
-                            "description": "High if an isoSPI harness break is detected in the daisy chain",
-                            "data_type": "bool"
-                        },
-                        {
-                            "signal_name": "isospi_break_index",
-                            "description": "Broken isoSPI link index (15 when no break)",
-                            "data_type": "uint8_t",
-                            "min": 0,
-                            "max": 15
-                        },
-                        {
-                            "signal_name": "bms_state",
-                            "description": "Current state of the ADBMS driver FSM",
-                            "data_type": "bms_state_t"
                         }
                     ],
                     "priority": 1,
