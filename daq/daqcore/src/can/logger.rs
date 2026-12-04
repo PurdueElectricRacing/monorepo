@@ -64,7 +64,9 @@ impl DaqLogger {
     }
 
     pub fn log_frame(&mut self, frame: &frame::CanFrame, bus_id: u8) -> Result<(), String> {
-        if matches!(frame.kind, frame::FrameKind::Fd { .. }) {
+        if matches!(frame.kind, frame::FrameKind::Fd { .. })
+            || bus_id > log_parse::consts::MAX_BUS_ID
+        {
             return Ok(());
         }
 

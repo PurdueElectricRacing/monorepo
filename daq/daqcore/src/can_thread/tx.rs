@@ -55,6 +55,8 @@ pub struct SendTable(BTreeMap<superdbc::message::MessageKey, Scheduled>);
 
 impl SendTable {
     pub fn add(&mut self, msg: AddSendMessage) -> Result<(), String> {
+        self.0.remove(&msg.key);
+
         let empty_count = matches!(msg.amount, SendAmount::Finite { amount: 0, .. });
         let periodic = !matches!(msg.amount, SendAmount::Once);
         let empty_period = periodic && msg.amount.period() == 0;
@@ -83,6 +85,10 @@ impl SendTable {
 
     pub fn delete(&mut self, key: superdbc::message::MessageKey) {
         self.0.remove(&key);
+    }
+
+    pub fn clear(&mut self) {
+        self.0.clear();
     }
 
     pub fn due(

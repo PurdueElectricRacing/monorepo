@@ -26,9 +26,10 @@ impl TimestampedFrame {
         bus_id: u8,
         data: [u8; can::CLASSIC_CAN_MAX_BYTES],
     ) -> Result<Self, String> {
-        if bus_id > 7 {
+        if bus_id > log_parse::consts::MAX_BUS_ID {
             return Err(format!(
-                "logging is unavailable for bus {bus_id}; only buses 0-7 are supported"
+                "logging is unavailable for bus {bus_id}; only buses 0-{} are supported",
+                log_parse::consts::MAX_BUS_ID
             ));
         }
         Ok(Self {
