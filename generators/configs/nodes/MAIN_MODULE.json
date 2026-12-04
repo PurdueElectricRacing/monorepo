@@ -113,7 +113,7 @@
                 },
                 {
                     "message_name": "amk_states",
-                    "description": "Main module AMK inverter FSM states and staleness flags",
+                    "description": "Main module AMK inverter FSM states",
                     "signals": [
                         {
                             "signal_name": "inva_state",
@@ -134,26 +134,6 @@
                             "signal_name": "invd_state",
                             "description": "Rear right (INVD) FSM state",
                             "data_type": "AMK_state_t"
-                        },
-                        {
-                            "signal_name": "inva_is_any_stale",
-                            "description": "Any message from INVA is stale on Main",
-                            "data_type": "bool"
-                        },
-                        {
-                            "signal_name": "invb_is_any_stale",
-                            "description": "Any message from INVB is stale on Main",
-                            "data_type": "bool"
-                        },
-                        {
-                            "signal_name": "invc_is_any_stale",
-                            "description": "Any message from INVC is stale on Main",
-                            "data_type": "bool"
-                        },
-                        {
-                            "signal_name": "invd_is_any_stale",
-                            "description": "Any message from INVD is stale on Main",
-                            "data_type": "bool"
                         }
                     ],
                     "period_ms": 1000,

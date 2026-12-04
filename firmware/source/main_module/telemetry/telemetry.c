@@ -38,18 +38,9 @@ void report_telemetry_50hz(void) {
     CAN_SEND_vbatt_vmc(vbatt, vmc);
 }
 
-static inline bool any_amk_message_stale(AMK_t *amk) {
-    return 
-        amk->crit->is_stale()
-        || amk->err1->is_stale()
-        || amk->err2->is_stale()
-        || amk->info->is_stale()
-        || amk->temps->is_stale();
-}
-
 /**
  * @brief Reports telemetry data at 1 Hz rate
- * Includes: AMK FSM states and staleness flags
+ * Includes: AMK FSM states
  */
 static_assert(AMK_STATES_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
 void report_telemetry_1hz(void) {
@@ -57,11 +48,7 @@ void report_telemetry_1hz(void) {
         g_powertrain.front_right.state,
         g_powertrain.front_left.state,
         g_powertrain.rear_left.state,
-        g_powertrain.rear_right.state,
-        any_amk_message_stale(&g_powertrain.front_right),
-        any_amk_message_stale(&g_powertrain.front_left),
-        any_amk_message_stale(&g_powertrain.rear_left),
-        any_amk_message_stale(&g_powertrain.rear_right)
+        g_powertrain.rear_right.state
     );
 }
 
