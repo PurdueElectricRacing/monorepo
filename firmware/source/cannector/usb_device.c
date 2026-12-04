@@ -4,6 +4,7 @@
  *
  * @author Irving Wang (irvingw@purdue.edu)
  * @author Millan Kumar (kumar798@purdue.edu)
+ * @author Krish Sinha (sinha239@purdue.edu)
  */
 
 #include "usb_device.h"
