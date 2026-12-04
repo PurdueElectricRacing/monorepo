@@ -107,7 +107,6 @@ SPI_InitConfig_t eth_spi_config = {
 
 RTOS_DEFINE_MUTEX(spi1_lock);
 volatile TaskHandle_t sd_task_handle = nullptr;
-volatile TaskHandle_t pwr_loss_task_handle = nullptr;
 volatile bool g_power_loss_detected = false;
 
 static void configure_interrupts(void);
@@ -117,7 +116,7 @@ void pwr_loss(void);
 RTOS_DEFINE_TASK(sd_card_periodic, SD_FSM_PERIOD_MS, TASK_PRIORITY_HIGH, STACK_4096); // SD WRITE
 RTOS_DEFINE_TASK(ethernet_periodic, 0, TASK_PRIORITY_NORMAL, STACK_4096); // BULLET COMMS 
 RTOS_DEFINE_TASK(RTC_sync, 0, TASK_PRIORITY_LOW, STACK_512);
-RTOS_DEFINE_TASK(pwr_loss, 0, TASK_PRIORITY_LOW, STACK_512);
+RTOS_DEFINE_TASK(pwr_loss, 0, TASK_PRIORITY_HIGH, STACK_512);
 
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
@@ -182,9 +181,6 @@ static void configure_interrupts(void) {
 
 // disables high power devices to give time for the SD card to flush
 void pwr_loss(void) {
-    // save task handle for notification
-    pwr_loss_task_handle = xTaskGetCurrentTaskHandle();
-
     while(1) {
         // block until notified by pwr loss ISR
         uint32_t ulEvents = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
@@ -201,7 +197,8 @@ void pwr_loss(void) {
             PHAL_GPIO_write(SD_DETECT_LED_PORT, SD_DETECT_LED_PIN, 0);
 
             g_power_loss_detected = true; // set global power loss flag
-            xTaskAbortDelay(sd_task_handle); // unblock the SD task to flush and close file
+            xTaskAbortDelay(RTOS_HANDLE_OF(sd_card_periodic)
+); // unblock the SD task to flush and close file
 
         }
     } 
@@ -215,7 +212,9 @@ void EXTI1_IRQHandler() {
 
         // notify power loss task to run
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-        xTaskNotifyFromISR( pwr_loss_task_handle, 1, eIncrement, &xHigherPriorityTaskWoken );
+        if (RTOS_HANDLE_OF(pwr_loss) != nullptr) {
+            xTaskNotifyFromISR(RTOS_HANDLE_OF(pwr_loss), 1, eIncrement, &xHigherPriorityTaskWoken);
+        }
     }
 }
 

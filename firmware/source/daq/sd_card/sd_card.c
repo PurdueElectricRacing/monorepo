@@ -183,7 +183,7 @@ void sd_card_periodic(void) {
         case SD_STATE_POWER_LOSS: {
             release_resources();
             next_sd_state = SD_STATE_FATAL; // latch in fatal
-            // intentional fall through to fatal state to turn on error LED
+            break;
         }
         case SD_STATE_FATAL: {
             PHAL_GPIO_write(SD_ERROR_LED_PORT, SD_ERROR_LED_PIN, 1);
