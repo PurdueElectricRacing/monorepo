@@ -15,10 +15,10 @@
 #include "soc_ukf/soc_ukf.h"
 
 // Rate the filter is tuned for, the calling task must run at this period
-static constexpr uint32_t SOC_UKF_LV_PERIOD_MS = 20;
+static constexpr uint32_t LV_SOC_PARAMS_PERIOD_MS = 20;
 
-static constexpr size_t SOC_UKF_LV_OCV_TO_SOC_SIZE = 11;
-static const lut_entry_t SOC_UKF_LV_OCV_TO_SOC_ENTRIES[SOC_UKF_LV_OCV_TO_SOC_SIZE] = {
+static constexpr size_t LV_SOC_OCV_TO_SOC_SIZE = 11;
+static const lut_entry_t LV_SOC_OCV_TO_SOC_ENTRIES[LV_SOC_OCV_TO_SOC_SIZE] = {
     {2.811f, 0.0f},
     {3.096f, 0.1f},
     {3.286f, 0.2f},
@@ -31,10 +31,10 @@ static const lut_entry_t SOC_UKF_LV_OCV_TO_SOC_ENTRIES[SOC_UKF_LV_OCV_TO_SOC_SIZ
     {4.085f, 0.9f},
     {4.171f, 1.0f},
 };
-static LERP_LUT_INIT(SOC_UKF_LV_OCV_TO_SOC, SOC_UKF_LV_OCV_TO_SOC_ENTRIES, SOC_UKF_LV_OCV_TO_SOC_SIZE);
+static LERP_LUT_INIT(LV_SOC_OCV_TO_SOC, LV_SOC_OCV_TO_SOC_ENTRIES, LV_SOC_OCV_TO_SOC_SIZE);
 
 // todo fit the real params
-static constexpr soc_ukf_params_t SOC_UKF_LV_PARAMS = {
+static constexpr soc_ukf_params_t LV_SOC_PARAMS = {
     .ecm = {
         .r0   = 0.015f,
         .r1   = 0.015f,
@@ -43,7 +43,7 @@ static constexpr soc_ukf_params_t SOC_UKF_LV_PARAMS = {
         .tau2 = 1000.0f,
         .Q    = 5.0f,
     },
-    .prediction_dt = (float)SOC_UKF_LV_PERIOD_MS / 1000.0f,
+    .prediction_dt = (float)LV_SOC_PARAMS_PERIOD_MS / 1000.0f,
     .Q  = {{
         {1e-6f, 0.0f,  0.0f},
         {0.0f,  1e-6f, 0.0f},
@@ -55,7 +55,7 @@ static constexpr soc_ukf_params_t SOC_UKF_LV_PARAMS = {
     .kappa = 0.0f,
 };
 
-static constexpr mat3_t SOC_UKF_LV_INITIAL_COVARIANCE = {{
+static constexpr mat3_t LV_SOC_INITIAL_COVARIANCE = {{
     {2.5e-3f, 0.0f, 0.0f},
     {0.0f, 4e-4f, 0.0f},
     {0.0f, 0.0f, 4e-4f},

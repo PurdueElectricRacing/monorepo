@@ -19,7 +19,7 @@ soc_ukf_t lv_soc_ukf = {0};
 void lv_batt_init() {
     float pack_voltage = lv_batt_adc_to_voltage(raw_adc1_values.lvbatt_vs);
     float cell_voltage = pack_voltage / LV_BATT_PACK_SERIES;
-    float initial_soc = lut_lookup(&SOC_UKF_LV_OCV_TO_SOC, cell_voltage);
+    float initial_soc = lut_lookup(&LV_SOC_OCV_TO_SOC, cell_voltage);
 
     vec3_t x0 = {
         initial_soc,
@@ -29,9 +29,9 @@ void lv_batt_init() {
 
     SOC_UKF_init(
         &lv_soc_ukf,
-        &SOC_UKF_LV_PARAMS,
+        &LV_SOC_PARAMS,
         x0,
-        SOC_UKF_LV_INITIAL_COVARIANCE
+        LV_SOC_INITIAL_COVARIANCE
     );
 }
 

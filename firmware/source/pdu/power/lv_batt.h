@@ -45,7 +45,7 @@ static constexpr float LV_BATT_PACK_SERIES   = 7.0f;
 static constexpr float LV_BATT_PACK_PARALLEL = 3.0f;
 
 static constexpr uint32_t LV_BATT_TASK_PERIOD_MS = 20;
-static_assert(LV_BATT_TASK_PERIOD_MS == SOC_UKF_LV_PERIOD_MS);
+static_assert(LV_BATT_TASK_PERIOD_MS == LV_SOC_PARAMS_PERIOD_MS);
 
 void lv_batt_init(void);
 void lv_batt_periodic(void);

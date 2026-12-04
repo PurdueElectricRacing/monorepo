@@ -40,7 +40,7 @@ static float get_cell_voltage() {
 
 void hv_soc_init() {
     float cell_voltage = get_cell_voltage();
-    float initial_soc = lut_lookup(&SOC_UKF_HV_OCV_TO_SOC, cell_voltage);
+    float initial_soc = lut_lookup(&HV_SOC_OCV_TO_SOC, cell_voltage);
 
     vec3_t x0 = {
         initial_soc,
@@ -50,9 +50,9 @@ void hv_soc_init() {
 
     SOC_UKF_init(
         &soc_ukf,
-        &SOC_UKF_HV_PARAMS,
+        &HV_SOC_PARAMS,
         x0,
-        SOC_UKF_HV_INITIAL_COVARIANCE
+        HV_SOC_INITIAL_COVARIANCE
     );
 }
 
