@@ -69,6 +69,7 @@ extern SemaphoreHandle_t spi1_lock;
 extern volatile TaskHandle_t sd_task_handle; // ! handle to be pointed to by SDIO ISR for notifications
 
 extern volatile uint32_t last_can_rx_time_ms;
+extern volatile bool g_power_loss_detected; // global flag to indicate power loss detected
 
 void HardFault_Handler();
 
