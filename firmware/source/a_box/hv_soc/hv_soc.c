@@ -9,7 +9,7 @@
 
 #include "linear_algebra/linear_algebra.h"
 #include "soc_ukf/soc_ukf.h"
-#include "soc_ukf/soc_ukf_hv.h"
+#include "hv_soc_params.h"
 #include "main.h"
 #include "telemetry.h"
 

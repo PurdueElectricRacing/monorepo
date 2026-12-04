@@ -13,7 +13,7 @@
 
 #include "main.h"
 #include "can_library/generated/PDU.h"
-#include "soc_ukf/soc_ukf_lv.h"
+#include "lv_soc_params.h"
 
 
 // 24V_VS divider: R1 = 47k (top), R2 = 3.4k (bottom)

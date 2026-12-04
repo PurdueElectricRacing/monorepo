@@ -1,17 +1,17 @@
 /**
- * @file soc_ukf_hv.h
+ * @file hv_soc_params.h
  * @brief HV pack cell model, filter parameters, and OCV -> SoC table
  *
  * @author Irving Wang (irvingw@purdue.edu)
  */
 
-#ifndef SOC_UKF_HV_H
-#define SOC_UKF_HV_H
+#ifndef HV_SOC_PARAMS_H
+#define HV_SOC_PARAMS_H
 
 #include <stdint.h>
 
-#include "lerp_lut.h"
-#include "soc_ukf.h"
+#include "lerp_lut/lerp_lut.h"
+#include "soc_ukf/soc_ukf.h"
 
 // Rate the filter is tuned for, the calling task must run at this period
 static constexpr uint32_t SOC_UKF_HV_PERIOD_MS = 10;
@@ -59,4 +59,4 @@ static constexpr mat3_t SOC_UKF_HV_INITIAL_COVARIANCE = {{
     {0.0f, 0.0f, 4e-4f},
 }};
 
-#endif // SOC_UKF_HV_H
+#endif // HV_SOC_PARAMS_H

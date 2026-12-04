@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 
-#include "soc_ukf/soc_ukf_hv.h"
+#include "hv_soc_params.h"
 
 
 static constexpr uint32_t HV_SOC_PERIOD_MS = 10;

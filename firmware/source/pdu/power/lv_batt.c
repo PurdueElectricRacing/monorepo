@@ -10,7 +10,7 @@
 
 #include "linear_algebra/linear_algebra.h"
 #include "soc_ukf/soc_ukf.h"
-#include "soc_ukf/soc_ukf_lv.h"
+#include "lv_soc_params.h"
 #include "main.h"
 #include "can_library/generated/PDU.h"
 
