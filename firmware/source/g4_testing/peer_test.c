@@ -32,15 +32,15 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "common/phal_G4/dma/dma.h"
-#include "common/phal_G4/fdcan/fdcan.h"
-#include "common/phal_G4/gpio/gpio.h"
-#include "common/phal_G4/pin_defs/g474ret6.h"
-#include "common/phal_G4/rcc/rcc.h"
-#include "common/phal_G4/spi/spi.h"
-#include "common/phal_G4/usart/usart.h"
-#include "common/rtos/rtos.h"
-#include "common/utils/countof.h"
+#include "phal_G4/dma/dma.h"
+#include "phal_G4/fdcan/fdcan.h"
+#include "phal_G4/gpio/gpio.h"
+#include "phal_G4/pin_defs/g474ret6.h"
+#include "phal_G4/rcc/rcc.h"
+#include "phal_G4/spi/spi.h"
+#include "phal_G4/usart/usart.h"
+#include "rtos/rtos.h"
+#include "utils/countof.h"
 #include "main.h"
 
 // ---- Per-board configuration: change these for each Nucleo ----
