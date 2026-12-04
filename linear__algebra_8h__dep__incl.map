@@ -1,28 +1,47 @@
 <map id="firmware/common/linear_algebra/linear_algebra.h" name="firmware/common/linear_algebra/linear_algebra.h">
-<area shape="rect" id="Node000001" title="Basic floating point vector and matrix types and operations." alt="" coords="555,5,719,46"/>
+<area shape="rect" id="Node000001" title="Basic floating point vector and matrix types and operations." alt="" coords="614,5,778,46"/>
 <area shape="rect" id="Node000002" href="$matrix3_8c.html" title="Implementation of 3x3 matrix operations." alt="" coords="5,102,165,142"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="540,40,370,62,178,97,150,103,148,98,176,91,369,57,539,35"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="599,38,403,60,290,76,178,97,149,103,148,98,176,91,289,71,403,54,598,32"/>
 <area shape="rect" id="Node000003" href="$matrix3__test_8cpp.html" title=" " alt="" coords="189,94,349,150"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="540,52,362,97,350,100,349,95,360,91,539,47"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="599,47,362,97,350,100,349,94,360,91,598,42"/>
 <area shape="rect" id="Node000004" href="$vector3__test_8cpp.html" title=" " alt="" coords="373,94,533,150"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="586,56,507,96,505,91,584,51"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="632,55,524,96,522,91,630,50"/>
 <area shape="rect" id="Node000005" href="$vector3_8c.html" title="Implementation of 3D vector operations." alt="" coords="557,102,717,142"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="640,62,640,101,634,101,634,62"/>
-<area shape="rect" id="Node000006" href="$soc__ukf_8h.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="741,102,890,142"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="689,51,779,99,777,103,687,56"/>
-<area shape="rect" id="Node000008" href="$hv__soc_8c.html" title="HV pack state of charge estimation." alt="" coords="820,205,971,246"/>
-<area shape="poly" id="edge13_Node000001_Node000008" title=" " alt="" coords="735,36,836,58,878,73,904,92,917,120,919,151,914,181,906,205,901,204,909,179,914,151,912,122,900,96,875,78,835,63,734,42"/>
-<area shape="rect" id="Node000009" href="$orientation_8h.html" title=" " alt="" coords="996,102,1148,142"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="735,45,996,101,994,107,734,51"/>
-<area shape="rect" id="Node000007" href="$soc__ukf_8c.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="646,205,796,246"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="789,155,741,207,737,203,785,152"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="843,153,882,203,878,206,838,156"/>
-<area shape="rect" id="Node000010" href="$orientation__test__shim_8h.html" title=" " alt="" coords="996,198,1148,253"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="1074,158,1074,197,1069,197,1069,158"/>
-<area shape="rect" id="Node000013" href="$imu_8c.html" title="IMU calibration and coordinate transformations." alt="" coords="1172,205,1326,246"/>
-<area shape="poly" id="edge12_Node000009_Node000013" title=" " alt="" coords="1120,148,1216,202,1214,207,1118,152"/>
-<area shape="rect" id="Node000011" href="$orientation__test_8cpp.html" title="orientation unit test" alt="" coords="893,309,1064,350"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1038,267,998,311,994,307,1035,263"/>
-<area shape="rect" id="Node000012" href="$orientation__test__shim_8c.html" title="Test orientation." alt="" coords="1088,301,1240,357"/>
-<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="1108,263,1141,299,1137,302,1104,267"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="678,60,651,103,647,100,673,58"/>
+<area shape="rect" id="Node000006" href="$soc__ukf_8h.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="964,102,1113,142"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="783,48,967,98,966,103,781,53"/>
+<area shape="rect" id="Node000008" href="$hv__soc_8c.html" title="HV pack state of charge estimation." alt="" coords="1205,405,1357,446"/>
+<area shape="poly" id="edge24_Node000001_Node000008" title=" " alt="" coords="793,34,958,54,1151,87,1244,109,1327,134,1394,163,1420,179,1440,196,1472,235,1490,274,1492,294,1490,315,1483,336,1470,359,1453,373,1425,387,1358,409,1356,404,1423,382,1450,369,1466,355,1478,334,1485,314,1487,294,1485,275,1467,238,1436,200,1417,183,1391,167,1325,139,1242,114,1150,92,957,59,793,39"/>
+<area shape="rect" id="Node000012" href="$lv__batt_8c.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="880,405,1018,446"/>
+<area shape="poly" id="edge25_Node000001_Node000012" title=" " alt="" coords="716,59,731,93,746,138,753,175,762,210,782,252,815,298,854,340,925,403,922,407,850,344,811,302,777,255,757,212,748,176,741,140,727,95,711,61"/>
+<area shape="rect" id="Node000016" href="$orientation_8h.html" title=" " alt="" coords="1540,102,1692,142"/>
+<area shape="poly" id="edge19_Node000001_Node000016" title=" " alt="" coords="794,27,935,33,1114,45,1313,64,1512,91,1546,98,1545,104,1511,97,1312,69,1114,50,935,39,794,32"/>
+<area shape="rect" id="Node000007" href="$soc__ukf_8c.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="792,205,941,246"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="993,153,901,207,898,202,991,148"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1118,146,1157,167,1192,196,1212,221,1230,249,1255,307,1272,362,1281,404,1275,405,1267,364,1250,309,1225,251,1208,224,1188,200,1154,172,1116,151"/>
+<area shape="rect" id="Node000009" href="$hv__soc__params_8h.html" title="HV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="1253,205,1426,246"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="1112,145,1282,202,1281,207,1110,150"/>
+<area shape="poly" id="edge13_Node000006_Node000012" title=" " alt="" coords="1024,157,1006,199,973,315,955,405,950,404,968,314,1001,197,1019,155"/>
+<area shape="rect" id="Node000013" href="$lv__soc__params_8h.html" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="1016,205,1178,246"/>
+<area shape="poly" id="edge14_Node000006_Node000013" title=" " alt="" coords="1060,155,1088,203,1083,206,1055,157"/>
+<area shape="poly" id="edge9_Node000009_Node000008" title=" " alt="" coords="1317,260,1294,302,1284,357,1283,405,1277,405,1278,357,1289,300,1312,257"/>
+<area shape="rect" id="Node000010" href="$hv__soc_8h.html" title="HV pack state of charge estimation." alt="" coords="1304,309,1455,350"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="1355,260,1374,307,1369,309,1351,262"/>
+<area shape="poly" id="edge11_Node000010_Node000008" title=" " alt="" coords="1350,362,1303,407,1300,403,1346,358"/>
+<area shape="rect" id="Node000011" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="1381,405,1533,446"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="1407,360,1443,403,1439,406,1403,363"/>
+<area shape="poly" id="edge15_Node000013_Node000012" title=" " alt="" coords="1069,259,1030,303,991,358,962,406,958,403,987,355,1026,300,1065,255"/>
+<area shape="rect" id="Node000014" href="$lv__batt_8h.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="1040,309,1178,350"/>
+<area shape="poly" id="edge16_Node000013_Node000014" title=" " alt="" coords="1104,261,1109,308,1104,309,1098,262"/>
+<area shape="poly" id="edge18_Node000014_Node000012" title=" " alt="" coords="1064,360,984,407,981,402,1061,355"/>
+<area shape="rect" id="Node000015" href="$pdu_2main_8c.html" title="&quot;PDU&quot; node source code" alt="" coords="1042,405,1181,446"/>
+<area shape="poly" id="edge17_Node000014_Node000015" title=" " alt="" coords="1113,365,1114,405,1108,405,1107,365"/>
+<area shape="rect" id="Node000017" href="$orientation__test__shim_8h.html" title=" " alt="" coords="1540,198,1692,253"/>
+<area shape="poly" id="edge20_Node000016_Node000017" title=" " alt="" coords="1618,158,1618,197,1613,197,1613,158"/>
+<area shape="rect" id="Node000020" href="$imu_8c.html" title="IMU calibration and coordinate transformations." alt="" coords="1716,205,1870,246"/>
+<area shape="poly" id="edge23_Node000016_Node000020" title=" " alt="" coords="1664,148,1760,202,1758,207,1662,152"/>
+<area shape="rect" id="Node000018" href="$orientation__test_8cpp.html" title="orientation unit test" alt="" coords="1530,309,1701,350"/>
+<area shape="poly" id="edge21_Node000017_Node000018" title=" " alt="" coords="1618,269,1618,309,1613,309,1613,269"/>
+<area shape="rect" id="Node000019" href="$orientation__test__shim_8c.html" title="Test orientation." alt="" coords="1725,301,1877,357"/>
+<area shape="poly" id="edge22_Node000017_Node000019" title=" " alt="" coords="1679,259,1752,298,1750,303,1677,263"/>
 </map>

@@ -1,0 +1,10 @@
+<map id="lv_batt_adc_to_voltage" name="lv_batt_adc_to_voltage">
+<area shape="rect" id="Node000001" title=" " alt="" coords="263,31,418,56"/>
+<area shape="rect" id="Node000002" href="$lv__batt_8c.html#aa31dd72ff4478653e793f7c68e8494e0" title=" " alt="" coords="117,5,201,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="248,33,201,27,202,21,248,28"/>
+<area shape="rect" id="Node000004" href="$lv__batt_8c.html#a5e3787ca4f1e3ed18be2a49ece82bb02" title=" " alt="" coords="103,55,215,80"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="248,58,216,63,215,57,247,53"/>
+<area shape="rect" id="Node000003" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,31,55,56"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="102,32,56,41,55,36,101,27"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="87,57,55,51,56,45,88,51"/>
+</map>

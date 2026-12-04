@@ -157,63 +157,38 @@ $(function(){initNavTree('soc__ukf_8h_source.html',''); initResizable(true); });
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>} <a class="code hl_struct" href="structsoc__ukf__params__t.html">soc_ukf_params_t</a>;</div>
 </div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">// todo fit the real params</span></div>
-<div class="foldopen" id="foldopen00059" data-start="{" data-end="};">
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="soc__ukf_8h.html#ad9b400b2d2b45084bd2c70375a2508a1">   59</a></span><span class="keyword">static</span> <span class="keyword">constexpr</span> <a class="code hl_struct" href="structsoc__ukf__params__t.html">soc_ukf_params_t</a> <a class="code hl_variable" href="soc__ukf_8h.html#ad9b400b2d2b45084bd2c70375a2508a1">LV_PARAMS</a> = {</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    .ecm = {</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        .r0   = 0.015f,</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        .r1   = 0.015f,</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        .r2   = 0.015f,</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        .tau1 = 100.0f,</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        .tau2 = 1000.0f,</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        .Q    = 5.0f,</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    },</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    .prediction_dt = 0.01f,</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    .Q  = {{</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        {1e-6f, 0.0f,  0.0f},</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        {0.0f,  1e-6f, 0.0f},</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        {0.0f,  0.0f,  1e-6f},</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    }},</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    .R     = 1e-3f,</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    .alpha = 1.0f,</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    .beta  = 2.0f,</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    .kappa = 0.0f,</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>};</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="keywordtype">void</span> <a class="code hl_function" href="soc__ukf_8h.html#aab4effae1fe0b3b59d00e1378edd1722">SOC_UKF_init</a>(</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf,</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structsoc__ukf__params__t.html">soc_ukf_params_t</a> *params,</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <a class="code hl_struct" href="structvec3__t.html">vec3_t</a> x0,</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <a class="code hl_struct" href="structmat3__t.html">mat3_t</a> P0</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>);</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="keywordtype">void</span> <a class="code hl_function" href="soc__ukf_8h.html#a042187a5c2a956467c3a4ebc207fd2e2">SOC_UKF_predict</a>(</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf,</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordtype">float</span> current</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>);</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="keywordtype">void</span> <a class="code hl_function" href="soc__ukf_8h.html#a0a44439bd39d1cb464d46c06a1078266">SOC_UKF_update</a>(</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf,</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordtype">float</span> voltage,</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordtype">float</span> current</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="foldopen" id="foldopen00107" data-start="{" data-end="}">
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno"><a class="line" href="soc__ukf_8h.html#a971b65784de6f538f74ae2ec5c009105">  107</a></span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">float</span> <a class="code hl_function" href="soc__ukf_8h.html#a971b65784de6f538f74ae2ec5c009105">GET_SOC</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf) {</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keywordflow">return</span> ukf-&gt;<a class="code hl_variable" href="structsoc__ukf__t.html#a18f98bba9a272036e9785965f80b0603">x</a>.<a class="code hl_variable" href="structvec3__t.html#a043a094721132b97719040196e0a4dab">x</a>;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>}</div>
 </div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="keywordtype">void</span> <a class="code hl_function" href="soc__ukf_8h.html#aab4effae1fe0b3b59d00e1378edd1722">SOC_UKF_init</a>(</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf,</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structsoc__ukf__params__t.html">soc_ukf_params_t</a> *params,</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <a class="code hl_struct" href="structvec3__t.html">vec3_t</a> x0,</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <a class="code hl_struct" href="structmat3__t.html">mat3_t</a> P0</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>);</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="keywordtype">void</span> <a class="code hl_function" href="soc__ukf_8h.html#a042187a5c2a956467c3a4ebc207fd2e2">SOC_UKF_predict</a>(</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf,</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keywordtype">float</span> current</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>);</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="keywordtype">void</span> <a class="code hl_function" href="soc__ukf_8h.html#a0a44439bd39d1cb464d46c06a1078266">SOC_UKF_update</a>(</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf,</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordtype">float</span> voltage,</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">float</span> current</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>);</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="foldopen" id="foldopen00129" data-start="{" data-end="}">
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno"><a class="line" href="soc__ukf_8h.html#a971b65784de6f538f74ae2ec5c009105">  129</a></span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">float</span> <a class="code hl_function" href="soc__ukf_8h.html#a971b65784de6f538f74ae2ec5c009105">GET_SOC</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf) {</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordflow">return</span> ukf-&gt;<a class="code hl_variable" href="structsoc__ukf__t.html#a18f98bba9a272036e9785965f80b0603">x</a>.<a class="code hl_variable" href="structvec3__t.html#a043a094721132b97719040196e0a4dab">x</a>;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>}</div>
-</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="preprocessor">#endif </span><span class="comment">// SOC_UKF_H</span></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="preprocessor">#endif </span><span class="comment">// SOC_UKF_H</span></div>
 <div class="ttc" id="alinear__algebra_8h_html"><div class="ttname"><a href="linear__algebra_8h.html">linear_algebra.h</a></div><div class="ttdoc">Basic floating point vector and matrix types and operations.</div></div>
 <div class="ttc" id="asoc__ukf_8h_html_a042187a5c2a956467c3a4ebc207fd2e2"><div class="ttname"><a href="soc__ukf_8h.html#a042187a5c2a956467c3a4ebc207fd2e2">SOC_UKF_predict</a></div><div class="ttdeci">void SOC_UKF_predict(soc_ukf_t *ukf, float current)</div><div class="ttdoc">Predict the next state and covariance.</div><div class="ttdef"><b>Definition</b> soc_ukf.c:150</div></div>
 <div class="ttc" id="asoc__ukf_8h_html_a0a44439bd39d1cb464d46c06a1078266"><div class="ttname"><a href="soc__ukf_8h.html#a0a44439bd39d1cb464d46c06a1078266">SOC_UKF_update</a></div><div class="ttdeci">void SOC_UKF_update(soc_ukf_t *ukf, float voltage, float current)</div><div class="ttdoc">Correct the predicted state using measured voltage.</div><div class="ttdef"><b>Definition</b> soc_ukf.c:206</div></div>
 <div class="ttc" id="asoc__ukf_8h_html_a73deeb31a84c74f590548967e118f83c"><div class="ttname"><a href="soc__ukf_8h.html#a73deeb31a84c74f590548967e118f83c">NUM_SIGMA_POINTS</a></div><div class="ttdeci">constexpr int NUM_SIGMA_POINTS</div><div class="ttdef"><b>Definition</b> soc_ukf.h:17</div></div>
-<div class="ttc" id="asoc__ukf_8h_html_a971b65784de6f538f74ae2ec5c009105"><div class="ttname"><a href="soc__ukf_8h.html#a971b65784de6f538f74ae2ec5c009105">GET_SOC</a></div><div class="ttdeci">static float GET_SOC(const soc_ukf_t *ukf)</div><div class="ttdoc">Get the current state of charge estimate.</div><div class="ttdef"><b>Definition</b> soc_ukf.h:129</div></div>
+<div class="ttc" id="asoc__ukf_8h_html_a971b65784de6f538f74ae2ec5c009105"><div class="ttname"><a href="soc__ukf_8h.html#a971b65784de6f538f74ae2ec5c009105">GET_SOC</a></div><div class="ttdeci">static float GET_SOC(const soc_ukf_t *ukf)</div><div class="ttdoc">Get the current state of charge estimate.</div><div class="ttdef"><b>Definition</b> soc_ukf.h:107</div></div>
 <div class="ttc" id="asoc__ukf_8h_html_aab4effae1fe0b3b59d00e1378edd1722"><div class="ttname"><a href="soc__ukf_8h.html#aab4effae1fe0b3b59d00e1378edd1722">SOC_UKF_init</a></div><div class="ttdeci">void SOC_UKF_init(soc_ukf_t *ukf, const soc_ukf_params_t *params, vec3_t x0, mat3_t P0)</div><div class="ttdoc">Initialize the SoC filter.</div><div class="ttdef"><b>Definition</b> soc_ukf.c:81</div></div>
 <div class="ttc" id="asoc__ukf_8h_html_ac7c6489701c97a3c59b164701f574e7b"><div class="ttname"><a href="soc__ukf_8h.html#ac7c6489701c97a3c59b164701f574e7b">STATE_SIZE</a></div><div class="ttdeci">constexpr int STATE_SIZE</div><div class="ttdef"><b>Definition</b> soc_ukf.h:14</div></div>
-<div class="ttc" id="asoc__ukf_8h_html_ad9b400b2d2b45084bd2c70375a2508a1"><div class="ttname"><a href="soc__ukf_8h.html#ad9b400b2d2b45084bd2c70375a2508a1">LV_PARAMS</a></div><div class="ttdeci">static constexpr soc_ukf_params_t LV_PARAMS</div><div class="ttdef"><b>Definition</b> soc_ukf.h:59</div></div>
 <div class="ttc" id="astructecm__params__t_html"><div class="ttname"><a href="structecm__params__t.html">ecm_params_t</a></div><div class="ttdef"><b>Definition</b> soc_ukf.h:19</div></div>
 <div class="ttc" id="astructecm__params__t_html_a2ce46e3a0cb24d461cec5712cca46ca1"><div class="ttname"><a href="structecm__params__t.html#a2ce46e3a0cb24d461cec5712cca46ca1">ecm_params_t::r1</a></div><div class="ttdeci">float r1</div><div class="ttdef"><b>Definition</b> soc_ukf.h:21</div></div>
 <div class="ttc" id="astructecm__params__t_html_a46d3849077745af4c11cbf3091755a33"><div class="ttname"><a href="structecm__params__t.html#a46d3849077745af4c11cbf3091755a33">ecm_params_t::tau2</a></div><div class="ttdeci">float tau2</div><div class="ttdef"><b>Definition</b> soc_ukf.h:24</div></div>

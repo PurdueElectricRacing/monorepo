@@ -244,10 +244,10 @@ var NAVTREEINDEX8 =
 "heartbeat_8h_source.html":[35,0,1,0,7,1],
 "hierarchy.html":[34,2],
 "hv__soc_8c.html":[35,0,1,1,0,2,0],
-"hv__soc_8c.html#a2a585747de52eaf745e7543e9a71b71c":[35,0,1,1,0,2,0,7],
 "hv__soc_8c.html#a4cceca706651a83b1883ea3dd1952ae3":[35,0,1,1,0,2,0,0],
-"hv__soc_8c.html#a79c0f429d3d71e3823d985e1d4b93bed":[35,0,1,1,0,2,0,5],
-"hv__soc_8c.html#a7f699d019d167ef8055c0192d3443a53":[35,0,1,1,0,2,0,8],
+"hv__soc_8c.html#a7f699d019d167ef8055c0192d3443a53":[35,0,1,1,0,2,0,4],
 "hv__soc_8c.html#a857c59ccd18545af13ec2e639750bdda":[35,0,1,1,0,2,0,2],
-"hv__soc_8c.html#aa3f1976eeba2a82f11f7c4e115d51eab":[35,0,1,1,0,2,0,3]
+"hv__soc_8c.html#aa3f1976eeba2a82f11f7c4e115d51eab":[35,0,1,1,0,2,0,3],
+"hv__soc_8c.html#ae0d503a101a12040863015e0daf84423":[35,0,1,1,0,2,0,1],
+"hv__soc_8h.html":[35,0,1,1,0,2,1]
 };

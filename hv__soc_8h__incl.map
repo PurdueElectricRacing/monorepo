@@ -1,5 +1,16 @@
 <map id="firmware/source/a_box/hv_soc/hv_soc.h" name="firmware/source/a_box/hv_soc/hv_soc.h">
-<area shape="rect" id="Node000001" title="HV pack state of charge estimation." alt="" coords="5,5,157,46"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="49,94,113,120"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="84,46,84,78,78,78,78,46"/>
+<area shape="rect" id="Node000001" title="HV pack state of charge estimation." alt="" coords="19,5,170,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,168,69,193"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="90,47,49,154,44,152,85,45"/>
+<area shape="rect" id="Node000003" href="$hv__soc__params_8h.html" title="HV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="86,94,209,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="110,45,133,80,129,83,105,48"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="130,122,70,161,67,157,127,118"/>
+<area shape="rect" id="Node000004" href="$lerp__lut_8h.html" title="Linear interpolation lookup table (LUT)." alt="" coords="93,168,213,193"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="151,120,154,152,148,152,146,120"/>
+<area shape="rect" id="Node000006" href="$soc__ukf_8h.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="237,168,365,193"/>
+<area shape="poly" id="edge6_Node000003_Node000006" title=" " alt="" coords="175,118,262,158,260,163,173,123"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="119,241,187,267"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="156,194,156,226,150,226,150,194"/>
+<area shape="rect" id="Node000007" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="245,241,357,267"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="304,194,304,226,298,226,298,194"/>
 </map>

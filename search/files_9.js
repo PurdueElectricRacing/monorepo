@@ -13,5 +13,6 @@ var searchData=
   ['library_2emd_10',['library.md',['../library_8md.html',1,'']]],
   ['linear_5falgebra_2eh_11',['linear_algebra.h',['../linear__algebra_8h.html',1,'']]],
   ['lv_5fbatt_2ec_12',['lv_batt.c',['../lv__batt_8c.html',1,'']]],
-  ['lv_5fbatt_2eh_13',['lv_batt.h',['../lv__batt_8h.html',1,'']]]
+  ['lv_5fbatt_2eh_13',['lv_batt.h',['../lv__batt_8h.html',1,'']]],
+  ['lv_5fsoc_5fparams_2eh_14',['lv_soc_params.h',['../lv__soc__params_8h.html',1,'']]]
 ];

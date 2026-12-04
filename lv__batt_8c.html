@@ -98,92 +98,67 @@ $(function(){initNavTree('lv__batt_8c.html',''); initResizable(true); });
 
 <div class="header">
   <div class="summary">
-<a href="#func-members">Functions</a>  </div>
+<a href="#func-members">Functions</a> &#124;
+<a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">lv_batt.c File Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>LV battery voltage and current monitoring.  
+<p>LV battery voltage, current, and state of charge monitoring.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="lv__batt_8h_source.html">lv_batt.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="linear__algebra_8h_source.html">linear_algebra/linear_algebra.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="soc__ukf_8h_source.html">soc_ukf/soc_ukf.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="lv__soc__params_8h_source.html">lv_soc_params.h</a>&quot;</code><br />
 <code>#include &quot;main.h&quot;</code><br />
-<code>#include &quot;<a class="el" href="switch_8h_source.html">switch.h</a>&quot;</code><br />
 <code>#include &quot;can_library/generated/PDU.h&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for lv_batt.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c__incl.svg" width="471" height="288"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c__incl.svg" width="551" height="362"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a442624b64e96ebfba7bc85c04db7b02d" id="r_a442624b64e96ebfba7bc85c04db7b02d"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a442624b64e96ebfba7bc85c04db7b02d">adc_to_voltage_v</a> (uint16_t adc_value)</td></tr>
-<tr class="separator:a442624b64e96ebfba7bc85c04db7b02d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad4d11bca8cb62348492fd66ab37bb146" id="r_ad4d11bca8cb62348492fd66ab37bb146"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4d11bca8cb62348492fd66ab37bb146">adc_to_current_a</a> (uint16_t adc_value)</td></tr>
-<tr class="separator:ad4d11bca8cb62348492fd66ab37bb146"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa31dd72ff4478653e793f7c68e8494e0" id="r_aa31dd72ff4478653e793f7c68e8494e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa31dd72ff4478653e793f7c68e8494e0">lv_batt_init</a> ()</td></tr>
+<tr class="separator:aa31dd72ff4478653e793f7c68e8494e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5e3787ca4f1e3ed18be2a49ece82bb02" id="r_a5e3787ca4f1e3ed18be2a49ece82bb02"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e3787ca4f1e3ed18be2a49ece82bb02">lv_batt_periodic</a> ()</td></tr>
 <tr class="separator:a5e3787ca4f1e3ed18be2a49ece82bb02"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a10312895bd7edeb32179bd95c78592b9" id="r_a10312895bd7edeb32179bd95c78592b9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10312895bd7edeb32179bd95c78592b9">lv_soc_ukf</a> = {0}</td></tr>
+<tr class="separator:a10312895bd7edeb32179bd95c78592b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>LV battery voltage and current monitoring. </p>
-<dl class="section author"><dt>Author</dt><dd>Millan Kumar (<a href="#" onclick="location.href='mai'+'lto:'+'kum'+'ar'+'798'+'@p'+'urd'+'ue'+'.ed'+'u'; return false;">kumar<span class="obfuscator">.nosp@m.</span>798@<span class="obfuscator">.nosp@m.</span>purdu<span class="obfuscator">.nosp@m.</span>e.ed<span class="obfuscator">.nosp@m.</span>u</a>) </dd></dl>
+<div class="textblock"><p>LV battery voltage, current, and state of charge monitoring. </p>
+<dl class="section author"><dt>Author</dt><dd>Millan Kumar (<a href="#" onclick="location.href='mai'+'lto:'+'kum'+'ar'+'798'+'@p'+'urd'+'ue'+'.ed'+'u'; return false;">kumar<span class="obfuscator">.nosp@m.</span>798@<span class="obfuscator">.nosp@m.</span>purdu<span class="obfuscator">.nosp@m.</span>e.ed<span class="obfuscator">.nosp@m.</span>u</a>) </dd>
+<dd>
+Irving Wang (<a href="#" onclick="location.href='mai'+'lto:'+'irv'+'in'+'gw@'+'pu'+'rdu'+'e.'+'edu'; return false;">irvin<span class="obfuscator">.nosp@m.</span>gw@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="ad4d11bca8cb62348492fd66ab37bb146" name="ad4d11bca8cb62348492fd66ab37bb146"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad4d11bca8cb62348492fd66ab37bb146">&#9670;&#160;</a></span>adc_to_current_a()</h2>
+<a id="aa31dd72ff4478653e793f7c68e8494e0" name="aa31dd72ff4478653e793f7c68e8494e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa31dd72ff4478653e793f7c68e8494e0">&#9670;&#160;</a></span>lv_batt_init()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static float adc_to_current_a </td>
+          <td class="memname">void lv_batt_init </td>
           <td>(</td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>adc_value</em></span></td><td>)</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_aa31dd72ff4478653e793f7c68e8494e0_cgraph.svg" width="522" height="163"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_ad4d11bca8cb62348492fd66ab37bb146_icgraph.svg" width="390" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a442624b64e96ebfba7bc85c04db7b02d" name="a442624b64e96ebfba7bc85c04db7b02d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a442624b64e96ebfba7bc85c04db7b02d">&#9670;&#160;</a></span>adc_to_voltage_v()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">static float adc_to_voltage_v </td>
-          <td>(</td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>adc_value</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_a442624b64e96ebfba7bc85c04db7b02d_icgraph.svg" width="392" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_aa31dd72ff4478653e793f7c68e8494e0_icgraph.svg" width="192" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -205,13 +180,28 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_a5e3787ca4f1e3ed18be2a49ece82bb02_cgraph.svg" width="295" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_a5e3787ca4f1e3ed18be2a49ece82bb02_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" frameborder="0" src="lv__batt_8c_a5e3787ca4f1e3ed18be2a49ece82bb02_icgraph.svg" width="220" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
+
+</div>
+</div>
+<h2 class="groupheader">Variable Documentation</h2>
+<a id="a10312895bd7edeb32179bd95c78592b9" name="a10312895bd7edeb32179bd95c78592b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10312895bd7edeb32179bd95c78592b9">&#9670;&#160;</a></span>lv_soc_ukf</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> lv_soc_ukf = {0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

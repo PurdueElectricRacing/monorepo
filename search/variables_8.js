@@ -15,10 +15,14 @@ var searchData=
   ['hours_5fbcd_12',['hours_bcd',['../structRTC__time__t.html#a8d02832380abd6524b9d4272495f6252',1,'RTC_time_t']]],
   ['hover_5fborder_5fwidth_13',['HOVER_BORDER_WIDTH',['../menu__system_8c.html#a3c301bd8bfb775fb3e61da22899491ec',1,'menu_system.c']]],
   ['ht_14',['ht',['../structpVCU__struct.html#ad88b860274726778ea4447e8e0dcd8ac',1,'pVCU_struct']]],
-  ['hv_5fparams_15',['HV_PARAMS',['../hv__soc_8c.html#a79c0f429d3d71e3823d985e1d4b93bed',1,'hv_soc.c']]],
-  ['hv_5fsoc_5fperiod_5fms_16',['HV_SOC_PERIOD_MS',['../hv__soc_8h.html#a803150360537e3c80ad952b46d2c49fa',1,'hv_soc.h']]],
-  ['hw_5fflow_5fctl_17',['hw_flow_ctl',['../structusart__init__t.html#ac36a6ddfa1405916862f19954981bea4',1,'usart_init_t']]],
-  ['hx_5ffan_5finterval_18',['HX_FAN_INTERVAL',['../cooling__fsm_8c.html#a95035ce7342017cd4cb9356848d04731',1,'cooling_fsm.c']]],
-  ['hx_5ffan_5flower_5flimit_19',['HX_FAN_LOWER_LIMIT',['../cooling__fsm_8c.html#af0c33c92c651eab14a146c4689dc80e6',1,'cooling_fsm.c']]],
-  ['hx_5ffan_5fupper_5flimit_20',['HX_FAN_UPPER_LIMIT',['../cooling__fsm_8c.html#ae61f78a8984f1e42b3f3e2172453e6b1',1,'cooling_fsm.c']]]
+  ['hv_5fsoc_5finitial_5fcovariance_15',['HV_SOC_INITIAL_COVARIANCE',['../hv__soc__params_8h.html#a545a41227aaac8b0c4f2a5b4894bee38',1,'hv_soc_params.h']]],
+  ['hv_5fsoc_5focv_5fto_5fsoc_5fentries_16',['HV_SOC_OCV_TO_SOC_ENTRIES',['../hv__soc__params_8h.html#a452c6772fb6865bfb30d25c374d06582',1,'hv_soc_params.h']]],
+  ['hv_5fsoc_5focv_5fto_5fsoc_5fsize_17',['HV_SOC_OCV_TO_SOC_SIZE',['../hv__soc__params_8h.html#a3caff8298b146d687a545d3b312ddf57',1,'hv_soc_params.h']]],
+  ['hv_5fsoc_5fparams_18',['HV_SOC_PARAMS',['../hv__soc__params_8h.html#a270e011413c16156012cc294806d2f79',1,'hv_soc_params.h']]],
+  ['hv_5fsoc_5fparams_5fperiod_5fms_19',['HV_SOC_PARAMS_PERIOD_MS',['../hv__soc__params_8h.html#a018c5b6be7b8fb1bda734744593ec173',1,'hv_soc_params.h']]],
+  ['hv_5fsoc_5fperiod_5fms_20',['HV_SOC_PERIOD_MS',['../hv__soc_8h.html#a803150360537e3c80ad952b46d2c49fa',1,'hv_soc.h']]],
+  ['hw_5fflow_5fctl_21',['hw_flow_ctl',['../structusart__init__t.html#ac36a6ddfa1405916862f19954981bea4',1,'usart_init_t']]],
+  ['hx_5ffan_5finterval_22',['HX_FAN_INTERVAL',['../cooling__fsm_8c.html#a95035ce7342017cd4cb9356848d04731',1,'cooling_fsm.c']]],
+  ['hx_5ffan_5flower_5flimit_23',['HX_FAN_LOWER_LIMIT',['../cooling__fsm_8c.html#af0c33c92c651eab14a146c4689dc80e6',1,'cooling_fsm.c']]],
+  ['hx_5ffan_5fupper_5flimit_24',['HX_FAN_UPPER_LIMIT',['../cooling__fsm_8c.html#ae61f78a8984f1e42b3f3e2172453e6b1',1,'cooling_fsm.c']]]
 ];

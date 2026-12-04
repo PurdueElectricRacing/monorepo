@@ -1,7 +1,25 @@
 <map id="firmware/common/soc_ukf/soc_ukf.h" name="firmware/common/soc_ukf/soc_ukf.h">
-<area shape="rect" id="Node000001" title="Unscented Kalman filter for state of charge estimation." alt="" coords="92,5,241,46"/>
+<area shape="rect" id="Node000001" title="Unscented Kalman filter for state of charge estimation." alt="" coords="256,5,405,46"/>
 <area shape="rect" id="Node000002" href="$soc__ukf_8c.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="5,94,155,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="138,59,101,95,98,92,134,55"/>
-<area shape="rect" id="Node000003" href="$hv__soc_8c.html" title="HV pack state of charge estimation." alt="" coords="179,94,330,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,55,237,92,233,95,196,59"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="260,54,138,96,136,91,259,49"/>
+<area shape="rect" id="Node000003" href="$hv__soc_8c.html" title="HV pack state of charge estimation." alt="" coords="116,271,268,312"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="277,56,253,74,234,95,212,141,200,190,195,236,194,271,189,271,190,236,195,189,207,139,230,93,250,70,273,52"/>
+<area shape="rect" id="Node000004" href="$hv__soc__params_8h.html" title="HV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="244,94,417,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="333,62,333,94,328,94,328,62"/>
+<area shape="rect" id="Node000007" href="$lv__batt_8c.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="468,271,606,312"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="383,53,408,71,431,92,467,138,496,188,533,270,528,272,491,191,462,141,427,96,405,75,380,57"/>
+<area shape="rect" id="Node000008" href="$lv__soc__params_8h.html" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="507,94,669,135"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="404,49,530,91,529,96,402,54"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="303,148,270,184,207,272,203,269,266,181,299,144"/>
+<area shape="rect" id="Node000005" href="$hv__soc_8h.html" title="HV pack state of charge estimation." alt="" coords="280,183,432,223"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="343,149,353,181,348,183,338,151"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="306,233,230,273,228,269,304,229"/>
+<area shape="rect" id="Node000006" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="292,271,444,312"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="363,239,368,271,363,271,358,239"/>
+<area shape="poly" id="edge10_Node000008_Node000007" title=" " alt="" coords="577,150,565,183,544,271,539,270,560,182,572,148"/>
+<area shape="rect" id="Node000009" href="$lv__batt_8h.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="575,183,713,223"/>
+<area shape="poly" id="edge11_Node000008_Node000009" title=" " alt="" coords="611,147,634,181,629,184,607,149"/>
+<area shape="poly" id="edge13_Node000009_Node000007" title=" " alt="" coords="610,235,563,273,560,269,606,231"/>
+<area shape="rect" id="Node000010" href="$pdu_2main_8c.html" title="&quot;PDU&quot; node source code" alt="" coords="631,271,769,312"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="667,235,690,269,685,272,663,238"/>
 </map>

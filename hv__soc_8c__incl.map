@@ -1,20 +1,25 @@
 <map id="firmware/source/a_box/hv_soc/hv_soc.c" name="firmware/source/a_box/hv_soc/hv_soc.c">
-<area shape="rect" id="Node000001" title="HV pack state of charge estimation." alt="" coords="234,5,386,46"/>
-<area shape="rect" id="Node000002" href="$hv__soc_8h.html" title="HV pack state of charge estimation." alt="" coords="5,94,79,120"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="244,49,94,93,93,88,242,44"/>
-<area shape="rect" id="Node000004" href="$lerp__lut_8h.html" title="Linear interpolation lookup table (LUT)." alt="" coords="102,94,222,120"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="274,49,199,89,197,84,272,44"/>
-<area shape="rect" id="Node000006" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="255,168,392,208"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="301,47,288,81,285,100,287,119,303,153,298,156,282,120,280,100,283,80,296,46"/>
-<area shape="rect" id="Node000007" href="$soc__ukf_8h.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="297,94,424,120"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="325,45,347,79,342,82,320,48"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="448,94,508,120"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="353,44,439,85,437,89,351,49"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="532,94,616,120"/>
-<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="377,44,519,86,518,92,375,49"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="10,175,74,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="45,120,45,159,39,159,39,120"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="128,175,196,201"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="165,120,165,159,159,159,159,120"/>
-<area shape="poly" id="edge7_Node000007_Node000006" title=" " alt="" coords="357,121,342,155,337,152,353,119"/>
+<area shape="rect" id="Node000001" title="HV pack state of charge estimation." alt="" coords="301,5,453,46"/>
+<area shape="rect" id="Node000002" href="$hv__soc_8h.html" title="HV pack state of charge estimation." alt="" coords="122,94,195,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="323,49,207,91,205,86,321,44"/>
+<area shape="rect" id="Node000004" href="$hv__soc__params_8h.html" title="HV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="97,168,220,193"/>
+<area shape="poly" id="edge11_Node000001_Node000004" title=" " alt="" coords="350,49,190,161,187,156,347,44"/>
+<area shape="rect" id="Node000007" href="$soc__ukf_8h.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="237,241,365,267"/>
+<area shape="poly" id="edge10_Node000001_Node000007" title=" " alt="" coords="373,47,312,228,307,226,368,46"/>
+<area shape="rect" id="Node000008" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="296,315,407,341"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="382,46,389,142,388,205,380,268,368,302,363,300,374,266,382,204,384,142,377,47"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="439,94,499,120"/>
+<area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="401,44,445,82,442,86,398,48"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="523,94,607,120"/>
+<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="425,44,523,85,521,90,423,49"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,241,69,267"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="141,122,114,143,87,169,66,199,51,228,46,226,62,196,83,166,111,139,138,118"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="161,120,161,152,156,152,156,120"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="139,196,72,235,69,231,136,192"/>
+<area shape="rect" id="Node000005" href="$lerp__lut_8h.html" title="Linear interpolation lookup table (LUT)." alt="" coords="93,241,213,267"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="160,194,158,226,152,226,155,193"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="184,191,264,232,262,236,181,196"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="119,315,187,341"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="156,267,156,299,150,299,150,267"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="312,266,337,301,332,304,307,269"/>
 </map>
