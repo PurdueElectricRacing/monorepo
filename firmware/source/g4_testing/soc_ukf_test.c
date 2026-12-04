@@ -12,7 +12,7 @@ volatile float soc_estimate;
 
 static void soc_estimation_periodic(void);
 
-RTOS_DEFINE_TASK(soc_estimation_periodic, 10, TASK_PRIORITY_NORMAL, 2048);
+RTOS_DEFINE_TASK(soc_estimation_periodic, SOC_UKF_LV_PERIOD_MS, TASK_PRIORITY_NORMAL, 2048);
 
 int main(void) {
     const vec3_t initial_state = {0.63f, 0.01f, -0.005f};
