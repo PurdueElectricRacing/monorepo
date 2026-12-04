@@ -368,11 +368,11 @@ pub fn isospi_break_divider(
 ) {
     let color = theme.warning_color();
     let dir_hint = if break_index == 0 {
-        "CW ↓"
+        "CW below"
     } else if break_index < NUM_CHIPS {
-        "↑ CCW | CW ↓"
+        "CCW above | CW below"
     } else {
-        "↑ CCW"
+        "CCW above"
     };
     let label = format!(
         "isoSPI BREAK @ Link {break_index} ({}) — {dir_hint}",
