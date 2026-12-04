@@ -29,18 +29,10 @@ static inline float hv_adc_to_voltage(uint16_t adc_raw) {
 
 /**
  * @brief Reports telemetry data at 50 Hz rate
- * Includes: AMK-reported motor shaft speeds before gear reduction, VBATT and VMC HV voltages
+ * Includes: VBATT and VMC HV voltages
  */
-static_assert(MOTOR_SPEEDS_PERIOD_MS == TELEMETRY_50HZ_PERIOD_MS);
 static_assert(VBATT_VMC_PERIOD_MS == TELEMETRY_50HZ_PERIOD_MS);
 void report_telemetry_50hz(void) {
-    CAN_SEND_motor_speeds(
-        g_powertrain.front_right.crit->AMK_ActualSpeed,
-        g_powertrain.front_left.crit->AMK_ActualSpeed,
-        g_powertrain.rear_left.crit->AMK_ActualSpeed,
-        g_powertrain.rear_right.crit->AMK_ActualSpeed
-    );
-
     uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(raw_adc2_values.vbatt) * PACK_COEFF_VBATT_VMC_VBATT);
     uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(raw_adc1_values.vmc) * PACK_COEFF_VBATT_VMC_VMC);
     CAN_SEND_vbatt_vmc(vbatt, vmc);

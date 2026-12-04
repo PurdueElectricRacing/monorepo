@@ -129,21 +129,24 @@ static inline void update_pack_telemetry() {
 }
 
 static inline void update_speed_telemetry() {
-    if (can_data.motor_speeds.is_stale()) {
+    if (can_data.INVA_CRIT.is_stale()
+        || can_data.INVB_CRIT.is_stale()
+        || can_data.INVC_CRIT.is_stale()
+        || can_data.INVD_CRIT.is_stale()) {
         NXT_setText(SPEED, "S");
         return;
     }
-    
-    if (can_data.motor_speeds.rear_left < 0) {
+
+    if (can_data.INVC_CRIT.AMK_ActualSpeed < 0) {
         NXT_setText(SPEED, "NEG");
         return;
     }
 
     int16_t max_motor_rpm = MAXOF(
-        can_data.motor_speeds.front_right,
-        can_data.motor_speeds.front_left,
-        can_data.motor_speeds.rear_left,
-        can_data.motor_speeds.rear_right
+        can_data.INVA_CRIT.AMK_ActualSpeed,
+        can_data.INVB_CRIT.AMK_ActualSpeed,
+        can_data.INVC_CRIT.AMK_ActualSpeed,
+        can_data.INVD_CRIT.AMK_ActualSpeed
     );
     revolutions_per_minute_t motor_rpm = {(float)max_motor_rpm};
 

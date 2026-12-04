@@ -86,34 +86,6 @@
                     "priority": 4
                 },
                 {
-                    "message_name": "motor_speeds",
-                    "description": "Motor shaft speeds before gear reduction",
-                    "signals": [
-                        {
-                            "signal_name": "front_right",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        },
-                        {
-                            "signal_name": "front_left",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        },
-                        {
-                            "signal_name": "rear_left",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        },
-                        {
-                            "signal_name": "rear_right",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        }
-                    ],
-                    "period_ms": 20,
-                    "priority": 5
-                },
-                {
                     "message_name": "vbatt_vmc",
                     "description": "VBATT and VMC voltages sensed by main module",
                     "signals": [
