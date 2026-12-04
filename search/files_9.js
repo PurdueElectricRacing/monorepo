@@ -11,5 +11,7 @@ var searchData=
   ['lerp_5flut_2eh_8',['lerp_lut.h',['../lerp__lut_8h.html',1,'']]],
   ['lerp_5flut_5ftest_2ecpp_9',['lerp_lut_test.cpp',['../lerp__lut__test_8cpp.html',1,'']]],
   ['library_2emd_10',['library.md',['../library_8md.html',1,'']]],
-  ['linear_5falgebra_2eh_11',['linear_algebra.h',['../linear__algebra_8h.html',1,'']]]
+  ['linear_5falgebra_2eh_11',['linear_algebra.h',['../linear__algebra_8h.html',1,'']]],
+  ['lv_5fbatt_2ec_12',['lv_batt.c',['../lv__batt_8c.html',1,'']]],
+  ['lv_5fbatt_2eh_13',['lv_batt.h',['../lv__batt_8h.html',1,'']]]
 ];

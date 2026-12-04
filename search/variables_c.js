@@ -30,7 +30,15 @@ var searchData=
   ['longitude_27',['longitude',['../structNAV__PVT__payload__t.html#a0af6354e0ed6e5d3b75e5b4fbd395b58',1,'NAV_PVT_payload_t']]],
   ['longitude_5fdeg_28',['longitude_deg',['../structgeodetic__coord__t.html#a830acfe8c29337e5aa94c6166185ba77',1,'geodetic_coord_t']]],
   ['lower_5fbound_29',['lower_bound',['../structbangbang__t.html#a267162078132dc1ef04b43874c16cb12',1,'bangbang_t']]],
-  ['lv_5fparams_30',['LV_PARAMS',['../soc__ukf_8h.html#ad9b400b2d2b45084bd2c70375a2508a1',1,'soc_ukf.h']]],
-  ['lvbatt_5fcs_31',['lvbatt_cs',['../structraw__adc3__values__t.html#a0a8438773f98b33c5dd31cdc2e482b9f',1,'raw_adc3_values_t']]],
-  ['lvbatt_5fvs_32',['lvbatt_vs',['../structraw__adc1__values__t.html#a978691770eb95a310d6f60103e3f5137',1,'raw_adc1_values_t']]]
+  ['lv_5fbatt_5fcs_5famp_5fgain_30',['LV_BATT_CS_AMP_GAIN',['../lv__batt_8h.html#af1dd80e584136d8e1d314c5884cb094a',1,'lv_batt.h']]],
+  ['lv_5fbatt_5fcs_5fshunt_5fohms_31',['LV_BATT_CS_SHUNT_OHMS',['../lv__batt_8h.html#af01bbeaa825dee9061114e02d2be1a06',1,'lv_batt.h']]],
+  ['lv_5fbatt_5fmax_5fcurrent_5fa_32',['LV_BATT_MAX_CURRENT_A',['../lv__batt_8h.html#a27982f559e26c9dc1b2a0ec6f5014d3f',1,'lv_batt.h']]],
+  ['lv_5fbatt_5fmax_5fvoltage_5fv_33',['LV_BATT_MAX_VOLTAGE_V',['../lv__batt_8h.html#a3330bae216cebb8594613645619c555f',1,'lv_batt.h']]],
+  ['lv_5fbatt_5ftask_5fperiod_5fms_34',['LV_BATT_TASK_PERIOD_MS',['../lv__batt_8h.html#a27b649675b460404c40ff6e1adef1dd5',1,'lv_batt.h']]],
+  ['lv_5fbatt_5fvs_5fdivider_5fgain_35',['LV_BATT_VS_DIVIDER_GAIN',['../lv__batt_8h.html#a7c6155b7ec5a83c33a6a6c22fc4af54b',1,'lv_batt.h']]],
+  ['lv_5fbatt_5fvs_5fr1_5fohms_36',['LV_BATT_VS_R1_OHMS',['../lv__batt_8h.html#abb8262991409fae7a1998ec4e19d17bb',1,'lv_batt.h']]],
+  ['lv_5fbatt_5fvs_5fr2_5fohms_37',['LV_BATT_VS_R2_OHMS',['../lv__batt_8h.html#a62f91deb924aa900a01be9f99328731f',1,'lv_batt.h']]],
+  ['lv_5fparams_38',['LV_PARAMS',['../soc__ukf_8h.html#ad9b400b2d2b45084bd2c70375a2508a1',1,'soc_ukf.h']]],
+  ['lvbatt_5fcs_39',['lvbatt_cs',['../structraw__adc3__values__t.html#a0a8438773f98b33c5dd31cdc2e482b9f',1,'raw_adc3_values_t']]],
+  ['lvbatt_5fvs_40',['lvbatt_vs',['../structraw__adc1__values__t.html#a978691770eb95a310d6f60103e3f5137',1,'raw_adc1_values_t']]]
 ];

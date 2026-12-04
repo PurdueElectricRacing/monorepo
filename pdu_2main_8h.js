@@ -75,6 +75,8 @@ var pdu_2main_8h =
     [ "MUX2_OUT_ADC_CHANNEL", "pdu_2main_8h.html#ac1530238b4a1ad91e84ec5e69846d63c", null ],
     [ "MUX2_OUT_PIN", "pdu_2main_8h.html#a9f2b18df68926bbd46a44e98f70998d3", null ],
     [ "MUX2_OUT_PORT", "pdu_2main_8h.html#af62dfd8d2d6b2762ee912df7801b41fa", null ],
+    [ "ADC_MAX_COUNTS", "pdu_2main_8h.html#ae52068ab1eb59e1566befd5397b9c6de", null ],
+    [ "ADC_VREF_V", "pdu_2main_8h.html#a38e2a4d6499d0401c10f147cb7ef3db3", null ],
     [ "raw_adc1_values", "pdu_2main_8h.html#a459a3946cf810b4181a32657c4baf0ef", null ],
     [ "raw_adc2_values", "pdu_2main_8h.html#a3232d72901f67e1ba6bc7b722d6c3499", null ],
     [ "raw_adc3_values", "pdu_2main_8h.html#a4c055faade567356fd6e5eb9a7c802ee", null ]

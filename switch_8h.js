@@ -8,8 +8,6 @@ var switch_8h =
     [ "SWITCH_disable", "switch_8h.html#a0330ac3f2698f04048c663f8ef91f692", null ],
     [ "SWITCH_enable", "switch_8h.html#a6fad4820fc201f6b1bf302cab284b902", null ],
     [ "SWITCH_enable_all", "switch_8h.html#a1413b27bfa66d750d99794f6e2eda670", null ],
-    [ "ADC_MAX_COUNTS", "switch_8h.html#ae52068ab1eb59e1566befd5397b9c6de", null ],
-    [ "ADC_VREF_V", "switch_8h.html#a38e2a4d6499d0401c10f147cb7ef3db3", null ],
     [ "g_switches", "switch_8h.html#a24ab88f88adeea9e9cd4141da6e007e8", null ],
     [ "NUM_SWITCHES", "switch_8h.html#ac4242e905789cd31606d773cc9a8e9e9", null ],
     [ "SWITCH_CURRENT_SENSE_GAIN", "switch_8h.html#a018ccde6fb44f4b236b43dab3e890147", null ],

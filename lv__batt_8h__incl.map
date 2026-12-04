@@ -1,0 +1,9 @@
+<map id="firmware/source/pdu/power/lv_batt.h" name="firmware/source/pdu/power/lv_batt.h">
+<area shape="rect" id="Node000001" title="LV battery voltage and current monitoring." alt="" coords="53,5,192,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,102,69,127"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,48,61,92,58,88,101,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="93,102,152,127"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="125,47,125,86,120,86,120,47"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="176,94,320,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="152,44,209,83,206,87,149,49"/>
+</map>
