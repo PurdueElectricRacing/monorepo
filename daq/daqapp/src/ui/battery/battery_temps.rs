@@ -71,8 +71,12 @@ impl BatteryTemps {
     ) -> egui_tiles::UiResponse {
         let (modules, therm_time) = module_temperatures(view.setpoint_frames);
         let (bms_summary, summary_time) = bms_temp_summary(view.setpoint_frames);
-        let (stale, elapsed) =
-            ui::battery::common::sample_age(therm_time.max(summary_time), view.view_time());
+        let (bms_status, status_time) =
+            ui::battery::common::bms_status_summary(view.setpoint_frames);
+        let (stale, elapsed) = ui::battery::common::sample_age(
+            therm_time.max(summary_time).max(status_time),
+            view.view_time(),
+        );
 
         let theme = ui::theme::get_theme(ui.ctx());
 
@@ -87,7 +91,7 @@ impl BatteryTemps {
             ui.heading(&self.title);
             ui.add_space(4.0);
 
-            ui::battery::common::stale_banner(ui, &theme, stale, elapsed);
+            ui::battery::common::status_header(ui, &theme, stale, elapsed, &bms_status);
 
             ui.add_space(8.0);
             ui.label(
@@ -163,7 +167,17 @@ impl BatteryTemps {
 
             ui.add_space(12.0);
 
+            let active_break = bms_status.active_break(stale);
+
             for (module_index, module) in modules.iter().enumerate() {
+                let before_module_link = module_index * ui::battery::common::CHIPS_PER_MODULE;
+                let intra_module_link = before_module_link + 1;
+
+                if active_break == Some(before_module_link) {
+                    ui::battery::common::isospi_break_divider(ui, &theme, before_module_link);
+                    ui.add_space(6.0);
+                }
+
                 let cell_temps = module
                     .cell_temps
                     .iter()
@@ -246,10 +260,10 @@ impl BatteryTemps {
                             .cell_temps
                             .split_at(ui::battery::common::CELL_THERMS_PER_CHIP);
 
-                        let mut sep_top = None;
-                        let mut sep_bottom = None;
-                        let mut sep_x = 0.0_f32;
+                        let mut sep_row0 = None;
+                        let mut sep_row1 = None;
                         let mut board_center_x = 0.0_f32;
+                        let has_intra_break = active_break == Some(intra_module_link);
 
                         ui.horizontal(|ui| {
                             for therm in chip0_therms {
@@ -259,8 +273,7 @@ impl BatteryTemps {
                                 eframe::egui::Vec2::new(separator_gap, 24.0),
                                 eframe::egui::Sense::hover(),
                             );
-                            sep_x = sep_rect.center().x;
-                            sep_top = Some(sep_rect.top());
+                            sep_row0 = Some(sep_rect);
                             let board_rect = temp_bar(
                                 ui,
                                 &theme,
@@ -270,6 +283,15 @@ impl BatteryTemps {
                             );
                             board_center_x = board_rect.center().x;
                         });
+
+                        if has_intra_break {
+                            ui.add_space(4.0);
+                            ui::battery::common::isospi_break_divider(
+                                ui,
+                                &theme,
+                                intra_module_link,
+                            );
+                        }
 
                         ui.add_space(4.0);
 
@@ -281,7 +303,7 @@ impl BatteryTemps {
                                 eframe::egui::Vec2::new(separator_gap, 24.0),
                                 eframe::egui::Sense::hover(),
                             );
-                            sep_bottom = Some(sep_rect.bottom());
+                            sep_row1 = Some(sep_rect);
                             temp_bar(ui, &theme, module.board_temps[1].as_ref(), stale, bar_width);
                         });
 
@@ -296,17 +318,45 @@ impl BatteryTemps {
                             theme.text_color().linear_multiply(0.45),
                         );
 
-                        if let (Some(top), Some(bottom)) = (sep_top, sep_bottom) {
-                            ui.painter().line_segment(
-                                [
-                                    eframe::egui::pos2(sep_x, top),
-                                    eframe::egui::pos2(sep_x, bottom),
-                                ],
-                                eframe::egui::Stroke::new(1.0_f32, theme.accent_color()),
-                            );
+                        let sep_stroke = eframe::egui::Stroke::new(1.0_f32, theme.accent_color());
+                        if let (Some(r0), Some(r1)) = (sep_row0, sep_row1) {
+                            let sep_x = r0.center().x;
+                            if has_intra_break {
+                                ui.painter().line_segment(
+                                    [
+                                        eframe::egui::pos2(sep_x, r0.top()),
+                                        eframe::egui::pos2(sep_x, r0.bottom()),
+                                    ],
+                                    sep_stroke,
+                                );
+                                ui.painter().line_segment(
+                                    [
+                                        eframe::egui::pos2(sep_x, r1.top()),
+                                        eframe::egui::pos2(sep_x, r1.bottom()),
+                                    ],
+                                    sep_stroke,
+                                );
+                            } else {
+                                ui.painter().line_segment(
+                                    [
+                                        eframe::egui::pos2(sep_x, r0.top()),
+                                        eframe::egui::pos2(sep_x, r1.bottom()),
+                                    ],
+                                    sep_stroke,
+                                );
+                            }
                         }
                     });
 
+                ui.add_space(6.0);
+            }
+
+            if active_break == Some(ui::battery::common::NUM_CHIPS) {
+                ui::battery::common::isospi_break_divider(
+                    ui,
+                    &theme,
+                    ui::battery::common::NUM_CHIPS,
+                );
                 ui.add_space(6.0);
             }
         });
