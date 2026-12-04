@@ -117,8 +117,7 @@ void PHAL_GPIO_priv_setAltFunction(GPIO_TypeDef *bank, uint8_t pin, uint8_t af_n
 void PHAL_GPIO_priv_disableUCPDDeadBattery(void) {
     // APB1ENR1 = APB1 peripheral clock Enable Register 1
     // PWREN = Power interface clock Enable bit
-    // - PWR peripheral (and PWR_CR3 below) isn't accessible until this is set
-    // - read back after setting so the clock enable completes before touching PWR->CR3
+    // - PWR peripheral (and PWR_CR3 below) isn't usable until this is set
     RCC->APB1ENR1 |= RCC_APB1ENR1_PWREN;
     (void)RCC->APB1ENR1;
 
