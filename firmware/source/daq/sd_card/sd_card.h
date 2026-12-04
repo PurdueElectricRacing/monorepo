@@ -26,8 +26,5 @@ typedef enum {
 
 static constexpr uint32_t SD_FSM_PERIOD_MS = 50;
 void sd_card_periodic(void);
-// void sd_power_loss_callback(void);
-
-extern volatile bool oopsie;
 
 #endif // SD_CARD_H

@@ -28,7 +28,6 @@ static bool is_fs_mounted = false;
 static int recovery_attempts = 0;
 static uint32_t last_open_time_ms = 0;
 
-volatile bool oopsie = false;
 
 static void get_next_filename(char *buffer, size_t buffer_size) {
     RTC_timestamp_t time = {0};
@@ -66,11 +65,6 @@ static void release_resources() {
     }
 }
 
-// void sd_power_loss_callback(void) {
-//     release_resources();
-//     next_sd_state = SD_STATE_FATAL; // latch in fatal
-// }
-
 void sd_card_periodic(void) {
     // set default states
     sd_task_handle = xTaskGetCurrentTaskHandle();
@@ -79,9 +73,7 @@ void sd_card_periodic(void) {
 
     bool is_logging_enabled = PHAL_GPIO_read(LOG_ENABLE_PORT, LOG_ENABLE_PIN);
 
-    if (oopsie) {
-        sd_state = SD_STATE_POWER_LOSS;
-    }
+    if (g_power_loss_detected) sd_state = SD_STATE_POWER_LOSS;
 
     switch (sd_state) {
         case SD_STATE_DISABLED: {
@@ -191,12 +183,7 @@ void sd_card_periodic(void) {
         case SD_STATE_POWER_LOSS: {
             release_resources();
             next_sd_state = SD_STATE_FATAL; // latch in fatal
-
-                        // turn on mcan led if reach here ig bro idk
-            PHAL_GPIO_write(MCAN_LED_PORT, MCAN_LED_PIN, 1);
-            volatile int he = 0;
-            he++;
-            break;
+            // intentional fall through to fatal state to turn on error LED
         }
         case SD_STATE_FATAL: {
             PHAL_GPIO_write(SD_ERROR_LED_PORT, SD_ERROR_LED_PIN, 1);
