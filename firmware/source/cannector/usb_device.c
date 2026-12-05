@@ -137,15 +137,17 @@ static void process_usb_rx_frames(void) {
                 // Hardware TX FIFO is full for this bus; stop servicing this
                 // queue for now so the remaining buses are not blocked
 
-                //if it's not stalled, set it to stalled and wait a tick (hope it clears up next go)
+                //if it's not stalled, set it to stalled and move on to the next bus
                 if (!g_usb_rx_queues[bus_idx]. bus_stalled) {
                     g_usb_rx_queues[bus_idx]. bus_stalled = true;
                     break;
                 }
 
-                //If it's already stalled, pop the frame, show we're still doing stuff, and move on
+                //If it's already stalled, pop the frame, change the flag so we can
+                //try the next frame.
                 any_received = true;
                 usb_rx_pop(bus_idx, head);
+                g_usb_rx_queues[bus_idx].bus_stalled = false;
                 continue;
             }
 
