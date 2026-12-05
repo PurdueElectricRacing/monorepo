@@ -2,7 +2,7 @@
     "node_name": "BL_MAIN_MODULE",
     "busses": {
         "VCAN": {
-            "peripheral": "FDCAN2",
+            "peripheral": "FDCAN1",
             "tx": [
                 {
                     "message_name": "bl_main_module_resp",
