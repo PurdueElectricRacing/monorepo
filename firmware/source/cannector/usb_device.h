@@ -40,7 +40,7 @@ typedef struct {
     size_t head;
     size_t tail;
     size_t count;
-    bool bus_stalled[3];
+    bool bus_stalled; //check if the bus is stalled
 } usb_rx_queue_t;
 
 void usb_rx_enqueue(const cannector_tx_frame_t* frames, size_t count);
