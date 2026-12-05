@@ -829,7 +829,10 @@ fn image_protocol_ids(image: &daqcore::firmware::protocol::FirmwareImage) -> [u3
 }
 
 fn is_protocol_frame_candidate(decoded_name: Option<&str>) -> bool {
-    !decoded_name.is_some_and(|name| name.starts_with("bl_") && name.ends_with("_info"))
+    match decoded_name {
+        Some(name) => name.starts_with("bl_") && !name.ends_with("_info"),
+        None => true,
+    }
 }
 
 fn can_start_update(

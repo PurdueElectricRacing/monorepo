@@ -59,48 +59,148 @@
                     "period_ms": 10
                 },
                 {
-                    "message_name": "front_oil_temps",
-                    "description": "oil temps from front",
+                    "message_name": "front_water_temps",
+                    "description": "Water temp sensor ADC voltages from front driveline (52.3k pull-up to 5V)",
                     "signals": [
                         {
-                            "signal_name": "left",
-                            "description": "Oil temp in front left gearbox",
-                            "data_type": "int16_t",
-                            "unit": "C",
-                            "scale": 0.01
+                            "signal_name": "temp1",
+                            "description": "Water temp 1 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
                         },
                         {
-                            "signal_name": "right",
-                            "description": "Oil temp in front right gearbox",
-                            "data_type": "int16_t",
-                            "unit": "C",
-                            "scale": 0.01
+                            "signal_name": "temp2",
+                            "description": "Water temp 2 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "temp3",
+                            "description": "Water temp 3 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "temp4",
+                            "description": "Water temp 4 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
                         }
                     ],
                     "priority": 4,
-                    "period_ms": 4000
+                    "period_ms": 1000
                 },
                 {
-                    "message_name": "rear_oil_temps",
-                    "description": "oil temps from rear",
+                    "message_name": "rear_water_temps",
+                    "description": "Water temp sensor ADC voltages from rear driveline (52.3k pull-up to 5V)",
                     "signals": [
                         {
-                            "signal_name": "left",
-                            "description": "Oil temp in rear left gearbox",
-                            "data_type": "int16_t",
-                            "unit": "C",
-                            "scale": 0.01
+                            "signal_name": "temp1",
+                            "description": "Water temp 1 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
                         },
                         {
-                            "signal_name": "right",
-                            "description": "Oil temp in rear right gearbox",
-                            "data_type": "int16_t",
-                            "unit": "C",
+                            "signal_name": "temp2",
+                            "description": "Water temp 2 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "temp3",
+                            "description": "Water temp 3 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "temp4",
+                            "description": "Water temp 4 ADC voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        }
+                    ],
+                    "priority": 4,
+                    "period_ms": 1000
+                },
+                {
+                    "message_name": "front_driveline_analog",
+                    "description": "Auxiliary analog readings from front driveline",
+                    "signals": [
+                        {
+                            "signal_name": "brake_temp",
+                            "description": "Brake temp sensor voltage (0-5V, after undoing 2/3 divider)",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "amb_temp",
+                            "description": "Ambient temp ADC voltage (52.3k pull-up to 5V)",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "analog1",
+                            "description": "Generic analog 1 ADC voltage (3.3k pull-up to 5V)",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "v24_rail",
+                            "description": "24V supply rail voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
                             "scale": 0.01
                         }
                     ],
                     "priority": 4,
-                    "period_ms": 4000
+                    "period_ms": 250
+                },
+                {
+                    "message_name": "rear_driveline_analog",
+                    "description": "Auxiliary analog readings from rear driveline",
+                    "signals": [
+                        {
+                            "signal_name": "brake_temp",
+                            "description": "Brake temp sensor voltage (0-5V, after undoing 2/3 divider)",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "amb_temp",
+                            "description": "Ambient temp ADC voltage (52.3k pull-up to 5V)",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "analog1",
+                            "description": "Generic analog 1 ADC voltage (3.3k pull-up to 5V)",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.001
+                        },
+                        {
+                            "signal_name": "v24_rail",
+                            "description": "24V supply rail voltage",
+                            "data_type": "uint16_t",
+                            "unit": "V",
+                            "scale": 0.01
+                        }
+                    ],
+                    "priority": 4,
+                    "period_ms": 250
                 },
                 {
                     "message_name": "front_driveline_version",
