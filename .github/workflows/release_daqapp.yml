@@ -1,0 +1,75 @@
+name: Release DAQApp
+
+on:
+    push:
+        tags: ["daqapp-v*"]
+    workflow_dispatch:
+
+env:
+    BIN_NAME: daqapp-rust
+
+jobs:
+    release:
+        name: Release DAQApp
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        permissions:
+            contents: write
+        container:
+            image: irvingywang/per-firmware:latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Debug environment
+              run: |
+                  ls daq
+                  ls daq/daqapp
+                  which zip || echo "zip not installed"
+
+            - name: Cache Cargo
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      /opt/cargo/registry
+                      /opt/cargo/git
+                      daq/target
+                  key: ${{ runner.os }}-daq-release-${{ hashFiles('daq/Cargo.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-daq-release-
+
+            - name: Run tests
+              working-directory: daq
+              run: cargo test --release -p daqapp-rust
+
+            - name: Build release binary
+              working-directory: daq
+              run: cargo build --release -p daqapp-rust
+
+            - name: Install zip
+              run: command -v zip || (apt-get update && apt-get install -y zip)
+
+            - name: Package zip
+              working-directory: daq
+              run: |
+                  STAGE="daqapp-linux-x64"
+                  mkdir "$STAGE"
+                  cp "target/release/${BIN_NAME}" "$STAGE/"
+                  if [ -d daqapp/assets ]; then cp -r daqapp/assets "$STAGE/assets"; fi
+                  if [ -d daqapp/hil_config ]; then cp -r daqapp/hil_config "$STAGE/hil_config"; fi
+                  zip -r "$STAGE.zip" "$STAGE"
+                  unzip -l "$STAGE.zip" || true
+
+            - name: Upload zip as artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: daqapp-linux-x64
+                  path: daq/daqapp-linux-x64.zip
+
+            - name: Publish GitHub Release
+              if: startsWith(github.ref, 'refs/tags/daqapp-v')
+              uses: softprops/action-gh-release@v2
+              with:
+                  files: daq/daqapp-linux-x64.zip
+                  generate_release_notes: true
