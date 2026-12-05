@@ -159,23 +159,28 @@ static void usb_set_status(uint8_t endpoint,
     uint8_t shift = direction == PHAL_USB_ENDPOINT_DIRECTION_IN
         ? USB_PRIV_STATUS_TX_SHIFT
         : USB_PRIV_STATUS_RX_SHIFT;
-    // USB_EPREG_MASK preserves ordinary read/write fields and writes zero to
-    // CTR flags, which preserves them because those flags clear on write-zero.
+    // CTR_RX and CTR_TX are rc_w0 (cleared by writing zero, preserved by writing
+    // one). Always set both bits when changing STAT_TX/STAT_RX so a concurrent
+    // transfer completion on either direction is never silently discarded.
     // SETUP is read-only and is excluded from the value written back.
-    uint16_t value = current & (USB_EPREG_MASK & ~USB_EP_SETUP);
+    uint16_t value = (current & (USB_EPREG_MASK & ~USB_EP_SETUP))
+        | USB_EP_CTR_RX | USB_EP_CTR_TX;
     value |= (current & mask) ^ ((uint16_t)status << shift);
     *reg = value;
 }
 
 /** Acknowledge one endpoint transfer without clearing the opposite direction. */
 static void usb_clear_transfer(uint8_t endpoint, PHAL_USB_EndpointDirection_t direction) {
-    // CTR_TX and CTR_RX clear when software writes zero. The mask writes one to
-    // the opposite CTR flag so acknowledging one direction cannot discard an
-    // event that arrived concurrently on the other direction.
+    // CTR_TX and CTR_RX clear when software writes zero and are preserved when
+    // software writes one. Explicitly set the opposite CTR bit to one so
+    // acknowledging one direction cannot discard an event that arrived
+    // concurrently on the other direction.
     volatile uint16_t *reg = usb_endpoint_register(endpoint);
     uint16_t flag = direction == PHAL_USB_ENDPOINT_DIRECTION_IN
         ? USB_EP_CTR_TX : USB_EP_CTR_RX;
-    *reg = *reg & (USB_EPREG_MASK & ~USB_EP_SETUP & ~flag);
+    uint16_t opposite = direction == PHAL_USB_ENDPOINT_DIRECTION_IN
+        ? USB_EP_CTR_RX : USB_EP_CTR_TX;
+    *reg = ((*reg & (USB_EPREG_MASK & ~USB_EP_SETUP)) | opposite) & (uint16_t)~flag;
 }
 
 /** Populate one BTABLE entry and enable its IN and OUT directions. */
@@ -309,7 +314,8 @@ void USB_PRIV_clearHalt(uint8_t endpoint, PHAL_USB_EndpointDirection_t direction
     volatile uint16_t *reg = usb_endpoint_register(endpoint);
     uint16_t current = *reg;
     uint16_t toggle = direction == PHAL_USB_ENDPOINT_DIRECTION_IN ? USB_EP_DTOG_TX : USB_EP_DTOG_RX;
-    *reg = (current & (USB_EPREG_MASK & ~USB_EP_SETUP)) | (current & toggle);
+    *reg = (current & (USB_EPREG_MASK & ~USB_EP_SETUP))
+        | USB_EP_CTR_RX | USB_EP_CTR_TX | (current & toggle);
     
     uint8_t status = direction == PHAL_USB_ENDPOINT_DIRECTION_IN ? USB_PRIV_STATUS_NAK : USB_PRIV_STATUS_VALID;
     usb_set_status(endpoint, direction, status);
