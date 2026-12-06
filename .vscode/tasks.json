@@ -64,6 +64,13 @@
             "type": "shell",
             "command": "doxygen ./docs/Doxyfile",
             "problemMatcher": []
+        },
+        {
+            "label": "launch daqapp",
+            "type": "shell",
+            "dependsOn": "build daqapp",
+            "command": "cd daq/daqapp && cargo run --locked",
+            "problemMatcher": []
         }
     ]
 }
