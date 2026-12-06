@@ -36,7 +36,7 @@ var searchData=
   ['update_5fcar_5fstate_5ftelemetry_33',['update_car_state_telemetry',['../race_8c.html#af94dd7e3b6512b662e2e44124a1a660c',1,'race.c']]],
   ['update_5fcharge_5fcommand_34',['update_charge_command',['../charging__fsm_8c.html#afc1d97b27be1eae8bcbf02119804f921',1,'charging_fsm.c']]],
   ['update_5fcrc_35',['update_crc',['../phal__F4_2crc_2crc_8c.html#a9e77f93e732c5c4633004ca4e0c19fbd',1,'crc.c']]],
-  ['update_5fdiagnostic_5fdisplay_36',['update_diagnostic_display',['../source_2dashboard_2driver__interface_2pages_2amk_8c.html#a5f6b536f6321e775c008ec56b941c1cb',1,'amk.c']]],
+  ['update_5fdiagnostic_5fdisplay_36',['update_diagnostic_display',['../source_2dashboard_2driver__interface_2pages_2amk_8c.html#ad5021af8b20d9c66877a98e585d4460f',1,'amk.c']]],
   ['update_5fdiff_5ftime_37',['update_diff_time',['../race_8c.html#a3a0fcfdf8d3253d1e06e04c8806579fd',1,'race.c']]],
   ['update_5ffault_38',['update_fault',['../faults__common_8h.html#aa4e183a4c59cfe0ed7f3c02f15ad4171',1,'faults_common.h']]],
   ['update_5figbt_5ftelemetry_39',['update_igbt_telemetry',['../race_8c.html#ac86b7955f40539589f8904e0213c368e',1,'race.c']]],

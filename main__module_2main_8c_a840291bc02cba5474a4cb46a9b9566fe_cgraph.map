@@ -12,26 +12,26 @@
 <area shape="poly" id="edge19_Node000001_Node000054" title=" " alt="" coords="31,1373,57,1234,100,1030,167,767,172,768,105,1031,63,1235,36,1374"/>
 <area shape="rect" id="Node000060" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="118,1043,240,1068"/>
 <area shape="poly" id="edge25_Node000001_Node000060" title=" " alt="" coords="35,1372,163,1081,168,1083,40,1374"/>
-<area shape="rect" id="Node000072" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="357,1671,489,1696"/>
-<area shape="poly" id="edge33_Node000001_Node000072" title=" " alt="" coords="40,1398,64,1440,83,1463,104,1483,125,1495,144,1501,181,1505,218,1510,237,1519,257,1534,270,1550,277,1566,281,1598,285,1629,292,1643,305,1657,323,1669,343,1676,341,1681,320,1674,301,1662,288,1646,280,1631,275,1599,272,1567,265,1552,253,1537,235,1523,217,1515,181,1510,143,1506,123,1500,101,1487,79,1467,60,1443,35,1401"/>
+<area shape="rect" id="Node000072" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="357,1621,489,1647"/>
+<area shape="poly" id="edge33_Node000001_Node000072" title=" " alt="" coords="49,1397,104,1433,147,1447,184,1452,219,1459,238,1469,257,1484,270,1500,277,1517,281,1549,285,1580,292,1594,305,1608,323,1619,343,1627,341,1632,320,1624,301,1612,288,1597,280,1581,275,1550,272,1518,265,1503,253,1488,235,1473,217,1464,183,1457,146,1453,102,1438,46,1402"/>
 <area shape="rect" id="Node000073" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="121,1251,236,1276"/>
 <area shape="poly" id="edge34_Node000001_Node000073" title=" " alt="" coords="45,1371,148,1284,152,1289,49,1375"/>
 <area shape="rect" id="Node000085" href="$powertrain_8c.html#a02ec81ffc56b69d59884d5d0b95c33e9" title=" " alt="" coords="126,1348,232,1374"/>
 <area shape="poly" id="edge36_Node000001_Node000085" title=" " alt="" coords="54,1379,110,1370,111,1375,55,1385"/>
 <area shape="rect" id="Node000091" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="105,1397,253,1423"/>
 <area shape="poly" id="edge42_Node000001_Node000091" title=" " alt="" coords="55,1387,90,1393,89,1398,54,1393"/>
-<area shape="rect" id="Node000095" href="$main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968" title="Reports telemetry data at 1 Hz rate Includes: AMK diagnostics." alt="" coords="108,1447,250,1472"/>
-<area shape="poly" id="edge45_Node000001_Node000095" title=" " alt="" coords="49,1397,74,1416,104,1433,115,1438,113,1443,101,1438,71,1420,46,1402"/>
-<area shape="rect" id="Node000097" href="$main__module_2telemetry_2telemetry_8c.html#a14fa998ab27981c4409143eae0bde0e1" title="Reports telemetry data at 50 Hz rate Includes: AMK&#45;reported motor shaft speeds before gear reduction,..." alt="" coords="105,1548,253,1574"/>
-<area shape="poly" id="edge47_Node000001_Node000097" title=" " alt="" coords="37,1399,59,1459,79,1495,105,1527,120,1538,117,1543,101,1531,74,1498,54,1462,32,1400"/>
-<area shape="rect" id="Node000099" href="$sdc_8c.html#abe061ee2b199bb82296440005e5d23fc" title=" " alt="" coords="113,1597,245,1623"/>
-<area shape="poly" id="edge48_Node000001_Node000099" title=" " alt="" coords="35,1399,39,1436,50,1485,71,1538,86,1563,105,1584,107,1587,103,1590,101,1588,82,1566,67,1541,45,1487,34,1437,30,1400"/>
-<area shape="rect" id="Node000103" href="$vehicle__fsm_8c.html#a17b274e6971a721080e708c8d6eed884" title=" " alt="" coords="107,1647,250,1672"/>
-<area shape="poly" id="edge50_Node000001_Node000103" title=" " alt="" coords="34,1400,35,1444,45,1507,53,1541,66,1574,83,1606,105,1634,106,1636,103,1639,101,1637,78,1609,61,1577,48,1542,39,1508,30,1445,28,1400"/>
-<area shape="rect" id="Node000123" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="123,1696,234,1722"/>
-<area shape="poly" id="edge52_Node000001_Node000123" title=" " alt="" coords="35,1399,43,1459,58,1545,78,1629,91,1661,105,1683,112,1689,108,1693,101,1687,86,1664,73,1630,52,1546,38,1460,30,1400"/>
-<area shape="rect" id="Node000124" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="141,1745,217,1771"/>
-<area shape="poly" id="edge53_Node000001_Node000124" title=" " alt="" coords="35,1399,41,1469,55,1569,75,1668,89,1706,105,1732,128,1747,125,1752,101,1736,84,1709,70,1669,49,1570,36,1469,30,1400"/>
+<area shape="rect" id="Node000095" href="$main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968" title="Reports telemetry data at 1 Hz rate Includes: AMK FSM states." alt="" coords="108,1499,250,1524"/>
+<area shape="poly" id="edge45_Node000001_Node000095" title=" " alt="" coords="41,1398,66,1437,84,1458,104,1477,124,1490,121,1494,101,1482,80,1462,62,1440,36,1401"/>
+<area shape="rect" id="Node000096" href="$main__module_2telemetry_2telemetry_8c.html#a14fa998ab27981c4409143eae0bde0e1" title="Reports telemetry data at 50 Hz rate Includes: VBATT and VMC HV voltages." alt="" coords="105,1647,253,1672"/>
+<area shape="poly" id="edge46_Node000001_Node000096" title=" " alt="" coords="34,1400,35,1444,45,1507,53,1541,66,1574,83,1606,105,1634,106,1636,103,1639,101,1637,78,1609,61,1577,48,1542,39,1508,30,1445,28,1400"/>
+<area shape="rect" id="Node000098" href="$sdc_8c.html#abe061ee2b199bb82296440005e5d23fc" title=" " alt="" coords="113,1548,245,1574"/>
+<area shape="poly" id="edge48_Node000001_Node000098" title=" " alt="" coords="37,1399,44,1427,57,1464,77,1502,105,1535,108,1537,104,1542,101,1539,72,1505,52,1466,39,1429,31,1400"/>
+<area shape="rect" id="Node000102" href="$vehicle__fsm_8c.html#a17b274e6971a721080e708c8d6eed884" title=" " alt="" coords="107,1597,250,1623"/>
+<area shape="poly" id="edge50_Node000001_Node000102" title=" " alt="" coords="35,1399,39,1436,50,1485,71,1538,86,1563,105,1584,107,1587,103,1590,101,1588,82,1566,67,1541,45,1487,34,1437,30,1400"/>
+<area shape="rect" id="Node000122" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="123,1696,234,1722"/>
+<area shape="poly" id="edge52_Node000001_Node000122" title=" " alt="" coords="35,1399,43,1459,58,1545,78,1629,91,1661,105,1683,112,1689,108,1693,101,1687,86,1664,73,1630,52,1546,38,1460,30,1400"/>
+<area shape="rect" id="Node000123" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="141,1745,217,1771"/>
+<area shape="poly" id="edge53_Node000001_Node000123" title=" " alt="" coords="35,1399,41,1469,55,1569,75,1668,89,1706,105,1732,128,1747,125,1752,101,1736,84,1709,70,1669,49,1570,36,1469,30,1400"/>
 <area shape="rect" id="Node000003" href="$can__init_8c.html#a8f52e08219489a941feaacbd258da0d2" title=" " alt="" coords="368,5,479,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="196,101,243,70,302,40,351,25,353,31,304,45,245,75,199,106"/>
 <area shape="rect" id="Node000004" href="$can__init_8c.html#ac02deb396ce5c9f7ded85fc8263edf2a" title=" " alt="" coords="372,55,474,80"/>
@@ -95,11 +95,11 @@
 <area shape="rect" id="Node000090" href="$powertrain_8c.html#a46968c6a8662915c4f3f34dd7086aece" title=" " alt="" coords="384,1473,463,1499"/>
 <area shape="poly" id="edge41_Node000085_Node000090" title=" " alt="" coords="233,1370,257,1383,274,1403,281,1423,288,1442,305,1460,335,1475,368,1482,367,1487,333,1480,301,1464,284,1445,276,1425,269,1406,253,1387,231,1375"/>
 <area shape="rect" id="Node000092" href="$bootloader__common_8c.html#a5d7c3b0dc10ab1943b39fb2c3e297e27" title=" " alt="" coords="368,1523,479,1548"/>
-<area shape="poly" id="edge43_Node000091_Node000092" title=" " alt="" coords="238,1421,257,1432,274,1452,281,1473,288,1492,305,1509,328,1521,353,1529,352,1534,326,1526,301,1514,284,1495,276,1474,269,1455,253,1436,236,1426"/>
+<area shape="poly" id="edge43_Node000091_Node000092" title=" " alt="" coords="224,1421,257,1440,273,1459,281,1477,289,1494,305,1509,328,1521,353,1528,351,1533,326,1526,301,1514,284,1497,276,1479,268,1462,253,1444,222,1426"/>
 <area shape="rect" id="Node000093" href="$fdcan_8c.html#a59a2611352f62ab5ce5c6629cd066af6" title="Read the current Transmit Error Counter (TEC) value." alt="" coords="324,1572,522,1598"/>
-<area shape="poly" id="edge44_Node000091_Node000093" title=" " alt="" coords="241,1421,257,1432,270,1449,277,1465,281,1498,285,1530,292,1544,305,1559,312,1564,309,1568,301,1563,287,1547,280,1531,276,1499,272,1467,265,1451,253,1436,238,1426"/>
-<area shape="rect" id="Node000096" href="$main__module_2telemetry_2telemetry_8c.html#a1e675b11e095a533b972887a23771d5d" title=" " alt="" coords="339,1621,507,1647"/>
-<area shape="poly" id="edge46_Node000095_Node000096" title=" " alt="" coords="229,1471,257,1490,269,1505,276,1521,280,1552,285,1581,292,1595,305,1608,326,1621,323,1625,301,1612,288,1598,280,1583,275,1553,271,1523,264,1508,253,1493,226,1475"/>
-<area shape="poly" id="edge49_Node000099_Node000072" title=" " alt="" coords="227,1621,256,1632,280,1645,304,1657,343,1668,341,1673,302,1662,278,1650,254,1637,226,1626"/>
-<area shape="poly" id="edge51_Node000103_Node000072" title=" " alt="" coords="251,1664,342,1673,341,1678,250,1669"/>
+<area shape="poly" id="edge44_Node000091_Node000093" title=" " alt="" coords="229,1421,257,1440,269,1456,276,1472,280,1503,285,1532,292,1545,305,1559,312,1564,309,1568,301,1563,288,1549,280,1534,275,1504,271,1473,264,1459,253,1444,226,1426"/>
+<area shape="rect" id="Node000097" href="$main__module_2telemetry_2telemetry_8c.html#ac1c9aff5306b535060dc2070e0749a6b" title=" " alt="" coords="358,1671,488,1696"/>
+<area shape="poly" id="edge47_Node000096_Node000097" title=" " alt="" coords="254,1664,343,1673,342,1678,253,1669"/>
+<area shape="poly" id="edge49_Node000098_Node000072" title=" " alt="" coords="227,1572,256,1582,280,1596,304,1608,343,1619,341,1624,302,1613,278,1600,254,1587,226,1577"/>
+<area shape="poly" id="edge51_Node000102_Node000072" title=" " alt="" coords="251,1615,342,1624,341,1629,250,1620"/>
 </map>

@@ -80,6 +80,5 @@ var searchData=
   ['amp_5ffrom_5fmilliamp_77',['amp_from_milliamp',['../dearunits_8h.html#aced73f5effec5030ee2ef013d1ed5571',1,'dearunits.h']]],
   ['amp_5fhour_5ffrom_5fcoulomb_78',['amp_hour_from_coulomb',['../dearunits_8h.html#aaebaabb985bd6b7c5505c8b8cc6c579a',1,'dearunits.h']]],
   ['angular_5fvelocity_5ffrom_79',['angular_velocity_from',['../dearunits_8h.html#afec2a2001f95e64f49b11244d7c2298a',1,'dearunits.h']]],
-  ['any_5famk_5fmessage_5fstale_80',['any_amk_message_stale',['../main__module_2telemetry_2telemetry_8c.html#a1e675b11e095a533b972887a23771d5d',1,'telemetry.c']]],
-  ['area_5ffrom_81',['area_from',['../dearunits_8h.html#a977f447a92b3c89bb26269a1e0697a47',1,'dearunits.h']]]
+  ['area_5ffrom_80',['area_from',['../dearunits_8h.html#a977f447a92b3c89bb26269a1e0697a47',1,'dearunits.h']]]
 ];

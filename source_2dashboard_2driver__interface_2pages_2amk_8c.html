@@ -123,8 +123,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a5f6b536f6321e775c008ec56b941c1cb" id="r_a5f6b536f6321e775c008ec56b941c1cb"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f6b536f6321e775c008ec56b941c1cb">update_diagnostic_display</a> (<a class="el" href="structAMK__objects__t.html">AMK_objects_t</a> objects, uint32_t diagnostic_number, AMK_state_t inverter_state, bool has_error, bool inverter_on, bool any_stale, bool is_stale)</td></tr>
-<tr class="separator:a5f6b536f6321e775c008ec56b941c1cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5021af8b20d9c66877a98e585d4460f" id="r_ad5021af8b20d9c66877a98e585d4460f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5021af8b20d9c66877a98e585d4460f">update_diagnostic_display</a> (<a class="el" href="structAMK__objects__t.html">AMK_objects_t</a> objects, bool has_error, bool inverter_on, bool info_stale, uint32_t diagnostic_number, bool err_stale)</td></tr>
+<tr class="separator:ad5021af8b20d9c66877a98e585d4460f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a062432901dfe910f61a8fdfa5b2a71ba" id="r_a062432901dfe910f61a8fdfa5b2a71ba"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a062432901dfe910f61a8fdfa5b2a71ba">amk_telemetry_update</a> ()</td></tr>
 <tr class="separator:a062432901dfe910f61a8fdfa5b2a71ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -156,8 +156,8 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="a5f6b536f6321e775c008ec56b941c1cb" name="a5f6b536f6321e775c008ec56b941c1cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5f6b536f6321e775c008ec56b941c1cb">&#9670;&#160;</a></span>update_diagnostic_display()</h2>
+<a id="ad5021af8b20d9c66877a98e585d4460f" name="ad5021af8b20d9c66877a98e585d4460f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5021af8b20d9c66877a98e585d4460f">&#9670;&#160;</a></span>update_diagnostic_display()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -173,16 +173,6 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>diagnostic_number</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">AMK_state_t</td>          <td class="paramname"><span class="paramname"><em>inverter_state</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
           <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>has_error</em></span>, </td>
         </tr>
         <tr>
@@ -193,12 +183,17 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>any_stale</em></span>, </td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>info_stale</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>is_stale</em></span>&#160;)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>diagnostic_number</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>err_stale</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -210,12 +205,12 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="source_2dashboard_2driver__interface_2pages_2amk_8c_a5f6b536f6321e775c008ec56b941c1cb_cgraph.svg" width="542" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="source_2dashboard_2driver__interface_2pages_2amk_8c_ad5021af8b20d9c66877a98e585d4460f_cgraph.svg" width="542" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="source_2dashboard_2driver__interface_2pages_2amk_8c_a5f6b536f6321e775c008ec56b941c1cb_icgraph.svg" width="384" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="source_2dashboard_2driver__interface_2pages_2amk_8c_ad5021af8b20d9c66877a98e585d4460f_icgraph.svg" width="384" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

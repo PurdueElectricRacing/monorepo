@@ -122,12 +122,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ac1c9aff5306b535060dc2070e0749a6b" id="r_ac1c9aff5306b535060dc2070e0749a6b"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1c9aff5306b535060dc2070e0749a6b">hv_adc_to_voltage</a> (uint16_t adc_raw)</td></tr>
 <tr class="separator:ac1c9aff5306b535060dc2070e0749a6b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a14fa998ab27981c4409143eae0bde0e1" id="r_a14fa998ab27981c4409143eae0bde0e1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14fa998ab27981c4409143eae0bde0e1">report_telemetry_50hz</a> (void)</td></tr>
-<tr class="memdesc:a14fa998ab27981c4409143eae0bde0e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 50 Hz rate Includes: AMK-reported motor shaft speeds before gear reduction, VBATT and VMC HV voltages.  <br /></td></tr>
+<tr class="memdesc:a14fa998ab27981c4409143eae0bde0e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 50 Hz rate Includes: VBATT and VMC HV voltages.  <br /></td></tr>
 <tr class="separator:a14fa998ab27981c4409143eae0bde0e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1e675b11e095a533b972887a23771d5d" id="r_a1e675b11e095a533b972887a23771d5d"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e675b11e095a533b972887a23771d5d">any_amk_message_stale</a> (<a class="el" href="structAMK__t.html">AMK_t</a> *amk)</td></tr>
-<tr class="separator:a1e675b11e095a533b972887a23771d5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d0a75c0aee5808a962691e3973ee968" id="r_a6d0a75c0aee5808a962691e3973ee968"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d0a75c0aee5808a962691e3973ee968">report_telemetry_1hz</a> (void)</td></tr>
-<tr class="memdesc:a6d0a75c0aee5808a962691e3973ee968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 1 Hz rate Includes: AMK diagnostics.  <br /></td></tr>
+<tr class="memdesc:a6d0a75c0aee5808a962691e3973ee968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 1 Hz rate Includes: AMK FSM states.  <br /></td></tr>
 <tr class="separator:a6d0a75c0aee5808a962691e3973ee968"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a74034e258280659c81e74c002594b2e2" id="r_a74034e258280659c81e74c002594b2e2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74034e258280659c81e74c002594b2e2">report_telemetry_02hz</a> (void)</td></tr>
 <tr class="memdesc:a74034e258280659c81e74c002594b2e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 0.2 Hz rate Includes: AMK reported motor and IGBT temperatures, firmware version, CAN stats.  <br /></td></tr>
@@ -137,36 +135,6 @@ Functions</h2></td></tr>
 <div class="textblock"><p>MAIN MODULE telemetry task implementations. </p>
 <dl class="section author"><dt>Author</dt><dd>Irving Wang (<a href="#" onclick="location.href='mai'+'lto:'+'irv'+'in'+'gw@'+'pu'+'rdu'+'e.'+'edu'; return false;">irvin<span class="obfuscator">.nosp@m.</span>gw@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a1e675b11e095a533b972887a23771d5d" name="a1e675b11e095a533b972887a23771d5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1e675b11e095a533b972887a23771d5d">&#9670;&#160;</a></span>any_amk_message_stale()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">static bool any_amk_message_stale </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structAMK__t.html">AMK_t</a> *</td>          <td class="paramname"><span class="paramname"><em>amk</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="main__module_2telemetry_2telemetry_8c_a1e675b11e095a533b972887a23771d5d_icgraph.svg" width="466" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
 <a id="ac1c9aff5306b535060dc2070e0749a6b" name="ac1c9aff5306b535060dc2070e0749a6b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac1c9aff5306b535060dc2070e0749a6b">&#9670;&#160;</a></span>hv_adc_to_voltage()</h2>
 
@@ -237,12 +205,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Reports telemetry data at 1 Hz rate Includes: AMK diagnostics. </p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="main__module_2telemetry_2telemetry_8c_a6d0a75c0aee5808a962691e3973ee968_cgraph.svg" width="368" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
+<p>Reports telemetry data at 1 Hz rate Includes: AMK FSM states. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -266,7 +229,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Reports telemetry data at 50 Hz rate Includes: AMK-reported motor shaft speeds before gear reduction, VBATT and VMC HV voltages. </p>
+<p>Reports telemetry data at 50 Hz rate Includes: VBATT and VMC HV voltages. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

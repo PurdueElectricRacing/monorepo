@@ -1,6 +1,6 @@
 <map id="amk_telemetry_update" name="amk_telemetry_update">
 <area shape="rect" id="Node000001" title=" " alt="" coords="5,55,158,80"/>
-<area shape="rect" id="Node000002" href="$source_2dashboard_2driver__interface_2pages_2amk_8c.html#a5f6b536f6321e775c008ec56b941c1cb" title=" " alt="" coords="206,55,379,80"/>
+<area shape="rect" id="Node000002" href="$source_2dashboard_2driver__interface_2pages_2amk_8c.html#ad5021af8b20d9c66877a98e585d4460f" title=" " alt="" coords="206,55,379,80"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="158,65,190,65,190,70,158,70"/>
 <area shape="rect" id="Node000003" href="$nextion_8c.html#af603b7d431ae4f94d55bf04b2034a8cc" title="Sets the font color of a specified object on the Nextion display." alt="" coords="441,5,570,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="351,51,432,32,433,38,352,57"/>

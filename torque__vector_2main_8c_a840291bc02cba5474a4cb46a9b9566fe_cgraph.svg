@@ -301,8 +301,8 @@ var sectionId = 'dynsection-2';
 <!-- Node94 -->
 <g id="Node000094" class="node">
 <title>Node94</title>
-<g id="a_Node000094"><a xlink:href="main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968" target="_top" xlink:title="Reports telemetry data at 1 Hz rate Includes: AMK diagnostics.">
-<polygon fill="#fff0f0" stroke="red" points="200.75,-204.25 94.75,-204.25 94.75,-185 200.75,-185 200.75,-204.25"/>
+<g id="a_Node000094"><a xlink:href="main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968" target="_top" xlink:title="Reports telemetry data at 1 Hz rate Includes: AMK FSM states.">
+<polygon fill="white" stroke="#666666" points="200.75,-204.25 94.75,-204.25 94.75,-185 200.75,-185 200.75,-204.25"/>
 <text text-anchor="middle" x="147.75" y="-190.75" font-family="Helvetica,sans-Serif" font-size="10.00">report_telemetry_1hz</text>
 </a>
 </g>
@@ -316,55 +316,55 @@ var sectionId = 'dynsection-2';
 </a>
 </g>
 </g>
-<!-- Node96 -->
-<g id="Node000096" class="node">
-<title>Node96</title>
-<g id="a_Node000096"><a xlink:href="dashboard_2telemetry_2telemetry_8c.html#a3a415946b37ab8a337c020a53dd8e7d1" target="_top" xlink:title="Reports telemetry data at 25 Hz rate Includes: Brake pressure.">
+<!-- Node95 -->
+<g id="Node000095" class="node">
+<title>Node95</title>
+<g id="a_Node000095"><a xlink:href="dashboard_2telemetry_2telemetry_8c.html#a3a415946b37ab8a337c020a53dd8e7d1" target="_top" xlink:title="Reports telemetry data at 25 Hz rate Includes: Brake pressure.">
 <polygon fill="#fff0f0" stroke="red" points="203.38,-167.25 92.12,-167.25 92.12,-148 203.38,-148 203.38,-167.25"/>
 <text text-anchor="middle" x="147.75" y="-153.75" font-family="Helvetica,sans-Serif" font-size="10.00">report_telemetry_25hz</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node96 -->
-<g id="edge48_Node000001_Node000096" class="edge">
-<title>Node1&#45;&gt;Node96</title>
-<g id="a_edge48_Node000001_Node000096"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node95 -->
+<g id="edge48_Node000001_Node000095" class="edge">
+<title>Node1&#45;&gt;Node95</title>
+<g id="a_edge48_Node000001_Node000095"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M20.31,-408.72C23.86,-367.47 39.48,-209.91 73,-175.62 75.63,-172.94 78.58,-170.63 81.76,-168.64"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="83.12,-171.88 90.51,-164.28 79.99,-165.61 83.12,-171.88"/>
+</a>
+</g>
+</g>
+<!-- Node97 -->
+<g id="Node000097" class="node">
+<title>Node97</title>
+<g id="a_Node000097"><a xlink:href="watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="189.5,-130.25 106,-130.25 106,-111 189.5,-111 189.5,-130.25"/>
+<text text-anchor="middle" x="147.75" y="-116.75" font-family="Helvetica,sans-Serif" font-size="10.00">WDG_get_CSR</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node97 -->
+<g id="edge49_Node000001_Node000097" class="edge">
+<title>Node1&#45;&gt;Node97</title>
+<g id="a_edge49_Node000001_Node000097"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M19.99,-408.78C22.44,-363.87 34.72,-178.89 73,-138.62 78.94,-132.38 86.65,-128.15 94.84,-125.32"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="95.59,-128.74 104.32,-122.74 93.75,-121.99 95.59,-128.74"/>
 </a>
 </g>
 </g>
 <!-- Node98 -->
 <g id="Node000098" class="node">
 <title>Node98</title>
-<g id="a_Node000098"><a xlink:href="watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="189.5,-130.25 106,-130.25 106,-111 189.5,-111 189.5,-130.25"/>
-<text text-anchor="middle" x="147.75" y="-116.75" font-family="Helvetica,sans-Serif" font-size="10.00">WDG_get_CSR</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node98 -->
-<g id="edge49_Node000001_Node000098" class="edge">
-<title>Node1&#45;&gt;Node98</title>
-<g id="a_edge49_Node000001_Node000098"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M19.99,-408.78C22.44,-363.87 34.72,-178.89 73,-138.62 78.94,-132.38 86.65,-128.15 94.84,-125.32"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="95.59,-128.74 104.32,-122.74 93.75,-121.99 95.59,-128.74"/>
-</a>
-</g>
-</g>
-<!-- Node99 -->
-<g id="Node000099" class="node">
-<title>Node99</title>
-<g id="a_Node000099"><a xlink:href="watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" target="_top" xlink:title=" ">
+<g id="a_Node000098"><a xlink:href="watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="176.38,-93.25 119.12,-93.25 119.12,-74 176.38,-74 176.38,-93.25"/>
 <text text-anchor="middle" x="147.75" y="-79.75" font-family="Helvetica,sans-Serif" font-size="10.00">WDG_init</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node99 -->
-<g id="edge50_Node000001_Node000099" class="edge">
-<title>Node1&#45;&gt;Node99</title>
-<g id="a_edge50_Node000001_Node000099"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node98 -->
+<g id="edge50_Node000001_Node000098" class="edge">
+<title>Node1&#45;&gt;Node98</title>
+<g id="a_edge50_Node000001_Node000098"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M19.75,-408.81C21.2,-360.44 29.95,-147.9 73,-101.62 81.87,-92.09 94.87,-87.24 107.5,-84.87"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="107.92,-88.34 117.36,-83.53 106.98,-81.41 107.92,-88.34"/>
 </a>

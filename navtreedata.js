@@ -272,19 +272,19 @@ var NAVTREEINDEX =
 "faults__common_8h.html#a731895d731bdcc9ea2038351278ffef7",
 "g474ret6_8h.html#aae97d87382a8e9161b81bf4737be11ee",
 "hv__soc_8c.html#a857c59ccd18545af13ec2e639750bdda",
-"main__module_2telemetry_2telemetry_8c.html#a1e675b11e095a533b972887a23771d5d",
-"menu__system_8c.html#abb6e83f43c566270750060807da99fa4",
-"pdu_2main_8h.html#a0d9deba58709a9a382eefbbd1ca712f7",
-"phal__F4_2pwm_2pwm_8h.html",
-"phal__G4_2dma_2dma_8h.html#add384422e2edbc33e683b72d9a241594af6676976efdc4f1c800b2f715135f290",
-"rcc__priv_8h.html#a7d0569b96b21b90093b676028433f7b4",
-"sdio_8h.html#a3b9973ae82de6ca9acb76444a9204407",
-"spi__priv_8h.html#ae8cc6e8bfe06c4d571136c82e916811d",
-"structPHAL__USART__HwMap__t.html",
-"structdiagnostics__prev__task__time__t.html#a18b62d54b98d241b599ce1a8fc3317c9",
-"structpound__force__t.html",
-"switch_8h.html#a6fad4820fc201f6b1bf302cab284b902",
-"usb__control_8h.html"
+"main__module_2telemetry_2telemetry_8c.html#a6d0a75c0aee5808a962691e3973ee968",
+"menu__system_8c.html#ad29034f2b375212cc2bb9d4ef615583d",
+"pdu_2main_8h.html#a15972131f5d2084161f9a3a0e3254e48",
+"phal__F4_2pwm_2pwm_8h.html#a0feea9f1d41ed207ccc9901fb1ec3be2",
+"phal__G4_2dma_2dma_8h.html#ae67bbe03bc5a38db2301053b6d13ff54",
+"rcc__priv_8h.html#a8a440b6372df82c3f5e994b5fd41a6d4",
+"sdio_8h.html#a3be502d718368f47d02b554e863f30b1",
+"spmc_8c.html",
+"structPHAL__USART__HwMap__t.html#ab954069c32d0dc2dc97c0aa1e10075ca",
+"structdiagnostics__snapshot__t.html#ac8745a0a597732f81ef746f918e45ea3",
+"structpowertrain__t.html",
+"switch_8h.html#aadfc931d553caa119642da84d07cfee3",
+"usb__descriptors_8h.html#a10c15e99565a4288ab05c288cde24338"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';
