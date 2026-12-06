@@ -10,6 +10,7 @@
 
 #include "linear_algebra/linear_algebra.h"
 #include "soc_ukf/soc_ukf.h"
+#include "utils/clamp.h"
 #include "lv_soc_params.h"
 #include "main.h"
 #include "can_library/generated/PDU.h"
@@ -36,6 +37,7 @@ void lv_batt_init() {
 }
 
 static_assert(LV_BATT_ANALOG_PERIOD_MS == LV_BATT_TASK_PERIOD_MS);
+static_assert(LV_SOC_PERIOD_MS == LV_BATT_TASK_PERIOD_MS);
 void lv_batt_periodic() {
     float pack_voltage = lv_batt_adc_to_voltage(raw_adc1_values.lvbatt_vs);
     float pack_current = lv_batt_adc_to_current(raw_adc3_values.lvbatt_cs);
@@ -57,5 +59,17 @@ void lv_batt_periodic() {
     CAN_SEND_lv_batt_analog(
         (uint16_t)(pack_voltage * PACK_COEFF_LV_BATT_ANALOG_VOLTAGE),
         (uint16_t)(pack_current * PACK_COEFF_LV_BATT_ANALOG_CURRENT)
+    );
+
+    float soc_pct     = GET_SOC(&lv_soc_ukf) * 100.0f;
+    float v1          = GET_V1(&lv_soc_ukf);
+    float v2          = GET_V2(&lv_soc_ukf);
+    float soc_std_pct = GET_SOC_STD(&lv_soc_ukf) * 100.0f;
+
+    CAN_SEND_lv_soc(
+        (int16_t)CLAMP(soc_pct * PACK_COEFF_LV_SOC_SOC, (float)INT16_MIN, (float)INT16_MAX),
+        (int16_t)CLAMP(v1 * PACK_COEFF_LV_SOC_V1, (float)INT16_MIN, (float)INT16_MAX),
+        (int16_t)CLAMP(v2 * PACK_COEFF_LV_SOC_V2, (float)INT16_MIN, (float)INT16_MAX),
+        (uint16_t)CLAMP(soc_std_pct * PACK_COEFF_LV_SOC_SOC_STD, 0.0f, (float)UINT16_MAX)
     );
 }
