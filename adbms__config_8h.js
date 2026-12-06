@@ -1,5 +1,6 @@
 var adbms__config_8h =
 [
+    [ "ADBMS_BENCHTOP_MODE", "adbms__config_8h.html#a05bc06740d0310a85e87a148294ed703", null ],
     [ "ADBMS_BOARD_THERMS_PER_CHIP", "adbms__config_8h.html#af2ae6d9ece52da5e4af5a8f9cef79919", null ],
     [ "ADBMS_BOARD_THERMS_PER_MODULE", "adbms__config_8h.html#a46a2d65611ff402c83304d325936dff1", null ],
     [ "ADBMS_CELL_THERMS_PER_CHIP", "adbms__config_8h.html#a73c19a885afd832a57f4778b490a560f", null ],

@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"g474ret6_8h.html#aae19cfece8f2c636cba04e8255dbe9a8":[35,0,1,0,12,7,0,28],
 "g474ret6_8h.html#aae97d87382a8e9161b81bf4737be11ee":[35,0,1,0,12,7,0,6],
 "g474ret6_8h.html#aaea51072e3ef2a60466f16c460419ba2":[35,0,1,0,12,7,0,37],
 "g474ret6_8h.html#ab052ee2c2ac2816db2c77312a03ff1db":[35,0,1,0,12,7,0,11],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "heartbeat_8h_source.html":[35,0,1,0,7,1],
 "hierarchy.html":[34,2],
 "hv__soc_8c.html":[35,0,1,1,0,2,0],
-"hv__soc_8c.html#a4cceca706651a83b1883ea3dd1952ae3":[35,0,1,1,0,2,0,0],
-"hv__soc_8c.html#a7f699d019d167ef8055c0192d3443a53":[35,0,1,1,0,2,0,4]
+"hv__soc_8c.html#a4cceca706651a83b1883ea3dd1952ae3":[35,0,1,1,0,2,0,0]
 };
