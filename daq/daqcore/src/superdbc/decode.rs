@@ -101,6 +101,17 @@ impl DecodedSignalValue {
             superdbc::message::RawValue::Float32(_) => self.physical.round() as i128,
         }
     }
+
+    /// Interpret the signal as a boolean flag.
+    ///
+    /// Integer signals are `true` when non-zero; Float32 signals are `true` when
+    /// their scaled physical value is greater than `0.5`.
+    pub fn as_bool(&self) -> bool {
+        match self.raw {
+            superdbc::message::RawValue::Integer(raw) => raw != 0,
+            superdbc::message::RawValue::Float32(_) => self.physical > 0.5,
+        }
+    }
 }
 
 impl superdbc::message::Message {

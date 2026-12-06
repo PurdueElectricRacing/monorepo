@@ -69,8 +69,12 @@ impl BatteryVoltage {
     ) -> egui_tiles::UiResponse {
         let (modules, cell_time) = cell_voltages(view.setpoint_frames);
         let (bms_summary, summary_time) = bms_voltage_summary(view.setpoint_frames);
-        let (stale, elapsed) =
-            ui::battery::common::sample_age(cell_time.max(summary_time), view.view_time());
+        let (bms_status, status_time) =
+            ui::battery::common::bms_status_summary(view.setpoint_frames);
+        let (stale, elapsed) = ui::battery::common::sample_age(
+            cell_time.max(summary_time).max(status_time),
+            view.view_time(),
+        );
 
         let theme = ui::theme::get_theme(ui.ctx());
 
@@ -85,7 +89,7 @@ impl BatteryVoltage {
             ui.heading(&self.title);
             ui.add_space(4.0);
 
-            ui::battery::common::stale_banner(ui, &theme, stale, elapsed);
+            ui::battery::common::status_header(ui, &theme, stale, elapsed, &bms_status);
 
             ui.add_space(8.0);
             ui.label(
@@ -153,7 +157,17 @@ impl BatteryVoltage {
 
             ui.add_space(12.0);
 
+            let active_break = bms_status.active_break(stale);
+
             for (module_index, module) in modules.iter().enumerate() {
+                let before_module_link = module_index * ui::battery::common::CHIPS_PER_MODULE;
+                let intra_module_link = before_module_link + 1;
+
+                if active_break == Some(before_module_link) {
+                    ui::battery::common::isospi_break_divider(ui, &theme, before_module_link);
+                    ui.add_space(6.0);
+                }
+
                 let voltages = module.iter().flatten().map(|cell| cell.voltage);
                 let module_min = voltages.clone().reduce(f64::min);
                 let module_max = voltages.clone().reduce(f64::max);
@@ -230,6 +244,14 @@ impl BatteryVoltage {
                                 cell_bar(ui, &theme, cell.as_ref(), stale, bar_width);
                             }
                         });
+                        if active_break == Some(intra_module_link) {
+                            ui.add_space(4.0);
+                            ui::battery::common::isospi_break_divider(
+                                ui,
+                                &theme,
+                                intra_module_link,
+                            );
+                        }
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             for cell in chip1_cells {
@@ -238,6 +260,15 @@ impl BatteryVoltage {
                         });
                     });
 
+                ui.add_space(6.0);
+            }
+
+            if active_break == Some(ui::battery::common::NUM_CHIPS) {
+                ui::battery::common::isospi_break_divider(
+                    ui,
+                    &theme,
+                    ui::battery::common::NUM_CHIPS,
+                );
                 ui.add_space(6.0);
             }
         });
@@ -324,10 +355,7 @@ fn cell_sample(frame: &daqcore::frame::ParsedFrame) -> Option<(usize, usize, Cel
     let cell = decoded.signal("cell_num")?.physical().round() as usize;
     let voltage = decoded.signal("voltage")?.physical();
     let balance = decoded.signal("balance_status")?;
-    let balancing = match balance.raw() {
-        daqcore::superdbc::message::RawValue::Integer(value) => value != 0,
-        daqcore::superdbc::message::RawValue::Float32(_) => balance.physical() > 0.5,
-    };
+    let balancing = balance.as_bool();
     let value = CellVoltage { voltage, balancing };
 
     Some((module, cell, value))
