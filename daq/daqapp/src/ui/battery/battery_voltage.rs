@@ -355,7 +355,7 @@ fn cell_sample(frame: &daqcore::frame::ParsedFrame) -> Option<(usize, usize, Cel
     let cell = decoded.signal("cell_num")?.physical().round() as usize;
     let voltage = decoded.signal("voltage")?.physical();
     let balance = decoded.signal("balance_status")?;
-    let balancing = ui::battery::common::signal_bool(balance);
+    let balancing = balance.as_bool();
     let value = CellVoltage { voltage, balancing };
 
     Some((module, cell, value))

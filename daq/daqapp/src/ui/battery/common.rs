@@ -35,58 +35,17 @@ pub const HUE_RED: f64 = 0.0;
 pub const HUE_AMBER: f64 = 45.0;
 pub const HUE_GREEN: f64 = 120.0;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BmsState {
-    Connecting,
-    ReadLoop,
-    Recovering,
-    Fatal,
-    Unknown(i128),
-}
-
-impl BmsState {
-    pub fn from_signal(signal: &daqcore::superdbc::decode::DecodedSignalValue) -> Self {
-        if let Some(label) = signal.enum_label() {
-            match label {
-                "CONNECTING" => return Self::Connecting,
-                "READ_LOOP" => return Self::ReadLoop,
-                "RECOVERING" => return Self::Recovering,
-                "FATAL" => return Self::Fatal,
-                _ => {}
-            }
-        }
-
-        match signal.int_rounded() {
-            0 => Self::Connecting,
-            1 => Self::ReadLoop,
-            2 => Self::Recovering,
-            3 => Self::Fatal,
-            other => Self::Unknown(other),
-        }
-    }
-
-    pub fn label(self) -> String {
-        match self {
-            Self::Connecting => "CONNECTING".to_string(),
-            Self::ReadLoop => "READ LOOP".to_string(),
-            Self::Recovering => "RECOVERING".to_string(),
-            Self::Fatal => "FATAL".to_string(),
-            Self::Unknown(raw) => format!("UNKNOWN ({raw})"),
-        }
-    }
-
-    pub fn color(self, theme: &ui::theme::ThemeColors) -> eframe::egui::Color32 {
-        match self {
-            Self::ReadLoop => theme.success_color(),
-            Self::Connecting | Self::Recovering => theme.warning_color(),
-            Self::Fatal | Self::Unknown(_) => theme.error_color(),
-        }
+fn bms_state_color(label: &str, theme: &ui::theme::ThemeColors) -> eframe::egui::Color32 {
+    match label {
+        "READ_LOOP" => theme.success_color(),
+        "CONNECTING" | "RECOVERING" => theme.warning_color(),
+        _ => theme.error_color(),
     }
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct BmsStatusSummary {
-    pub bms_state: Option<BmsState>,
+    pub bms_state: Option<String>,
     pub break_detected: Option<bool>,
     pub break_index: Option<usize>,
     pub live_rdcv_pecs: [bool; RDCV_CMD_COUNT],
@@ -109,13 +68,6 @@ impl BmsStatusSummary {
     }
 }
 
-pub fn signal_bool(signal: &daqcore::superdbc::decode::DecodedSignalValue) -> bool {
-    match signal.raw() {
-        daqcore::superdbc::message::RawValue::Integer(value) => value != 0,
-        daqcore::superdbc::message::RawValue::Float32(_) => signal.physical() > 0.5,
-    }
-}
-
 pub fn bms_status_summary(
     frames: &[daqcore::frame::ParsedFrame],
 ) -> (BmsStatusSummary, Option<daqcore::time::Time>) {
@@ -133,8 +85,14 @@ pub fn bms_status_summary(
         let is_latest = last_update.is_none();
         if is_latest {
             last_update = Some(frame.timestamp);
-            summary.bms_state = decoded.signal("bms_state").map(BmsState::from_signal);
-            summary.break_detected = decoded.signal("is_isospi_break_detected").map(signal_bool);
+            summary.bms_state = decoded.signal("bms_state").map(|sig| {
+                sig.enum_label()
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| format!("UNKNOWN ({})", sig.int_rounded()))
+            });
+            summary.break_detected = decoded
+                .signal("is_isospi_break_detected")
+                .map(daqcore::superdbc::decode::DecodedSignalValue::as_bool);
             if summary.break_detected == Some(true) {
                 summary.break_index = decoded
                     .signal("isospi_break_index")
@@ -144,7 +102,10 @@ pub fn bms_status_summary(
 
         let mut frame_has_pec_err = false;
         for (idx, sig_name) in RDCV_PEC_SIGNALS.iter().enumerate() {
-            if decoded.signal(sig_name).is_some_and(signal_bool) {
+            if decoded
+                .signal(sig_name)
+                .is_some_and(daqcore::superdbc::decode::DecodedSignalValue::as_bool)
+            {
                 if is_latest {
                     summary.live_rdcv_pecs[idx] = true;
                 }
@@ -153,7 +114,10 @@ pub fn bms_status_summary(
             }
         }
         for (idx, sig_name) in RDAUX_PEC_SIGNALS.iter().enumerate() {
-            if decoded.signal(sig_name).is_some_and(signal_bool) {
+            if decoded
+                .signal(sig_name)
+                .is_some_and(daqcore::superdbc::decode::DecodedSignalValue::as_bool)
+            {
                 if is_latest {
                     summary.live_rdaux_pecs[idx] = true;
                 }
@@ -290,8 +254,11 @@ pub fn status_header(
         };
         status_pill(ui, fresh_color, true, &fresh_text);
 
-        let (state_color, state_text) = match status.bms_state.filter(|_| !stale) {
-            Some(state) => (state.color(theme), format!("BMS: {}", state.label())),
+        let (state_color, state_text) = match status.bms_state.as_deref().filter(|_| !stale) {
+            Some(label) => (
+                bms_state_color(label, theme),
+                format!("BMS: {}", label.replace('_', " ")),
+            ),
             None => (muted, "BMS: —".to_string()),
         };
         status_pill(ui, state_color, false, &state_text);
