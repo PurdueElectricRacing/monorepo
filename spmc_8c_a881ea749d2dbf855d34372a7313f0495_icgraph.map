@@ -1,16 +1,21 @@
 <map id="get_count" name="get_count">
-<area shape="rect" id="Node000001" title="Helper function to compute the number of items in the buffer given head and tail indices,..." alt="" coords="680,42,758,68"/>
-<area shape="rect" id="Node000002" href="$spmc_8c.html#a9ce4d496b1d03859046de565bb84b542" title="Peeks at the number of contiguous mini chunks available for the follower without lapping the master&#39;s..." alt="" coords="467,5,613,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="664,49,613,40,614,35,665,44"/>
-<area shape="rect" id="Node000006" href="$spmc_8c.html#a59e1e77dc52c3fdf1fedb2f0525287ff" title="Peeks at the next chunk for the master (SD logging) without committing the tail." alt="" coords="448,70,632,96"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="665,66,627,72,626,67,664,61"/>
-<area shape="rect" id="Node000003" href="$ethernet_8c.html#acd6ae1ee8d86a2dee49ec135ff03ed7c" title=" " alt="" coords="271,16,400,41"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="452,29,401,30,401,25,452,24"/>
-<area shape="rect" id="Node000004" href="$ethernet_8c.html#a1ea4f11f8d51c291e709aa8730f23910" title=" " alt="" coords="103,18,223,44"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="255,32,223,33,223,27,255,27"/>
-<area shape="rect" id="Node000005" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,44,55,69"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="88,48,56,54,55,49,87,43"/>
-<area shape="rect" id="Node000007" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="103,68,222,93"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="433,85,223,83,223,78,433,80"/>
-<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="87,69,55,63,56,58,88,64"/>
+<area shape="rect" id="Node000001" title="Helper function to compute the number of items in the buffer given head and tail indices,..." alt="" coords="763,42,841,68"/>
+<area shape="rect" id="Node000002" href="$spmc_8c.html#a9ce4d496b1d03859046de565bb84b542" title="Peeks at the number of contiguous mini chunks available for the follower without lapping the master&#39;s..." alt="" coords="550,5,696,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="747,49,696,40,697,35,748,44"/>
+<area shape="rect" id="Node000006" href="$spmc_8c.html#a59e1e77dc52c3fdf1fedb2f0525287ff" title="Peeks at the next chunk for the master (SD logging) without committing the tail." alt="" coords="531,70,715,96"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="748,66,710,72,709,67,747,61"/>
+<area shape="rect" id="Node000003" href="$ethernet_8c.html#acd6ae1ee8d86a2dee49ec135ff03ed7c" title=" " alt="" coords="354,13,483,38"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="535,28,484,28,484,23,535,23"/>
+<area shape="rect" id="Node000004" href="$ethernet_8c.html#a1ea4f11f8d51c291e709aa8730f23910" title=" " alt="" coords="186,13,306,38"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="338,28,306,28,306,23,338,23"/>
+<area shape="rect" id="Node000005" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="47,64,96,89"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="185,46,97,72,96,67,184,41"/>
+<area shape="rect" id="Node000007" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="359,70,478,96"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="516,86,479,86,479,80,516,80"/>
+<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="343,84,97,79,97,74,344,79"/>
+<area shape="rect" id="Node000008" href="$daq_2main_8c.html#a877c005e91a386a4568d8b7518e97cb3" title=" " alt="" coords="209,114,282,140"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="351,103,283,120,282,115,350,98"/>
+<area shape="poly" id="edge10_Node000008_Node000005" title=" " alt="" coords="193,115,96,86,97,81,195,110"/>
+<area shape="rect" id="Node000009" href="$daq_2main_8c.html#a7e9055d1f4a14ef6eb3990a77efc8983" title=" " alt="" coords="5,114,138,140"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="193,130,138,130,138,124,193,124"/>
 </map>

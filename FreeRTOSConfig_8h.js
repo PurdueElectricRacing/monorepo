@@ -47,6 +47,7 @@ var FreeRTOSConfig_8h =
     [ "INCLUDE_vTaskPrioritySet", "FreeRTOSConfig_8h.html#ad6858ac8aaf726007fd19752956ef1bd", null ],
     [ "INCLUDE_vTaskSuspend", "FreeRTOSConfig_8h.html#aef8fbb97819ad3d962f334ac298206d1", null ],
     [ "INCLUDE_xSemaphoreGetMutexHolder", "FreeRTOSConfig_8h.html#ad221128595137414579be33cf8e446d8", null ],
+    [ "INCLUDE_xTaskAbortDelay", "FreeRTOSConfig_8h.html#ac54efb28edcc1d3b9d0844005ea20674", null ],
     [ "INCLUDE_xTaskGetCurrentTaskHandle", "FreeRTOSConfig_8h.html#ac96b6a6e70667f266db4278be71cbd78", null ],
     [ "INCLUDE_xTaskGetIdleTaskHandle", "FreeRTOSConfig_8h.html#ae8811def4dd6983011fed9ef8686f18f", null ],
     [ "INCLUDE_xTaskGetSchedulerState", "FreeRTOSConfig_8h.html#a9ed60ede556830584e6bfd4a3ab4f9de", null ],

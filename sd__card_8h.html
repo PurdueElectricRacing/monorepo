@@ -135,7 +135,8 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#acb425a95edaf884fd443c15be109f574a56c516eb912a5cbc615f1a47718d27fe">SD_STATE_UNMOUNTING</a> = 6
 , <a class="el" href="#acb425a95edaf884fd443c15be109f574a209ba0ec113397e20696c6cb2d5bc5f8">SD_STATE_RECOVERING</a> = 7
 , <br />
-&#160;&#160;<a class="el" href="#acb425a95edaf884fd443c15be109f574add0ac8d4dbe870645623a63a047cc03b">SD_STATE_FATAL</a> = 8
+&#160;&#160;<a class="el" href="#acb425a95edaf884fd443c15be109f574a0c8803b5a3b187a9900c6b3c2373dcf9">SD_STATE_POWER_LOSS</a> = 8
+, <a class="el" href="#acb425a95edaf884fd443c15be109f574add0ac8d4dbe870645623a63a047cc03b">SD_STATE_FATAL</a> = 9
 <br />
  }</td></tr>
 <tr class="separator:acb425a95edaf884fd443c15be109f574"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -144,8 +145,6 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a1be8d347ac90e89922850113d6c264df" id="r_a1be8d347ac90e89922850113d6c264df"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1be8d347ac90e89922850113d6c264df">sd_card_periodic</a> (void)</td></tr>
 <tr class="separator:a1be8d347ac90e89922850113d6c264df"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a823960a0f57943634ea0f94d48861d65" id="r_a823960a0f57943634ea0f94d48861d65"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a823960a0f57943634ea0f94d48861d65">sd_power_loss_callback</a> (void)</td></tr>
-<tr class="separator:a823960a0f57943634ea0f94d48861d65"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -176,6 +175,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="acb425a95edaf884fd443c15be109f574a760cb3f2dceb39066fee2d5b4619d4b1" name="acb425a95edaf884fd443c15be109f574a760cb3f2dceb39066fee2d5b4619d4b1"></a>SD_STATE_CLOSING_FILE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="acb425a95edaf884fd443c15be109f574a56c516eb912a5cbc615f1a47718d27fe" name="acb425a95edaf884fd443c15be109f574a56c516eb912a5cbc615f1a47718d27fe"></a>SD_STATE_UNMOUNTING&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="acb425a95edaf884fd443c15be109f574a209ba0ec113397e20696c6cb2d5bc5f8" name="acb425a95edaf884fd443c15be109f574a209ba0ec113397e20696c6cb2d5bc5f8"></a>SD_STATE_RECOVERING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="acb425a95edaf884fd443c15be109f574a0c8803b5a3b187a9900c6b3c2373dcf9" name="acb425a95edaf884fd443c15be109f574a0c8803b5a3b187a9900c6b3c2373dcf9"></a>SD_STATE_POWER_LOSS&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="acb425a95edaf884fd443c15be109f574add0ac8d4dbe870645623a63a047cc03b" name="acb425a95edaf884fd443c15be109f574add0ac8d4dbe870645623a63a047cc03b"></a>SD_STATE_FATAL&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
@@ -204,29 +204,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="sd__card_8h_a1be8d347ac90e89922850113d6c264df_icgraph.svg" width="228" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a823960a0f57943634ea0f94d48861d65" name="a823960a0f57943634ea0f94d48861d65"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a823960a0f57943634ea0f94d48861d65">&#9670;&#160;</a></span>sd_power_loss_callback()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void sd_power_loss_callback </td>
-          <td>(</td>
-          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="sd__card_8h_a823960a0f57943634ea0f94d48861d65_cgraph.svg" width="350" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="sd__card_8h_a1be8d347ac90e89922850113d6c264df_icgraph.svg" width="432" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

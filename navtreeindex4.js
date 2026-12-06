@@ -1,5 +1,9 @@
 var NAVTREEINDEX4 =
 {
+"daq_2main_8h.html#a8727e5458377c0949e142bf6bd0d2306":[35,0,1,1,3,8,19],
+"daq_2main_8h.html#a8a762e1254b034eba6b4993ae11cee50":[35,0,1,1,3,8,18],
+"daq_2main_8h.html#a8c72b0130a3a8067c2e9ce362cd305b9":[35,0,1,1,3,8,4],
+"daq_2main_8h.html#a9e837dff4fd5a6e86623b296ced51bc6":[35,0,1,1,3,8,7],
 "daq_2main_8h.html#aa5bf4e4a187f66b98a273bb051ec3877":[35,0,1,1,3,8,1],
 "daq_2main_8h.html#aade007bb874c340d1d8fee1d21f4f5c9":[35,0,1,1,3,8,33],
 "daq_2main_8h.html#ab038b1231518030fd05904f219382134":[35,0,1,1,3,8,38],
@@ -8,11 +12,11 @@ var NAVTREEINDEX4 =
 "daq_2main_8h.html#ac6545ba2f245dce3cf99f8b574ecbacb":[35,0,1,1,3,8,32],
 "daq_2main_8h.html#aca0d491a02350e2c0cf545b6d3a45a59":[35,0,1,1,3,8,29],
 "daq_2main_8h.html#acd2afafee463123e202955079f85d669":[35,0,1,1,3,8,9],
-"daq_2main_8h.html#ad54952590a1a2fba895bd31fb775ee09":[35,0,1,1,3,8,42],
+"daq_2main_8h.html#ad54952590a1a2fba895bd31fb775ee09":[35,0,1,1,3,8,43],
 "daq_2main_8h.html#ad89a8013f44c1cf0236952774b464675":[35,0,1,1,3,8,24],
 "daq_2main_8h.html#ad94de4f27cb2f5f62fe292b839789113":[35,0,1,1,3,8,6],
 "daq_2main_8h.html#adf17b767bb4e726a39c36c92eef8cad0":[35,0,1,1,3,8,20],
-"daq_2main_8h.html#ae22098d7a44a0de1e81110ffc31e5377":[35,0,1,1,3,8,43],
+"daq_2main_8h.html#ae22098d7a44a0de1e81110ffc31e5377":[35,0,1,1,3,8,44],
 "daq_2main_8h.html#af0894540bc29ba5d31c3ed83f0809af4":[35,0,1,1,3,8,16],
 "daq_2main_8h.html#af0ed48f868b920a237583e95fd4c41cb":[35,0,1,1,3,8,31],
 "daq_2main_8h.html#afb17ee7288cff3ea95ff86218c1a57b7":[35,0,1,1,3,8,28],
@@ -245,9 +249,5 @@ var NAVTREEINDEX4 =
 "dearunits_8h.html#adf24e8d44904cfc4e7fcc3ff7d73d730":[35,0,1,0,4,0,0,145],
 "dearunits_8h.html#adf987c03cbd72eded4a1b6f6485a3ffa":[35,0,1,0,4,0,0,91],
 "dearunits_8h.html#adffee2d646f9c3e906ec187249e55f41":[35,0,1,0,4,0,0,143],
-"dearunits_8h.html#ae0990184df056da354422859c465db38":[35,0,1,0,4,0,0,159],
-"dearunits_8h.html#ae0ab0a57897086f4f7259589da271736":[35,0,1,0,4,0,0,149],
-"dearunits_8h.html#ae12582e20aa9fa8117303f2b15af3774":[35,0,1,0,4,0,0,129],
-"dearunits_8h.html#ae261678f210d828d5242ff2a9ef21fc4":[35,0,1,0,4,0,0,125],
-"dearunits_8h.html#ae2701d5c62ddd9012e57f4456f85f889":[35,0,1,0,4,0,0,152]
+"dearunits_8h.html#ae0990184df056da354422859c465db38":[35,0,1,0,4,0,0,159]
 };

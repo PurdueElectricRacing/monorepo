@@ -1,5 +1,8 @@
 var NAVTREEINDEX18 =
 {
+"structPHAL__USART__HwMap__t.html":[34,0,97],
+"structPHAL__USART__HwMap__t.html#a29b153dbafbd43dd1edd0ba1455b78b7":[34,0,97,7],
+"structPHAL__USART__HwMap__t.html#a48ebbd3fe3739387c62397d3a938eb0f":[34,0,97,2],
 "structPHAL__USART__HwMap__t.html#a5d9c88201e8f72641598076fa8342074":[34,0,97,6],
 "structPHAL__USART__HwMap__t.html#a71c6055be9dca241815fdcd012a0f215":[34,0,97,1],
 "structPHAL__USART__HwMap__t.html#a955e1115d79f9ba09e3316cecb2ae1de":[34,0,97,5],
@@ -246,8 +249,5 @@ var NAVTREEINDEX18 =
 "structdiagnostics__context__t.html#abdb0ab2a4c63e67a45cc81e3ea3b09f1":[34,0,31,3],
 "structdiagnostics__context__t.html#ade967afe3b010a5e463e2b8d52dea6f3":[34,0,31,6],
 "structdiagnostics__context__t.html#ae52d3c2420895d9788c9ed1b57cea6dd":[34,0,31,1],
-"structdiagnostics__prev__task__time__t.html":[34,0,32],
-"structdiagnostics__prev__task__time__t.html#a18b62d54b98d241b599ce1a8fc3317c9":[34,0,32,0],
-"structdiagnostics__prev__task__time__t.html#a2c06a534c8d6a27f773aa8bd6c0d13cf":[34,0,32,1],
-"structdiagnostics__snapshot__t.html":[34,0,33]
+"structdiagnostics__prev__task__time__t.html":[34,0,32]
 };

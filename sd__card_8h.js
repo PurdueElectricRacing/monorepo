@@ -9,9 +9,9 @@ var sd__card_8h =
       [ "SD_STATE_CLOSING_FILE", "sd__card_8h.html#acb425a95edaf884fd443c15be109f574a760cb3f2dceb39066fee2d5b4619d4b1", null ],
       [ "SD_STATE_UNMOUNTING", "sd__card_8h.html#acb425a95edaf884fd443c15be109f574a56c516eb912a5cbc615f1a47718d27fe", null ],
       [ "SD_STATE_RECOVERING", "sd__card_8h.html#acb425a95edaf884fd443c15be109f574a209ba0ec113397e20696c6cb2d5bc5f8", null ],
+      [ "SD_STATE_POWER_LOSS", "sd__card_8h.html#acb425a95edaf884fd443c15be109f574a0c8803b5a3b187a9900c6b3c2373dcf9", null ],
       [ "SD_STATE_FATAL", "sd__card_8h.html#acb425a95edaf884fd443c15be109f574add0ac8d4dbe870645623a63a047cc03b", null ]
     ] ],
     [ "sd_card_periodic", "sd__card_8h.html#a1be8d347ac90e89922850113d6c264df", null ],
-    [ "sd_power_loss_callback", "sd__card_8h.html#a823960a0f57943634ea0f94d48861d65", null ],
     [ "SD_FSM_PERIOD_MS", "sd__card_8h.html#a5baebc8abad93c04f29b9e894166d692", null ]
 ];

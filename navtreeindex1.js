@@ -1,5 +1,6 @@
 var NAVTREEINDEX1 =
 {
+"adbms6380_8c.html#afd953d8559ba00f614313e52d6e9bb4c":[35,0,1,1,0,0,2,1],
 "adbms6380_8h.html":[35,0,1,1,0,0,3],
 "adbms6380_8h.html#a092e9d0a8566b9f48e23ce2efe66d2af":[35,0,1,1,0,0,3,16],
 "adbms6380_8h.html#a0963dcf6690f0adb7561f61b472427e8":[35,0,1,1,0,0,3,14],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "calibration_8c.html":[35,0,1,1,4,1,0,2],
 "calibration_8c.html#ada13ef83abd18bb0bca101454a62ab22":[35,0,1,1,4,1,0,2,0],
 "calibration_8h.html":[35,0,1,1,4,1,0,3],
-"calibration_8h.html#a3e6f7286cdf6c48edc58370f1adf9b0f":[35,0,1,1,4,1,0,3,4],
-"calibration_8h.html#aa6c8b89ef2400d3cbba33faec61e30e3":[35,0,1,1,4,1,0,3,2]
+"calibration_8h.html#a3e6f7286cdf6c48edc58370f1adf9b0f":[35,0,1,1,4,1,0,3,4]
 };

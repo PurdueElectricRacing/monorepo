@@ -1,0 +1,29 @@
+<map id="EXTI1_IRQHandler" name="EXTI1_IRQHandler">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,131,138,156"/>
+<area shape="rect" id="Node000002" href="$daq_2main_8c.html#a877c005e91a386a4568d8b7518e97cb3" title=" " alt="" coords="186,131,259,156"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="138,141,170,141,170,146,138,146"/>
+<area shape="rect" id="Node000003" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="501,5,634,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="252,128,350,86,473,40,495,33,496,38,475,45,352,91,254,133"/>
+<area shape="rect" id="Node000004" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="307,156,426,182"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="260,147,292,153,291,158,259,153"/>
+<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="375,154,423,92,450,60,473,40,485,33,488,38,476,44,454,64,427,95,380,157"/>
+<area shape="rect" id="Node000005" href="$sd__card_8c.html#ac8e3e1c6c9d36eada7e3938c604a37ad" title=" " alt="" coords="505,55,630,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="384,153,424,126,473,97,506,83,508,88,476,102,427,130,387,158"/>
+<area shape="rect" id="Node000007" href="$phal__F4_2gpio_2gpio_8h.html#ae0248cf81cc1a151853cf4909bd66690" title="Read the state of the input register for the specific GPIO pin." alt="" coords="713,180,842,206"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="414,153,474,141,568,131,609,132,661,141,703,154,740,170,738,175,701,159,660,146,609,138,568,136,475,146,415,158"/>
+<area shape="rect" id="Node000008" href="$sd__card_8c.html#aa396c25b76f99d1569bf0b5a674df5ca" title=" " alt="" coords="504,156,631,182"/>
+<area shape="poly" id="edge8_Node000004_Node000008" title=" " alt="" coords="427,166,488,166,488,172,427,172"/>
+<area shape="rect" id="Node000009" href="$rtos_8h.html#a64ba4e53e622e76814f4390d9d7b2cd3" title="Delays the current task for the specified number of milliseconds." alt="" coords="508,205,627,231"/>
+<area shape="poly" id="edge9_Node000004_Node000009" title=" " alt="" coords="423,180,498,198,497,204,422,185"/>
+<area shape="rect" id="Node000010" href="$sdio_8c.html#acb7415873dffa26068c5e46025efebfa" title="Detect if SD card is correctly plugged in the memory slot." alt="" coords="525,255,610,280"/>
+<area shape="poly" id="edge10_Node000004_Node000010" title=" " alt="" coords="385,180,424,211,475,241,511,254,509,259,473,246,421,215,381,184"/>
+<area shape="rect" id="Node000011" href="$spmc_8c.html#a87e903c37208248544ce3feaa583e7a4" title="Advances the master tail pointer by one chunk." alt="" coords="474,304,661,330"/>
+<area shape="poly" id="edge12_Node000004_Node000011" title=" " alt="" coords="378,180,415,234,443,265,476,291,483,295,481,300,473,295,440,269,411,238,373,184"/>
+<area shape="rect" id="Node000012" href="$spmc_8c.html#a59e1e77dc52c3fdf1fedb2f0525287ff" title="Peeks at the next chunk for the master (SD logging) without committing the tail." alt="" coords="476,353,659,379"/>
+<area shape="poly" id="edge13_Node000004_Node000012" title=" " alt="" coords="375,181,387,214,408,257,438,302,476,340,481,344,478,348,473,344,433,305,403,260,382,216,370,183"/>
+<area shape="rect" id="Node000006" href="$rtc_8c.html#a1b8e8424127b55110e79bbbc834f8978" title=" " alt="" coords="709,55,846,80"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="630,65,693,65,693,70,630,70"/>
+<area shape="poly" id="edge11_Node000010_Node000007" title=" " alt="" coords="609,256,660,241,735,210,737,215,662,246,611,261"/>
+<area shape="rect" id="Node000013" href="$spmc_8c.html#a881ea749d2dbf855d34372a7313f0495" title="Helper function to compute the number of items in the buffer given head and tail indices,..." alt="" coords="738,353,816,379"/>
+<area shape="poly" id="edge14_Node000012_Node000013" title=" " alt="" coords="660,364,722,364,722,369,660,369"/>
+</map>

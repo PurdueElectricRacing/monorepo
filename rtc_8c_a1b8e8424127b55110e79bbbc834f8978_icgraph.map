@@ -1,9 +1,14 @@
 <map id="PHAL_getTimeRTC" name="PHAL_getTimeRTC">
-<area shape="rect" id="Node000001" title=" " alt="" coords="443,5,581,31"/>
-<area shape="rect" id="Node000002" href="$sd__card_8c.html#ac8e3e1c6c9d36eada7e3938c604a37ad" title=" " alt="" coords="270,5,395,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="428,21,396,21,396,16,428,16"/>
-<area shape="rect" id="Node000003" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="103,5,222,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="254,21,223,21,223,16,254,16"/>
-<area shape="rect" id="Node000004" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="87,21,55,21,55,16,87,16"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="648,29,785,55"/>
+<area shape="rect" id="Node000002" href="$sd__card_8c.html#ac8e3e1c6c9d36eada7e3938c604a37ad" title=" " alt="" coords="474,29,600,55"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="632,45,600,45,600,40,632,40"/>
+<area shape="rect" id="Node000003" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="307,29,426,55"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="458,45,427,45,427,40,458,40"/>
+<area shape="rect" id="Node000004" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="47,5,96,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="291,39,96,23,97,17,291,33"/>
+<area shape="rect" id="Node000005" href="$daq_2main_8c.html#a877c005e91a386a4568d8b7518e97cb3" title=" " alt="" coords="186,55,259,80"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="292,58,260,64,259,58,291,53"/>
+<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="170,53,96,29,98,24,171,48"/>
+<area shape="rect" id="Node000006" href="$daq_2main_8c.html#a7e9055d1f4a14ef6eb3990a77efc8983" title=" " alt="" coords="5,55,138,80"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="170,70,138,70,138,65,170,65"/>
 </map>

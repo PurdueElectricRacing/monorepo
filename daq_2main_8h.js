@@ -40,6 +40,7 @@ var daq_2main_8h =
     [ "VCAN_LED_PIN", "daq_2main_8h.html#a2923e3ca0fa2a069c9ec1520c5094870", null ],
     [ "VCAN_LED_PORT", "daq_2main_8h.html#ab038b1231518030fd05904f219382134", null ],
     [ "HardFault_Handler", "daq_2main_8h.html#a2af56a8bf3197b2f06cac4c0b84ffc3e", null ],
+    [ "g_power_loss_detected", "daq_2main_8h.html#a67f11c1c2ca534af7098ddfa63eb0c7c", null ],
     [ "last_can_rx_time_ms", "daq_2main_8h.html#a6d7ff913bb95222bc96d632a6e8d8ea4", null ],
     [ "SD_BLOCKING_TIMEOUT_TICKS", "daq_2main_8h.html#a005f8af8cd6c38ffbc9ef2e854acacd6", null ],
     [ "sd_task_handle", "daq_2main_8h.html#ad54952590a1a2fba895bd31fb775ee09", null ],

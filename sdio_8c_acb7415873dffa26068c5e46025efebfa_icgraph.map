@@ -1,11 +1,16 @@
 <map id="SD_Detect" name="SD_Detect">
-<area shape="rect" id="Node000001" title="Detect if SD card is correctly plugged in the memory slot." alt="" coords="326,31,410,56"/>
-<area shape="rect" id="Node000002" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="159,5,278,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="310,36,278,31,279,26,311,31"/>
-<area shape="rect" id="Node000004" href="$sdio_8c.html#a1c49d266e4f9ba33b7a425361a30d227" title="Returns the current card&#39;s state." alt="" coords="169,55,268,80"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="311,55,268,62,268,57,310,50"/>
-<area shape="rect" id="Node000003" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="33,5,83,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="143,21,83,21,83,16,143,16"/>
-<area shape="rect" id="Node000005" href="$sdio_8c.html#af3f228aaee7b2b18acc056b2f27ca3f7" title="Gets the cuurent sd card data transfer status." alt="" coords="5,55,111,80"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="154,70,111,70,111,65,154,65"/>
+<area shape="rect" id="Node000001" title="Detect if SD card is correctly plugged in the memory slot." alt="" coords="506,80,591,106"/>
+<area shape="rect" id="Node000002" href="$sd__card_8c.html#a1be8d347ac90e89922850113d6c264df" title=" " alt="" coords="339,55,458,80"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="490,86,458,80,459,75,491,81"/>
+<area shape="rect" id="Node000006" href="$sdio_8c.html#a1c49d266e4f9ba33b7a425361a30d227" title="Returns the current card&#39;s state." alt="" coords="350,104,448,130"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="491,105,449,112,448,106,491,99"/>
+<area shape="rect" id="Node000003" href="$daq_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="47,5,96,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="331,53,291,45,182,30,96,22,97,17,183,25,291,40,332,48"/>
+<area shape="rect" id="Node000004" href="$daq_2main_8c.html#a877c005e91a386a4568d8b7518e97cb3" title=" " alt="" coords="202,55,275,80"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="323,70,276,70,276,65,323,65"/>
+<area shape="poly" id="edge5_Node000004_Node000003" title=" " alt="" coords="186,55,96,28,97,23,188,50"/>
+<area shape="rect" id="Node000005" href="$daq_2main_8c.html#a7e9055d1f4a14ef6eb3990a77efc8983" title=" " alt="" coords="5,55,138,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="186,70,138,70,138,65,186,65"/>
+<area shape="rect" id="Node000007" href="$sdio_8c.html#af3f228aaee7b2b18acc056b2f27ca3f7" title="Gets the cuurent sd card data transfer status." alt="" coords="186,104,291,130"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="334,120,291,120,291,114,334,114"/>
 </map>
