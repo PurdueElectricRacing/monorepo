@@ -99,7 +99,8 @@ void SOC_UKF_update(
     float current
 );
 
-/// Estimated SoC fraction (may be outside [0.0, 1.0])
+/// Estimated SoC fraction
+/// Not forced to be 0-1
 static inline float SOC_UKF_get_soc(const soc_ukf_t *ukf) {
     return ukf->x.x;
 }
