@@ -114,7 +114,7 @@ static inline float SOC_UKF_get_v2(const soc_ukf_t *ukf) {
     return ukf->x.z;
 }
 
-/// 1-sigma SoC estimation uncertainty (standard deviation) in fraction [0.0, ...)
+/// 1-sigma SoC estimation uncertainty (standard deviation)
 static inline float SOC_UKF_get_soc_std(const soc_ukf_t *ukf) {
     float var = ukf->P.data[0][0];
     return (var > 0.0f) ? sqrtf(var) : 0.0f;
