@@ -58,6 +58,7 @@ void hv_soc_init() {
     );
 }
 
+static_assert(HV_SOC_TASK_PERIOD_MS == HV_SOC_PARAMS_PERIOD_MS);
 static_assert(HV_SOC_PERIOD_MS == HV_SOC_TASK_PERIOD_MS);
 void hv_soc_periodic() {
     float cell_voltage = get_cell_voltage();

@@ -36,6 +36,7 @@ void lv_batt_init() {
     );
 }
 
+static_assert(LV_BATT_TASK_PERIOD_MS == LV_SOC_PARAMS_PERIOD_MS);
 static_assert(LV_BATT_ANALOG_PERIOD_MS == LV_BATT_TASK_PERIOD_MS);
 static_assert(LV_SOC_PERIOD_MS == LV_BATT_TASK_PERIOD_MS);
 void lv_batt_periodic() {
