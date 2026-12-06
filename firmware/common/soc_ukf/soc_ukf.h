@@ -106,21 +106,21 @@ void SOC_UKF_update(
  * @return Estimated SoC
  * SoC may be outside of [0.0, 1.0]
  */
-static inline float GET_SOC(const soc_ukf_t *ukf) {
+static inline float SOC_UKF_get_soc(const soc_ukf_t *ukf) {
     return ukf->x.x;
 }
 
 /**
  * @brief Get the fast RC polarization voltage state (V1) in volts
  */
-static inline float GET_V1(const soc_ukf_t *ukf) {
+static inline float SOC_UKF_get_v1(const soc_ukf_t *ukf) {
     return ukf->x.y;
 }
 
 /**
  * @brief Get the slow RC polarization voltage state (V2) in volts
  */
-static inline float GET_V2(const soc_ukf_t *ukf) {
+static inline float SOC_UKF_get_v2(const soc_ukf_t *ukf) {
     return ukf->x.z;
 }
 
@@ -130,7 +130,7 @@ static inline float GET_V2(const soc_ukf_t *ukf) {
  * @param ukf Filter instance.
  * @return Standard deviation of SoC in fraction [0.0, ...)
  */
-static inline float GET_SOC_STD(const soc_ukf_t *ukf) {
+static inline float SOC_UKF_get_soc_std(const soc_ukf_t *ukf) {
     float var = ukf->P.data[0][0];
     return (var > 0.0f) ? sqrtf(var) : 0.0f;
 }

@@ -74,10 +74,10 @@ void hv_soc_periodic() {
         cell_current
     );
 
-    float soc_pct     = GET_SOC(&soc_ukf) * 100.0f;
-    float v1          = GET_V1(&soc_ukf);
-    float v2          = GET_V2(&soc_ukf);
-    float soc_std_pct = GET_SOC_STD(&soc_ukf) * 100.0f;
+    float soc_pct     = SOC_UKF_get_soc(&soc_ukf) * 100.0f;
+    float v1          = SOC_UKF_get_v1(&soc_ukf);
+    float v2          = SOC_UKF_get_v2(&soc_ukf);
+    float soc_std_pct = SOC_UKF_get_soc_std(&soc_ukf) * 100.0f;
 
     CAN_SEND_hv_soc(
         (int16_t)CLAMP(soc_pct * PACK_COEFF_HV_SOC_SOC, (float)INT16_MIN, (float)INT16_MAX),

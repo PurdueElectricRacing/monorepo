@@ -58,7 +58,7 @@ int main(void) {
 static void soc_estimation_periodic(void) {
     SOC_UKF_predict(&filter, 3.0f);
     SOC_UKF_update(&filter, 4.1f, 3.0f);
-    soc_estimate = GET_SOC(&filter);
+    soc_estimate = SOC_UKF_get_soc(&filter);
 }
 
 #endif // G4_TESTING_CHOSEN == TEST_SOC_UKF

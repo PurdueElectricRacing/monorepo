@@ -61,10 +61,10 @@ void lv_batt_periodic() {
         (uint16_t)(pack_current * PACK_COEFF_LV_BATT_ANALOG_CURRENT)
     );
 
-    float soc_pct     = GET_SOC(&lv_soc_ukf) * 100.0f;
-    float v1          = GET_V1(&lv_soc_ukf);
-    float v2          = GET_V2(&lv_soc_ukf);
-    float soc_std_pct = GET_SOC_STD(&lv_soc_ukf) * 100.0f;
+    float soc_pct     = SOC_UKF_get_soc(&lv_soc_ukf) * 100.0f;
+    float v1          = SOC_UKF_get_v1(&lv_soc_ukf);
+    float v2          = SOC_UKF_get_v2(&lv_soc_ukf);
+    float soc_std_pct = SOC_UKF_get_soc_std(&lv_soc_ukf) * 100.0f;
 
     CAN_SEND_lv_soc(
         (int16_t)CLAMP(soc_pct * PACK_COEFF_LV_SOC_SOC, (float)INT16_MIN, (float)INT16_MAX),
