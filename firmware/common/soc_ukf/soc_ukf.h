@@ -31,6 +31,7 @@ typedef struct {
     // mutating filter state
     vec3_t x; // [SoC, V1, V2]
     mat3_t P; // state covariance
+    float innovation; // voltage measurement residual (V_measured - z_hat) in volts
 
     // const after init
     mat3_t A;
@@ -110,20 +111,15 @@ static inline float SOC_UKF_get_soc(const soc_ukf_t *ukf) {
     return ukf->x.x;
 }
 
-/// Fast RC polarization voltage state (V1) in volts
-static inline float SOC_UKF_get_v1(const soc_ukf_t *ukf) {
-    return ukf->x.y;
-}
-
-/// Slow RC polarization voltage state (V2) in volts
-static inline float SOC_UKF_get_v2(const soc_ukf_t *ukf) {
-    return ukf->x.z;
-}
-
 /// 1-sigma SoC estimation uncertainty (standard deviation)
 static inline float SOC_UKF_get_soc_std(const soc_ukf_t *ukf) {
     float var = ukf->P.data[0][0];
     return (var > 0.0f) ? sqrtf(var) : 0.0f;
+}
+
+/// Latest voltage measurement innovation (V_measured - z_hat) in volts
+static inline float SOC_UKF_get_innovation(const soc_ukf_t *ukf) {
+    return ukf->innovation;
 }
 
 #endif // SOC_UKF_H
