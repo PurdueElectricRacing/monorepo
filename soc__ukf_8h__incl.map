@@ -1,5 +1,7 @@
 <map id="firmware/common/soc_ukf/soc_ukf.h" name="firmware/common/soc_ukf/soc_ukf.h">
-<area shape="rect" id="Node000001" title="Unscented Kalman filter for state of charge estimation." alt="" coords="5,5,155,46"/>
-<area shape="rect" id="Node000002" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="24,94,136,120"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,46,83,78,77,78,77,46"/>
+<area shape="rect" id="Node000001" title="Unscented Kalman filter for state of charge estimation." alt="" coords="16,5,165,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,94,66,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="79,48,55,83,50,79,74,45"/>
+<area shape="rect" id="Node000003" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="89,94,200,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="106,45,130,79,126,83,101,48"/>
 </map>

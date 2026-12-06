@@ -4,6 +4,7 @@ var structsoc__ukf__t =
     [ "B", "structsoc__ukf__t.html#af023a0323f1285a627b6d043084aefcf", null ],
     [ "covariance_weights", "structsoc__ukf__t.html#af8c8c4517b58eb9f04bf0177749c4ef1", null ],
     [ "ecm", "structsoc__ukf__t.html#ab9c79ea53ad09d42d31ec19807644ee1", null ],
+    [ "innovation", "structsoc__ukf__t.html#acee98059ac030b59422003b8e92d4e14", null ],
     [ "lambda", "structsoc__ukf__t.html#ae917bd2a3b0721fbb8380b71c4316734", null ],
     [ "mean_weights", "structsoc__ukf__t.html#ac55001405fafcbf26da8358255671b7a", null ],
     [ "P", "structsoc__ukf__t.html#a41e0921a89ba070cd39f91ad40588da5", null ],

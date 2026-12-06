@@ -1,25 +1,29 @@
 <map id="firmware/common/utils/clamp.h" name="firmware/common/utils/clamp.h">
-<area shape="rect" id="Node000001" title="Utility header to clamp a value to a bounded range." alt="" coords="901,5,1054,46"/>
+<area shape="rect" id="Node000001" title="Utility header to clamp a value to a bounded range." alt="" coords="1077,5,1230,46"/>
 <area shape="rect" id="Node000002" href="$phal__F4_2spi_2spi_8c.html" title="PER Serial Peripheral Interface Device driver for STM32F4." alt="" coords="5,94,158,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="886,33,568,53,369,72,170,97,159,98,158,93,169,91,369,66,568,48,886,28"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1062,31,895,37,673,48,422,68,170,97,159,98,158,93,169,91,422,62,673,43,895,32,1062,26"/>
 <area shape="rect" id="Node000003" href="$phal__G4_2spi_2spi_8c.html" title="G4 SPI." alt="" coords="181,94,334,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="886,36,641,59,493,76,346,97,335,99,334,93,345,91,493,70,641,53,885,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1062,33,744,53,545,72,346,97,335,98,334,93,345,91,545,66,744,48,1062,28"/>
 <area shape="rect" id="Node000004" href="$spi__priv_8c.html" title="G4 SPI Peripheral private/register level implementation." alt="" coords="357,94,510,135"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="886,41,717,65,522,97,511,99,510,93,521,91,716,60,886,36"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1062,36,817,59,669,76,522,97,511,99,510,93,521,91,669,70,817,53,1061,31"/>
 <area shape="rect" id="Node000005" href="$clamp__test__shim_8c.html" title=" " alt="" coords="534,94,701,135"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="887,51,700,96,699,91,885,46"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="726,94,877,135"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="925,56,842,96,840,91,923,51"/>
-<area shape="rect" id="Node000007" href="$a__box_2telemetry_2telemetry_8c.html" title="ABOX Telemetry task implementations." alt="" coords="902,94,1053,135"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="980,62,980,94,975,94,975,62"/>
-<area shape="rect" id="Node000008" href="$vcu_8c.html" title="VCU page implementation." alt="" coords="1077,94,1265,135"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1036,50,1128,91,1126,96,1034,55"/>
-<area shape="rect" id="Node000009" href="$pedals_8c.html" title="Pedal processing logic." alt="" coords="1289,94,1466,135"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1070,44,1289,91,1288,96,1069,49"/>
-<area shape="rect" id="Node000010" href="$dashboard_2telemetry_2telemetry_8c.html" title="DASHBOARD telemetry task implementations." alt="" coords="1490,94,1668,135"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="1069,35,1259,59,1479,91,1490,93,1490,98,1478,97,1258,64,1069,40"/>
-<area shape="rect" id="Node000011" href="$imu_8c.html" title="IMU calibration and coordinate transformations." alt="" coords="1692,94,1845,135"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="1069,30,1344,51,1512,69,1681,91,1691,93,1691,98,1680,97,1511,74,1343,56,1069,35"/>
-<area shape="rect" id="Node000012" href="$torque__vector_2telemetry_2telemetry_8c.html" title="TORQUE VECTOR telemetry task implementations." alt="" coords="1869,94,2057,135"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="1069,28,1416,49,1636,67,1858,91,1869,93,1868,98,1857,97,1636,72,1416,54,1069,34"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1062,42,714,97,702,99,701,93,713,91,1062,37"/>
+<area shape="rect" id="Node000006" href="$hv__soc_8c.html" title="HV pack state of charge estimation." alt="" coords="726,94,877,135"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="1063,52,878,97,877,92,1061,47"/>
+<area shape="rect" id="Node000007" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="902,94,1053,135"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="1101,56,1018,96,1016,91,1099,51"/>
+<area shape="rect" id="Node000008" href="$a__box_2telemetry_2telemetry_8c.html" title="ABOX Telemetry task implementations." alt="" coords="1078,94,1229,135"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1156,62,1156,94,1151,94,1151,62"/>
+<area shape="rect" id="Node000009" href="$vcu_8c.html" title="VCU page implementation." alt="" coords="1253,94,1441,135"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1212,50,1304,91,1302,96,1210,55"/>
+<area shape="rect" id="Node000010" href="$pedals_8c.html" title="Pedal processing logic." alt="" coords="1465,94,1642,135"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="1246,44,1465,91,1464,96,1245,49"/>
+<area shape="rect" id="Node000011" href="$dashboard_2telemetry_2telemetry_8c.html" title="DASHBOARD telemetry task implementations." alt="" coords="1666,94,1844,135"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="1245,35,1435,59,1655,91,1666,93,1666,98,1654,97,1434,64,1245,40"/>
+<area shape="rect" id="Node000012" href="$lv__batt_8c.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="1867,94,2005,135"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="1245,29,1520,50,1688,68,1857,91,1867,93,1866,98,1856,97,1687,73,1519,55,1245,34"/>
+<area shape="rect" id="Node000013" href="$imu_8c.html" title="IMU calibration and coordinate transformations." alt="" coords="2029,94,2182,135"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="1246,27,1586,46,1801,65,2018,91,2029,93,2028,98,2017,97,1801,70,1586,52,1245,33"/>
+<area shape="rect" id="Node000014" href="$torque__vector_2telemetry_2telemetry_8c.html" title="TORQUE VECTOR telemetry task implementations." alt="" coords="2206,94,2394,135"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="1246,27,1658,45,1925,64,2195,91,2206,93,2205,98,2195,97,1925,69,1657,50,1245,32"/>
 </map>

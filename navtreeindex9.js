@@ -1,8 +1,8 @@
 var NAVTREEINDEX9 =
 {
+"hv__soc_8h.html#a21c92a633a24c832b03df305d3ed036e":[35,0,1,1,0,2,1,2],
 "hv__soc_8h.html#a4204b9dec6f6cfea08ed3af7911b4205":[35,0,1,1,0,2,1,1],
 "hv__soc_8h.html#a44bf8a5bc10f17bd191e9c6ccfdaa239":[35,0,1,1,0,2,1,0],
-"hv__soc_8h.html#a803150360537e3c80ad952b46d2c49fa":[35,0,1,1,0,2,1,2],
 "hv__soc_8h_source.html":[35,0,1,1,0,2,1],
 "hv__soc__params_8h.html":[35,0,1,1,0,2,2],
 "hv__soc__params_8h.html#a018c5b6be7b8fb1bda734744593ec173":[35,0,1,1,0,2,2,5],

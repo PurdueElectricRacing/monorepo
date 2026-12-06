@@ -1,5 +1,8 @@
 var NAVTREEINDEX22 =
 {
+"usb__descriptors_8h.html":[35,0,1,1,2,0,2],
+"usb__descriptors_8h.html#a0b3c17bf918cef3aa66d8b67557e7242":[35,0,1,1,2,0,2,0],
+"usb__descriptors_8h.html#a10c15e99565a4288ab05c288cde24338":[35,0,1,1,2,0,2,1],
 "usb__descriptors_8h.html#a2db9972d92557324a3a49e1a00761d06":[35,0,1,1,2,0,2,5],
 "usb__descriptors_8h.html#a645779e5cdbd378fa7e019d75e71ec6b":[35,0,1,1,2,0,2,3],
 "usb__descriptors_8h.html#a8507b6118ceb03ea4eb4239870a758fe":[35,0,1,1,2,0,2,2],

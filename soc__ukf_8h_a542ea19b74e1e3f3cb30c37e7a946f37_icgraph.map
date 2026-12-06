@@ -1,0 +1,11 @@
+<map id="SOC_UKF_get_soc" name="SOC_UKF_get_soc">
+<area shape="rect" id="Node000001" title="Get the current state of charge estimate." alt="" coords="266,31,402,56"/>
+<area shape="rect" id="Node000002" href="$hv__soc_8c.html#aa3f1976eeba2a82f11f7c4e115d51eab" title=" " alt="" coords="103,5,218,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="250,34,218,29,219,24,251,29"/>
+<area shape="rect" id="Node000004" href="$lv__batt_8c.html#a5e3787ca4f1e3ed18be2a49ece82bb02" title=" " alt="" coords="104,55,216,80"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="251,58,217,62,217,57,250,52"/>
+<area shape="rect" id="Node000003" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,55,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="87,21,55,21,55,16,87,16"/>
+<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="89,70,55,70,55,65,89,65"/>
+</map>

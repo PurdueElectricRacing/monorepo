@@ -8,6 +8,8 @@
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="191,44,266,84,264,89,189,49"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="119,168,187,193"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="156,120,156,152,150,152,150,120"/>
-<area shape="rect" id="Node000006" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="245,168,357,193"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="304,120,304,152,298,152,298,120"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="240,168,300,193"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="298,121,284,154,279,152,293,119"/>
+<area shape="rect" id="Node000007" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="324,168,435,193"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="316,118,357,155,353,159,313,122"/>
 </map>

@@ -1,10 +1,5 @@
 <map id="firmware/source/pdu/power/lv_soc_params.h" name="firmware/source/pdu/power/lv_soc_params.h">
-<area shape="rect" id="Node000001" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="47,5,209,46"/>
-<area shape="rect" id="Node000002" href="$lv__batt_8c.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="5,183,144,223"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="115,61,102,95,81,183,75,182,97,93,110,60"/>
-<area shape="rect" id="Node000003" href="$lv__batt_8h.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="112,94,250,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="150,58,171,92,167,95,146,61"/>
-<area shape="poly" id="edge4_Node000003_Node000002" title=" " alt="" coords="147,147,100,184,97,180,144,143"/>
-<area shape="rect" id="Node000004" href="$pdu_2main_8c.html" title="&quot;PDU&quot; node source code" alt="" coords="168,183,306,223"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="204,147,227,181,222,184,200,149"/>
+<area shape="rect" id="Node000001" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="5,5,168,46"/>
+<area shape="rect" id="Node000002" href="$lv__batt_8c.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="17,94,156,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,62,89,94,84,94,84,62"/>
 </map>

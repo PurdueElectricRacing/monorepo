@@ -107,16 +107,17 @@ $(function(){initNavTree('soc__ukf_8h.html',''); initResizable(true); });
 
 <p>Unscented Kalman filter for state of charge estimation.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="linear__algebra_8h_source.html">linear_algebra.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &lt;math.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="linear__algebra_8h_source.html">linear_algebra.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for soc_ukf.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h__incl.svg" width="160" height="126"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h__incl.svg" width="206" height="126"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h__dep__incl.svg" width="100%" height="538"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h__dep__incl.svg" width="646" height="230"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="soc__ukf_8h_source.html">Go to the source code of this file.</a></p>
@@ -141,9 +142,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a0a44439bd39d1cb464d46c06a1078266" id="r_a0a44439bd39d1cb464d46c06a1078266"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a44439bd39d1cb464d46c06a1078266">SOC_UKF_update</a> (<a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf, float voltage, float current)</td></tr>
 <tr class="memdesc:a0a44439bd39d1cb464d46c06a1078266"><td class="mdescLeft">&#160;</td><td class="mdescRight">Correct the predicted state using measured voltage.  <br /></td></tr>
 <tr class="separator:a0a44439bd39d1cb464d46c06a1078266"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a971b65784de6f538f74ae2ec5c009105" id="r_a971b65784de6f538f74ae2ec5c009105"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a971b65784de6f538f74ae2ec5c009105">GET_SOC</a> (const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf)</td></tr>
-<tr class="memdesc:a971b65784de6f538f74ae2ec5c009105"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current state of charge estimate.  <br /></td></tr>
-<tr class="separator:a971b65784de6f538f74ae2ec5c009105"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a542ea19b74e1e3f3cb30c37e7a946f37" id="r_a542ea19b74e1e3f3cb30c37e7a946f37"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a542ea19b74e1e3f3cb30c37e7a946f37">SOC_UKF_get_soc</a> (const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf)</td></tr>
+<tr class="memdesc:a542ea19b74e1e3f3cb30c37e7a946f37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current state of charge estimate.  <br /></td></tr>
+<tr class="separator:a542ea19b74e1e3f3cb30c37e7a946f37"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab1a1bdb9b0c524b44b360585a86d9777" id="r_ab1a1bdb9b0c524b44b360585a86d9777"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1a1bdb9b0c524b44b360585a86d9777">SOC_UKF_get_soc_std</a> (const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf)</td></tr>
+<tr class="memdesc:ab1a1bdb9b0c524b44b360585a86d9777"><td class="mdescLeft">&#160;</td><td class="mdescRight">1-sigma SoC estimation uncertainty (standard deviation)  <br /></td></tr>
+<tr class="separator:ab1a1bdb9b0c524b44b360585a86d9777"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af502a058168532b19f37b68a2a559153" id="r_af502a058168532b19f37b68a2a559153"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af502a058168532b19f37b68a2a559153">SOC_UKF_get_innovation</a> (const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *ukf)</td></tr>
+<tr class="memdesc:af502a058168532b19f37b68a2a559153"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest voltage measurement innovation (V_measured - z_hat) in volts.  <br /></td></tr>
+<tr class="separator:af502a058168532b19f37b68a2a559153"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -156,8 +163,8 @@ Variables</h2></td></tr>
 <div class="textblock"><p>Unscented Kalman filter for state of charge estimation. </p>
 <dl class="section author"><dt>Author</dt><dd>Irving Wang (<a href="#" onclick="location.href='mai'+'lto:'+'irv'+'in'+'gw@'+'pu'+'rdu'+'e.'+'edu'; return false;">irvin<span class="obfuscator">.nosp@m.</span>gw@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a971b65784de6f538f74ae2ec5c009105" name="a971b65784de6f538f74ae2ec5c009105"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a971b65784de6f538f74ae2ec5c009105">&#9670;&#160;</a></span>GET_SOC()</h2>
+<a id="af502a058168532b19f37b68a2a559153" name="af502a058168532b19f37b68a2a559153"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af502a058168532b19f37b68a2a559153">&#9670;&#160;</a></span>SOC_UKF_get_innovation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -166,7 +173,39 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static float GET_SOC </td>
+          <td class="memname">static float SOC_UKF_get_innovation </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ukf</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Latest voltage measurement innovation (V_measured - z_hat) in volts. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h_af502a058168532b19f37b68a2a559153_icgraph.svg" width="446" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a542ea19b74e1e3f3cb30c37e7a946f37" name="a542ea19b74e1e3f3cb30c37e7a946f37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a542ea19b74e1e3f3cb30c37e7a946f37">&#9670;&#160;</a></span>SOC_UKF_get_soc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static float SOC_UKF_get_soc </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ukf</em></span></td><td>)</td>
           <td></td>
@@ -187,6 +226,43 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Estimated SoC SoC may be outside of [0.0, 1.0] </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h_a542ea19b74e1e3f3cb30c37e7a946f37_icgraph.svg" width="408" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ab1a1bdb9b0c524b44b360585a86d9777" name="ab1a1bdb9b0c524b44b360585a86d9777"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1a1bdb9b0c524b44b360585a86d9777">&#9670;&#160;</a></span>SOC_UKF_get_soc_std()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static float SOC_UKF_get_soc_std </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structsoc__ukf__t.html">soc_ukf_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ukf</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>1-sigma SoC estimation uncertainty (standard deviation) </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="soc__ukf_8h_ab1a1bdb9b0c524b44b360585a86d9777_icgraph.svg" width="434" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 
 </div>
 </div>
