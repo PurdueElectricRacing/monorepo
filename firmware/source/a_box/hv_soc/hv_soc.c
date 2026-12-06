@@ -80,9 +80,9 @@ void hv_soc_periodic() {
     float v2          = SOC_UKF_get_v2(&soc_ukf);
     float soc_std_pct = SOC_UKF_get_soc_std(&soc_ukf) * 100.0f;
     CAN_SEND_hv_soc(
-        (int16_t)CLAMP(soc_pct * PACK_COEFF_HV_SOC_SOC, (float)INT16_MIN, (float)INT16_MAX),
-        (int16_t)CLAMP(v1 * PACK_COEFF_HV_SOC_V1, (float)INT16_MIN, (float)INT16_MAX),
-        (int16_t)CLAMP(v2 * PACK_COEFF_HV_SOC_V2, (float)INT16_MIN, (float)INT16_MAX),
-        (uint16_t)CLAMP(soc_std_pct * PACK_COEFF_HV_SOC_SOC_STD, 0.0f, (float)UINT16_MAX)
+        (int16_t)CLAMP(soc_pct * PACK_COEFF_HV_SOC_SOC, INT16_MIN, INT16_MAX),
+        (int16_t)CLAMP(v1 * PACK_COEFF_HV_SOC_V1, INT16_MIN, INT16_MAX),
+        (int16_t)CLAMP(v2 * PACK_COEFF_HV_SOC_V2, INT16_MIN, INT16_MAX),
+        (uint16_t)CLAMP(soc_std_pct * PACK_COEFF_HV_SOC_SOC_STD, 0, UINT16_MAX)
     );
 }
