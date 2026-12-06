@@ -69,7 +69,7 @@
             "label": "launch daqapp",
             "type": "shell",
             "dependsOn": "build daqapp",
-            "command": "cargo run --manifest-path daq/daqapp/Cargo.toml --locked",
+            "command": "cd daq/daqapp && cargo run --locked",
             "problemMatcher": []
         }
     ]
