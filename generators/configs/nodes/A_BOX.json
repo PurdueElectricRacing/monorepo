@@ -135,6 +135,12 @@
                     "period_ms": 200
                 },
                 {
+                    "message_name": "hv_soc",
+                    "common_message": "soc_info",
+                    "description": "HV pack state of charge and UKF state",
+                    "period_ms": 10
+                },
+                {
                     "message_name": "abox_version",
                     "common_message": "node_version"
                 }

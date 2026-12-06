@@ -9,6 +9,12 @@
                     "common_message": "node_init"
                 },
                 {
+                    "message_name": "lv_soc",
+                    "common_message": "soc_info",
+                    "description": "LV battery state of charge and UKF state",
+                    "period_ms": 20
+                },
+                {
                     "message_name": "pdu_version",
                     "common_message": "node_version"
                 }
