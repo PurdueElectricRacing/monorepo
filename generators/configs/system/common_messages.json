@@ -471,6 +471,41 @@
                     "data_type": "int32_t"
                 }
             ]
+        },
+        {
+            "name": "soc_info",
+            "description": "Battery state of charge and UKF internal state",
+            "priority": 5,
+            "signals": [
+                {
+                    "signal_name": "soc",
+                    "description": "Estimated state of charge",
+                    "data_type": "int16_t",
+                    "unit": "%",
+                    "scale": 0.01
+                },
+                {
+                    "signal_name": "v1",
+                    "description": "UKF fast RC polarization voltage (V1)",
+                    "data_type": "int16_t",
+                    "unit": "V",
+                    "scale": 0.0001
+                },
+                {
+                    "signal_name": "v2",
+                    "description": "UKF slow RC polarization voltage (V2)",
+                    "data_type": "int16_t",
+                    "unit": "V",
+                    "scale": 0.0001
+                },
+                {
+                    "signal_name": "soc_std",
+                    "description": "Estimated SoC standard deviation (1-sigma)",
+                    "data_type": "uint16_t",
+                    "unit": "%",
+                    "scale": 0.001
+                }
+            ]
         }
     ]
 }
