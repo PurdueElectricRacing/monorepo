@@ -22,15 +22,15 @@
 #define NUM_CAN_BUSES 3U
 
 typedef struct {
-        FDCAN_GlobalTypeDef* peripheral;
-        activity_led_t led;
-    } can_bus_t;
+    FDCAN_GlobalTypeDef* peripheral;
+    activity_led_t led;
+} can_bus_t;
 
 static const can_bus_t bus_map[NUM_CAN_BUSES] = {
-        [0] = {FDCAN1, ACTIVITY_VCAN},
-        [1] = {FDCAN2, ACTIVITY_MCAN},
-        [2] = {FDCAN3, ACTIVITY_SCAN},
-    };
+    [0] = {FDCAN1, ACTIVITY_VCAN},
+    [1] = {FDCAN2, ACTIVITY_MCAN},
+    [2] = {FDCAN3, ACTIVITY_SCAN},
+};
 
 static usb_rx_queue_t g_usb_rx_queues[NUM_CAN_BUSES] = {
     [0] = {.frames = {{0}}, .head = 0U, .tail = 0U, .count = 0U, .bus_stalled = false},
@@ -58,10 +58,8 @@ void usb_rx_enqueue(const cannector_tx_frame_t* frames, size_t count) {
     uint32_t saved_primask = __get_PRIMASK();
     __disable_irq();
     for (size_t i = 0U; i < count; ++i) {
-
         bool is_extended = (frames[i].is_extended_id != 0U);
         uint32_t max_can_id = is_extended ? PHAL_FDCAN_MAX_EXT_ID : PHAL_FDCAN_MAX_STD_ID;
-
 
         size_t bus_idx = 0U;
         if (frames[i].dlc > 8U || frames[i].can_id > max_can_id ||
@@ -112,7 +110,6 @@ static void usb_rx_pop(size_t bus_idx, size_t expected_head) {
 
 // RX over USB -> CAN
 static void process_usb_rx_frames(void) {
-
     bool any_received = false;
     uint32_t now = xTaskGetTickCount();
 
@@ -121,7 +118,6 @@ static void process_usb_rx_frames(void) {
         size_t head = 0U;
 
         while (usb_rx_peek(bus_idx, &rx_frame, &head)) {
-
             CanMsgTypeDef_t msg = {0};
             msg.Bus = bus_map[bus_idx].peripheral;
             msg.IDE = (rx_frame.is_extended_id != 0U);
@@ -137,14 +133,14 @@ static void process_usb_rx_frames(void) {
                 // Hardware TX FIFO is full for this bus; stop servicing this
                 // queue for now so the remaining buses are not blocked
 
-                //if it's not stalled, set it to stalled and move on to the next bus
-                if (!g_usb_rx_queues[bus_idx]. bus_stalled) {
-                    g_usb_rx_queues[bus_idx]. bus_stalled = true;
+                // If it's not stalled, set it to stalled and move on to the next bus
+                if (!g_usb_rx_queues[bus_idx].bus_stalled) {
+                    g_usb_rx_queues[bus_idx].bus_stalled = true;
                     break;
                 }
 
-                //If it's already stalled, pop the frame, change the flag so we can
-                //try the next frame.
+                // If it's already stalled, pop the frame and clear the flag so we can
+                // try the next frame.
                 any_received = true;
                 usb_rx_pop(bus_idx, head);
                 g_usb_rx_queues[bus_idx].bus_stalled = false;
