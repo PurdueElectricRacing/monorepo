@@ -99,9 +99,9 @@ void PHAL_FDCAN_priv_controlConfig(FDCAN_GlobalTypeDef *fdcan) {
     fdcan->CCCR |= FDCAN_CCCR_PXHD;
 
     // DAR = Disable Automatic Retransmission bit
-    // - clearing this bit means automatic retransmission is enabled
-    // - now: a failed/aborted frame will not be retried automatically by hardware
-    fdcan->CCCR |= FDCAN_CCCR_DAR;
+    // - cleared: automatic retransmission is enabled
+    // - now: frames that lose arbitration or encounter bus errors are retried automatically by hardware
+    fdcan->CCCR &= ~FDCAN_CCCR_DAR;
 
     // TXP = Transmit Pause bit
     // - set: the core adds very short delay after each tx before starting the next
