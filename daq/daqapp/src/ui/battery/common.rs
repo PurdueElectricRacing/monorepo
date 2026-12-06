@@ -14,20 +14,18 @@ pub const CELL_THERMS_PER_MODULE: usize = CHIPS_PER_MODULE * CELL_THERMS_PER_CHI
 pub const BOARD_THERMS_PER_MODULE: usize = CHIPS_PER_MODULE * BOARD_THERMS_PER_CHIP;
 pub const THERMISTORS_PER_MODULE: usize = CELL_THERMS_PER_MODULE + BOARD_THERMS_PER_MODULE;
 
-pub const RDCV_CMD_COUNT: usize = 6;
-pub const RDAUX_CMD_COUNT: usize = 4;
-
-const RDCV_PEC_SIGNALS: [&str; RDCV_CMD_COUNT] = [
+const PEC_SIGNALS: [&str; 10] = [
     "RDCV_0_PEC",
     "RDCV_1_PEC",
     "RDCV_2_PEC",
     "RDCV_3_PEC",
     "RDCV_4_PEC",
     "RDCV_5_PEC",
+    "RDAUX_0_PEC",
+    "RDAUX_1_PEC",
+    "RDAUX_2_PEC",
+    "RDAUX_3_PEC",
 ];
-
-const RDAUX_PEC_SIGNALS: [&str; RDAUX_CMD_COUNT] =
-    ["RDAUX_0_PEC", "RDAUX_1_PEC", "RDAUX_2_PEC", "RDAUX_3_PEC"];
 
 pub const STALE_TIMEOUT_SECONDS: u64 = 1;
 
@@ -48,23 +46,20 @@ pub struct BmsStatusSummary {
     pub bms_state: Option<String>,
     pub break_detected: Option<bool>,
     pub break_index: Option<usize>,
-    pub live_rdcv_pecs: [bool; RDCV_CMD_COUNT],
-    pub live_rdaux_pecs: [bool; RDAUX_CMD_COUNT],
+    pub live_pecs: [bool; PEC_SIGNALS.len()],
     pub window_pec_error_frames: usize,
-    pub window_rdcv_pec_counts: [usize; RDCV_CMD_COUNT],
-    pub window_rdaux_pec_counts: [usize; RDAUX_CMD_COUNT],
+    pub window_pec_counts: [usize; PEC_SIGNALS.len()],
 }
 
 impl BmsStatusSummary {
     pub fn any_live_pec_err(&self) -> bool {
-        self.live_rdcv_pecs.iter().any(|&err| err) || self.live_rdaux_pecs.iter().any(|&err| err)
+        self.live_pecs.iter().any(|&err| err)
     }
 
     pub fn active_break(&self, stale: bool) -> Option<usize> {
-        if stale || self.break_detected != Some(true) {
-            return None;
-        }
-        self.break_index
+        (!stale && self.break_detected == Some(true))
+            .then_some(self.break_index)
+            .flatten()
     }
 }
 
@@ -75,12 +70,9 @@ pub fn bms_status_summary(
     let mut last_update = None;
 
     for frame in frames.iter().rev() {
-        let Some(decoded) = &frame.decoded else {
+        let Some(decoded) = frame.decoded.as_ref().filter(|d| d.name() == "bms_status") else {
             continue;
         };
-        if decoded.name() != "bms_status" {
-            continue;
-        }
 
         let is_latest = last_update.is_none();
         if is_latest {
@@ -101,27 +93,13 @@ pub fn bms_status_summary(
         }
 
         let mut frame_has_pec_err = false;
-        for (idx, sig_name) in RDCV_PEC_SIGNALS.iter().enumerate() {
+        for (idx, sig_name) in PEC_SIGNALS.iter().enumerate() {
             if decoded
                 .signal(sig_name)
                 .is_some_and(daqcore::superdbc::decode::DecodedSignalValue::as_bool)
             {
-                if is_latest {
-                    summary.live_rdcv_pecs[idx] = true;
-                }
-                summary.window_rdcv_pec_counts[idx] += 1;
-                frame_has_pec_err = true;
-            }
-        }
-        for (idx, sig_name) in RDAUX_PEC_SIGNALS.iter().enumerate() {
-            if decoded
-                .signal(sig_name)
-                .is_some_and(daqcore::superdbc::decode::DecodedSignalValue::as_bool)
-            {
-                if is_latest {
-                    summary.live_rdaux_pecs[idx] = true;
-                }
-                summary.window_rdaux_pec_counts[idx] += 1;
+                summary.live_pecs[idx] |= is_latest;
+                summary.window_pec_counts[idx] += 1;
                 frame_has_pec_err = true;
             }
         }
@@ -134,55 +112,33 @@ pub fn bms_status_summary(
 }
 
 fn break_routing_tooltip(break_index: usize) -> String {
-    if break_index == 0 {
-        format!(
-            "Link 0 open\nCCW: 0 chips\nCW: {NUM_CHIPS} chips (Chips 0..{})",
-            NUM_CHIPS - 1
-        )
-    } else if break_index < NUM_CHIPS {
-        let cw_count = NUM_CHIPS - break_index;
-        format!(
-            "Link {break_index} open\nCCW: {break_index} chips (Chips 0..{})\nCW: {cw_count} chips (Chips {break_index}..{})",
-            break_index - 1,
-            NUM_CHIPS - 1
-        )
-    } else if break_index == NUM_CHIPS {
-        format!(
-            "Link {break_index} open\nCCW: {NUM_CHIPS} chips (Chips 0..{})\nCW: 0 chips",
-            NUM_CHIPS - 1
-        )
-    } else {
-        format!("Reported break index: {break_index}")
+    if break_index > NUM_CHIPS {
+        return format!("Reported break index: {break_index}");
     }
+    let ccw = match break_index {
+        0 => "0 chips".to_string(),
+        n => format!("{n} chips (Chips 0..{})", n - 1),
+    };
+    let cw = match NUM_CHIPS - break_index {
+        0 => "0 chips".to_string(),
+        n => format!("{n} chips (Chips {break_index}..{})", NUM_CHIPS - 1),
+    };
+    format!("Link {break_index} open\nCCW: {ccw}\nCW: {cw}")
 }
 
 fn pec_tooltip(status: &BmsStatusSummary) -> String {
-    let mut lines = Vec::with_capacity(3 + RDCV_CMD_COUNT + RDAUX_CMD_COUNT);
-    lines.push(format!(
-        "PEC Error Frames in Window: {}",
-        status.window_pec_error_frames
-    ));
-    lines.push(String::new());
-    for (idx, name) in RDCV_PEC_SIGNALS.iter().enumerate() {
-        let live = if status.live_rdcv_pecs[idx] {
-            "ERR"
-        } else {
-            "OK"
-        };
+    let mut lines = vec![
+        format!(
+            "PEC Error Frames in Window: {}",
+            status.window_pec_error_frames
+        ),
+        String::new(),
+    ];
+    for (idx, name) in PEC_SIGNALS.iter().enumerate() {
+        let live = if status.live_pecs[idx] { "ERR" } else { "OK" };
         lines.push(format!(
             "{name}: {live} (window: {})",
-            status.window_rdcv_pec_counts[idx]
-        ));
-    }
-    for (idx, name) in RDAUX_PEC_SIGNALS.iter().enumerate() {
-        let live = if status.live_rdaux_pecs[idx] {
-            "ERR"
-        } else {
-            "OK"
-        };
-        lines.push(format!(
-            "{name}: {live} (window: {})",
-            status.window_rdaux_pec_counts[idx]
+            status.window_pec_counts[idx]
         ));
     }
     lines.join("\n")
@@ -284,27 +240,18 @@ pub fn status_header(
             }
         }
 
-        let (pec_color, pec_text) = if !stale && status.bms_state.is_some() {
-            if status.any_live_pec_err() {
-                (
-                    theme.error_color(),
-                    format!("PEC: ERR ({} in window)", status.window_pec_error_frames),
-                )
-            } else if status.window_pec_error_frames > 0 {
-                (
-                    theme.warning_color(),
-                    format!("PEC: OK ({} in window)", status.window_pec_error_frames),
-                )
-            } else {
-                (theme.success_color(), "PEC: OK".to_string())
+        let (pec_color, pec_text) = match (
+            !stale && status.bms_state.is_some(),
+            status.any_live_pec_err(),
+            status.window_pec_error_frames,
+        ) {
+            (true, true, n) => (theme.error_color(), format!("PEC: ERR ({n} in window)")),
+            (true, false, n) if n > 0 => {
+                (theme.warning_color(), format!("PEC: OK ({n} in window)"))
             }
-        } else if status.window_pec_error_frames > 0 {
-            (
-                theme.warning_color(),
-                format!("PEC: — ({} in window)", status.window_pec_error_frames),
-            )
-        } else {
-            (muted, "PEC: —".to_string())
+            (true, false, _) => (theme.success_color(), "PEC: OK".to_string()),
+            (false, _, n) if n > 0 => (theme.warning_color(), format!("PEC: — ({n} in window)")),
+            (false, _, _) => (muted, "PEC: —".to_string()),
         };
         status_pill(ui, pec_color, false, &pec_text).on_hover_text(pec_tooltip(status));
     });
@@ -316,63 +263,40 @@ pub fn isospi_break_divider(
     break_index: usize,
 ) {
     let color = theme.warning_color();
-    let dir_hint = if break_index == 0 {
-        "CW below"
-    } else if break_index < NUM_CHIPS {
-        "CCW above | CW below"
-    } else {
-        "CCW above"
+    let dir_hint = match break_index {
+        0 => "CW below",
+        1..NUM_CHIPS => "CCW above | CW below",
+        _ => "CCW above",
     };
     let label = format!("isoSPI BREAK @ Link {break_index} — {dir_hint}");
 
-    let width = ui.available_width().max(1.0);
-    let height = 20.0;
     let (rect, resp) = ui.allocate_exact_size(
-        eframe::egui::vec2(width, height),
+        eframe::egui::vec2(ui.available_width().max(1.0), 20.0),
         eframe::egui::Sense::hover(),
     );
 
     let painter = ui.painter();
-    let font_id = eframe::egui::FontId::proportional(10.0);
-    let galley = painter.layout_no_wrap(label, font_id, color);
+    let galley = painter.layout_no_wrap(label, eframe::egui::FontId::proportional(10.0), color);
+    let badge_size = eframe::egui::vec2(galley.size().x + 16.0, (galley.size().y + 4.0).min(20.0));
+    let badge_rect = eframe::egui::Rect::from_center_size(rect.center(), badge_size);
 
-    let pad_x = 8.0;
-    let pad_y = 2.0;
-    let badge_w = galley.size().x + pad_x * 2.0;
-    let badge_h = (galley.size().y + pad_y * 2.0).min(height);
-    let badge_rect =
-        eframe::egui::Rect::from_center_size(rect.center(), eframe::egui::vec2(badge_w, badge_h));
-
-    let line_stroke = eframe::egui::Stroke::new(1.0_f32, color.linear_multiply(0.65));
+    let stroke = eframe::egui::Stroke::new(1.0_f32, color.linear_multiply(0.65));
     let y = rect.center().y;
-    let gap = 6.0;
-    if badge_rect.left() - gap > rect.left() {
-        painter.line_segment(
-            [
-                eframe::egui::pos2(rect.left(), y),
-                eframe::egui::pos2(badge_rect.left() - gap, y),
-            ],
-            line_stroke,
-        );
-    }
-    if badge_rect.right() + gap < rect.right() {
-        painter.line_segment(
-            [
-                eframe::egui::pos2(badge_rect.right() + gap, y),
-                eframe::egui::pos2(rect.right(), y),
-            ],
-            line_stroke,
-        );
+    for (x0, x1) in [
+        (rect.left(), badge_rect.left() - 6.0),
+        (badge_rect.right() + 6.0, rect.right()),
+    ] {
+        if x1 > x0 {
+            painter.line_segment(
+                [eframe::egui::pos2(x0, y), eframe::egui::pos2(x1, y)],
+                stroke,
+            );
+        }
     }
 
     let bg = eframe::egui::Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 32);
     painter.rect_filled(badge_rect, 4.0, bg);
-    painter.rect_stroke(
-        badge_rect,
-        4.0,
-        eframe::egui::Stroke::new(1.0_f32, color.linear_multiply(0.65)),
-        eframe::egui::StrokeKind::Inside,
-    );
+    painter.rect_stroke(badge_rect, 4.0, stroke, eframe::egui::StrokeKind::Inside);
     painter.galley(badge_rect.center() - galley.size() * 0.5, galley, color);
 
     resp.on_hover_text(break_routing_tooltip(break_index));

@@ -318,31 +318,18 @@ impl BatteryTemps {
                             theme.text_color().linear_multiply(0.45),
                         );
 
-                        let sep_stroke = eframe::egui::Stroke::new(1.0_f32, theme.accent_color());
                         if let (Some(r0), Some(r1)) = (sep_row0, sep_row1) {
-                            let sep_x = r0.center().x;
-                            if has_intra_break {
-                                ui.painter().line_segment(
-                                    [
-                                        eframe::egui::pos2(sep_x, r0.top()),
-                                        eframe::egui::pos2(sep_x, r0.bottom()),
-                                    ],
-                                    sep_stroke,
-                                );
-                                ui.painter().line_segment(
-                                    [
-                                        eframe::egui::pos2(sep_x, r1.top()),
-                                        eframe::egui::pos2(sep_x, r1.bottom()),
-                                    ],
-                                    sep_stroke,
-                                );
+                            let x = r0.center().x;
+                            let stroke = eframe::egui::Stroke::new(1.0_f32, theme.accent_color());
+                            let spans: &[(f32, f32)] = if has_intra_break {
+                                &[(r0.top(), r0.bottom()), (r1.top(), r1.bottom())]
                             } else {
+                                &[(r0.top(), r1.bottom())]
+                            };
+                            for &(top, bottom) in spans {
                                 ui.painter().line_segment(
-                                    [
-                                        eframe::egui::pos2(sep_x, r0.top()),
-                                        eframe::egui::pos2(sep_x, r1.bottom()),
-                                    ],
-                                    sep_stroke,
+                                    [eframe::egui::pos2(x, top), eframe::egui::pos2(x, bottom)],
+                                    stroke,
                                 );
                             }
                         }
