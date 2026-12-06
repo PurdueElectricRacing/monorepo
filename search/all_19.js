@@ -58,7 +58,7 @@ var searchData=
   ['periph_5finc_55',['periph_inc',['../structdma__init__t.html#a1a76ea0998de3b495c6d0d7aaa60f22d',1,'dma_init_t']]],
   ['periph_5freg_56',['periph_reg',['../structPHAL__DMA__Wiring__t.html#aa28f0ce474f95d5f5e6accb0fd38c013',1,'PHAL_DMA_Wiring_t']]],
   ['periph_5fsize_57',['periph_size',['../structdma__init__t.html#a8cf11454abd34dc0606920f7d8f891d3',1,'dma_init_t']]],
-  ['peripheral_58',['peripheral',['../structBLTransportConfig__t.html#a463c9e07b092ca23ba43d4b1dd3bae1a',1,'BLTransportConfig_t']]],
+  ['peripheral_58',['peripheral',['../structBLTransportConfig__t.html#a463c9e07b092ca23ba43d4b1dd3bae1a',1,'BLTransportConfig_t::peripheral'],['../structcan__bus__t.html#ad22cbf359a37f6ef86a1491b53b7c515',1,'can_bus_t::peripheral']]],
   ['permwrprotect_59',['PermWrProtect',['../structSD__CSD.html#a3d8236fe8fded189a4bad617e60d8eeb',1,'SD_CSD']]],
   ['phal_5fadc_5fbusy_60',['PHAL_ADC_busy',['../phal__G4_2adc_2adc_8c.html#af74d13f706d39525417c09dcf697d948',1,'PHAL_ADC_busy(const PHAL_ADC_Handle_t *handle):&#160;adc.c'],['../phal__G4_2adc_2adc_8h.html#af74d13f706d39525417c09dcf697d948',1,'PHAL_ADC_busy(const PHAL_ADC_Handle_t *handle):&#160;adc.c']]],
   ['phal_5fadc_5fchannelconfig_5ft_61',['PHAL_ADC_ChannelConfig_t',['../structPHAL__ADC__ChannelConfig__t.html',1,'']]],

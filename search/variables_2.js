@@ -51,10 +51,11 @@ var searchData=
   ['bulk_5fout_5fhalted_48',['bulk_out_halted',['../structusb__context__t.html#a7115bab71214ee77c78598b82cc25c88',1,'usb_context_t']]],
   ['bus_49',['Bus',['../structCanMsgTypeDef__t.html#a27b82ae932da76206323ac8268b3f1e6',1,'CanMsgTypeDef_t::Bus'],['../structCanMsgTypeDef__t.html#a4aa42f4d25313b588ecb4323723d2ef6',1,'CanMsgTypeDef_t::Bus']]],
   ['bus_5fid_50',['bus_id',['../structcannector__tx__frame__t.html#a86b45444e590160035f77d7301f476e8',1,'cannector_tx_frame_t']]],
-  ['bus_5fstalled_51',['bus_stalled',['../structusb__rx__queue__t.html#a14d2587c2e351794ea275469184bbb07',1,'usb_rx_queue_t']]],
-  ['busy_52',['busy',['../structPHAL__ADC__Handle__t.html#a224a675307a5bfd35a864265bed8caf0',1,'PHAL_ADC_Handle_t']]],
-  ['button_5fexti_5fconfig_53',['button_exti_config',['../driver__interface_8c.html#ad50689b9adac1ceb68f7ef0b7fd428b0',1,'driver_interface.c']]],
-  ['button_5fexti_5firq_5fpriority_54',['BUTTON_EXTI_IRQ_PRIORITY',['../driver__interface_8c.html#aded0fb2b3dcc8dc1459eb07e60e0ef2d',1,'driver_interface.c']]],
-  ['buzzer_5fenable_55',['buzzer_enable',['../structcar__t.html#a1ed45443eee3c1f1c8ff8926bdfd89ad',1,'car_t']]],
-  ['buzzer_5fstart_5ftime_56',['buzzer_start_time',['../structcar__t.html#ae1b2cfa00a8296e503bfce011f51e8d5',1,'car_t']]]
+  ['bus_5fmap_51',['bus_map',['../usb__device_8c.html#a943b3011c42322dfd086cd105e85ec80',1,'usb_device.c']]],
+  ['bus_5fstalled_52',['bus_stalled',['../structusb__rx__queue__t.html#acc67de8db36193d312774d287cd13151',1,'usb_rx_queue_t']]],
+  ['busy_53',['busy',['../structPHAL__ADC__Handle__t.html#a224a675307a5bfd35a864265bed8caf0',1,'PHAL_ADC_Handle_t']]],
+  ['button_5fexti_5fconfig_54',['button_exti_config',['../driver__interface_8c.html#ad50689b9adac1ceb68f7ef0b7fd428b0',1,'driver_interface.c']]],
+  ['button_5fexti_5firq_5fpriority_55',['BUTTON_EXTI_IRQ_PRIORITY',['../driver__interface_8c.html#aded0fb2b3dcc8dc1459eb07e60e0ef2d',1,'driver_interface.c']]],
+  ['buzzer_5fenable_56',['buzzer_enable',['../structcar__t.html#a1ed45443eee3c1f1c8ff8926bdfd89ad',1,'car_t']]],
+  ['buzzer_5fstart_5ftime_57',['buzzer_start_time',['../structcar__t.html#ae1b2cfa00a8296e503bfce011f51e8d5',1,'car_t']]]
 ];

@@ -1,106 +1,108 @@
 <map id="PHAL_USB_callback" name="PHAL_USB_callback">
-<area shape="rect" id="Node000001" title="Handle USB events." alt="" coords="5,337,153,363"/>
-<area shape="rect" id="Node000002" href="$usb__control_8c.html#a55057518c61075f06e9c1d252a441776" title=" " alt="" coords="1004,39,1119,64"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,335,132,266,170,219,215,171,268,124,327,86,391,59,425,51,460,49,676,49,988,49,988,54,676,54,460,54,426,57,393,64,329,90,271,129,219,174,174,223,137,270,90,338"/>
-<area shape="rect" id="Node000015" href="$usb__control_8c.html#a1552b0f1dec62d4d6e8381b8526711fb" title=" " alt="" coords="205,536,327,562"/>
-<area shape="poly" id="edge16_Node000001_Node000015" title=" " alt="" coords="94,361,244,522,240,526,90,365"/>
-<area shape="rect" id="Node000021" href="$usb__control_8c.html#a14f63620c5566929771bd524424f7cb3" title=" " alt="" coords="201,337,331,363"/>
-<area shape="poly" id="edge26_Node000001_Node000021" title=" " alt="" coords="153,348,186,348,186,353,153,353"/>
-<area shape="rect" id="Node000003" href="$usb_8c.html#af25d0362dcd989b4805bf062366f2142" title="Consume one host&#45;to&#45;device packet." alt="" coords="1169,95,1293,120"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1104,62,1176,87,1174,92,1102,67"/>
-<area shape="rect" id="Node000014" href="$usb__device_8c.html#a898a9197341b95e468c94c797d6e7da0" title=" " alt="" coords="1173,39,1289,64"/>
-<area shape="poly" id="edge15_Node000002_Node000014" title=" " alt="" coords="1120,49,1158,49,1158,54,1120,54"/>
-<area shape="rect" id="Node000004" href="$usb_8c.html#a6bb0d538ececadd971fdc6c14f9c56e8" title=" " alt="" coords="1343,357,1492,383"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1237,120,1248,163,1267,223,1299,287,1320,317,1344,343,1350,347,1346,351,1341,347,1316,320,1295,290,1263,225,1242,165,1232,122"/>
-<area shape="rect" id="Node000005" href="$usb__priv_8c.html#ac8fc2c5988800daa9a8e4fd40ef19dce" title="Copy one completed OUT packet from packet memory and rearm reception." alt="" coords="1358,105,1477,131"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1294,108,1343,111,1342,117,1293,114"/>
+<area shape="rect" id="Node000001" title="Handle USB events." alt="" coords="5,356,153,382"/>
+<area shape="rect" id="Node000002" href="$usb__control_8c.html#a55057518c61075f06e9c1d252a441776" title=" " alt="" coords="1004,105,1119,131"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,354,139,295,178,255,224,215,276,177,334,145,395,124,428,118,460,116,676,116,988,116,988,121,676,121,460,121,428,123,397,129,336,150,279,182,227,219,181,259,143,298,92,357"/>
+<area shape="rect" id="Node000016" href="$usb__control_8c.html#a1552b0f1dec62d4d6e8381b8526711fb" title=" " alt="" coords="205,405,327,431"/>
+<area shape="poly" id="edge17_Node000001_Node000016" title=" " alt="" coords="131,380,200,398,199,403,130,385"/>
+<area shape="rect" id="Node000022" href="$usb__control_8c.html#a14f63620c5566929771bd524424f7cb3" title=" " alt="" coords="201,356,331,382"/>
+<area shape="poly" id="edge27_Node000001_Node000022" title=" " alt="" coords="153,366,186,366,186,372,153,372"/>
+<area shape="rect" id="Node000003" href="$usb_8c.html#af25d0362dcd989b4805bf062366f2142" title="Consume one host&#45;to&#45;device packet." alt="" coords="1169,156,1293,182"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1108,129,1172,149,1171,154,1106,134"/>
+<area shape="rect" id="Node000014" href="$usb__device_8c.html#a898a9197341b95e468c94c797d6e7da0" title=" " alt="" coords="1173,105,1289,131"/>
+<area shape="poly" id="edge15_Node000002_Node000014" title=" " alt="" coords="1120,116,1158,116,1158,121,1120,121"/>
+<area shape="rect" id="Node000004" href="$usb_8c.html#a6bb0d538ececadd971fdc6c14f9c56e8" title=" " alt="" coords="1343,207,1492,232"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1282,180,1354,200,1352,205,1280,185"/>
+<area shape="rect" id="Node000005" href="$usb__priv_8c.html#ac8fc2c5988800daa9a8e4fd40ef19dce" title="Copy one completed OUT packet from packet memory and rearm reception." alt="" coords="1358,156,1477,182"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1293,166,1342,166,1342,172,1293,172"/>
 <area shape="rect" id="Node000006" href="$usb__priv_8c.html#a7312b4dfb274b8c4e34c683499ad5e76" title=" " alt="" coords="1548,307,1676,332"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1433,130,1590,294,1586,298,1429,133"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1470,180,1494,192,1590,294,1586,297,1490,196,1467,185"/>
 <area shape="rect" id="Node000007" href="$usb__priv_8c.html#a34ead234195e6e26e97662c2db3b9dbb" title=" " alt="" coords="1733,357,1881,383"/>
-<area shape="poly" id="edge10_Node000005_Node000007" title=" " alt="" coords="1477,104,1526,100,1581,102,1637,114,1662,126,1686,141,1703,159,1712,176,1718,212,1720,251,1725,271,1735,293,1756,321,1779,345,1775,349,1752,324,1730,296,1720,273,1715,252,1713,213,1707,178,1698,162,1683,146,1660,130,1635,119,1581,107,1526,105,1478,109"/>
+<area shape="poly" id="edge10_Node000005_Node000007" title=" " alt="" coords="1472,153,1530,141,1592,132,1647,130,1669,134,1686,141,1703,158,1713,175,1719,212,1720,251,1725,271,1735,293,1756,321,1779,345,1775,349,1752,324,1730,296,1720,273,1715,251,1713,212,1708,177,1699,161,1683,146,1668,139,1647,136,1592,137,1530,146,1473,158"/>
 <area shape="rect" id="Node000008" href="$usb__priv_8c.html#a42c22576a1f6dd626e947d9a95ff6433" title=" " alt="" coords="1542,5,1683,31"/>
-<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="1435,103,1481,72,1539,40,1551,34,1553,39,1541,45,1484,77,1438,107"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="1472,153,1490,141,1501,129,1507,117,1513,92,1520,66,1527,53,1538,40,1542,37,1545,42,1542,44,1531,56,1525,68,1519,93,1512,119,1505,132,1494,146,1475,158"/>
 <area shape="rect" id="Node000010" href="$usb__priv_8c.html#ae50319496e974387c6b5a0668b825cb9" title=" " alt="" coords="1542,156,1683,182"/>
-<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="1470,129,1546,149,1545,154,1469,134"/>
+<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="1477,166,1526,166,1526,172,1477,172"/>
 <area shape="rect" id="Node000011" href="$usb__priv_8c.html#aca373172c04b6704271473559fe35015" title=" " alt="" coords="1540,55,1684,80"/>
-<area shape="poly" id="edge11_Node000005_Node000011" title=" " alt="" coords="1469,102,1545,82,1546,87,1470,107"/>
+<area shape="poly" id="edge11_Node000005_Node000011" title=" " alt="" coords="1466,153,1491,141,1505,131,1514,120,1538,97,1561,85,1563,89,1542,102,1518,124,1508,135,1493,146,1468,158"/>
 <area shape="rect" id="Node000013" href="$usb__priv_8c.html#aeac1c8e012ea840bd62b75d951b16358" title=" " alt="" coords="1557,408,1667,434"/>
-<area shape="poly" id="edge13_Node000005_Node000013" title=" " alt="" coords="1427,130,1470,222,1504,284,1542,343,1588,396,1584,399,1538,346,1499,286,1466,225,1422,133"/>
+<area shape="poly" id="edge13_Node000005_Node000013" title=" " alt="" coords="1477,180,1494,192,1509,211,1518,230,1524,265,1527,302,1532,322,1542,343,1563,372,1586,396,1582,400,1559,375,1538,346,1527,324,1522,303,1518,266,1513,231,1504,214,1490,196,1474,184"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1665,330,1741,350,1740,355,1664,336"/>
 <area shape="rect" id="Node000009" href="$usb__priv_8c.html#a3b7fce8b1f0de310ffffbe258ad7c6d7" title=" " alt="" coords="1770,105,1844,131"/>
 <area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="1659,29,1685,40,1734,67,1777,94,1774,98,1732,71,1683,45,1657,34"/>
 <area shape="rect" id="Node000012" href="$usb__priv_8c.html#a80afa30e860ee2cbe11c0b317bd72e0e" title=" " alt="" coords="1732,256,1882,282"/>
 <area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="1654,79,1686,97,1721,132,1752,171,1795,241,1790,244,1748,174,1717,136,1683,102,1651,83"/>
 <area shape="poly" id="edge14_Node000013_Node000007" title=" " alt="" coords="1664,405,1740,385,1741,390,1665,410"/>
-<area shape="rect" id="Node000016" href="$usb_8c.html#aacf324a625d71aedd88a105f9cbd8fcd" title="Clear endpoint halt, discard any pending transfer, and reset to DATA0." alt="" coords="805,451,956,476"/>
-<area shape="poly" id="edge17_Node000015_Node000016" title=" " alt="" coords="328,551,413,554,521,552,639,543,698,534,756,521,803,504,844,482,846,487,805,509,757,526,699,539,640,548,521,558,413,559,327,556"/>
-<area shape="rect" id="Node000019" href="$usb_8c.html#a7b6c8df7b0328f18f6dab165592423ae" title="Apply the address assigned by a SET_ADDRESS request." alt="" coords="379,637,544,663"/>
-<area shape="poly" id="edge24_Node000015_Node000019" title=" " alt="" coords="294,560,423,628,421,632,292,565"/>
-<area shape="poly" id="edge19_Node000016_Node000004" title=" " alt="" coords="916,448,1003,421,1089,404,1175,391,1327,374,1327,379,1176,396,1090,409,1005,426,917,453"/>
-<area shape="rect" id="Node000017" href="$usb_8c.html#a313becaab70e94bcd34b00166857720f" title=" " alt="" coords="1343,459,1492,484"/>
-<area shape="poly" id="edge18_Node000016_Node000017" title=" " alt="" coords="957,462,1327,468,1327,473,956,467"/>
-<area shape="rect" id="Node000018" href="$usb__priv_8c.html#af1d8fa52f1c05ec5a597b2f6bfae225b" title="Discard a transfer, clear STALL, and reset the direction to DATA0." alt="" coords="1344,408,1490,434"/>
-<area shape="poly" id="edge20_Node000016_Node000018" title=" " alt="" coords="956,450,1004,445,1177,431,1328,422,1329,427,1177,436,1004,450,957,456"/>
-<area shape="poly" id="edge21_Node000018_Node000006" title=" " alt="" coords="1462,405,1491,393,1538,367,1579,339,1582,344,1541,371,1493,398,1464,410"/>
-<area shape="poly" id="edge22_Node000018_Node000007" title=" " alt="" coords="1461,432,1508,443,1564,451,1624,453,1684,444,1710,434,1735,420,1777,391,1781,395,1738,425,1712,439,1685,449,1625,458,1563,457,1507,448,1460,437"/>
-<area shape="poly" id="edge23_Node000018_Node000013" title=" " alt="" coords="1491,418,1541,418,1541,424,1491,424"/>
-<area shape="rect" id="Node000020" href="$usb__priv_8c.html#aaea03d767f81299b62109832610473d2" title="Write the seven&#45;bit device address while keeping the device enabled." alt="" coords="594,688,755,714"/>
-<area shape="poly" id="edge25_Node000019_Node000020" title=" " alt="" coords="519,661,603,681,602,686,518,666"/>
-<area shape="poly" id="edge65_Node000021_Node000003" title=" " alt="" coords="276,335,331,277,373,238,422,198,479,161,540,129,605,108,639,102,673,100,882,100,1153,103,1153,108,882,105,673,105,640,107,606,113,542,134,481,165,426,202,376,242,335,280,280,339"/>
-<area shape="rect" id="Node000022" href="$usb__control_8c.html#ac1e1e2d859f62ba905b7b5261aa3d57d" title=" " alt="" coords="412,337,511,363"/>
-<area shape="poly" id="edge27_Node000021_Node000022" title=" " alt="" coords="331,348,397,348,397,353,331,353"/>
-<area shape="rect" id="Node000030" href="$usb__control_8c.html#ae24eaf3990e4ce60f2765bf86eac5bb3" title=" " alt="" coords="1016,565,1107,591"/>
-<area shape="poly" id="edge66_Node000021_Node000030" title=" " alt="" coords="282,362,328,407,401,469,492,532,542,559,593,581,647,596,702,605,759,610,814,610,918,602,1000,589,1001,594,918,607,815,615,759,615,702,611,646,601,591,586,539,564,489,536,397,473,324,411,278,365"/>
-<area shape="rect" id="Node000023" href="$usb__control_8c.html#a5bd52b3c50b00a9fa517695c81f16c13" title=" " alt="" coords="603,485,746,511"/>
-<area shape="poly" id="edge28_Node000022_Node000023" title=" " alt="" coords="475,362,523,415,556,446,594,472,603,477,600,481,591,476,553,450,519,419,471,365"/>
-<area shape="poly" id="edge64_Node000022_Node000030" title=" " alt="" coords="473,362,530,449,564,494,594,521,644,546,699,563,755,576,810,583,916,587,1001,583,1001,588,916,593,810,589,754,581,697,569,642,551,591,526,560,497,525,452,469,365"/>
-<area shape="rect" id="Node000031" href="$usb__control_8c.html#a156616d0ec8042c3a61396d87dd3dbd9" title=" " alt="" coords="592,337,757,363"/>
-<area shape="poly" id="edge48_Node000022_Node000031" title=" " alt="" coords="511,348,577,348,577,353,511,353"/>
-<area shape="rect" id="Node000032" href="$usb__control_8c.html#aada894e2946c0058a8107aad5854bd63" title=" " alt="" coords="600,387,749,412"/>
-<area shape="poly" id="edge50_Node000022_Node000032" title=" " alt="" coords="512,359,602,380,601,385,511,364"/>
-<area shape="rect" id="Node000033" href="$usb__control_8c.html#afd853e634af11765efe8f3df40cb24d4" title=" " alt="" coords="604,189,745,215"/>
-<area shape="poly" id="edge52_Node000022_Node000033" title=" " alt="" coords="471,335,519,281,553,251,591,224,600,219,603,224,594,228,556,255,523,285,475,339"/>
-<area shape="rect" id="Node000034" href="$usb__control_8c.html#a451e47fa7a2087686da3332d26841835" title=" " alt="" coords="611,140,738,166"/>
-<area shape="poly" id="edge54_Node000022_Node000034" title=" " alt="" coords="467,336,484,303,511,260,547,214,591,175,597,171,600,175,594,179,551,218,515,263,488,306,471,338"/>
-<area shape="rect" id="Node000036" href="$usb__control_8c.html#aff8a3b1458c4c297219d7746c5a5a700" title=" " alt="" coords="606,239,743,264"/>
-<area shape="poly" id="edge57_Node000022_Node000036" title=" " alt="" coords="481,334,530,304,591,273,606,267,608,272,593,278,533,309,484,339"/>
-<area shape="rect" id="Node000037" href="$usb__control_8c.html#aca44644e94d587a8a403c6dd9ace1209" title=" " alt="" coords="592,288,757,314"/>
-<area shape="poly" id="edge59_Node000022_Node000037" title=" " alt="" coords="511,336,601,315,602,320,512,341"/>
-<area shape="rect" id="Node000038" href="$usb__control_8c.html#a576ca11abde40865631accce196c8839" title=" " alt="" coords="604,436,745,462"/>
-<area shape="poly" id="edge61_Node000022_Node000038" title=" " alt="" coords="484,361,533,391,593,422,608,428,606,433,591,427,530,396,481,366"/>
-<area shape="poly" id="edge29_Node000023_Node000016" title=" " alt="" coords="746,484,789,476,790,481,747,489"/>
-<area shape="rect" id="Node000024" href="$usb_8c.html#ad334f9d5a0cf9ede82d354e1c17c02b3" title="Stall one endpoint direction." alt="" coords="1169,509,1293,535"/>
-<area shape="poly" id="edge30_Node000023_Node000024" title=" " alt="" coords="747,499,1154,516,1153,522,746,504"/>
-<area shape="rect" id="Node000026" href="$usb__control_8c.html#a114dfa3b4bd067775f88e3590d237f4b" title=" " alt="" coords="847,320,914,346"/>
-<area shape="poly" id="edge35_Node000023_Node000026" title=" " alt="" coords="734,482,755,472,788,446,818,415,861,357,865,360,822,419,792,450,758,476,737,487"/>
-<area shape="poly" id="edge32_Node000024_Node000004" title=" " alt="" coords="1238,507,1278,453,1307,421,1341,393,1351,388,1353,392,1344,398,1311,425,1282,456,1243,511"/>
-<area shape="poly" id="edge31_Node000024_Node000017" title=" " alt="" coords="1280,506,1352,486,1354,491,1282,511"/>
-<area shape="rect" id="Node000025" href="$usb__priv_8c.html#abe455c5cf21d064ea3eccd1b92c51fc4" title="Set one endpoint direction to the USB STALL handshake state." alt="" coords="1358,508,1476,534"/>
-<area shape="poly" id="edge33_Node000024_Node000025" title=" " alt="" coords="1293,519,1343,519,1343,524,1293,524"/>
-<area shape="poly" id="edge34_Node000025_Node000013" title=" " alt="" coords="1465,505,1491,494,1538,468,1579,441,1582,445,1541,473,1493,499,1467,510"/>
-<area shape="rect" id="Node000027" href="$usb_8c.html#a47d401544e89e5c4e84a478fa6c581b5" title="Queue one device&#45;to&#45;host packet." alt="" coords="1167,307,1295,332"/>
-<area shape="poly" id="edge36_Node000026_Node000027" title=" " alt="" coords="914,329,1152,320,1152,325,915,334"/>
-<area shape="poly" id="edge46_Node000026_Node000030" title=" " alt="" coords="893,344,1044,551,1040,554,889,348"/>
-<area shape="poly" id="edge37_Node000027_Node000004" title=" " alt="" coords="1282,330,1354,350,1352,355,1280,336"/>
-<area shape="rect" id="Node000028" href="$usb__priv_8c.html#ae29a55bc0c87c71b9820e6b8ef9c7780" title="Copy one IN packet to packet memory and make it available to the host." alt="" coords="1356,307,1478,332"/>
-<area shape="poly" id="edge38_Node000027_Node000028" title=" " alt="" coords="1295,317,1341,317,1341,322,1295,322"/>
-<area shape="poly" id="edge39_Node000028_Node000006" title=" " alt="" coords="1479,317,1532,317,1532,322,1479,322"/>
-<area shape="poly" id="edge43_Node000028_Node000007" title=" " alt="" coords="1477,330,1540,342,1718,362,1717,367,1540,347,1476,336"/>
-<area shape="poly" id="edge42_Node000028_Node000010" title=" " alt="" coords="1426,305,1470,250,1502,218,1539,191,1546,186,1549,191,1541,195,1506,222,1474,254,1430,308"/>
-<area shape="poly" id="edge45_Node000028_Node000012" title=" " alt="" coords="1476,303,1540,292,1717,272,1718,277,1540,297,1477,309"/>
-<area shape="poly" id="edge44_Node000028_Node000013" title=" " alt="" coords="1468,331,1493,343,1508,354,1518,365,1542,387,1563,399,1561,404,1538,391,1514,368,1505,358,1491,347,1466,335"/>
-<area shape="rect" id="Node000029" href="$usb__priv_8c.html#a8cc0caddc361cdd67eaeed0a71762c82" title=" " alt="" coords="1549,205,1675,231"/>
-<area shape="poly" id="edge40_Node000028_Node000029" title=" " alt="" coords="1439,304,1539,248,1564,235,1567,240,1541,253,1442,308"/>
-<area shape="poly" id="edge41_Node000029_Node000009" title=" " alt="" coords="1657,202,1683,192,1732,165,1774,138,1777,142,1734,170,1685,197,1659,207"/>
-<area shape="poly" id="edge47_Node000030_Node000024" title=" " alt="" coords="1102,562,1174,538,1176,543,1104,567"/>
-<area shape="poly" id="edge49_Node000031_Node000026" title=" " alt="" coords="757,341,831,334,831,340,758,346"/>
-<area shape="poly" id="edge51_Node000032_Node000026" title=" " alt="" coords="722,383,756,373,831,347,833,352,757,378,723,389"/>
-<area shape="poly" id="edge53_Node000033_Node000026" title=" " alt="" coords="733,213,758,224,815,265,859,307,856,311,812,269,755,228,731,218"/>
-<area shape="poly" id="edge55_Node000034_Node000026" title=" " alt="" coords="738,164,758,175,794,205,825,240,867,305,863,308,820,243,790,208,755,179,735,169"/>
-<area shape="rect" id="Node000035" href="$usb__control_8c.html#aee81ec5968dca95851916ce33f80e2bf" title=" " alt="" coords="828,140,932,166"/>
-<area shape="poly" id="edge56_Node000034_Node000035" title=" " alt="" coords="738,150,813,150,813,156,738,156"/>
-<area shape="poly" id="edge58_Node000036_Node000026" title=" " alt="" coords="726,262,758,273,841,310,838,315,756,278,725,267"/>
-<area shape="poly" id="edge60_Node000037_Node000026" title=" " alt="" coords="758,311,832,323,831,328,757,316"/>
-<area shape="poly" id="edge62_Node000038_Node000016" title=" " alt="" coords="746,451,789,454,789,460,746,457"/>
-<area shape="poly" id="edge63_Node000038_Node000026" title=" " alt="" coords="730,433,755,422,809,389,852,354,855,358,812,394,758,427,732,438"/>
+<area shape="rect" id="Node000015" href="$usb__device_8c.html#a668747f30c7d29fcdb3dca001832907d" title=" " alt="" coords="1360,105,1474,131"/>
+<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="1289,116,1345,116,1345,121,1289,121"/>
+<area shape="rect" id="Node000017" href="$usb_8c.html#aacf324a625d71aedd88a105f9cbd8fcd" title="Clear endpoint halt, discard any pending transfer, and reset to DATA0." alt="" coords="805,308,956,334"/>
+<area shape="poly" id="edge18_Node000016_Node000017" title=" " alt="" coords="302,402,330,392,403,361,458,334,516,312,592,293,638,286,674,285,757,293,811,302,810,307,756,298,674,290,638,292,593,298,517,317,461,339,405,366,332,397,304,407"/>
+<area shape="rect" id="Node000020" href="$usb_8c.html#a7b6c8df7b0328f18f6dab165592423ae" title="Apply the address assigned by a SET_ADDRESS request." alt="" coords="379,805,544,831"/>
+<area shape="poly" id="edge25_Node000016_Node000020" title=" " alt="" coords="270,431,274,494,289,588,303,640,322,692,348,741,381,784,395,796,391,800,377,788,343,744,317,694,298,641,284,589,269,494,265,432"/>
+<area shape="poly" id="edge20_Node000017_Node000004" title=" " alt="" coords="923,305,1033,273,1167,242,1249,230,1327,222,1327,228,1249,235,1168,247,1034,278,925,310"/>
+<area shape="rect" id="Node000018" href="$usb_8c.html#a313becaab70e94bcd34b00166857720f" title=" " alt="" coords="1343,359,1492,384"/>
+<area shape="poly" id="edge19_Node000017_Node000018" title=" " alt="" coords="957,325,1328,360,1327,366,956,331"/>
+<area shape="rect" id="Node000019" href="$usb__priv_8c.html#af1d8fa52f1c05ec5a597b2f6bfae225b" title="Discard a transfer, clear STALL, and reset the direction to DATA0." alt="" coords="1344,308,1490,334"/>
+<area shape="poly" id="edge21_Node000017_Node000019" title=" " alt="" coords="957,318,1329,318,1329,324,957,324"/>
+<area shape="poly" id="edge22_Node000019_Node000006" title=" " alt="" coords="1491,318,1532,317,1533,323,1491,323"/>
+<area shape="poly" id="edge23_Node000019_Node000007" title=" " alt="" coords="1475,332,1494,344,1505,357,1512,371,1517,398,1523,423,1529,434,1541,444,1577,460,1609,463,1643,456,1683,444,1710,434,1735,420,1777,391,1781,395,1738,425,1712,439,1685,449,1644,461,1610,468,1576,466,1539,448,1525,437,1518,425,1512,399,1507,373,1501,360,1490,348,1472,336"/>
+<area shape="poly" id="edge24_Node000019_Node000013" title=" " alt="" coords="1468,332,1493,344,1518,365,1542,387,1563,399,1561,403,1538,391,1514,369,1491,348,1465,337"/>
+<area shape="rect" id="Node000021" href="$usb__priv_8c.html#aaea03d767f81299b62109832610473d2" title="Write the seven&#45;bit device address while keeping the device enabled." alt="" coords="594,805,755,831"/>
+<area shape="poly" id="edge26_Node000020_Node000021" title=" " alt="" coords="545,816,579,816,579,821,545,821"/>
+<area shape="poly" id="edge66_Node000022_Node000003" title=" " alt="" coords="280,353,339,305,431,243,487,214,547,189,609,172,673,166,882,166,1153,166,1153,172,882,172,673,171,610,178,548,194,489,218,434,248,342,309,283,357"/>
+<area shape="rect" id="Node000023" href="$usb__control_8c.html#ac1e1e2d859f62ba905b7b5261aa3d57d" title=" " alt="" coords="412,481,511,507"/>
+<area shape="poly" id="edge28_Node000022_Node000023" title=" " alt="" coords="310,380,332,391,390,429,437,468,433,472,387,434,330,395,307,385"/>
+<area shape="rect" id="Node000031" href="$usb__control_8c.html#ae24eaf3990e4ce60f2765bf86eac5bb3" title=" " alt="" coords="1016,607,1107,632"/>
+<area shape="poly" id="edge67_Node000022_Node000031" title=" " alt="" coords="318,380,333,391,346,407,354,423,361,453,366,484,381,518,428,590,469,645,492,667,519,687,552,706,593,725,661,728,784,725,955,717,981,702,1004,683,1041,643,1045,647,1008,687,984,707,957,722,785,731,661,734,592,730,550,711,516,692,488,671,465,648,424,593,377,521,361,485,356,454,349,424,342,410,329,395,315,384"/>
+<area shape="rect" id="Node000024" href="$usb__control_8c.html#a5bd52b3c50b00a9fa517695c81f16c13" title=" " alt="" coords="603,308,746,334"/>
+<area shape="poly" id="edge29_Node000023_Node000024" title=" " alt="" coords="469,479,515,414,550,376,591,343,599,338,601,343,594,347,553,380,519,417,473,482"/>
+<area shape="poly" id="edge65_Node000023_Node000031" title=" " alt="" coords="469,507,483,545,508,597,545,649,567,671,594,689,650,711,709,720,770,718,830,708,888,693,940,674,1022,637,1024,642,942,679,889,698,831,713,770,723,709,725,648,716,591,694,564,676,541,653,503,600,478,547,464,508"/>
+<area shape="rect" id="Node000032" href="$usb__control_8c.html#a156616d0ec8042c3a61396d87dd3dbd9" title=" " alt="" coords="592,653,757,679"/>
+<area shape="poly" id="edge49_Node000023_Node000032" title=" " alt="" coords="473,506,519,570,554,608,594,640,601,644,599,649,591,644,550,612,515,574,469,509"/>
+<area shape="rect" id="Node000033" href="$usb__control_8c.html#aada894e2946c0058a8107aad5854bd63" title=" " alt="" coords="600,456,749,482"/>
+<area shape="poly" id="edge51_Node000023_Node000033" title=" " alt="" coords="511,486,585,477,585,482,512,491"/>
+<area shape="rect" id="Node000034" href="$usb__control_8c.html#afd853e634af11765efe8f3df40cb24d4" title=" " alt="" coords="604,505,745,531"/>
+<area shape="poly" id="edge53_Node000023_Node000034" title=" " alt="" coords="512,497,588,506,588,511,511,502"/>
+<area shape="rect" id="Node000035" href="$usb__control_8c.html#a451e47fa7a2087686da3332d26841835" title=" " alt="" coords="611,407,738,432"/>
+<area shape="poly" id="edge55_Node000023_Node000035" title=" " alt="" coords="494,478,591,441,610,435,612,440,593,446,496,483"/>
+<area shape="rect" id="Node000037" href="$usb__control_8c.html#aff8a3b1458c4c297219d7746c5a5a700" title=" " alt="" coords="606,555,743,580"/>
+<area shape="poly" id="edge58_Node000023_Node000037" title=" " alt="" coords="497,505,593,541,612,547,610,552,591,546,495,510"/>
+<area shape="rect" id="Node000038" href="$usb__control_8c.html#aca44644e94d587a8a403c6dd9ace1209" title=" " alt="" coords="592,604,757,630"/>
+<area shape="poly" id="edge60_Node000023_Node000038" title=" " alt="" coords="479,506,527,547,559,570,594,590,605,596,603,601,591,595,556,575,524,551,475,510"/>
+<area shape="rect" id="Node000039" href="$usb__control_8c.html#a576ca11abde40865631accce196c8839" title=" " alt="" coords="604,357,745,383"/>
+<area shape="poly" id="edge62_Node000023_Node000039" title=" " alt="" coords="475,479,524,436,556,413,591,392,602,387,605,391,594,397,559,417,527,441,478,483"/>
+<area shape="poly" id="edge30_Node000024_Node000017" title=" " alt="" coords="746,318,789,318,789,324,746,324"/>
+<area shape="rect" id="Node000025" href="$usb_8c.html#ad334f9d5a0cf9ede82d354e1c17c02b3" title="Stall one endpoint direction." alt="" coords="1169,409,1293,435"/>
+<area shape="poly" id="edge31_Node000024_Node000025" title=" " alt="" coords="744,332,805,344,1155,406,1154,412,804,349,743,337"/>
+<area shape="rect" id="Node000027" href="$usb__control_8c.html#a114dfa3b4bd067775f88e3590d237f4b" title=" " alt="" coords="847,508,914,534"/>
+<area shape="poly" id="edge36_Node000024_Node000027" title=" " alt="" coords="744,332,759,343,774,362,781,382,784,420,786,458,793,477,806,495,833,511,830,515,803,499,788,479,781,459,778,421,776,383,769,365,755,347,740,336"/>
+<area shape="poly" id="edge33_Node000025_Node000004" title=" " alt="" coords="1235,408,1248,375,1270,331,1301,284,1341,243,1348,238,1351,242,1344,247,1306,287,1275,333,1253,377,1239,410"/>
+<area shape="poly" id="edge32_Node000025_Node000018" title=" " alt="" coords="1280,406,1352,386,1354,391,1282,411"/>
+<area shape="rect" id="Node000026" href="$usb__priv_8c.html#abe455c5cf21d064ea3eccd1b92c51fc4" title="Set one endpoint direction to the USB STALL handshake state." alt="" coords="1358,408,1476,434"/>
+<area shape="poly" id="edge34_Node000025_Node000026" title=" " alt="" coords="1293,419,1343,419,1343,424,1293,424"/>
+<area shape="poly" id="edge35_Node000026_Node000013" title=" " alt="" coords="1477,418,1542,418,1542,424,1477,424"/>
+<area shape="rect" id="Node000028" href="$usb_8c.html#a47d401544e89e5c4e84a478fa6c581b5" title="Queue one device&#45;to&#45;host packet." alt="" coords="1167,257,1295,283"/>
+<area shape="poly" id="edge37_Node000027_Node000028" title=" " alt="" coords="914,511,955,494,1031,445,1102,389,1162,335,1205,292,1209,296,1166,339,1106,393,1035,450,957,499,916,516"/>
+<area shape="poly" id="edge47_Node000027_Node000031" title=" " alt="" coords="907,532,1024,597,1022,601,904,536"/>
+<area shape="poly" id="edge38_Node000028_Node000004" title=" " alt="" coords="1280,254,1352,234,1354,239,1282,259"/>
+<area shape="rect" id="Node000029" href="$usb__priv_8c.html#ae29a55bc0c87c71b9820e6b8ef9c7780" title="Copy one IN packet to packet memory and make it available to the host." alt="" coords="1356,257,1478,283"/>
+<area shape="poly" id="edge39_Node000028_Node000029" title=" " alt="" coords="1295,268,1341,268,1341,273,1295,273"/>
+<area shape="poly" id="edge40_Node000029_Node000006" title=" " alt="" coords="1472,281,1544,300,1543,305,1471,286"/>
+<area shape="poly" id="edge44_Node000029_Node000007" title=" " alt="" coords="1469,281,1493,293,1509,307,1518,320,1526,332,1541,342,1584,358,1630,368,1675,373,1718,374,1718,379,1675,378,1629,373,1583,364,1539,347,1523,336,1513,323,1505,310,1491,298,1467,286"/>
+<area shape="poly" id="edge43_Node000029_Node000010" title=" " alt="" coords="1467,254,1491,243,1505,230,1514,217,1523,204,1538,191,1546,186,1549,191,1542,195,1527,208,1518,220,1509,234,1493,247,1470,259"/>
+<area shape="poly" id="edge46_Node000029_Node000012" title=" " alt="" coords="1479,267,1717,266,1717,272,1479,273"/>
+<area shape="poly" id="edge45_Node000029_Node000013" title=" " alt="" coords="1474,281,1494,294,1512,317,1519,341,1526,364,1542,387,1557,398,1554,403,1538,391,1521,366,1514,342,1507,320,1490,297,1472,286"/>
+<area shape="rect" id="Node000030" href="$usb__priv_8c.html#a8cc0caddc361cdd67eaeed0a71762c82" title=" " alt="" coords="1549,205,1675,231"/>
+<area shape="poly" id="edge41_Node000029_Node000030" title=" " alt="" coords="1467,254,1546,233,1548,238,1469,259"/>
+<area shape="poly" id="edge42_Node000030_Node000009" title=" " alt="" coords="1657,202,1683,192,1732,165,1774,138,1777,142,1734,170,1685,197,1659,207"/>
+<area shape="poly" id="edge48_Node000031_Node000025" title=" " alt="" coords="1072,605,1207,445,1211,449,1076,608"/>
+<area shape="poly" id="edge50_Node000032_Node000027" title=" " alt="" coords="733,650,755,640,786,618,814,593,858,545,862,548,818,597,789,623,758,644,735,655"/>
+<area shape="poly" id="edge52_Node000033_Node000027" title=" " alt="" coords="729,480,832,506,831,511,727,485"/>
+<area shape="poly" id="edge54_Node000034_Node000027" title=" " alt="" coords="746,516,831,518,831,523,746,522"/>
+<area shape="poly" id="edge56_Node000035_Node000027" title=" " alt="" coords="736,430,758,441,774,455,783,469,792,482,806,495,833,507,831,512,803,499,788,485,779,472,770,458,755,446,734,435"/>
+<area shape="rect" id="Node000036" href="$usb__control_8c.html#aee81ec5968dca95851916ce33f80e2bf" title=" " alt="" coords="828,459,932,484"/>
+<area shape="poly" id="edge57_Node000035_Node000036" title=" " alt="" coords="729,430,813,452,812,457,727,435"/>
+<area shape="poly" id="edge59_Node000037_Node000027" title=" " alt="" coords="734,551,831,529,832,534,735,557"/>
+<area shape="poly" id="edge61_Node000038_Node000027" title=" " alt="" coords="727,601,756,590,804,566,846,540,849,545,806,571,758,595,729,606"/>
+<area shape="poly" id="edge63_Node000039_Node000017" title=" " alt="" coords="731,354,808,335,809,341,732,359"/>
+<area shape="poly" id="edge64_Node000039_Node000027" title=" " alt="" coords="742,381,758,392,770,405,777,418,783,445,789,470,796,483,806,495,833,510,830,514,803,499,791,486,784,472,778,446,772,420,766,408,755,396,739,386"/>
 </map>

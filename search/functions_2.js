@@ -33,5 +33,6 @@ var searchData=
   ['bl_5fwrite_5fword_30',['bl_write_word',['../bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654',1,'bootloader.c']]],
   ['bms_5ftask_31',['bms_task',['../a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4',1,'main.c']]],
   ['board_5fthermistor_5fr_5fto_5ft_32',['board_thermistor_R_to_T',['../thermistor_8h.html#aa4e42f4a8aa0f05e85f4e6c6a4e13c65',1,'thermistor.h']]],
-  ['brake_5fadc_5fto_5fpressure_33',['brake_adc_to_pressure',['../dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e',1,'telemetry.c']]]
+  ['brake_5fadc_5fto_5fpressure_33',['brake_adc_to_pressure',['../dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e',1,'telemetry.c']]],
+  ['bus_5fid_5fto_5findex_34',['bus_id_to_index',['../usb__device_8c.html#a668747f30c7d29fcdb3dca001832907d',1,'usb_device.c']]]
 ];

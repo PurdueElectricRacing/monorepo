@@ -281,10 +281,10 @@ var NAVTREEINDEX =
 "sdio_8h.html#a3be502d718368f47d02b554e863f30b1",
 "spmc_8c.html",
 "structPHAL__USART__HwMap__t.html#ab954069c32d0dc2dc97c0aa1e10075ca",
-"structdiagnostics__snapshot__t.html#ac8745a0a597732f81ef746f918e45ea3",
-"structpowertrain__t.html",
-"switch_8h.html#aadfc931d553caa119642da84d07cfee3",
-"usb__descriptors_8h.html#a10c15e99565a4288ab05c288cde24338"
+"structdiagnostics__snapshot__t.html#a750013a6399d5a7dd572177842939bfc",
+"structpound__per__square__inch__t.html#a794a423f2d10aaef6af819a7f26bec8c",
+"switch_8h.html#aa55e016d255201563301767d959b94fc",
+"usb__control_8h_source.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

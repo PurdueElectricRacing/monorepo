@@ -92,7 +92,7 @@
 <!-- Node9 -->
 <g id="Node000009" class="node">
 <title>Node9</title>
-<g id="a_Node000009"><a xlink:href="usb__device_8c.html#a3391f1f183ffc3a8b90fd10431b6660f" target="_top" xlink:title=" ">
+<g id="a_Node000009"><a xlink:href="usb__device_8c.html#ac24b5d149e2308a300709202c93da89c" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="351.75,-255.25 281,-255.25 281,-236 351.75,-236 351.75,-255.25"/>
 <text text-anchor="middle" x="316.38" y="-241.75" font-family="Helvetica,sans-Serif" font-size="10.00">usb_rx_peek</text>
 </a>
@@ -110,7 +110,7 @@
 <!-- Node10 -->
 <g id="Node000010" class="node">
 <title>Node10</title>
-<g id="a_Node000010"><a xlink:href="usb__device_8c.html#a972d2e4bef151b2c09ff97e243ff9a64" target="_top" xlink:title=" ">
+<g id="a_Node000010"><a xlink:href="usb__device_8c.html#aca33fc64932ef13ddc3607cbb6aa6f54" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="349.12,-218.25 283.62,-218.25 283.62,-199 349.12,-199 349.12,-218.25"/>
 <text text-anchor="middle" x="316.38" y="-204.75" font-family="Helvetica,sans-Serif" font-size="10.00">usb_rx_pop</text>
 </a>

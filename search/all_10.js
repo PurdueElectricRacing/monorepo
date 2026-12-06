@@ -30,7 +30,7 @@ var searchData=
   ['g_5fswitches_27',['g_switches',['../switch_8c.html#a24ab88f88adeea9e9cd4141da6e007e8',1,'g_switches:&#160;switch.c'],['../switch_8h.html#a24ab88f88adeea9e9cd4141da6e007e8',1,'g_switches:&#160;switch.c']]],
   ['g_5fsystem_5fclock_5fhz_28',['g_system_clock_hz',['../phal__G4_2rcc_2rcc_8c.html#a14f4321fc2e6ae5c0dc9a50a4dbc6072',1,'rcc.c']]],
   ['g_5fusb_5fcontext_29',['g_usb_context',['../usb__control_8c.html#a83c92d19112e413da3cc04249ae5101c',1,'usb_control.c']]],
-  ['g_5fusb_5frx_5fqueue_30',['g_usb_rx_queue',['../usb__device_8c.html#aab8a27eccd2179810e718f55fd44c96b',1,'usb_device.c']]],
+  ['g_5fusb_5frx_5fqueues_30',['g_usb_rx_queues',['../usb__device_8c.html#aa3197524b934c49f83b2d9690942f048',1,'usb_device.c']]],
   ['gear_5fratio_31',['GEAR_RATIO',['../torque__controller_8c.html#a7ceba12f5f5bd48ea9a93d64bb8ddf82',1,'torque_controller.c']]],
   ['generator_20and_20firmware_20host_20tests_32',['7.4 Run Generator and Firmware Host Tests',['../md_docs_2setup.html#autotoc_md152',1,'']]],
   ['geodetic_2eh_33',['geodetic.h',['../geodetic_8h.html',1,'']]],

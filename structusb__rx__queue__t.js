@@ -1,6 +1,6 @@
 var structusb__rx__queue__t =
 [
-    [ "bus_stalled", "structusb__rx__queue__t.html#a14d2587c2e351794ea275469184bbb07", null ],
+    [ "bus_stalled", "structusb__rx__queue__t.html#acc67de8db36193d312774d287cd13151", null ],
     [ "count", "structusb__rx__queue__t.html#a567dc28ea7905d8523bbcaee4b4b4786", null ],
     [ "frames", "structusb__rx__queue__t.html#a01a66ddd3bf1fd9e8e579c76f91adb6c", null ],
     [ "head", "structusb__rx__queue__t.html#ab3b1bd3e14a5088c17ee7702d4e5dc88", null ],
