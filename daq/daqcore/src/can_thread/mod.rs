@@ -4,9 +4,9 @@ use std::{io, path, sync::mpsc, thread};
 
 mod connection;
 mod decode;
-mod events;
 mod firmware_session;
 mod run;
+mod state;
 pub mod tx;
 use crate::{can, can_thread, firmware, frame, hil, superdbc, time};
 

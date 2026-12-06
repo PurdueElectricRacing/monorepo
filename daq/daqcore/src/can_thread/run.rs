@@ -1,378 +1,62 @@
-use crate::{can, can_thread, driver, hil};
-use std::{collections::VecDeque, sync::mpsc, thread, time};
+use crate::can_thread;
+use std::{ops, sync::mpsc, time};
 
-const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
-const FIRMWARE_FRAMES_PER_BURST: usize = 8;
-const FIRMWARE_FRAME_DELAY: time::Duration = time::Duration::from_millis(4);
+const DISCONNECTED_WAIT: time::Duration = time::Duration::from_millis(50);
+const CONNECTED_IDLE_WAIT: time::Duration = time::Duration::from_millis(1);
 
 pub fn run(
     config: can_thread::CanThreadConfig,
     out: mpsc::Sender<can_thread::CanThreadEvent>,
     commands: mpsc::Receiver<can_thread::CanThreadCommand>,
 ) {
-    run_with_connection(
-        config,
-        out,
-        commands,
-        can_thread::connection::ConnectionManager::new(time::Instant::now()),
-    );
-}
+    let mut state = can_thread::state::CanThreadState::new(config, out);
 
-fn run_with_connection(
-    config: can_thread::CanThreadConfig,
-    out: mpsc::Sender<can_thread::CanThreadEvent>,
-    commands: mpsc::Receiver<can_thread::CanThreadCommand>,
-    mut connection: can_thread::connection::ConnectionManager,
-) {
-    let events = can_thread::events::Events(out);
-    let mut decoder = can_thread::decode::FrameDecoder::default();
-    let mut sends = can_thread::tx::SendTable::default();
-    let mut load = can::bus_load::BusLoadTracker::new(time::Instant::now());
-    let mut logger = config.log_folder.map(can::logger::DaqLogger::new);
-    let mut firmware = can_thread::firmware_session::FirmwareSession::default();
-    let mut hil = hil::engine::HilEngine::new(config.hil_dir);
-    let mut hil_tx_queue = VecDeque::new();
-    let mut hil_last = time::Instant::now();
-    let mut hil_capture_complete = false;
-    let mut pending = None;
-
-    'worker: loop {
-        macro_rules! emit {
-            ($event:expr) => {
-                if !events.emit($event) {
-                    break 'worker;
-                }
-            };
+    loop {
+        if drain_commands(&mut state, &commands).is_break() {
+            break;
         }
 
-        // Apply pending commands before advancing scheduled work or reading CAN.
-        loop {
-            let next_command = match pending.take() {
-                Some(command) => Ok(command),
-                None => commands.try_recv(),
-            };
-
-            let command = match next_command {
-                Ok(command) => command,
-                Err(mpsc::TryRecvError::Empty) => break,
-                Err(mpsc::TryRecvError::Disconnected) => break 'worker,
-            };
-
-            match command {
-                can_thread::CanThreadCommand::Stop => break 'worker,
-                can_thread::CanThreadCommand::Connect(source) => {
-                    if let Some(progress) = firmware.cancel() {
-                        emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                    }
-                    let now = time::Instant::now();
-                    connection.select(source.clone(), now);
-                    load.reset(now);
-                    emit!(can_thread::CanThreadEvent::SourceSelected(source));
-                    emit!(can_thread::CanThreadEvent::Disconnection);
-                }
-                can_thread::CanThreadCommand::SelectDatabase {
-                    request_id,
-                    selection,
-                } => {
-                    let update = match decoder.select(&selection) {
-                        Ok(update) => update,
-                        Err(error) => {
-                            emit!(can_thread::CanThreadEvent::DatabaseSelected {
-                                request_id,
-                                result: Err(error)
-                            });
-                            continue;
-                        }
-                    };
-
-                    sends = can_thread::tx::SendTable::default();
-                    let now = time::Instant::now();
-                    hil.handle_command(
-                        hil::engine::HilCommand::Stop,
-                        now,
-                        decoder.database(),
-                        &decoder.selection(),
-                    );
-                    hil_tx_queue.clear();
-                    hil_capture_complete = false;
-                    load.reset(now);
-                    if let Some(logger) = &mut logger {
-                        logger.flush();
-                    }
-                    emit!(can_thread::CanThreadEvent::DatabaseSelected {
-                        request_id,
-                        result: Ok(update)
-                    });
-                    emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
-                }
-                can_thread::CanThreadCommand::AddSendMessage(message) => {
-                    let key = message.key;
-                    if let Err(error) = sends.add(message) {
-                        sends.delete(key);
-                        emit!(can_thread::CanThreadEvent::SendFailed {
-                            key,
-                            error,
-                            retrying: false,
-                        });
-                    }
-                }
-                can_thread::CanThreadCommand::DeleteSendMessage { key } => sends.delete(key),
-                can_thread::CanThreadCommand::UpdateLogFolder(path) => match &mut logger {
-                    Some(logger) => logger.update_folder(path),
-                    None => logger = Some(can::logger::DaqLogger::new(path)),
-                },
-                can_thread::CanThreadCommand::Hil(command) => {
-                    let now = time::Instant::now();
-                    hil.handle_command(command, now, decoder.database(), &decoder.selection());
-                    hil_tx_queue.clear();
-                    emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
-                    hil_last = now;
-                    hil_capture_complete = false;
-                }
-                can_thread::CanThreadCommand::StartFirmwareUpdate(package) => {
-                    let progress = firmware.start(
-                        package,
-                        false,
-                        connection.connected(),
-                        time::Instant::now(),
-                    );
-                    emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                }
-                can_thread::CanThreadCommand::ArmFirmwareUpdate(package) => {
-                    let progress =
-                        firmware.start(package, true, connection.connected(), time::Instant::now());
-                    emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                }
-                can_thread::CanThreadCommand::CancelFirmwareUpdate => {
-                    if let Some(progress) = firmware.cancel() {
-                        emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                    }
-                }
-            }
-        }
-
-        // Reconnect the selected source when its retry delay has elapsed.
-        let now = time::Instant::now();
-        if let Some(result) = connection.connect(now, &decoder.active_buses()) {
-            match result {
-                Ok(()) => {
-                    if let Some(logger) = &mut logger {
-                        logger.reset_start_time();
-                    }
-                    emit!(can_thread::CanThreadEvent::ConnectionSuccessful);
-                }
-                Err(error) => emit!(can_thread::CanThreadEvent::ConnectionFailed(error)),
-            }
-        }
-
-        hil.tick(now);
-        if hil.is_running() {
-            if !hil.all_finished() {
-                match hil.queue_tx(now, decoder.database(), &decoder.selection()) {
-                    Ok((frames, errors)) => {
-                        for error in errors {
-                            emit!(can_thread::CanThreadEvent::Diagnostic(error));
-                        }
-                        hil_tx_queue.extend(frames);
-                    }
-                    Err(error) => emit!(can_thread::CanThreadEvent::Diagnostic(error)),
-                }
-            }
-
-            let complete = hil.all_finished() && hil.capture_complete(now);
-            if !hil_capture_complete
-                && (complete || now.duration_since(hil_last) >= HIL_UPDATE_INTERVAL)
-            {
-                if complete {
-                    for entry in hil_tx_queue.drain(..) {
-                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Failed);
-                    }
-                }
-                emit!(can_thread::CanThreadEvent::Hil(hil.snapshot(now)));
-                hil_last = now;
-                hil_capture_complete = complete;
-            }
-        }
-
-        // Ordinary sends are suspended while firmware owns transmission.
-        let updating = firmware.active();
-        if connection.connected() && !updating {
-            for (key, tx_frame) in sends.due(now) {
-                match connection.write(tx_frame) {
-                    Ok(()) => {
-                        let amount_left = sends.commit(key, time::Instant::now());
-                        emit!(can_thread::CanThreadEvent::MessageSent {
-                            key,
-                            timestamp: crate::time::Time::now(),
-                            amount_left,
-                        });
-                    }
-                    Err(error) => {
-                        let unsupported = matches!(error, driver::DriverError::Unsupported(_));
-
-                        emit!(can_thread::CanThreadEvent::SendFailed {
-                            key,
-                            error: error.to_string(),
-                            retrying: !unsupported,
-                        });
-                        if unsupported {
-                            sends.delete(key);
-                        } else {
-                            connection.failed(time::Instant::now());
-                            emit!(can_thread::CanThreadEvent::ConnectionFailed(
-                                error.to_string()
-                            ));
-                            break;
-                        }
-                    }
-                }
-            }
-
-            while connection.connected()
-                && let Some(entry) = hil_tx_queue.pop_front()
-            {
-                match connection.write(entry.frame.clone()) {
-                    Ok(()) => {
-                        hil.record_tx(entry.test_index, entry.message, hil::run::TxResult::Sent);
-                    }
-                    Err(error) => {
-                        let unsupported = matches!(error, driver::DriverError::Unsupported(_));
-                        emit!(can_thread::CanThreadEvent::Diagnostic(format!(
-                            "HIL TX send failed: {error}"
-                        )));
-                        if unsupported {
-                            hil.record_tx(
-                                entry.test_index,
-                                entry.message,
-                                hil::run::TxResult::Failed,
-                            );
-                        } else {
-                            hil_tx_queue.push_front(entry);
-                            connection.failed(time::Instant::now());
-                            emit!(can_thread::CanThreadEvent::ConnectionFailed(
-                                error.to_string()
-                            ));
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Pace firmware words in bounded bursts to protect the target RX queue.
-        if firmware.active() && connection.connected() {
-            for _ in 0..FIRMWARE_FRAMES_PER_BURST {
-                let result = firmware.tick(time::Instant::now());
-                if let Some(progress) = result.progress {
-                    emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                }
-
-                let Some(frame) = result.frame else {
-                    break;
-                };
-
-                let tx_frame = frame.into_can_frame();
-                let result = tx_frame
-                    .map_err(driver::DriverError::Write)
-                    .and_then(|frame| connection.write(frame));
-                if let Err(error) = result {
-                    if let Some(mut progress) = firmware.cancel() {
-                        progress.error = Some(format!("firmware write failed: {error}"));
-                        emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                    }
-                    connection.failed(time::Instant::now());
-                    emit!(can_thread::CanThreadEvent::ConnectionFailed(
-                        error.to_string()
-                    ));
-                    break;
-                }
-                thread::sleep(FIRMWARE_FRAME_DELAY);
-            }
-        }
-
-        // Each received frame is logged, decoded, then moved into an event.
-        let mut got_frames = false;
-        if connection.connected() {
-            match connection.read() {
-                Ok(frames) => {
-                    got_frames = !frames.is_empty();
-                    for frame in frames {
-                        let raw_bus_id = decoder.raw_frame_bus(&frame);
-                        // Bus ID is 3 bits so 0-7 supported
-                        if raw_bus_id <= 7
-                            && let Some(logger) = &mut logger
-                            && let Err(error) = logger.log_frame(&frame, raw_bus_id)
-                        {
-                            emit!(can_thread::CanThreadEvent::Diagnostic(error));
-                        }
-
-                        let updating = firmware.active();
-                        if updating
-                            && let Some(progress) =
-                                firmware.receive(frame.identity, &frame.data, time::Instant::now())
-                        {
-                            emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                        }
-
-                        let Some(bus_id) = decoder.resolve_frame_bus(&frame) else {
-                            continue;
-                        };
-                        load.record_frame(bus_id, frame.data.len(), time::Instant::now());
-
-                        let frame = decoder.decode(frame, bus_id, crate::time::Time::now());
-                        if !updating {
-                            hil.process_parsed(&frame, time::Instant::now());
-                        }
-
-                        emit!(can_thread::CanThreadEvent::Frame(frame));
-                    }
-                }
-                Err(driver::DriverError::Timeout) => {}
-                Err(error) => {
-                    connection.failed(time::Instant::now());
-                    emit!(can_thread::CanThreadEvent::ConnectionFailed(
-                        error.to_string()
-                    ));
-                }
-            }
-        }
-
-        if let Some(buses) = load.poll(
-            &decoder.active_buses(),
-            connection.driver_speed(),
-            time::Instant::now(),
-        ) {
-            emit!(can_thread::CanThreadEvent::BusLoad {
-                timestamp: crate::time::Time::now(),
-                buses,
-            });
-        }
-
-        let wait = if !connection.connected() {
-            time::Duration::from_millis(50)
-        } else if got_frames {
-            // Drain queued traffic without delaying the next read; commands and
-            // scheduled work still run between driver batches.
-            time::Duration::ZERO
-        } else {
-            time::Duration::from_millis(2)
+        let ops::ControlFlow::Continue(got_frames) = state.step() else {
+            break;
         };
 
+        let wait = poll_wait(state.connected(), got_frames);
         match commands.recv_timeout(wait) {
-            Ok(command) => pending = Some(command),
-            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            Ok(command) => {
+                if state.handle_command(command).is_break() {
+                    break;
+                }
+            }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
         }
     }
 
-    // All shutdown paths cancel operations, flush logs, and close the driver.
-    if let Some(progress) = firmware.cancel() {
-        let _ = events.emit(can_thread::CanThreadEvent::FirmwareProgress(progress));
-    }
+    state.shutdown();
+}
 
-    if let Some(logger) = &mut logger {
-        logger.flush();
+// Apply pending commands before advancing scheduled work or reading CAN.
+fn drain_commands(
+    state: &mut can_thread::state::CanThreadState,
+    commands: &mpsc::Receiver<can_thread::CanThreadCommand>,
+) -> ops::ControlFlow<()> {
+    loop {
+        match commands.try_recv() {
+            Ok(command) => state.handle_command(command)?,
+            Err(mpsc::TryRecvError::Empty) => return ops::ControlFlow::Continue(()),
+            Err(mpsc::TryRecvError::Disconnected) => return ops::ControlFlow::Break(()),
+        }
     }
+}
 
-    connection.close();
+fn poll_wait(connected: bool, got_frames: bool) -> time::Duration {
+    if !connected {
+        DISCONNECTED_WAIT
+    } else if got_frames {
+        // Drain queued traffic without delaying the next read
+        // Commands and scheduled work still run between driver batches
+        time::Duration::ZERO
+    } else {
+        CONNECTED_IDLE_WAIT
+    }
 }

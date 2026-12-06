@@ -9,7 +9,7 @@ pub mod udp;
 use crate::{connection, frame, log_parse, superdbc};
 use std::{error, fmt, io, mem, time};
 
-pub const READ_TIMEOUT: time::Duration = time::Duration::from_millis(10);
+pub const READ_TIMEOUT: time::Duration = time::Duration::from_millis(2);
 pub const WRITE_TIMEOUT: time::Duration = time::Duration::from_millis(10);
 
 #[derive(Debug)]
