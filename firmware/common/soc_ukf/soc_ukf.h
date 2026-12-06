@@ -99,8 +99,13 @@ void SOC_UKF_update(
     float current
 );
 
-/// Estimated SoC fraction
-/// Not forced to be 0-1
+/**
+ * @brief Get the current state of charge estimate
+ *
+ * @param ukf Filter instance.
+ * @return Estimated SoC
+ * SoC may be outside of [0.0, 1.0]
+ */
 static inline float SOC_UKF_get_soc(const soc_ukf_t *ukf) {
     return ukf->x.x;
 }
