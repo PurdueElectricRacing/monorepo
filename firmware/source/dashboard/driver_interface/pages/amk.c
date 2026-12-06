@@ -55,7 +55,11 @@ static void update_diagnostic_display(
 
 void amk_telemetry_update() {
     update_diagnostic_display(
-        (AMK_objects_t){INVA_ERROR, INVA_DIAGNOSTIC, INVA_ON},
+        (AMK_objects_t){
+            .error = INVA_ERROR,
+            .diagnostic = INVA_DIAGNOSTIC,
+            .on = INVA_ON
+        },
         can_data.INVA_INFO.AMK_Status_bError,
         can_data.INVA_INFO.AMK_Status_bInverterOn,
         can_data.INVA_INFO.is_stale(),
@@ -63,7 +67,11 @@ void amk_telemetry_update() {
         can_data.INVA_ERR_1.is_stale()
     );
     update_diagnostic_display(
-        (AMK_objects_t){INVB_ERROR, INVB_DIAGNOSTIC, INVB_ON},
+        (AMK_objects_t){
+            .error = INVB_ERROR,
+            .diagnostic = INVB_DIAGNOSTIC,
+            .on = INVB_ON
+        },
         can_data.INVB_INFO.AMK_Status_bError,
         can_data.INVB_INFO.AMK_Status_bInverterOn,
         can_data.INVB_INFO.is_stale(),
@@ -71,7 +79,11 @@ void amk_telemetry_update() {
         can_data.INVB_ERR_1.is_stale()
     );
     update_diagnostic_display(
-        (AMK_objects_t){INVC_ERROR, INVC_DIAGNOSTIC, INVC_ON},
+        (AMK_objects_t){
+            .error = INVC_ERROR,
+            .diagnostic = INVC_DIAGNOSTIC,
+            .on = INVC_ON
+        },
         can_data.INVC_INFO.AMK_Status_bError,
         can_data.INVC_INFO.AMK_Status_bInverterOn,
         can_data.INVC_INFO.is_stale(),
@@ -79,7 +91,11 @@ void amk_telemetry_update() {
         can_data.INVC_ERR_1.is_stale()
     );
     update_diagnostic_display(
-        (AMK_objects_t){INVD_ERROR, INVD_DIAGNOSTIC, INVD_ON},
+        (AMK_objects_t){
+            .error = INVD_ERROR,
+            .diagnostic = INVD_DIAGNOSTIC,
+            .on = INVD_ON
+        },
         can_data.INVD_INFO.AMK_Status_bError,
         can_data.INVD_INFO.AMK_Status_bInverterOn,
         can_data.INVD_INFO.is_stale(),
