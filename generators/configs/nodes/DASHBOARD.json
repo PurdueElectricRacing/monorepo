@@ -128,9 +128,6 @@
                     "message_name": "pack_analog"
                 },
                 {
-                    "message_name": "amk_states"
-                },
-                {
                     "message_name": "vcu_settings",
                     "callback": true
                 },

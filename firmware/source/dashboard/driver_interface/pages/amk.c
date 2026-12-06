@@ -13,7 +13,6 @@
 #include "colors.h"
 
 typedef struct {
-    char *state;
     char *error;
     char *diagnostic;
     char *on;
@@ -21,28 +20,12 @@ typedef struct {
 
 static void update_diagnostic_display(
     AMK_objects_t objects,
-    AMK_state_t inverter_state,
-    bool main_stale,
     bool has_error,
     bool inverter_on,
     bool info_stale,
     uint32_t diagnostic_number,
     bool err_stale
 ) {
-    NXT_setFontColor(objects.state, WHITE);
-    if (main_stale) {
-        NXT_setText(objects.state, "MAIN STALE");
-    } else {
-        switch (inverter_state) {
-            case AMK_STATE_OFF:        NXT_setText(objects.state, "OFF");        break;
-            case AMK_STATE_STARTING:   NXT_setText(objects.state, "STARTING");   break;
-            case AMK_STATE_RUNNING:    NXT_setText(objects.state, "RUNNING");    break;
-            case AMK_STATE_RECOVERING: NXT_setText(objects.state, "RECOVERING"); break;
-            case AMK_STATE_FATAL:      NXT_setText(objects.state, "FATAL");      break;
-            default:                   NXT_setText(objects.state, "UNKNOWN");    break;
-        }
-    }
-
     if (info_stale) {
         NXT_setFontColor(objects.error, RED);
         NXT_setText(objects.error, "STALE");
@@ -71,12 +54,8 @@ static void update_diagnostic_display(
 }
 
 void amk_telemetry_update() {
-    bool main_stale = can_data.amk_states.is_stale();
-
     update_diagnostic_display(
-        (AMK_objects_t){INVA_STATE, INVA_ERROR, INVA_DIAGNOSTIC, INVA_ON},
-        can_data.amk_states.inva_state,
-        main_stale,
+        (AMK_objects_t){INVA_ERROR, INVA_DIAGNOSTIC, INVA_ON},
         can_data.INVA_INFO.AMK_Status_bError,
         can_data.INVA_INFO.AMK_Status_bInverterOn,
         can_data.INVA_INFO.is_stale(),
@@ -84,9 +63,7 @@ void amk_telemetry_update() {
         can_data.INVA_ERR_1.is_stale()
     );
     update_diagnostic_display(
-        (AMK_objects_t){INVB_STATE, INVB_ERROR, INVB_DIAGNOSTIC, INVB_ON},
-        can_data.amk_states.invb_state,
-        main_stale,
+        (AMK_objects_t){INVB_ERROR, INVB_DIAGNOSTIC, INVB_ON},
         can_data.INVB_INFO.AMK_Status_bError,
         can_data.INVB_INFO.AMK_Status_bInverterOn,
         can_data.INVB_INFO.is_stale(),
@@ -94,9 +71,7 @@ void amk_telemetry_update() {
         can_data.INVB_ERR_1.is_stale()
     );
     update_diagnostic_display(
-        (AMK_objects_t){INVC_STATE, INVC_ERROR, INVC_DIAGNOSTIC, INVC_ON},
-        can_data.amk_states.invc_state,
-        main_stale,
+        (AMK_objects_t){INVC_ERROR, INVC_DIAGNOSTIC, INVC_ON},
         can_data.INVC_INFO.AMK_Status_bError,
         can_data.INVC_INFO.AMK_Status_bInverterOn,
         can_data.INVC_INFO.is_stale(),
@@ -104,9 +79,7 @@ void amk_telemetry_update() {
         can_data.INVC_ERR_1.is_stale()
     );
     update_diagnostic_display(
-        (AMK_objects_t){INVD_STATE, INVD_ERROR, INVD_DIAGNOSTIC, INVD_ON},
-        can_data.amk_states.invd_state,
-        main_stale,
+        (AMK_objects_t){INVD_ERROR, INVD_DIAGNOSTIC, INVD_ON},
         can_data.INVD_INFO.AMK_Status_bError,
         can_data.INVD_INFO.AMK_Status_bInverterOn,
         can_data.INVD_INFO.is_stale(),
