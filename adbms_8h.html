@@ -99,7 +99,6 @@ $(function(){initNavTree('adbms_8h.html',''); initResizable(true); });
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">adbms.h File Reference</div></div>
 </div><!--header-->
@@ -112,6 +111,7 @@ $(function(){initNavTree('adbms_8h.html',''); initResizable(true); });
 <code>#include &lt;stdint.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="adbms6380_8h_source.html">adbms6380.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="adbms__config_8h_source.html">adbms_config.h</a>&quot;</code><br />
+<code>#include &quot;can_library/generated/can_types.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="phal__G4_2spi_2spi_8h_source.html">phal_G4/spi/spi.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for adbms.h:</div>
@@ -131,16 +131,6 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structadbms__bms__t.html">adbms_bms_t</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Top-level ADBMS driver state, device handle, and pack-level statistics.  <a href="structadbms__bms__t.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a7848a968b907c08481726fb5c98a9358" id="r_a7848a968b907c08481726fb5c98a9358"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7848a968b907c08481726fb5c98a9358">adbms_state_t</a> : uint8_t { <a class="el" href="#a7848a968b907c08481726fb5c98a9358aef7afe3f53ab3c7de683418f3a348544">ADBMS_STATE_CONNECTING</a> = 0
-, <a class="el" href="#a7848a968b907c08481726fb5c98a9358ac804dbae6621943eaddf429896fe6365">ADBMS_STATE_READ_LOOP</a> = 1
-, <a class="el" href="#a7848a968b907c08481726fb5c98a9358aaf1566728500e40a8766ae03c9765024">ADBMS_STATE_RECOVERING</a> = 2
-, <a class="el" href="#a7848a968b907c08481726fb5c98a9358a040dd7d2cf6e4791cbba65e4fbb63da0">ADBMS_STATE_FATAL</a> = 3
- }</td></tr>
-<tr class="memdesc:a7848a968b907c08481726fb5c98a9358"><td class="mdescLeft">&#160;</td><td class="mdescRight">ADBMS driver connection/operation state.  <a href="#a7848a968b907c08481726fb5c98a9358">More...</a><br /></td></tr>
-<tr class="separator:a7848a968b907c08481726fb5c98a9358"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -204,7 +194,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a23fc70679484e6947d43064e8b9bf878" id="r_a23fc70679484e6947d43064e8b9bf878"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23fc70679484e6947d43064e8b9bf878">ADBMS_get_break_index</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
 <tr class="memdesc:a23fc70679484e6947d43064e8b9bf878"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the broken isoSPI link index (0..ADBMS_CHIP_COUNT or ADBMS6380_NO_BREAK_INDEX when no break)  <br /></td></tr>
 <tr class="separator:a23fc70679484e6947d43064e8b9bf878"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a78b7ab5a53ff58a2a0ad67d4da07258a" id="r_a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#a7848a968b907c08481726fb5c98a9358">adbms_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78b7ab5a53ff58a2a0ad67d4da07258a">ADBMS_get_state</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
+<tr class="memitem:a78b7ab5a53ff58a2a0ad67d4da07258a" id="r_a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="memItemLeft" align="right" valign="top">static adbms_state_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78b7ab5a53ff58a2a0ad67d4da07258a">ADBMS_get_state</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
 <tr class="memdesc:a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current ADBMS driver state.  <br /></td></tr>
 <tr class="separator:a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9de7b59257be3644e232ec367cd8b8e6" id="r_a9de7b59257be3644e232ec367cd8b8e6"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9de7b59257be3644e232ec367cd8b8e6">ADBMS_is_balancing_enabled</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
@@ -217,30 +207,7 @@ Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Primary logic and interface for ADBMS battery management system driver. </p>
 <dl class="section author"><dt>Author</dt><dd>Millan Kumar (<a href="#" onclick="location.href='mai'+'lto:'+'kum'+'ar'+'798'+'@p'+'urd'+'ue'+'.ed'+'u'; return false;">kumar<span class="obfuscator">.nosp@m.</span>798@<span class="obfuscator">.nosp@m.</span>purdu<span class="obfuscator">.nosp@m.</span>e.ed<span class="obfuscator">.nosp@m.</span>u</a>) </dd></dl>
-</div><h2 class="groupheader">Enumeration Type Documentation</h2>
-<a id="a7848a968b907c08481726fb5c98a9358" name="a7848a968b907c08481726fb5c98a9358"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7848a968b907c08481726fb5c98a9358">&#9670;&#160;</a></span>adbms_state_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum <a class="el" href="#a7848a968b907c08481726fb5c98a9358">adbms_state_t</a> : uint8_t</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>ADBMS driver connection/operation state. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a7848a968b907c08481726fb5c98a9358aef7afe3f53ab3c7de683418f3a348544" name="a7848a968b907c08481726fb5c98a9358aef7afe3f53ab3c7de683418f3a348544"></a>ADBMS_STATE_CONNECTING&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7848a968b907c08481726fb5c98a9358ac804dbae6621943eaddf429896fe6365" name="a7848a968b907c08481726fb5c98a9358ac804dbae6621943eaddf429896fe6365"></a>ADBMS_STATE_READ_LOOP&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7848a968b907c08481726fb5c98a9358aaf1566728500e40a8766ae03c9765024" name="a7848a968b907c08481726fb5c98a9358aaf1566728500e40a8766ae03c9765024"></a>ADBMS_STATE_RECOVERING&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7848a968b907c08481726fb5c98a9358a040dd7d2cf6e4791cbba65e4fbb63da0" name="a7848a968b907c08481726fb5c98a9358a040dd7d2cf6e4791cbba65e4fbb63da0"></a>ADBMS_STATE_FATAL&#160;</td><td class="fielddoc"></td></tr>
-</table>
-
-</div>
-</div>
-<h2 class="groupheader">Function Documentation</h2>
+</div><h2 class="groupheader">Function Documentation</h2>
 <a id="a3ee2e22d744f2e7e3a6710af6aca2d8d" name="a3ee2e22d744f2e7e3a6710af6aca2d8d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3ee2e22d744f2e7e3a6710af6aca2d8d">&#9670;&#160;</a></span>ADBMS_get_avg_board_temp()</h2>
 
@@ -771,7 +738,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static <a class="el" href="#a7848a968b907c08481726fb5c98a9358">adbms_state_t</a> ADBMS_get_state </td>
+          <td class="memname">static adbms_state_t ADBMS_get_state </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *</td>          <td class="paramname"><span class="paramname"><em>bms</em></span></td><td>)</td>
           <td></td>

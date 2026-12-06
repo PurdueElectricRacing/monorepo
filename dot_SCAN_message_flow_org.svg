@@ -15,17 +15,17 @@
 <polygon fill="#d5d5d5" stroke="#777777" points="115.75,-409.62 54,-409.62 54,-373.62 115.75,-373.62 115.75,-409.62"/>
 <text text-anchor="middle" x="84.88" y="-386.2" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">A_BOX</text>
 </g>
-<!-- message:SCAN:bms_isospi_status -->
+<!-- message:SCAN:bms_status -->
 <g id="node22" class="node">
-<title>message:SCAN:bms_isospi_status</title>
+<title>message:SCAN:bms_status</title>
 <path fill="#e0e0e0" stroke="#777777" d="M398,-748.25C398,-748.25 244,-748.25 244,-748.25 238,-748.25 232,-742.25 232,-736.25 232,-736.25 232,-705 232,-705 232,-699 238,-693 244,-693 244,-693 398,-693 398,-693 404,-693 410,-699 410,-705 410,-705 410,-736.25 410,-736.25 410,-742.25 404,-748.25 398,-748.25"/>
-<text text-anchor="middle" x="321" y="-730.95" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">bms_isospi_status</text>
+<text text-anchor="middle" x="321" y="-730.95" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">bms_status</text>
 <text text-anchor="middle" x="321" y="-715.2" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">ID 0x3E (standard)</text>
-<text text-anchor="middle" x="321" y="-699.45" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">200 ms · 3 bytes · priority 1</text>
+<text text-anchor="middle" x="321" y="-699.45" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#111111">200 ms · 4 bytes · priority 1</text>
 </g>
-<!-- node:SCAN:A_BOX&#45;&gt;message:SCAN:bms_isospi_status -->
+<!-- node:SCAN:A_BOX&#45;&gt;message:SCAN:bms_status -->
 <g id="edge23" class="edge">
-<title>node:SCAN:A_BOX&#45;&gt;message:SCAN:bms_isospi_status</title>
+<title>node:SCAN:A_BOX&#45;&gt;message:SCAN:bms_status</title>
 <path fill="none" stroke="#2f70ad" d="M89.35,-410.05C99.95,-461.18 136.6,-606.24 223.75,-684.62 224.15,-684.98 224.55,-685.34 224.96,-685.69"/>
 <polygon fill="#2f70ad" stroke="#2f70ad" points="222.7,-688.37 232.77,-691.65 226.94,-682.8 222.7,-688.37"/>
 <text text-anchor="middle" x="196.75" y="-668.73" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#333333">TX</text>

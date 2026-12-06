@@ -1,12 +1,6 @@
 var adbms_8h =
 [
     [ "adbms_bms_t", "structadbms__bms__t.html", "structadbms__bms__t" ],
-    [ "adbms_state_t", "adbms_8h.html#a7848a968b907c08481726fb5c98a9358", [
-      [ "ADBMS_STATE_CONNECTING", "adbms_8h.html#a7848a968b907c08481726fb5c98a9358aef7afe3f53ab3c7de683418f3a348544", null ],
-      [ "ADBMS_STATE_READ_LOOP", "adbms_8h.html#a7848a968b907c08481726fb5c98a9358ac804dbae6621943eaddf429896fe6365", null ],
-      [ "ADBMS_STATE_RECOVERING", "adbms_8h.html#a7848a968b907c08481726fb5c98a9358aaf1566728500e40a8766ae03c9765024", null ],
-      [ "ADBMS_STATE_FATAL", "adbms_8h.html#a7848a968b907c08481726fb5c98a9358a040dd7d2cf6e4791cbba65e4fbb63da0", null ]
-    ] ],
     [ "ADBMS_get_avg_board_temp", "adbms_8h.html#a3ee2e22d744f2e7e3a6710af6aca2d8d", null ],
     [ "ADBMS_get_avg_cell_temp", "adbms_8h.html#a6e1fad78e5f407e881ae751613b9679b", null ],
     [ "ADBMS_get_avg_voltage", "adbms_8h.html#ae867cfd5dfd4bbb8406630813b7306ba", null ],
