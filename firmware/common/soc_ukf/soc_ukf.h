@@ -8,6 +8,8 @@
 #ifndef SOC_UKF_H
 #define SOC_UKF_H
 
+#include <math.h>
+
 #include "linear_algebra.h"
 
 // $n = \dim(x) = 3$
@@ -106,6 +108,31 @@ void SOC_UKF_update(
  */
 static inline float GET_SOC(const soc_ukf_t *ukf) {
     return ukf->x.x;
+}
+
+/**
+ * @brief Get the fast RC polarization voltage state (V1) in volts
+ */
+static inline float GET_V1(const soc_ukf_t *ukf) {
+    return ukf->x.y;
+}
+
+/**
+ * @brief Get the slow RC polarization voltage state (V2) in volts
+ */
+static inline float GET_V2(const soc_ukf_t *ukf) {
+    return ukf->x.z;
+}
+
+/**
+ * @brief Get the 1-sigma SoC estimation uncertainty (standard deviation)
+ *
+ * @param ukf Filter instance.
+ * @return Standard deviation of SoC in fraction [0.0, ...)
+ */
+static inline float GET_SOC_STD(const soc_ukf_t *ukf) {
+    float var = ukf->P.data[0][0];
+    return (var > 0.0f) ? sqrtf(var) : 0.0f;
 }
 
 #endif // SOC_UKF_H
