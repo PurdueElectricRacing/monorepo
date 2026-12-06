@@ -223,7 +223,12 @@ static inline bool ADBMS_is_balancing_enabled(const adbms_bms_t *bms) {
 
 /// Enable or disable cell discharge balancing
 static inline void ADBMS_set_balancing_enabled(adbms_bms_t *bms, bool enabled) {
+#if ADBMS_BENCHTOP_MODE
+    (void)enabled;
+    bms->is_balancing_enabled = false;
+#else
     bms->is_balancing_enabled = enabled;
+#endif
 }
 
 #endif // ADBMS_H
