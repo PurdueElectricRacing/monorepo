@@ -86,6 +86,7 @@ void SOC_UKF_init(
 ) {
     ukf->x = x0;
     ukf->P = P0;
+    ukf->innovation = 0.0f;
 
     ukf->ecm           = params->ecm;
     ukf->prediction_dt = params->prediction_dt;
@@ -297,6 +298,7 @@ void SOC_UKF_update(
     $$
     */
     float innovation = voltage - predicted_voltage;
+    ukf->innovation  = innovation;
 
     /*
     $$

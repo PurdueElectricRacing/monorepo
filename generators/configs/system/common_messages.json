@@ -471,6 +471,34 @@
                     "data_type": "int32_t"
                 }
             ]
+        },
+        {
+            "name": "soc_info",
+            "description": "Battery state of charge and UKF diagnostics",
+            "priority": 5,
+            "signals": [
+                {
+                    "signal_name": "soc",
+                    "description": "Estimated state of charge",
+                    "data_type": "int16_t",
+                    "unit": "%",
+                    "scale": 0.01
+                },
+                {
+                    "signal_name": "soc_std",
+                    "description": "Estimated SoC standard deviation (1-sigma)",
+                    "data_type": "uint16_t",
+                    "unit": "%",
+                    "scale": 0.001
+                },
+                {
+                    "signal_name": "innovation",
+                    "description": "UKF voltage measurement innovation (V_measured - V_predicted)",
+                    "data_type": "int16_t",
+                    "unit": "V",
+                    "scale": 0.0001
+                }
+            ]
         }
     ]
 }

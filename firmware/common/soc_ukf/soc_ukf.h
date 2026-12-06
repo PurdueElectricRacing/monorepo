@@ -8,6 +8,8 @@
 #ifndef SOC_UKF_H
 #define SOC_UKF_H
 
+#include <math.h>
+
 #include "linear_algebra.h"
 
 // $n = \dim(x) = 3$
@@ -29,6 +31,7 @@ typedef struct {
     // mutating filter state
     vec3_t x; // [SoC, V1, V2]
     mat3_t P; // state covariance
+    float innovation; // voltage measurement residual (V_measured - z_hat) in volts
 
     // const after init
     mat3_t A;
@@ -104,8 +107,19 @@ void SOC_UKF_update(
  * @return Estimated SoC
  * SoC may be outside of [0.0, 1.0]
  */
-static inline float GET_SOC(const soc_ukf_t *ukf) {
+static inline float SOC_UKF_get_soc(const soc_ukf_t *ukf) {
     return ukf->x.x;
+}
+
+/// 1-sigma SoC estimation uncertainty (standard deviation)
+static inline float SOC_UKF_get_soc_std(const soc_ukf_t *ukf) {
+    float var = ukf->P.data[0][0];
+    return (var > 0.0f) ? sqrtf(var) : 0.0f;
+}
+
+/// Latest voltage measurement innovation (V_measured - z_hat) in volts
+static inline float SOC_UKF_get_innovation(const soc_ukf_t *ukf) {
+    return ukf->innovation;
 }
 
 #endif // SOC_UKF_H
