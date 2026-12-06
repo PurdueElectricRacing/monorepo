@@ -13,6 +13,9 @@
 // Number of physical battery modules in the pack
 static constexpr size_t ADBMS_MODULE_COUNT = 5U;
 
+// Benchtop mode: set to prevent the BMS from ever discharging/balancing
+#define ADBMS_BENCHTOP_MODE false
+
 // Number of ADBMS chips per physical battery module
 static constexpr size_t ADBMS_CHIPS_PER_MODULE = 2U;
 
