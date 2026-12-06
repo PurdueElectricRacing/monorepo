@@ -43,6 +43,7 @@ static bool bl_boot_status_requested;
 static bool bl_update_active;
 static volatile uint32_t bl_millis;
 static uint32_t bl_startup_start_ms;
+static uint32_t bl_last_activity_ms;
 static uint32_t bl_last_info_ms;
 static bool bl_info_sent;
 static uint32_t bl_firmware_size;
@@ -192,6 +193,7 @@ static bool bl_write_word(uint32_t index, uint32_t word) {
     }
 
     bl_next_word++;
+    bl_last_activity_ms = bl_millis;
     return true;
 }
 
@@ -229,10 +231,11 @@ static bool bl_begin_update(uint32_t size_bytes) {
         return false;
     }
 
-    bl_firmware_size = size_bytes;
-    bl_total_words   = size_bytes / BL_WORD_SIZE;
-    bl_next_word     = 0U;
-    bl_update_active = true;
+    bl_firmware_size    = size_bytes;
+    bl_total_words      = size_bytes / BL_WORD_SIZE;
+    bl_next_word        = 0U;
+    bl_update_active    = true;
+    bl_last_activity_ms = bl_millis;
     bl_send_status(BOOTLOADER_STATUS_ACK, size_bytes);
     return true;
 }
@@ -280,6 +283,9 @@ static bool bl_vector_is_valid(uint32_t app_address, uint32_t size_bytes) {
 
 static bool bl_commit_update(uint32_t expected_crc) {
     if (!bl_update_active || bl_next_word != bl_total_words) {
+        bl_update_active      = false;
+        bl_pending_word_valid = false;
+        next_state            = BL_STATE_RECOVERY;
         bl_send_status(BOOTLOADER_STATUS_ERROR, BLERROR_SEQUENCE);
         return false;
     }
@@ -447,9 +453,19 @@ void BL_poll(void) {
             break;
 
         case BL_STATE_READY:
-        case BL_STATE_UPDATING:
         case BL_STATE_RECOVERY:
             bl_process_queued_messages();
+            break;
+
+        case BL_STATE_UPDATING:
+            bl_process_queued_messages();
+            if (next_state == BL_STATE_UPDATING && bl_update_active
+                && (uint32_t)(bl_millis - bl_last_activity_ms) >= BL_UPDATE_TIMEOUT_MS) {
+                bl_update_active      = false;
+                bl_pending_word_valid = false;
+                next_state            = BL_STATE_RECOVERY;
+                bl_info_sent          = false;
+            }
             break;
 
         case BL_STATE_CHECKING: {
@@ -530,6 +546,7 @@ void BL_init(void) {
     (void)SysTick_Config(PHAL_RCC_getAHBClockHz() / 1000U);
     bl_millis                = 0U;
     bl_startup_start_ms      = bl_millis;
+    bl_last_activity_ms      = bl_millis;
     bl_last_info_ms          = 0U;
     bl_info_sent             = false;
     bl_boot_status_requested = false;

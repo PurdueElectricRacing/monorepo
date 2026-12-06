@@ -6,6 +6,9 @@
 /** Bound the post-READY startup handshake before normal application launch. */
 #define BL_STARTUP_WINDOW_MS 500U
 
+/** Abort an active update and resume telemetry if the host stops sending frames. */
+#define BL_UPDATE_TIMEOUT_MS 5000U
+
 /**
  * @brief Configure the node-specific transport and announce readiness.
  *
