@@ -10,21 +10,21 @@ forward_fill = true
 label = "Motor speed (RPM)"
 
 [[panels.traces]]
-column = "VCAN.MAIN_MODULE.motor_speeds.front_left"
+column = "MCAN.INVERTER_B.INVB_CRIT.AMK_ActualSpeed"
 label = "Front left"
 color = "tab:blue"
 
 [[panels.traces]]
-column = "VCAN.MAIN_MODULE.motor_speeds.front_right"
+column = "MCAN.INVERTER_A.INVA_CRIT.AMK_ActualSpeed"
 label = "Front right"
 color = "tab:orange"
 
 [[panels.traces]]
-column = "VCAN.MAIN_MODULE.motor_speeds.rear_left"
+column = "MCAN.INVERTER_C.INVC_CRIT.AMK_ActualSpeed"
 label = "Rear left"
 color = "tab:green"
 
 [[panels.traces]]
-column = "VCAN.MAIN_MODULE.motor_speeds.rear_right"
+column = "MCAN.INVERTER_D.INVD_CRIT.AMK_ActualSpeed"
 label = "Rear right"
 color = "tab:red"

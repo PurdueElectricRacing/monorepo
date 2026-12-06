@@ -12,10 +12,6 @@
 #define AMK_STRING "amk"
 
 // Nextion object names
-#define INVA_STATE      "A"
-#define INVB_STATE      "B"
-#define INVC_STATE      "C"
-#define INVD_STATE      "D"
 #define INVA_ERROR      "aberror"
 #define INVB_ERROR      "bberror"
 #define INVC_ERROR      "cberror"

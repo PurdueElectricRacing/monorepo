@@ -29,78 +29,26 @@ static inline float hv_adc_to_voltage(uint16_t adc_raw) {
 
 /**
  * @brief Reports telemetry data at 50 Hz rate
- * Includes: AMK-reported motor shaft speeds before gear reduction, VBATT and VMC HV voltages
+ * Includes: VBATT and VMC HV voltages
  */
-static_assert(MOTOR_SPEEDS_PERIOD_MS == TELEMETRY_50HZ_PERIOD_MS);
 static_assert(VBATT_VMC_PERIOD_MS == TELEMETRY_50HZ_PERIOD_MS);
 void report_telemetry_50hz(void) {
-    CAN_SEND_motor_speeds(
-        g_powertrain.front_right.crit->AMK_ActualSpeed,
-        g_powertrain.front_left.crit->AMK_ActualSpeed,
-        g_powertrain.rear_left.crit->AMK_ActualSpeed,
-        g_powertrain.rear_right.crit->AMK_ActualSpeed
-    );
-
     uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(raw_adc2_values.vbatt) * PACK_COEFF_VBATT_VMC_VBATT);
     uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(raw_adc1_values.vmc) * PACK_COEFF_VBATT_VMC_VMC);
     CAN_SEND_vbatt_vmc(vbatt, vmc);
 }
 
-static inline bool any_amk_message_stale(AMK_t *amk) {
-    return 
-        amk->crit->is_stale()
-        || amk->err1->is_stale()
-        || amk->err2->is_stale()
-        || amk->info->is_stale()
-        || amk->temps->is_stale();
-}
-
 /**
  * @brief Reports telemetry data at 1 Hz rate
- * Includes: AMK diagnostics
+ * Includes: AMK FSM states
  */
-static_assert(INVA_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
-static_assert(INVB_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
-static_assert(INVC_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
-static_assert(INVD_DIAGNOSTICS_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
+static_assert(AMK_STATES_PERIOD_MS == TELEMETRY_1HZ_PERIOD_MS);
 void report_telemetry_1hz(void) {
-    AMK_t *amks[] = {
-        &g_powertrain.front_right,
-        &g_powertrain.front_left,
-        &g_powertrain.rear_left,
-        &g_powertrain.rear_right
-    };
-
-    CAN_SEND_inva_diagnostics(
-        amks[0]->err1->AMK_DiagnosticNumber,
-        amks[0]->state,
-        amks[0]->info->AMK_Status_bError,
-        amks[0]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[0])
-    );
-
-    CAN_SEND_invb_diagnostics(
-        amks[1]->err1->AMK_DiagnosticNumber,
-        amks[1]->state,
-        amks[1]->info->AMK_Status_bError,
-        amks[1]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[1])
-    );
-
-    CAN_SEND_invc_diagnostics(
-        amks[2]->err1->AMK_DiagnosticNumber,
-        amks[2]->state,
-        amks[2]->info->AMK_Status_bError,
-        amks[2]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[2])
-    );
-
-    CAN_SEND_invd_diagnostics(
-        amks[3]->err1->AMK_DiagnosticNumber,
-        amks[3]->state,
-        amks[3]->info->AMK_Status_bError,
-        amks[3]->info->AMK_Status_bInverterOn,
-        any_amk_message_stale(amks[3])
+    CAN_SEND_amk_states(
+        g_powertrain.front_right.state,
+        g_powertrain.front_left.state,
+        g_powertrain.rear_left.state,
+        g_powertrain.rear_right.state
     );
 }
 

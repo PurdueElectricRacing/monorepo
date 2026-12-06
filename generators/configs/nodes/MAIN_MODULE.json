@@ -86,34 +86,6 @@
                     "priority": 4
                 },
                 {
-                    "message_name": "motor_speeds",
-                    "description": "Motor shaft speeds before gear reduction",
-                    "signals": [
-                        {
-                            "signal_name": "front_right",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        },
-                        {
-                            "signal_name": "front_left",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        },
-                        {
-                            "signal_name": "rear_left",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        },
-                        {
-                            "signal_name": "rear_right",
-                            "data_type": "int16_t",
-                            "unit": "rpm"
-                        }
-                    ],
-                    "period_ms": 20,
-                    "priority": 5
-                },
-                {
                     "message_name": "vbatt_vmc",
                     "description": "VBATT and VMC voltages sensed by main module",
                     "signals": [
@@ -140,20 +112,32 @@
                     "common_message": "node_version"
                 },
                 {
-                    "message_name": "inva_diagnostics",
-                    "common_message": "amk_diagnostics"
-                },
-                {
-                    "message_name": "invb_diagnostics",
-                    "common_message": "amk_diagnostics"
-                },
-                {
-                    "message_name": "invc_diagnostics",
-                    "common_message": "amk_diagnostics"
-                },
-                {
-                    "message_name": "invd_diagnostics",
-                    "common_message": "amk_diagnostics"
+                    "message_name": "amk_states",
+                    "description": "Main module AMK inverter FSM states",
+                    "signals": [
+                        {
+                            "signal_name": "inva_state",
+                            "description": "Front right (INVA) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "invb_state",
+                            "description": "Front left (INVB) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "invc_state",
+                            "description": "Rear left (INVC) FSM state",
+                            "data_type": "AMK_state_t"
+                        },
+                        {
+                            "signal_name": "invd_state",
+                            "description": "Rear right (INVD) FSM state",
+                            "data_type": "AMK_state_t"
+                        }
+                    ],
+                    "period_ms": 1000,
+                    "priority": 4
                 },
                 {
                     "message_name": "main_can_overflow",
