@@ -7,8 +7,10 @@
 
 #include "hv_soc.h"
 
+#include "can_library/generated/A_BOX.h"
 #include "linear_algebra/linear_algebra.h"
 #include "soc_ukf/soc_ukf.h"
+#include "utils/clamp.h"
 #include "hv_soc_params.h"
 #include "main.h"
 #include "telemetry.h"
@@ -56,6 +58,7 @@ void hv_soc_init() {
     );
 }
 
+static_assert(HV_SOC_PERIOD_MS == HV_SOC_TASK_PERIOD_MS);
 void hv_soc_periodic() {
     float cell_voltage = get_cell_voltage();
     float cell_current = get_cell_current();
@@ -69,5 +72,17 @@ void hv_soc_periodic() {
         &soc_ukf,
         cell_voltage,
         cell_current
+    );
+
+    float soc_pct     = GET_SOC(&soc_ukf) * 100.0f;
+    float v1          = GET_V1(&soc_ukf);
+    float v2          = GET_V2(&soc_ukf);
+    float soc_std_pct = GET_SOC_STD(&soc_ukf) * 100.0f;
+
+    CAN_SEND_hv_soc(
+        (int16_t)CLAMP(soc_pct * PACK_COEFF_HV_SOC_SOC, (float)INT16_MIN, (float)INT16_MAX),
+        (int16_t)CLAMP(v1 * PACK_COEFF_HV_SOC_V1, (float)INT16_MIN, (float)INT16_MAX),
+        (int16_t)CLAMP(v2 * PACK_COEFF_HV_SOC_V2, (float)INT16_MIN, (float)INT16_MAX),
+        (uint16_t)CLAMP(soc_std_pct * PACK_COEFF_HV_SOC_SOC_STD, 0.0f, (float)UINT16_MAX)
     );
 }
