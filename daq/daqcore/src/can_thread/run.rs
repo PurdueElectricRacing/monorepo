@@ -1,8 +1,7 @@
 use crate::{can, can_thread, driver, hil};
-use std::{collections::VecDeque, sync::mpsc, thread, time};
+use std::{collections::VecDeque, sync::mpsc, time};
 
 const HIL_UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
-const FIRMWARE_FRAMES_PER_BURST: usize = 8;
 const FIRMWARE_FRAME_DELAY: time::Duration = time::Duration::from_millis(4);
 
 pub fn run(
@@ -30,6 +29,7 @@ fn run_with_connection(
     let mut load = can::bus_load::BusLoadTracker::new(time::Instant::now());
     let mut logger = config.log_folder.map(can::logger::DaqLogger::new);
     let mut firmware = can_thread::firmware_session::FirmwareSession::default();
+    let mut firmware_next_tx = time::Instant::now();
     let mut hil = hil::engine::HilEngine::new(config.hil_dir);
     let mut hil_tx_queue = VecDeque::new();
     let mut hil_last = time::Instant::now();
@@ -259,18 +259,15 @@ fn run_with_connection(
             }
         }
 
-        // Pace firmware words in bounded bursts to protect the target RX queue.
-        if firmware.active() && connection.connected() {
-            for _ in 0..FIRMWARE_FRAMES_PER_BURST {
-                let result = firmware.tick(time::Instant::now());
-                if let Some(progress) = result.progress {
-                    emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
-                }
+        // Pace firmware words without sleeping so RX traffic keeps draining continuously.
+        let now = time::Instant::now();
+        if firmware.active() && connection.connected() && now >= firmware_next_tx {
+            let result = firmware.tick(now);
+            if let Some(progress) = result.progress {
+                emit!(can_thread::CanThreadEvent::FirmwareProgress(progress));
+            }
 
-                let Some(frame) = result.frame else {
-                    break;
-                };
-
+            if let Some(frame) = result.frame {
                 let tx_frame = frame.into_can_frame();
                 let result = tx_frame
                     .map_err(driver::DriverError::Write)
@@ -284,9 +281,9 @@ fn run_with_connection(
                     emit!(can_thread::CanThreadEvent::ConnectionFailed(
                         error.to_string()
                     ));
-                    break;
+                } else {
+                    firmware_next_tx = time::Instant::now() + FIRMWARE_FRAME_DELAY;
                 }
-                thread::sleep(FIRMWARE_FRAME_DELAY);
             }
         }
 
@@ -354,6 +351,10 @@ fn run_with_connection(
             // Drain queued traffic without delaying the next read; commands and
             // scheduled work still run between driver batches.
             time::Duration::ZERO
+        } else if firmware.active() {
+            firmware_next_tx
+                .saturating_duration_since(time::Instant::now())
+                .min(time::Duration::from_millis(2))
         } else {
             time::Duration::from_millis(2)
         };
