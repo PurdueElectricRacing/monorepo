@@ -16,16 +16,16 @@
 #include "main.h"
 
 
+// PC12 AF1 routes IMD LS to TIM5_CH2 (TI2).
 static volatile imd_capture_tracker_t g_capture = {0};
 
 
 bool imd_init(void) {
-    // PC12 AF1 routes IMD LS to TIM5_CH2.
     const PHAL_TIM_PwmInputConfig_t config = {
         .tick_hz      = IMD_TIMER_TICK_HZ,
+        .irq_priority = IMD_CAPTURE_IRQ_PRIORITY,
         .channel      = 2,
         .filter       = 3, // 8 samples at the timer clock
-        .irq_priority = IMD_CAPTURE_IRQ_PRIORITY,
     };
 
     g_capture = (imd_capture_tracker_t){0};
@@ -35,10 +35,6 @@ bool imd_init(void) {
     }
 
     return PHAL_TIM_start(IMD_PWM_LS_TIM);
-}
-
-void TIM5_IRQHandler(void) {
-    PHAL_TIM_irqHandler(IMD_PWM_LS_TIM);
 }
 
 void PHAL_TIM_pwmInputCallback(TIM_TypeDef *tim, PHAL_TIM_PwmInput_t capture) {

@@ -1,5 +1,9 @@
-#include <stddef.h>
-
+/**
+ * @file tim_priv.c
+ * @brief Register-level helpers for the G4 timer driver
+ * @author Aditya Saini (saini91@purdue.edu)
+ * @author Amruth Nadimpally
+ */
 #include "phal_G4/tim/tim_priv.h"
 #include "phal_G4/rcc/rcc.h"
 
@@ -91,16 +95,16 @@ bool PHAL_TIM_priv_initTimer(TIM_TypeDef *tim, uint16_t prescaler, uint32_t auto
         return false;
     }
 
-    tim->CR1 = 0;
-    tim->DIER = 0;
+    tim->CR1 = 0U;
+    tim->DIER = 0U;
 
     tim->PSC = prescaler;
     tim->ARR = auto_reload;
-    tim->CNT = 0;
+    tim->CNT = 0U;
 
     // PSC only updates on an update event, so force one now.
     tim->EGR = TIM_EGR_UG;
-    tim->SR = 0;
+    tim->SR = 0U;
 
     return true;
 }
@@ -171,8 +175,7 @@ static bool tim_get_irq(TIM_TypeDef *tim, IRQn_Type *irq) {
 }
 
 bool PHAL_TIM_priv_enableUpdateIrq(TIM_TypeDef *tim, uint32_t priority) {
-    IRQn_Type irq;
-
+    IRQn_Type irq = (IRQn_Type)0;
     if (!tim_get_irq(tim, &irq)) {
         return false;
     }
@@ -194,7 +197,7 @@ void PHAL_TIM_priv_disableUpdateIrq(TIM_TypeDef *tim) {
 
 bool PHAL_TIM_priv_takeUpdate(TIM_TypeDef *tim) {
     // Interrupt not turned on, or the flag isn't set.
-    if ((tim->DIER & TIM_DIER_UIE) == 0 || (tim->SR & TIM_SR_UIF) == 0) {
+    if ((tim->DIER & TIM_DIER_UIE) == 0U || (tim->SR & TIM_SR_UIF) == 0U) {
         return false;
     }
 
@@ -229,23 +232,21 @@ static bool tim_get_capture_irq(TIM_TypeDef *tim, IRQn_Type *irq) {
 }
 
 bool PHAL_TIM_priv_initPwmInput(TIM_TypeDef *tim, uint16_t prescaler, uint8_t channel, uint8_t filter, uint32_t priority) {
-    IRQn_Type irq;
-    uint32_t filter_bits;
-
+    IRQn_Type irq = (IRQn_Type)0;
     if (!tim_get_capture_irq(tim, &irq)) {
         return false;
     }
 
     // 16-bit wrap on every timer, so a cycle longer than 65536 ticks sets UIF
     // and gets reported as not valid.
-    if (!PHAL_TIM_priv_initTimer(tim, prescaler, 0xFFFFU)) {
+    if (!PHAL_TIM_priv_initTimer(tim, prescaler, PHAL_TIM_PRIV_16BIT_COUNTS - 1U)) {
         return false;
     }
 
     // Same filter on both channels since they watch the same pin.
-    filter_bits = ((uint32_t)filter << TIM_CCMR1_IC1F_Pos) | ((uint32_t)filter << TIM_CCMR1_IC2F_Pos);
+    uint32_t filter_bits = ((uint32_t)filter << TIM_CCMR1_IC1F_Pos) | ((uint32_t)filter << TIM_CCMR1_IC2F_Pos);
 
-    if (channel == 1) {
+    if (channel == 1U) {
         // CH1 captures TI1 rising edges (period), CH2 captures TI1 falling edges (high time).
         tim->CCMR1 = TIM_CCMR1_CC1S_0 | TIM_CCMR1_CC2S_1 | filter_bits;
         tim->CCER = TIM_CCER_CC1E | TIM_CCER_CC2E | TIM_CCER_CC2P;
@@ -263,7 +264,7 @@ bool PHAL_TIM_priv_initPwmInput(TIM_TypeDef *tim, uint16_t prescaler, uint8_t ch
         tim->DIER = TIM_DIER_CC2IE;
     }
 
-    tim->SR = 0;
+    tim->SR = 0U;
 
     // URS: the reset on each rising edge must not set UIF. Only a real
     // overflow should, since that's how a too-long cycle gets flagged.
@@ -276,25 +277,22 @@ bool PHAL_TIM_priv_initPwmInput(TIM_TypeDef *tim, uint16_t prescaler, uint8_t ch
 }
 
 bool PHAL_TIM_priv_takePwmInput(TIM_TypeDef *tim, PHAL_TIM_PwmInput_t *capture) {
-    uint32_t period_flag;
-    uint32_t high_flag;
-    uint32_t before;
-    uint32_t after;
-    uint32_t errors;
+    uint32_t period_flag = 0U;
+    uint32_t high_flag = 0U;
 
     // The capture interrupt we turned on tells us which channel has the period.
-    if ((tim->DIER & TIM_DIER_CC2IE) != 0) {
+    if ((tim->DIER & TIM_DIER_CC2IE) != 0U) {
         period_flag = TIM_SR_CC2IF;
         high_flag = TIM_SR_CC1IF;
-    } else if ((tim->DIER & TIM_DIER_CC1IE) != 0) {
+    } else if ((tim->DIER & TIM_DIER_CC1IE) != 0U) {
         period_flag = TIM_SR_CC1IF;
         high_flag = TIM_SR_CC2IF;
     } else {
         return false;
     }
 
-    before = tim->SR;
-    if ((before & period_flag) == 0) {
+    uint32_t before = tim->SR;
+    if ((before & period_flag) == 0U) {
         return false;
     }
 
@@ -308,14 +306,14 @@ bool PHAL_TIM_priv_takePwmInput(TIM_TypeDef *tim, PHAL_TIM_PwmInput_t *capture) 
     }
 
     // Check again for edges or errors that showed up while we were reading.
-    after = tim->SR;
-    errors = TIM_SR_UIF | TIM_SR_CC1OF | TIM_SR_CC2OF;
+    uint32_t after = tim->SR;
+    uint32_t errors = TIM_SR_UIF | TIM_SR_CC1OF | TIM_SR_CC2OF;
 
     // Need a falling edge since the last rising edge, no overflow or missed
     // captures, and no new edge during the reads.
-    capture->valid = (before & high_flag) != 0 &&
-        ((before | after) & errors) == 0 &&
-        (after & (TIM_SR_CC1IF | TIM_SR_CC2IF)) == 0;
+    capture->valid = (before & high_flag) != 0U &&
+        ((before | after) & errors) == 0U &&
+        (after & (TIM_SR_CC1IF | TIM_SR_CC2IF)) == 0U;
 
     // Clear only the error flags we saw so a new capture flag isn't lost.
     tim->SR = ~((before | after) & errors);
