@@ -192,7 +192,9 @@ int main(void) {
     if (!PHAL_GPIO_init(gpio_config, countof(gpio_config))) {
         HardFault_Handler();
     }
-    imd_init();
+    if (!imd_init()) {
+        HardFault_Handler();
+    }
 
     ADBMS_init(&g_bms, &bms_spi_ccw_config, &bms_spi_cw_config);
 
