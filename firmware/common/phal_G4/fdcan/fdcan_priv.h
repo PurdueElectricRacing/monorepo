@@ -12,10 +12,32 @@
 #include "stm32g474xx.h"
 
 
-/// The FDCAN kernel clock frequency (the clock NBTP's prescaler divides down.
-/// Our HAL for FDCAN is always clocked from PCLK1.
-/// NOTE: delicate to PCLK1 changes!!
-static constexpr uint32_t FDCAN_PRIV_KER_CLK_HZ = 16'000'000U;
+/// Nominal bit timing for one PCLK1 rate. One bit is 1 + seg1 + seg2 time quanta.
+typedef struct {
+    uint32_t kernel_clock_hz;
+    uint32_t seg1;
+    uint32_t seg2;
+    uint32_t sjw;
+} FDCAN_PRIV_BitTiming_t;
+
+/// 16 MHz PCLK1: 1 + 13 + 2 = 16 TQ per bit, sample point at (1+13)/16 = 87.5%
+static constexpr FDCAN_PRIV_BitTiming_t FDCAN_PRIV_BIT_TIMING_16MHZ = {
+    .kernel_clock_hz = 16'000'000U,
+    .seg1            = 13U,
+    .seg2            = 2U,
+    .sjw             = 2U,
+};
+
+/// At 170 MHz, 17 time quanta give an exact prescaler for every supported bit rate.
+static constexpr FDCAN_PRIV_BitTiming_t FDCAN_PRIV_BIT_TIMING_170MHZ = {
+    .kernel_clock_hz = 170'000'000U,
+    .seg1            = 14U,
+    .seg2            = 2U,
+    .sjw             = 2U,
+};
+
+/// NBRP is a 9-bit (value - 1) field, so the largest encodable prescaler is 512
+static constexpr uint32_t FDCAN_PRIV_NBRP_MAX = 512U;
 
 // Values originate from ST's HAL & documentation
 
@@ -99,8 +121,7 @@ void PHAL_FDCAN_setInterruptLines(FDCAN_GlobalTypeDef *fdcan);
 /// Write a filter action to RXGFC (accept/reject all)
 void PHAL_FDCAN_priv_writeFilterAction(FDCAN_GlobalTypeDef *fdcan, PHAL_FDCAN_DefaultFilterAction_t action);
 
-/// Compute the NBTP register value for one of the supported bit rates.
-/// 16-time-quantum nominal bit time (~87.5% sample point)
+/// Compute NBTP for the current PCLK1. Traps if the clock or bit rate is unsupported.
 uint32_t PHAL_FDCAN_priv_getNBTP(PHAL_FDCAN_BaudRate_t bit_rate);
 
 /// Set num_sid exact-match standard filters and forward to RX FIFO0
