@@ -91,7 +91,7 @@ SPI_InitConfig_t bms_spi_cw_config = {
     .periph        = SPI2,
     .cpol          = SPI_CPOL_IDLE_LOW,
     .cpha          = SPI_CPHA_FIRST_EDGE,
-    .data_rate     = 500'000, // 500 kHz SPI clock for ADBMS6380
+    .data_rate     = 1'000'000, // ADBMS6380 SCK limit, yielding about 664 kHz at 170 MHz
 };
 
 volatile adc1_dma_buffer_t adc1_dma_buffer;
