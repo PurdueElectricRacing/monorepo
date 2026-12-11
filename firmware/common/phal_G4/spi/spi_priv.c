@@ -54,8 +54,6 @@ void PHAL_SPI_priv_configCR1(SPI_InitConfig_t *cfg, uint32_t f_div) {
 }
 
 bool PHAL_SPI_priv_calcBaudRatePrescaler(uint32_t data_rate, const SPI_TypeDef *periph, uint32_t *f_div) {
-    /// See RM0440 42.9.1 SPI control register 1 (SPIx_CR1)
-    // BR prescaler in CR1 takes values 0b000 to 0b111, which correspond to divisors of 2, 4, 8, 16, 32, 64, 128, and 256.
     // SPI1 is on APB2; SPI2/SPI3 are on APB1
     const uint32_t bus_clock_hz = (periph == SPI1) ? PHAL_RCC_getAPB2ClockHz() : PHAL_RCC_getAPB1ClockHz();
     return PHAL_SPI_selectBaudRatePrescaler(bus_clock_hz, data_rate, f_div);

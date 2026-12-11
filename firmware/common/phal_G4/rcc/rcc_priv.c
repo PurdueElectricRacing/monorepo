@@ -9,8 +9,7 @@
 // Boost mode has no ready flag to poll, so wait a short fixed interval
 static constexpr uint32_t RCC_PRIV_BOOST_SETTLE_ITERATIONS = 100U;
 
-// Each loop iteration takes at least one cycle, so at HCLK = 85 MHz this
-// waits >= 2 us: double the 1 us RM0440 requires
+// At 85 MHz, 170 cycles allow at least 2 us against the 1 us minimum.
 static constexpr uint32_t RCC_PRIV_BOOST_TRANSITION_ITERATIONS = 170U;
 
 void PHAL_RCC_priv_enableHSI(void) {
@@ -69,8 +68,7 @@ void PHAL_RCC_priv_setFlashLatency(uint32_t latency_ws) {
     acr |= (latency_ws << FLASH_ACR_LATENCY_Pos);
     FLASH->ACR = acr;
 
-    // RM0440 requires reading LATENCY back to confirm the new wait states
-    // are in effect before the clock is raised
+    // Confirm the wait states are in effect before raising SYSCLK.
     while (((FLASH->ACR & FLASH_ACR_LATENCY_Msk) >> FLASH_ACR_LATENCY_Pos) != latency_ws) {
         __asm__("nop");
     }

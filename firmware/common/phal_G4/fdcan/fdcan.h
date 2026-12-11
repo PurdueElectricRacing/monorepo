@@ -47,8 +47,7 @@ typedef enum : uint32_t {
 /**
  * @brief Initialize an FDCAN peripheral for classic (non-FD) CAN operation
  *
- * - Setups up FDCAN clock (from PCLK1)
- *    - Call after PHAL_RCC_init: bit timing is chosen for the current PCLK1
+ * - Call after PHAL_RCC_init so bit timing uses the configured PCLK1
  * - ~87.5% (16 MHz) / ~88.2% (170 MHz) sample point
  * - Classic CAN mode (FD/BRS off), auto-retransmission enabled, TX pause on
  * - TX FIFO mode

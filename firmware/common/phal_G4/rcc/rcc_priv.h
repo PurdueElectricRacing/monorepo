@@ -77,8 +77,7 @@ void PHAL_RCC_priv_switchSysclkToHSE(void);
 /// Switch SYSCLK to the PLL and block until the switch is confirmed
 void PHAL_RCC_priv_switchSysclkToPLL(void);
 
-/// Hold HCLK at SYSCLK/2 for the >= 1 us RM0440 requires after switching
-/// SYSCLK above 80 MHz, before the AHB prescaler may return to /1
+/// Hold HCLK at SYSCLK/2 after switching to the PLL, per RM0440.
 void PHAL_RCC_priv_waitBoostTransition(void);
 
 /// Set the AHB, APB1, and APB2 prescalers to divide-by-1 (undivided)

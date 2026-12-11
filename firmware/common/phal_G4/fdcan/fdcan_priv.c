@@ -8,8 +8,7 @@
 #include "phal_G4/fdcan/fdcan_priv.h"
 #include "phal_G4/rcc/rcc.h"
 
-// Compile time check that a timing entry divides its kernel clock into an
-// exact, encodable prescaler for a bit rate (an inexact one would be off-rate)
+// Reject timing entries that would require rounding or exceed the prescaler field.
 #define FDCAN_PRIV_ASSERT_EXACT_BRP(timing, bit_rate)                                                  \
     static_assert((timing).kernel_clock_hz % ((uint32_t)(bit_rate) * (1U + (timing).seg1 + (timing).seg2)) \
                       == 0U,                                                                        \
@@ -25,7 +24,6 @@ FDCAN_PRIV_ASSERT_EXACT_BRP(FDCAN_PRIV_BIT_TIMING_170MHZ, FDCAN_BAUD_250K);
 FDCAN_PRIV_ASSERT_EXACT_BRP(FDCAN_PRIV_BIT_TIMING_170MHZ, FDCAN_BAUD_500K);
 FDCAN_PRIV_ASSERT_EXACT_BRP(FDCAN_PRIV_BIT_TIMING_170MHZ, FDCAN_BAUD_1M);
 
-/// Return the bit timing entry for a kernel clock rate, or nullptr if unsupported
 static const FDCAN_PRIV_BitTiming_t *fdcan_selectBitTiming(uint32_t kernel_clock_hz) {
     if (kernel_clock_hz == FDCAN_PRIV_BIT_TIMING_16MHZ.kernel_clock_hz) {
         return &FDCAN_PRIV_BIT_TIMING_16MHZ;
@@ -217,27 +215,14 @@ uint32_t PHAL_FDCAN_priv_getNBTP(PHAL_FDCAN_BaudRate_t bit_rate) {
             __builtin_trap();
     }
 
-    // Before PHAL_RCC_init, PCLK1 is the reset HSI16 rate, which has an entry.
-    // No match means a clock mode was added without a timing entry
     const FDCAN_PRIV_BitTiming_t *timing = fdcan_selectBitTiming(PHAL_RCC_getAPB1ClockHz());
     if (timing == nullptr) {
         __builtin_trap();
     }
 
     const uint32_t tq_per_bit = 1U + timing->seg1 + timing->seg2;
-
-    // BRP (Baud Rate Prescaler) = kernel_clock_Hz / (bit_rate * TQ_per_bit)
-    // Exact for every supported entry/bit rate (checked at compile time above)
     const uint32_t brp = timing->kernel_clock_hz / ((uint32_t)bit_rate * tq_per_bit);
 
-    // NBTP = Nominal Bit Timing and Prescaler register
-    // - configures the bit timing used for the arbitration/nominal phase of every frame
-    // - Class CAN only has this one phase
-    // NBRP = Nominal Baud Rate Prescaler field
-    // - divides the FDCAN kernel clock down to produce 1 time quantum (TQ) per tick
-    // NTSEG1 = Nominal Time Segment 1 field
-    // NTSEG2 = Nominal Time Segment 2 field
-    // NSJW = Nominal (re)Synchronization Jump Width field
     // Fields require a bias-correction (-1) to match hardware's internal encoding
     return ((brp - 1U) << FDCAN_NBTP_NBRP_Pos)
         | ((timing->seg1 - 1U) << FDCAN_NBTP_NTSEG1_Pos)

@@ -9,7 +9,6 @@ namespace {
 constexpr uint32_t k16MHz  = 16'000'000U;
 constexpr uint32_t k170MHz = 170'000'000U;
 
-// Marker that a failed selection must leave untouched
 constexpr uint32_t kUnwritten = 0xFFFF'FFFFU;
 
 }  // namespace

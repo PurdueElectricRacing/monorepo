@@ -58,9 +58,7 @@ SPI_InitConfig_t bms_spi_ccw_config = {
     .periph        = SPI1,
     .cpol = SPI_CPOL_IDLE_LOW,
     .cpha = SPI_CPHA_FIRST_EDGE,
-    // ADBMS6380 maximum SPI clock; the driver picks the fastest rate at or
-    // below this (1 MHz at 16 MHz APB2, 664 kHz at 170 MHz APB2)
-    .data_rate     = 1'000'000,
+    .data_rate     = 1'000'000, // ADBMS6380 SCK limit, yielding about 664 kHz at 170 MHz
 };
 
 static PHAL_DMA_Handle_t spi2_rx_dma = {

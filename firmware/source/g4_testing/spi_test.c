@@ -120,7 +120,7 @@ volatile uint32_t iteration  = 0;
 int main() {
     PHAL_RCC_init(PHAL_RCC_HSI_170MHZ);
 
-    // delay_ms counts CPU cycles; SysTick belongs to FreeRTOS's port, which defines its handler
+    // FreeRTOS owns SysTick, so use the CPU cycle counter for delays.
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CYCCNT = 0U;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;

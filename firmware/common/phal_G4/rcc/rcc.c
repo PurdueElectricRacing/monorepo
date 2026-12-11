@@ -17,9 +17,7 @@ static uint32_t g_apb2_clock_hz   = RCC_PRIV_HSI_CLOCK_RATE_HZ;
 
 
 static void rcc_initFromOscillator(bool use_hse, bool use_pll) {
-    // The bootloader jumps to the app with its clock tree still applied (HSI
-    // may be off, SYSCLK may be on the PLL). Dropping to HSI16 first is safe at
-    // any flash latency, and frees the PLL so it can be reconfigured below
+    // HSI16 frees the PLL for reconfiguration and is safe at any flash latency.
     PHAL_RCC_priv_enableHSI();
     PHAL_RCC_priv_switchSysclkToHSI();
 
