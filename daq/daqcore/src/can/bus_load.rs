@@ -41,7 +41,14 @@ impl BusLoadTracker {
         self.last_update = now;
     }
 
-    pub fn record_frame(&mut self, bus_id: u8, is_extended: bool, kind: crate::frame::FrameKind, data_bytes: usize, now: time::Instant) {
+    pub fn record_frame(
+        &mut self,
+        bus_id: u8,
+        is_extended: bool,
+        kind: crate::frame::FrameKind,
+        data_bytes: usize,
+        now: time::Instant,
+    ) {
         let payload_bytes = match kind {
             crate::frame::FrameKind::Remote => 0,
             crate::frame::FrameKind::Data | crate::frame::FrameKind::Fd { .. } => data_bytes,
@@ -53,7 +60,6 @@ impl BusLoadTracker {
         };
         let stuffed_region = stuffed_overhead + payload_bytes * BITS_PER_BYTE;
         let frame_bits = (stuffed_region as f64 * STUFFING_FACTOR) + UNSTUFFED_TAIL_BITS;
-    
         self.frames
             .entry(bus_id)
             .or_default()
