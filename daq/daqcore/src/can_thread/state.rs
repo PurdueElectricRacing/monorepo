@@ -383,9 +383,12 @@ impl CanThreadState {
         let Some(bus_id) = self.decoder.resolve_frame_bus(&frame) else {
             return ops::ControlFlow::Continue(());
         };
-        self.load.record_frame(bus_id, frame.data.len(), now);
 
-        let parsed = self.decoder.decode(frame, bus_id, crate::time::Time::now());
+        let is_extended = frame.identity > 0x7FF;
+        self.load
+                .record_frame(bus_id, is_extended, frame.kind, frame.data.len(), now);
+
+            let parsed = self.decoder.decode(frame, bus_id, crate::time::Time::now());
         if !updating {
             self.hil.process_parsed(&parsed, now);
         }
