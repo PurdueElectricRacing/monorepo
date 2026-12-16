@@ -159,10 +159,7 @@ static void usb_set_status(uint8_t endpoint,
     uint8_t shift = direction == PHAL_USB_ENDPOINT_DIRECTION_IN
         ? USB_PRIV_STATUS_TX_SHIFT
         : USB_PRIV_STATUS_RX_SHIFT;
-    // CTR_RX and CTR_TX are rc_w0 (cleared by writing zero, preserved by writing
-    // one). Always set both bits when changing STAT_TX/STAT_RX so a concurrent
-    // transfer completion on either direction is never silently discarded.
-    // SETUP is read-only and is excluded from the value written back.
+    // CTR_RX/CTR_TX are write-0-to-clear, so write 1s to avoid dropping pending transfers.
     uint16_t value = (current & (USB_EPREG_MASK & ~USB_EP_SETUP))
         | USB_EP_CTR_RX | USB_EP_CTR_TX;
     value |= (current & mask) ^ ((uint16_t)status << shift);
@@ -171,10 +168,7 @@ static void usb_set_status(uint8_t endpoint,
 
 /** Acknowledge one endpoint transfer without clearing the opposite direction. */
 static void usb_clear_transfer(uint8_t endpoint, PHAL_USB_EndpointDirection_t direction) {
-    // CTR_TX and CTR_RX clear when software writes zero and are preserved when
-    // software writes one. Explicitly set the opposite CTR bit to one so
-    // acknowledging one direction cannot discard an event that arrived
-    // concurrently on the other direction.
+    // Clear this direction's CTR flag (write 0) while leaving the opposite direction intact (write 1).
     volatile uint16_t *reg = usb_endpoint_register(endpoint);
     uint16_t flag = direction == PHAL_USB_ENDPOINT_DIRECTION_IN
         ? USB_EP_CTR_TX : USB_EP_CTR_RX;
