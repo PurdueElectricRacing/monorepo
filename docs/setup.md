@@ -355,10 +355,13 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 Then restart your terminal.
 
-Use the stable Rust toolchain:
+Use the stable Rust toolchain and install the WebAssembly target and CLI tools
+(version-pinned to match `daq/Cargo.lock`):
 
 ```bash
 rustup default stable
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.128 --locked
 ```
 
 Check:
@@ -366,6 +369,7 @@ Check:
 ```bash
 rustc --version
 cargo --version
+wasm-bindgen --version
 ```
 
 ### 5.2 Linux / WSL DAQ Dependencies
