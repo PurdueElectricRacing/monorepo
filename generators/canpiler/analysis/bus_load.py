@@ -43,7 +43,6 @@ def calculate_bus_load(context: LinkedCan) -> None:
             stuffed_overhead = EXTENDED_STUFFED_OVERHEAD if msg.is_extended else STANDARD_STUFFED_OVERHEAD
             dlc = msg.dlc
             stuffed_region = stuffed_overhead + (dlc * 8)
-            # better estimation (this averages not worst case)
             stuffed_bits_per_frame = (stuffed_region * STUFFING_FACTOR) + UNSTUFFED_TAIL_BITS
             
             total_bits_per_sec += (stuffed_bits_per_frame * fps)
