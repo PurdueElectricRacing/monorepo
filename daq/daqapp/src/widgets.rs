@@ -83,7 +83,7 @@ impl Widget {
                 context.view,
             ),
             Widget::ViewerList(w) => w.show(ui, context.formatter, context.database, context.view),
-            Widget::Bootloader(w) => w.show(ui, &context.ui_to_can_tx),
+            Widget::Bootloader(w) => w.show(ui, &context.ui_to_can_tx, context.database),
             Widget::Scope(w) => w.show(ui, context.database, context.view),
             Widget::LogParser(w) => w.show(ui, context.database),
             Widget::SendUi(w) => w.show(ui, context.database, context.formatter),
