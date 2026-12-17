@@ -35,6 +35,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: release-${{ steps.workflow_info.outputs.short_hash }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
           name: Firmware Release ${{ steps.workflow_info.outputs.short_hash }}
           files: |
             ./artifacts/**/*.tar.gz
