@@ -106,11 +106,17 @@ impl CanThreadState {
     }
 
     fn emit(&self, event: can_thread::CanThreadEvent) -> ops::ControlFlow<()> {
-        emit_event(&self.out, event)
+        match self.out.send(event) {
+            Ok(()) => ops::ControlFlow::Continue(()),
+            Err(_) => ops::ControlFlow::Break(()),
+        }
     }
 
     fn fail_connection(&mut self, error: driver::DriverError) -> ops::ControlFlow<()> {
-        fail_connection(&mut self.connection, &self.out, error)
+        self.connection.failed(time::Instant::now());
+        self.emit(can_thread::CanThreadEvent::ConnectionFailed(
+            error.to_string(),
+        ))
     }
 
     fn connect_source(
@@ -275,101 +281,79 @@ impl CanThreadState {
 
     fn send_scheduled_frames(&mut self, now: time::Instant) -> ops::ControlFlow<()> {
         let (keys, frames): (Vec<_>, Vec<_>) = self.sends.due(now).into_iter().unzip();
-        write_frame_batches(
-            &mut self.connection,
-            &self.out,
-            &frames,
-            |event| match event {
-                BatchEvent::Sent(range) => {
+        let mut offset = 0;
+
+        while offset < frames.len() {
+            match self.connection.write_frames(&frames[offset..]) {
+                Ok(written) => {
                     let sent_at = time::Instant::now();
                     let timestamp = crate::time::Time::now();
-                    for &key in &keys[range] {
+                    for &key in &keys[offset..offset + written] {
                         let amount_left = self.sends.commit(key, sent_at);
-                        emit_event(
-                            &self.out,
-                            can_thread::CanThreadEvent::MessageSent {
-                                key,
-                                timestamp,
-                                amount_left,
-                            },
-                        )?;
-                    }
-                    ops::ControlFlow::Continue(())
-                }
-                BatchEvent::Error {
-                    idx,
-                    error,
-                    unsupported,
-                } => {
-                    let key = keys[idx];
-                    emit_event(
-                        &self.out,
-                        can_thread::CanThreadEvent::SendFailed {
+                        self.emit(can_thread::CanThreadEvent::MessageSent {
                             key,
-                            error: error.to_string(),
-                            retrying: !unsupported,
-                        },
-                    )?;
+                            timestamp,
+                            amount_left,
+                        })?;
+                    }
+                    offset += written;
+                }
+                Err(error) => {
+                    let key = keys[offset];
+                    let unsupported = matches!(error, driver::DriverError::Unsupported(_));
+                    self.emit(can_thread::CanThreadEvent::SendFailed {
+                        key,
+                        error: error.to_string(),
+                        retrying: !unsupported,
+                    })?;
                     if unsupported {
                         self.sends.delete(key);
+                        offset += 1;
+                        continue;
                     }
-                    ops::ControlFlow::Continue(())
+                    return self.fail_connection(error);
                 }
-                BatchEvent::Abort(_) => ops::ControlFlow::Continue(()),
-            },
-        )
+            }
+        }
+
+        ops::ControlFlow::Continue(())
     }
 
     fn send_hil_frames(&mut self) -> ops::ControlFlow<()> {
-        let mut pending: Vec<_> = iter::from_fn(|| self.hil.pop_tx()).map(Some).collect();
-        if pending.is_empty() {
-            return ops::ControlFlow::Continue(());
+        let pending: Vec<_> = iter::from_fn(|| self.hil.pop_tx()).collect();
+        let frames: Vec<_> = pending.iter().map(|entry| entry.frame().clone()).collect();
+        let mut pending = pending.into_iter();
+        let mut offset = 0;
+
+        while offset < frames.len() {
+            match self.connection.write_frames(&frames[offset..]) {
+                Ok(written) => {
+                    for entry in pending.by_ref().take(written) {
+                        self.hil.record_tx(entry, hil::run::TxResult::Sent);
+                    }
+                    offset += written;
+                }
+                Err(error) => {
+                    let unsupported = matches!(error, driver::DriverError::Unsupported(_));
+                    self.emit(can_thread::CanThreadEvent::Diagnostic(format!(
+                        "HIL TX send failed: {error}"
+                    )))?;
+                    if unsupported {
+                        if let Some(entry) = pending.next() {
+                            self.hil.record_tx(entry, hil::run::TxResult::Failed);
+                        }
+                        offset += 1;
+                        continue;
+                    }
+                    for entry in pending.rev() {
+                        self.hil.requeue_tx(entry);
+                    }
+                    return self.fail_connection(error);
+                }
+            }
         }
 
-        let frames: Vec<_> = pending
-            .iter()
-            .filter_map(|slot| slot.as_ref().map(|entry| entry.frame().clone()))
-            .collect();
-
-        write_frame_batches(
-            &mut self.connection,
-            &self.out,
-            &frames,
-            |event| match event {
-                BatchEvent::Sent(range) => {
-                    for slot in &mut pending[range] {
-                        if let Some(entry) = slot.take() {
-                            self.hil.record_tx(entry, hil::run::TxResult::Sent);
-                        }
-                    }
-                    ops::ControlFlow::Continue(())
-                }
-                BatchEvent::Error {
-                    idx,
-                    error,
-                    unsupported,
-                } => {
-                    emit_event(
-                        &self.out,
-                        can_thread::CanThreadEvent::Diagnostic(format!(
-                            "HIL TX send failed: {error}"
-                        )),
-                    )?;
-                    if unsupported && let Some(entry) = pending[idx].take() {
-                        self.hil.record_tx(entry, hil::run::TxResult::Failed);
-                    }
-                    ops::ControlFlow::Continue(())
-                }
-                BatchEvent::Abort(offset) => {
-                    for slot in pending[offset..].iter_mut().rev() {
-                        if let Some(entry) = slot.take() {
-                            self.hil.requeue_tx(entry);
-                        }
-                    }
-                    ops::ControlFlow::Continue(())
-                }
-            },
-        )
+        ops::ControlFlow::Continue(())
     }
 
     // Pace firmware words
@@ -389,16 +373,7 @@ impl CanThreadState {
             let write_result = frame
                 .into_can_frame()
                 .map_err(driver::DriverError::Write)
-                .and_then(|tx_frame| self.connection.write_frames(slice::from_ref(&tx_frame)))
-                .and_then(|written| {
-                    if written == 1 {
-                        Ok(())
-                    } else {
-                        Err(driver::DriverError::Write(
-                            "driver returned invalid frame write count".into(),
-                        ))
-                    }
-                });
+                .and_then(|tx_frame| self.connection.write_frames(slice::from_ref(&tx_frame)));
 
             if let Err(error) = write_result {
                 if let Some(progress) = self.firmware.fail(&error) {
@@ -482,80 +457,4 @@ impl CanThreadState {
         }
         ops::ControlFlow::Continue(())
     }
-}
-
-fn emit_event(
-    out: &mpsc::Sender<can_thread::CanThreadEvent>,
-    event: can_thread::CanThreadEvent,
-) -> ops::ControlFlow<()> {
-    match out.send(event) {
-        Ok(()) => ops::ControlFlow::Continue(()),
-        Err(_) => ops::ControlFlow::Break(()),
-    }
-}
-
-fn fail_connection(
-    connection: &mut can_thread::connection::ConnectionManager,
-    out: &mpsc::Sender<can_thread::CanThreadEvent>,
-    error: driver::DriverError,
-) -> ops::ControlFlow<()> {
-    connection.failed(time::Instant::now());
-    emit_event(
-        out,
-        can_thread::CanThreadEvent::ConnectionFailed(error.to_string()),
-    )
-}
-
-enum BatchEvent<'a> {
-    Sent(ops::Range<usize>),
-    Error {
-        idx: usize,
-        error: &'a driver::DriverError,
-        unsupported: bool,
-    },
-    Abort(usize),
-}
-
-fn write_frame_batches(
-    connection: &mut can_thread::connection::ConnectionManager,
-    out: &mpsc::Sender<can_thread::CanThreadEvent>,
-    frames: &[frame::CanFrameTx],
-    mut on_event: impl FnMut(BatchEvent<'_>) -> ops::ControlFlow<()>,
-) -> ops::ControlFlow<()> {
-    let mut offset = 0;
-
-    while offset < frames.len() {
-        let remaining = frames.len() - offset;
-        match connection.write_frames(&frames[offset..]) {
-            Ok(written) if written == 0 || written > remaining => {
-                on_event(BatchEvent::Abort(offset))?;
-                return fail_connection(
-                    connection,
-                    out,
-                    driver::DriverError::Write("driver returned invalid frame write count".into()),
-                );
-            }
-            Ok(written) => {
-                on_event(BatchEvent::Sent(offset..offset + written))?;
-                offset += written;
-            }
-            Err(error) => {
-                let unsupported = matches!(error, driver::DriverError::Unsupported(_));
-                on_event(BatchEvent::Error {
-                    idx: offset,
-                    error: &error,
-                    unsupported,
-                })?;
-                if unsupported {
-                    offset += 1;
-                    continue;
-                }
-
-                on_event(BatchEvent::Abort(offset))?;
-                return fail_connection(connection, out, error);
-            }
-        }
-    }
-
-    ops::ControlFlow::Continue(())
 }
