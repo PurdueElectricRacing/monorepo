@@ -24,7 +24,9 @@ application payloads; it does not replace resident bootloaders.
 
 ## Update an application
 
-1. Connect DaqApp to VCAN and confirm target telemetry is visible.
+1. Connect DaqApp and choose a **CAN Bus** selection that includes every
+   target's bus (for example **Vehicle** for VCAN and SCAN targets). Confirm
+   target telemetry is visible.
 2. Open **Bootloader** from the sidebar or command palette.
 3. Select `artifacts/firmware/manifest.json` or `firmware_*.tar.gz`.
 4. Select targets with recent bootloader telemetry for normal updates, or choose
@@ -36,6 +38,26 @@ and wait for READY**; DaqApp sends no reset/start frame while armed.
 6. Keep power and CAN connected until DaqApp reports **Update complete**; verify telemetry.
 
 Selected boards update sequentially. Front and rear driveline are separate nodes.
+
+## Multi-bus targets
+
+Each manifest board has a `can_bus` taken from its `BL_<node>` Canpiler config:
+
+| Bus | Boards |
+| --- | --- |
+| VCAN | main_module, dashboard, torque_vector, a_box, pdu |
+| SCAN | front_driveline, rear_driveline |
+
+DaqApp resolves `can_bus` against the loaded SuperDBC, sends every bootloader
+frame on that bus, and only accepts responses from it. The Bootloader widget
+shows each target's bus and blocks a board whose bus is not in the active
+selection. A single run may mix buses; boards still update one at a time.
+
+Single-bus adapters (serial) do not report a bus, so DaqApp accepts their
+responses as-is. Select the single bus the adapter is wired to.
+
+The conflict warning only counts a bootloader ID seen on that bootloader's own
+bus; the same ID on another bus is an unrelated message and is ignored.
 
 ## Updater architecture and state machine
 
