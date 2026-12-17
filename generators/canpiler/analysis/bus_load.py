@@ -10,7 +10,7 @@ from core.utils import bcolors, print_as_warning, print_as_ok
 # CAN 2.0 Base Overhead (including 3-bit Inter-Frame Space)
 # Standard Stuffed: SOF(1), ID(11), RTR(1), IDE(1), r0(1), DLC(4), CRC(15) = 34
 # Extended Stuffed: SOF(1), ID(11), SRR(1), IDE(1), ID(18), RTR(1), r1(1), r0(1), DLC(4), CRC(15) = 54
-# Never Stuffed: ACK(2), EOF(7), IFS(3) = 13
+# Never Stuffed: CRC_DELIM(1), ACK(2), EOF(7), IFS(3) = 13
 
 STANDARD_STUFFED_OVERHEAD = 34
 EXTENDED_STUFFED_OVERHEAD = 54
