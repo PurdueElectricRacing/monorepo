@@ -283,9 +283,11 @@ static bool bl_vector_is_valid(uint32_t app_address, uint32_t size_bytes) {
 
 static bool bl_commit_update(uint32_t expected_crc) {
     if (!bl_update_active || bl_next_word != bl_total_words) {
-        bl_update_active      = false;
-        bl_pending_word_valid = false;
-        next_state            = BL_STATE_RECOVERY;
+        if (bl_update_active) {
+            bl_update_active      = false;
+            bl_pending_word_valid = false;
+            next_state            = BL_STATE_RECOVERY;
+        }
         bl_send_status(BOOTLOADER_STATUS_ERROR, BLERROR_SEQUENCE);
         return false;
     }
