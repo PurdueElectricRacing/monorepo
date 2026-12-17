@@ -133,73 +133,80 @@ bool PHAL_TIM_initPwmInput(TIM_TypeDef *tim, const PHAL_TIM_PwmInputConfig_t *co
     (void)capture;
 }
 
-// Called from the IRQ handlers below.
-static void tim_on_irq(TIM_TypeDef *tim) {
-    PHAL_TIM_PwmInput_t capture = {0};
-
-    if (PHAL_TIM_priv_takePwmInput(tim, &capture)) {
-        PHAL_TIM_pwmInputCallback(tim, capture);
-    }
-
+[[gnu::always_inline]]
+static inline void tim_on_update(TIM_TypeDef *tim) {
     if (PHAL_TIM_priv_takeUpdate(tim)) {
         PHAL_TIM_updateCallback(tim);
     }
 }
 
-// Some of these lines are shared by two timers, so check both.
+[[gnu::always_inline]]
+static inline void tim_on_capture(TIM_TypeDef *tim) {
+    PHAL_TIM_PwmInput_t capture = {0};
+    if (PHAL_TIM_priv_takePwmInput(tim, &capture)) {
+        PHAL_TIM_pwmInputCallback(tim, capture);
+    }
+}
+
+// Each handler dispatches only the events routed to its NVIC vector.
 void TIM1_UP_TIM16_IRQHandler(void) {
-    tim_on_irq(TIM1);
-    tim_on_irq(TIM16);
+    tim_on_update(TIM1);
+    tim_on_update(TIM16);
 }
 
 void TIM1_BRK_TIM15_IRQHandler(void) {
-    tim_on_irq(TIM15);
+    tim_on_capture(TIM15);
+    tim_on_update(TIM15);
 }
 
 void TIM1_TRG_COM_TIM17_IRQHandler(void) {
-    tim_on_irq(TIM17);
+    tim_on_update(TIM17);
 }
 
 void TIM1_CC_IRQHandler(void) {
-    tim_on_irq(TIM1);
+    tim_on_capture(TIM1);
 }
 
 void TIM2_IRQHandler(void) {
-    tim_on_irq(TIM2);
+    tim_on_capture(TIM2);
+    tim_on_update(TIM2);
 }
 
 void TIM3_IRQHandler(void) {
-    tim_on_irq(TIM3);
+    tim_on_capture(TIM3);
+    tim_on_update(TIM3);
 }
 
 void TIM4_IRQHandler(void) {
-    tim_on_irq(TIM4);
+    tim_on_capture(TIM4);
+    tim_on_update(TIM4);
 }
 
 void TIM5_IRQHandler(void) {
-    tim_on_irq(TIM5);
+    tim_on_capture(TIM5);
+    tim_on_update(TIM5);
 }
 
 void TIM6_DAC_IRQHandler(void) {
-    tim_on_irq(TIM6);
+    tim_on_update(TIM6);
 }
 
 void TIM7_DAC_IRQHandler(void) {
-    tim_on_irq(TIM7);
+    tim_on_update(TIM7);
 }
 
 void TIM8_UP_IRQHandler(void) {
-    tim_on_irq(TIM8);
+    tim_on_update(TIM8);
 }
 
 void TIM8_CC_IRQHandler(void) {
-    tim_on_irq(TIM8);
+    tim_on_capture(TIM8);
 }
 
 void TIM20_UP_IRQHandler(void) {
-    tim_on_irq(TIM20);
+    tim_on_update(TIM20);
 }
 
 void TIM20_CC_IRQHandler(void) {
-    tim_on_irq(TIM20);
+    tim_on_capture(TIM20);
 }
