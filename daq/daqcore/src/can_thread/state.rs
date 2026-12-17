@@ -310,7 +310,8 @@ impl CanThreadState {
         }
     }
 
-    // Pace firmware words without sleeping so RX traffic keeps draining continuously.
+    // Pace firmware words
+    // Note: don't block so RX traffic continues to drain
     fn step_firmware(&mut self) -> ops::ControlFlow<()> {
         let now = time::Instant::now();
         if !self.firmware.active() || !self.connection.connected() || now < self.firmware_next_tx {
