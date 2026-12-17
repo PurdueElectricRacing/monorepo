@@ -7,9 +7,8 @@
 #define BL_STARTUP_WINDOW_MS 500U
 
 /**
- * Abort an active update and resume telemetry if the host stops sending frames.
- * Must exceed DaqApp's CRC retry window (BOOT_TIMEOUT 5 s * (MAX_RETRIES + 1))
- * so a lost CRC frame can still be retried.
+ * Abort an active update if the host stops sending frames
+ * Must exceed CRC retry window (BOOT_TIMEOUT 5 s * (MAX_RETRIES + 1))
  */
 #define BL_UPDATE_TIMEOUT_MS 30000U
 
