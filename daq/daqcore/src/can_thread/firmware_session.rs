@@ -14,6 +14,7 @@ impl FirmwareSession {
     pub fn start(
         &mut self,
         package: firmware::protocol::FirmwarePackage,
+        bus_ids: Result<Vec<u8>, String>,
         armed: bool,
         connected: bool,
         now: time::Instant,
@@ -23,20 +24,20 @@ impl FirmwareSession {
         });
 
         let error = if self.active() {
-            Some("another firmware update is running")
+            Some("another firmware update is running".to_owned())
         } else if !connected {
-            Some("CAN source is disconnected")
+            Some("CAN source is disconnected".to_owned())
         } else if package.images.is_empty() {
-            Some("firmware package is empty")
+            Some("firmware package is empty".to_owned())
         } else if invalid_image {
-            Some("firmware image must fit the 480 KiB application slot")
+            Some("firmware image must fit the 480 KiB application slot".to_owned())
         } else if armed && package.images.len() != 1 {
-            Some("armed updates require exactly one target")
+            Some("armed updates require exactly one target".to_owned())
         } else {
-            None
+            bus_ids.as_ref().err().cloned()
         };
 
-        if let Some(error) = error {
+        let (Ok(bus_ids), None) = (bus_ids, &error) else {
             return firmware::FirmwareProgress {
                 board: String::new(),
                 board_index: 0,
@@ -44,14 +45,14 @@ impl FirmwareSession {
                 phase: "failed".into(),
                 sent_bytes: 0,
                 total_bytes: 0,
-                error: Some(error.into()),
+                error,
             };
-        }
+        };
 
         let (updater, progress) = if armed {
-            firmware::updater::FirmwareUpdater::new_armed(package, now)
+            firmware::updater::FirmwareUpdater::new_armed(package, bus_ids, now)
         } else {
-            firmware::updater::FirmwareUpdater::new(package, now)
+            firmware::updater::FirmwareUpdater::new(package, bus_ids, now)
         };
         self.0 = Some(updater);
         progress
@@ -82,6 +83,7 @@ impl FirmwareSession {
 
     pub fn receive(
         &mut self,
+        bus_id: Option<u8>,
         id: u32,
         data: &[u8],
         now: time::Instant,
@@ -89,7 +91,7 @@ impl FirmwareSession {
         let progress = self
             .0
             .as_mut()
-            .and_then(|updater| updater.on_response(id, data, now));
+            .and_then(|updater| updater.on_response(bus_id, id, data, now));
 
         self.finish();
         progress
