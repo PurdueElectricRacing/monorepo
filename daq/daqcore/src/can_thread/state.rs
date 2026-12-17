@@ -1,5 +1,5 @@
 use crate::{can, can_thread, connection, driver, firmware, frame, hil, superdbc};
-use std::{ops, path, sync::mpsc, thread, time};
+use std::{ops, path, sync::mpsc, time};
 
 pub struct CanThreadState {
     out: mpsc::Sender<can_thread::CanThreadEvent>,
@@ -9,6 +9,7 @@ pub struct CanThreadState {
     load: can::bus_load::BusLoadTracker,
     logger: Option<can::logger::DaqLogger>,
     firmware: can_thread::firmware_session::FirmwareSession,
+    firmware_next_tx: time::Instant,
     hil: hil::engine::HilEngine,
 }
 
@@ -26,6 +27,7 @@ impl CanThreadState {
             load: can::bus_load::BusLoadTracker::new(now),
             logger: config.log_folder.map(can::logger::DaqLogger::new),
             firmware: can_thread::firmware_session::FirmwareSession::default(),
+            firmware_next_tx: now,
             hil: hil::engine::HilEngine::new(config.hil_dir),
         }
     }
@@ -308,22 +310,20 @@ impl CanThreadState {
         }
     }
 
-    // Pace firmware words in bounded bursts to protect the target RX queue.
+    // Pace firmware words
+    // Note: don't block so RX traffic continues to drain
     fn step_firmware(&mut self) -> ops::ControlFlow<()> {
-        if !self.firmware.active() || !self.connection.connected() {
+        let now = time::Instant::now();
+        if !self.firmware.active() || !self.connection.connected() || now < self.firmware_next_tx {
             return ops::ControlFlow::Continue(());
         }
 
-        for _ in 0..can_thread::firmware_session::FRAMES_PER_BURST {
-            let result = self.firmware.tick(time::Instant::now());
-            if let Some(progress) = result.progress {
-                self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))?;
-            }
+        let result = self.firmware.tick(now);
+        if let Some(progress) = result.progress {
+            self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))?;
+        }
 
-            let Some(frame) = result.frame else {
-                break;
-            };
-
+        if let Some(frame) = result.frame {
             let write_result = frame
                 .into_can_frame()
                 .map_err(driver::DriverError::Write)
@@ -334,10 +334,10 @@ impl CanThreadState {
                     self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))?;
                 }
                 self.fail_connection(error)?;
-                break;
+            } else {
+                self.firmware_next_tx =
+                    time::Instant::now() + can_thread::firmware_session::FRAME_DELAY;
             }
-
-            thread::sleep(can_thread::firmware_session::FRAME_DELAY);
         }
 
         ops::ControlFlow::Continue(())

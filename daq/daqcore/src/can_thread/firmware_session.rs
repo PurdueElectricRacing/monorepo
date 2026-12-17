@@ -1,7 +1,6 @@
 use crate::{driver, firmware};
 use std::time;
 
-pub const FRAMES_PER_BURST: usize = 8;
 pub const FRAME_DELAY: time::Duration = time::Duration::from_millis(4);
 
 #[derive(Default)]
