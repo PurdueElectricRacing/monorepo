@@ -49,8 +49,10 @@ pub trait Driver {
     fn write_all_frames(&mut self, mut tx_frames: &[frame::CanFrameTx]) -> DriverResult<()> {
         while !tx_frames.is_empty() {
             let written = self.write_frames(tx_frames)?;
-            if written == 0 {
-                return Err(DriverError::Write("driver wrote 0 frames".into()));
+            if written == 0 || written > tx_frames.len() {
+                return Err(DriverError::Write(
+                    "driver returned invalid frame write count".into(),
+                ));
             }
             tx_frames = &tx_frames[written..];
         }
