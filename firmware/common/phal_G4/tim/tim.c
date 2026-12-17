@@ -5,6 +5,7 @@
  * @author Amruth Nadimpally
  */
 #include "phal_G4/tim/tim.h"
+
 #include "phal_G4/tim/tim_priv.h"
 
 bool PHAL_TIM_init(TIM_TypeDef *tim, uint32_t frequency_hz) {
@@ -19,6 +20,7 @@ bool PHAL_TIM_init(TIM_TypeDef *tim, uint32_t frequency_hz) {
 
     // How many timer-clock ticks fit in one period.
     // frequency = clock / ((prescaler + 1) * (auto_reload + 1))
+    // ARR = 0 blocks the counter on STM32G4, so at least 2 ticks are required.
     uint32_t ticks = clock_hz / frequency_hz;
     if (ticks < 2U) {
         return false;
@@ -121,11 +123,13 @@ bool PHAL_TIM_initPwmInput(TIM_TypeDef *tim, const PHAL_TIM_PwmInputConfig_t *co
     return PHAL_TIM_priv_initPwmInput(tim, (uint16_t)(divider - 1U), config->channel, config->filter, config->irq_priority);
 }
 
-[[gnu::weak]] void PHAL_TIM_updateCallback(TIM_TypeDef *tim) {
+[[gnu::weak]]
+void PHAL_TIM_updateCallback(TIM_TypeDef *tim) {
     (void)tim;
 }
 
-[[gnu::weak]] void PHAL_TIM_pwmInputCallback(TIM_TypeDef *tim, PHAL_TIM_PwmInput_t capture) {
+[[gnu::weak]]
+void PHAL_TIM_pwmInputCallback(TIM_TypeDef *tim, PHAL_TIM_PwmInput_t capture) {
     (void)tim;
     (void)capture;
 }

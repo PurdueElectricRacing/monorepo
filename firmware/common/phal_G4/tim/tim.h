@@ -15,10 +15,11 @@
  * Works with TIM1-TIM8, TIM15-TIM17, and TIM20.
  * Don't use the same timer with PHAL_PWM. Both write the same registers.
  *
- * This driver defines the TIM IRQ handlers (including TIM6_DAC and TIM7_DAC),
- * so don't define them in your application. Override the weak callbacks
- * instead.
+ * This driver defines the TIM IRQ handlers (including TIM1_BRK_TIM15,
+ * TIM1_TRG_COM_TIM17, TIM6_DAC, and TIM7_DAC), so don't define them in your
+ * application. Override the weak callbacks instead.
  */
+
 #ifndef PHAL_G4_TIM_H
 #define PHAL_G4_TIM_H
 
@@ -52,32 +53,66 @@ typedef struct {
  * Call PHAL_RCC_init() first. The timer is left stopped at 0.
  * Call PHAL_TIM_start() when you want it to run.
  *
- * @return true if it worked, false if tim is nullptr, not a timer we support,
- *         or frequency_hz is 0 or too fast
+ * @param tim Timer peripheral instance
+ * @param frequency_hz Desired overflow rate in Hz
+ * @return true on success; false if tim is nullptr, unsupported, or
+ *         frequency_hz is 0 or out of range
  */
 bool PHAL_TIM_init(TIM_TypeDef *tim, uint32_t frequency_hz);
 
-/// Start the counter. Returns false if tim is not a supported timer.
+/**
+ * @brief Start the counter (and capture channels if configured for PWM input).
+ *
+ * @param tim Timer peripheral instance
+ * @return true on success; false if tim is not a supported timer
+ */
 bool PHAL_TIM_start(TIM_TypeDef *tim);
 
-/// Stop the counter. The count stays where it is.
+/**
+ * @brief Stop the counter (and capture channels if configured for PWM input).
+ *
+ * The count stays where it is.
+ *
+ * @param tim Timer peripheral instance
+ * @return true on success; false if tim is not a supported timer
+ */
 bool PHAL_TIM_stop(TIM_TypeDef *tim);
 
-/// Read the counter. Returns 0 if tim is not a supported timer.
+/**
+ * @brief Read the current counter value.
+ *
+ * @param tim Timer peripheral instance
+ * @return Current counter ticks, or 0 if tim is not a supported timer
+ */
 uint32_t PHAL_TIM_getCount(TIM_TypeDef *tim);
 
-/// How fast the counter ticks, in Hz. Useful for turning a count into time.
+/**
+ * @brief Read how fast the counter ticks in Hz.
+ *
+ * Useful for converting a counter value into elapsed time.
+ *
+ * @param tim Timer peripheral instance
+ * @return Counter tick rate in Hz, or 0 if tim is not a supported timer
+ */
 uint32_t PHAL_TIM_getTickHz(TIM_TypeDef *tim);
 
 /**
- * @brief Call PHAL_TIM_updateCallback() every time the timer overflows.
+ * @brief Enable the update interrupt so PHAL_TIM_updateCallback() runs on each overflow.
  *
- * priority is the NVIC priority, 0 (highest) through 15.
- * TIM1 and TIM16 share one interrupt, so they share a priority.
+ * TIM1 and TIM16 share one NVIC vector, so they share a priority.
+ *
+ * @param tim Timer peripheral instance
+ * @param priority NVIC priority, 0 (highest) through 15
+ * @return true on success; false if tim is unsupported or priority is out of range
  */
 bool PHAL_TIM_enableUpdateIrq(TIM_TypeDef *tim, uint32_t priority);
 
-/// Stop calling the callback. The timer keeps counting.
+/**
+ * @brief Disable the update interrupt. The timer keeps counting.
+ *
+ * @param tim Timer peripheral instance
+ * @return true on success; false if tim is not a supported timer
+ */
 bool PHAL_TIM_disableUpdateIrq(TIM_TypeDef *tim);
 
 /**

@@ -37,15 +37,22 @@ bool PHAL_TIM_priv_is32Bit(TIM_TypeDef *tim);
  */
 bool PHAL_TIM_priv_initTimer(TIM_TypeDef *tim, uint16_t prescaler, uint32_t auto_reload);
 
+/// Start the counter (and capture channels if PWM input is enabled).
 void PHAL_TIM_priv_start(TIM_TypeDef *tim);
+
+/// Stop the counter (and capture channels if PWM input is enabled).
 void PHAL_TIM_priv_stop(TIM_TypeDef *tim);
 
+/// Read the current counter register (CNT).
 uint32_t PHAL_TIM_priv_getCount(TIM_TypeDef *tim);
+
+/// Read the configured prescaler register (PSC).
 uint32_t PHAL_TIM_priv_getPrescaler(TIM_TypeDef *tim);
 
 /// Turn on the update interrupt. priority is 0 to 15.
 bool PHAL_TIM_priv_enableUpdateIrq(TIM_TypeDef *tim, uint32_t priority);
 
+/// Disable the update interrupt in DIER without changing NVIC state.
 void PHAL_TIM_priv_disableUpdateIrq(TIM_TypeDef *tim);
 
 /**
