@@ -37,26 +37,6 @@ and wait for READY**; DaqApp sends no reset/start frame while armed.
 
 Selected boards update sequentially. Front and rear driveline are separate nodes.
 
-## Multi-bus targets
-
-Each manifest board has a `can_bus` taken from its `BL_<node>` Canpiler config:
-
-| Bus | Boards |
-| --- | --- |
-| VCAN | main_module, dashboard, torque_vector, a_box, pdu |
-| SCAN | front_driveline, rear_driveline |
-
-DaqApp resolves `can_bus` against the loaded SuperDBC, sends every bootloader
-frame on that bus, and only accepts responses from it. The Bootloader widget
-shows each target's bus and blocks a board whose bus is not in the active
-selection. A single run may mix buses; boards still update one at a time.
-
-Single-bus adapters (serial) do not report a bus, so DaqApp accepts their
-responses as-is. Select the single bus the adapter is wired to.
-
-The conflict warning only counts a bootloader ID seen on that bootloader's own
-bus; the same ID on another bus is an unrelated message and is ignored.
-
 ## Updater architecture and state machine
 
 ![DaqApp bootloader architecture](daqapp_bootloader_architecture.drawio.png)
