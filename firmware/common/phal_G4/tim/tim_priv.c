@@ -110,10 +110,22 @@ bool PHAL_TIM_priv_initTimer(TIM_TypeDef *tim, uint16_t prescaler, uint32_t auto
 }
 
 void PHAL_TIM_priv_start(TIM_TypeDef *tim) {
+    if ((tim->DIER & (TIM_DIER_CC1IE | TIM_DIER_CC2IE)) != 0U) {
+        tim->SR = (uint32_t)~(TIM_SR_UIF | TIM_SR_CC1IF | TIM_SR_CC2IF | TIM_SR_CC1OF | TIM_SR_CC2OF);
+        tim->CR1 |= TIM_CR1_CEN;
+        tim->CCER |= TIM_CCER_CC1E | TIM_CCER_CC2E;
+        return;
+    }
+
     tim->CR1 |= TIM_CR1_CEN;
 }
 
 void PHAL_TIM_priv_stop(TIM_TypeDef *tim) {
+    if ((tim->DIER & (TIM_DIER_CC1IE | TIM_DIER_CC2IE)) != 0U) {
+        tim->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC2E);
+        tim->SR = (uint32_t)~(TIM_SR_CC1IF | TIM_SR_CC2IF | TIM_SR_CC1OF | TIM_SR_CC2OF);
+    }
+
     tim->CR1 &= ~TIM_CR1_CEN;
 }
 
@@ -252,16 +264,18 @@ bool PHAL_TIM_priv_initPwmInput(TIM_TypeDef *tim, uint16_t prescaler, uint8_t ch
 
     if (channel == 1U) {
         // CH1 captures TI1 rising edges (period), CH2 captures TI1 falling edges (high time).
+        // Captures stay disabled (CC1E = CC2E = 0) until PHAL_TIM_priv_start().
         tim->CCMR1 = TIM_CCMR1_CC1S_0 | TIM_CCMR1_CC2S_1 | filter_bits;
-        tim->CCER = TIM_CCER_CC1E | TIM_CCER_CC2E | TIM_CCER_CC2P;
+        tim->CCER = TIM_CCER_CC2P;
 
         // TS = 00101 (TI1FP1), SMS = 0100 (reset): each rising edge restarts the count.
         tim->SMCR = TIM_SMCR_TS_2 | TIM_SMCR_TS_0 | TIM_SMCR_SMS_2;
         tim->DIER = TIM_DIER_CC1IE;
     } else {
         // CH2 captures TI2 rising edges (period), CH1 captures TI2 falling edges (high time).
+        // Captures stay disabled (CC1E = CC2E = 0) until PHAL_TIM_priv_start().
         tim->CCMR1 = TIM_CCMR1_CC2S_0 | TIM_CCMR1_CC1S_1 | filter_bits;
-        tim->CCER = TIM_CCER_CC2E | TIM_CCER_CC1E | TIM_CCER_CC1P;
+        tim->CCER = TIM_CCER_CC1P;
 
         // TS = 00110 (TI2FP2), SMS = 0100 (reset): each rising edge restarts the count.
         tim->SMCR = TIM_SMCR_TS_2 | TIM_SMCR_TS_1 | TIM_SMCR_SMS_2;
