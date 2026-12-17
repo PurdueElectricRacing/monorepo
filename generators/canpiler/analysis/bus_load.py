@@ -37,14 +37,18 @@ def calculate_bus_load(context: LinkedCan) -> None:
             if item.bus_name != bus_name:
                 continue
             msg = item.message
+            # 1. Calculate frames per second
             # Treat asynchronous messages (period=0) as 1Hz for estimation
             fps = 1000.0 / msg.period_ms if msg.period_ms > 0 else 1.0
 
+            # 2. Bits per frame (Stuffed overhead + Data)
             stuffed_overhead = EXTENDED_STUFFED_OVERHEAD if msg.is_extended else STANDARD_STUFFED_OVERHEAD
             dlc = msg.dlc
             stuffed_region = stuffed_overhead + (dlc * 8)
+
+            # 3. Apply bit-stuffing factor and add unstuffed tail
             stuffed_bits_per_frame = (stuffed_region * STUFFING_FACTOR) + UNSTUFFED_TAIL_BITS
-            
+
             total_bits_per_sec += (stuffed_bits_per_frame * fps)
 
         # Calculate final percentage
