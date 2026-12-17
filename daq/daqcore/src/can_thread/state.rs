@@ -292,7 +292,7 @@ impl CanThreadState {
         key: superdbc::message::MessageKey,
         tx_frame: frame::CanFrameTx,
     ) -> ops::ControlFlow<()> {
-        match self.connection.write(tx_frame) {
+        match self.connection.write(&tx_frame) {
             Ok(()) => {
                 let amount_left = self.sends.commit(key, time::Instant::now());
                 self.emit(can_thread::CanThreadEvent::MessageSent {
@@ -320,7 +320,7 @@ impl CanThreadState {
     }
 
     fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> ops::ControlFlow<()> {
-        match self.connection.write(entry.frame().clone()) {
+        match self.connection.write(entry.frame()) {
             Ok(()) => {
                 self.hil.record_tx(entry, hil::run::TxResult::Sent);
                 ops::ControlFlow::Continue(())
@@ -359,7 +359,7 @@ impl CanThreadState {
             let write_result = frame
                 .into_can_frame()
                 .map_err(driver::DriverError::Write)
-                .and_then(|tx_frame| self.connection.write(tx_frame));
+                .and_then(|tx_frame| self.connection.write(&tx_frame));
 
             if let Err(error) = write_result {
                 if let Some(progress) = self.firmware.fail(&error) {
