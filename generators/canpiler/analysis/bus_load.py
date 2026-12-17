@@ -8,10 +8,13 @@ from ..pipeline.models import LinkedCan
 from core.utils import bcolors, print_as_warning, print_as_ok
 
 # CAN 2.0 Base Overhead (including 3-bit Inter-Frame Space)
-# Standard: SOF(1), ID(11), RTR(1), IDE(1), r0(1), DLC(4), CRC(15), ACK(2), EOF(7), IFS(3) = 47
-# Extended: SOF(1), ID(11), SRR(1), IDE(1), ID(18), RTR(1), r1(1), r0(1), DLC(4), CRC(15), ACK(2), EOF(7), IFS(3) = 67
-STANDARD_OVERHEAD = 47
-EXTENDED_OVERHEAD = 67
+# Standard Stuffed: SOF(1), ID(11), RTR(1), IDE(1), r0(1), DLC(4), CRC(15) = 34
+# Extended Stuffed: SOF(1), ID(11), SRR(1), IDE(1), ID(18), RTR(1), r1(1), r0(1), DLC(4), CRC(15) = 54
+# Never Stuffed: CRC_DELIM(1), ACK(2), EOF(7), IFS(3) = 13
+
+STANDARD_STUFFED_OVERHEAD = 34
+EXTENDED_STUFFED_OVERHEAD = 54
+UNSTUFFED_TAIL_BITS = 13
 
 # Typical bit-stuffing factor (varies by data, but 1.2 is a safe average)
 STUFFING_FACTOR = 1.2
@@ -34,19 +37,20 @@ def calculate_bus_load(context: LinkedCan) -> None:
             if item.bus_name != bus_name:
                 continue
             msg = item.message
-            # 1. Calculate frames per second
+
+            # Calculate frames per second
             # Treat asynchronous messages (period=0) as 1Hz for estimation
             fps = 1000.0 / msg.period_ms if msg.period_ms > 0 else 1.0
 
-            # 2. Bits per frame (Overhead + Data)
-            overhead = EXTENDED_OVERHEAD if msg.is_extended else STANDARD_OVERHEAD
+            # Bits per frame (Stuffed overhead + Data)
+            stuffed_overhead = EXTENDED_STUFFED_OVERHEAD if msg.is_extended else STANDARD_STUFFED_OVERHEAD
             dlc = msg.dlc
-            bits_per_frame = overhead + (dlc * 8)
+            stuffed_region = stuffed_overhead + (dlc * 8)
 
-            # 3. Apply bit-stuffing factor
-            stuffed_bits = bits_per_frame * STUFFING_FACTOR
+            # Apply bit-stuffing factor and add unstuffed tail
+            stuffed_bits_per_frame = (stuffed_region * STUFFING_FACTOR) + UNSTUFFED_TAIL_BITS
 
-            total_bits_per_sec += (stuffed_bits * fps)
+            total_bits_per_sec += (stuffed_bits_per_frame * fps)
 
         # Calculate final percentage
         load_percent = (total_bits_per_sec / baud_rate) * 100

@@ -1,6 +1,6 @@
 //! Monotonic bus-load measurements owned by the CAN worker.
 
-use crate::{connection, superdbc};
+use crate::{can, connection, frame, superdbc};
 use std::{
     collections::{BTreeMap, VecDeque},
     time,
@@ -11,7 +11,10 @@ const MAX_WINDOW: time::Duration = time::Duration::from_secs(WINDOWS_SECS[WINDOW
 const UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(200);
 const BITS_PER_BYTE: usize = 8;
 /// Estimated classic CAN framing, arbitration, CRC, and stuff-bit overhead per frame.
-const CLASSIC_CAN_OVERHEAD_BITS: usize = 66;
+const STANDARD_STUFFED_OVERHEAD_BITS: usize = 34;
+const EXTENDED_STUFFED_OVERHEAD_BITS: usize = 54;
+const UNSTUFFED_TAIL_BITS: f64 = 13.0;
+const STUFFING_FACTOR: f64 = 1.2;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BusLoadReading {
@@ -21,7 +24,7 @@ pub struct BusLoadReading {
 }
 
 pub struct BusLoadTracker {
-    frames: BTreeMap<u8, VecDeque<(time::Instant, usize)>>,
+    frames: BTreeMap<u8, VecDeque<(time::Instant, f64)>>,
     last_update: time::Instant,
 }
 
@@ -38,8 +41,29 @@ impl BusLoadTracker {
         self.last_update = now;
     }
 
-    pub fn record_frame(&mut self, bus_id: u8, data_bytes: usize, now: time::Instant) {
-        let frame_bits = data_bytes * BITS_PER_BYTE + CLASSIC_CAN_OVERHEAD_BITS;
+    pub fn record_frame(
+        &mut self,
+        bus_id: u8,
+        frame: &frame::CanFrame,
+        database: Option<&superdbc::database::Database>,
+        now: time::Instant,
+    ) {
+        let is_extended = database
+            .and_then(|database| database.message(bus_id, frame.identity))
+            .map_or(frame.identity > can::STANDARD_ID_MASK, |message| {
+                message.is_extended_id()
+            });
+        let payload_bytes = match frame.kind {
+            frame::FrameKind::Remote => 0,
+            frame::FrameKind::Data | frame::FrameKind::Fd { .. } => frame.data.len(),
+        };
+        let stuffed_overhead: usize = if is_extended {
+            EXTENDED_STUFFED_OVERHEAD_BITS
+        } else {
+            STANDARD_STUFFED_OVERHEAD_BITS
+        };
+        let stuffed_region = stuffed_overhead + payload_bytes * BITS_PER_BYTE;
+        let frame_bits = (stuffed_region as f64 * STUFFING_FACTOR) + UNSTUFFED_TAIL_BITS;
         self.frames
             .entry(bus_id)
             .or_default()
@@ -111,12 +135,12 @@ impl BusLoadTracker {
         let Some(frames) = self.frames.get(&bus_id) else {
             return 0.0;
         };
-        let bits: usize = frames
+        let bits: f64 = frames
             .iter()
             .filter(|(t, _)| now.saturating_duration_since(*t) < time::Duration::from_secs(seconds))
-            .map(|(_, n)| n)
+            .map(|(_, n)| *n)
             .sum();
-        bits as f32 / (baud_rate_bps as f32 * seconds as f32) * 100.0
+        (bits / (baud_rate_bps as f64 * seconds as f64) * 100.0) as f32
     }
 
     fn get_loads(&self, bus_id: u8, baud_rate_bps: u64, now: time::Instant) -> [f32; 4] {
