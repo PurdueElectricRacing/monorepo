@@ -130,7 +130,10 @@ impl driver::Driver for CannectorDriver {
 
 fn encode_tx_batch(
     tx_frames: &[frame::CanFrameTx],
-) -> driver::DriverResult<([CannectorTxFrame; CannectorDriver::MAX_TX_FRAMES_PER_PACKET], usize)> {
+) -> driver::DriverResult<(
+    [CannectorTxFrame; CannectorDriver::MAX_TX_FRAMES_PER_PACKET],
+    usize,
+)> {
     const {
         assert!(
             CannectorDriver::MAX_TX_FRAMES_PER_PACKET * mem::size_of::<CannectorTxFrame>()
@@ -141,7 +144,10 @@ fn encode_tx_batch(
     let mut batch = [bytemuck::Zeroable::zeroed(); CannectorDriver::MAX_TX_FRAMES_PER_PACKET];
     let mut count = 0;
 
-    for tx_frame in tx_frames.iter().take(CannectorDriver::MAX_TX_FRAMES_PER_PACKET) {
+    for tx_frame in tx_frames
+        .iter()
+        .take(CannectorDriver::MAX_TX_FRAMES_PER_PACKET)
+    {
         match CannectorTxFrame::from_tx_frame(tx_frame) {
             Ok(raw) => {
                 batch[count] = raw;
