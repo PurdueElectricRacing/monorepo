@@ -107,16 +107,18 @@ $(function(){initNavTree('bootloader_8h_source.html',''); initResizable(true); }
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="bootloader_8h.html#a7042013b56b3fc7d66aac9e9fd4d0d62">    7</a></span><span class="preprocessor">#define BL_STARTUP_WINDOW_MS 500U</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keywordtype">void</span> <a class="code hl_function" href="bootloader_8h.html#a0e6fcac4f931dc8811b83333d9eaa780">BL_init</a>(<span class="keywordtype">void</span>);</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keywordtype">void</span> <a class="code hl_function" href="bootloader_8h.html#afbd1b6f14da46bdc0a6e199e0a84aeb2">BL_poll</a>(<span class="keywordtype">void</span>);</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keywordtype">bool</span> <a class="code hl_function" href="bootloader_8h.html#a29a8510cf432cd0aff5dd15073f561bb">BL_checkAndBoot</a>(<span class="keywordtype">void</span>);</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="abootloader_8h_html_a0e6fcac4f931dc8811b83333d9eaa780"><div class="ttname"><a href="bootloader_8h.html#a0e6fcac4f931dc8811b83333d9eaa780">BL_init</a></div><div class="ttdeci">void BL_init(void)</div><div class="ttdoc">Configure the node-specific transport and announce readiness.</div><div class="ttdef"><b>Definition</b> bootloader.c:500</div></div>
-<div class="ttc" id="abootloader_8h_html_a29a8510cf432cd0aff5dd15073f561bb"><div class="ttname"><a href="bootloader_8h.html#a29a8510cf432cd0aff5dd15073f561bb">BL_checkAndBoot</a></div><div class="ttdeci">bool BL_checkAndBoot(void)</div><div class="ttdoc">Validate the committed image and transfer control to it.</div><div class="ttdef"><b>Definition</b> bootloader.c:323</div></div>
-<div class="ttc" id="abootloader_8h_html_afbd1b6f14da46bdc0a6e199e0a84aeb2"><div class="ttname"><a href="bootloader_8h.html#afbd1b6f14da46bdc0a6e199e0a84aeb2">BL_poll</a></div><div class="ttdeci">void BL_poll(void)</div><div class="ttdoc">Process every frame currently queued by the FDCAN receive interrupt.</div><div class="ttdef"><b>Definition</b> bootloader.c:435</div></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="bootloader_8h.html#accb1962a6aba299590ea99269a52c79e">   13</a></span><span class="preprocessor">#define BL_UPDATE_TIMEOUT_MS 30000U</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keywordtype">void</span> <a class="code hl_function" href="bootloader_8h.html#a0e6fcac4f931dc8811b83333d9eaa780">BL_init</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keywordtype">void</span> <a class="code hl_function" href="bootloader_8h.html#afbd1b6f14da46bdc0a6e199e0a84aeb2">BL_poll</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="keywordtype">bool</span> <a class="code hl_function" href="bootloader_8h.html#a29a8510cf432cd0aff5dd15073f561bb">BL_checkAndBoot</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="abootloader_8h_html_a0e6fcac4f931dc8811b83333d9eaa780"><div class="ttname"><a href="bootloader_8h.html#a0e6fcac4f931dc8811b83333d9eaa780">BL_init</a></div><div class="ttdeci">void BL_init(void)</div><div class="ttdoc">Configure the node-specific transport and announce readiness.</div><div class="ttdef"><b>Definition</b> bootloader.c:518</div></div>
+<div class="ttc" id="abootloader_8h_html_a29a8510cf432cd0aff5dd15073f561bb"><div class="ttname"><a href="bootloader_8h.html#a29a8510cf432cd0aff5dd15073f561bb">BL_checkAndBoot</a></div><div class="ttdeci">bool BL_checkAndBoot(void)</div><div class="ttdoc">Validate the committed image and transfer control to it.</div><div class="ttdef"><b>Definition</b> bootloader.c:331</div></div>
+<div class="ttc" id="abootloader_8h_html_afbd1b6f14da46bdc0a6e199e0a84aeb2"><div class="ttname"><a href="bootloader_8h.html#afbd1b6f14da46bdc0a6e199e0a84aeb2">BL_poll</a></div><div class="ttdeci">void BL_poll(void)</div><div class="ttdoc">Process every frame currently queued by the FDCAN receive interrupt.</div><div class="ttdef"><b>Definition</b> bootloader.c:443</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

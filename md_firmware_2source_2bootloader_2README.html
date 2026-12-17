@@ -135,7 +135,7 @@ Update flow</h1>
 <li><code>CRC(expected_crc)</code> validates the image, vectors, and CRC, then writes metadata.</li>
 <li><code>JUMP</code> validates the committed image and launches it.</li>
 </ol>
-<p>An interrupted transfer leaves metadata invalid. Resets during programming keep the bootloader resident; vector and CRC checks reject partial images.</p>
+<p>An interrupted transfer leaves metadata invalid; after 30 s without data (or on an early <code>CRC</code>), the bootloader enters recovery and resumes info frames. Resets during programming keep the bootloader resident; vector and CRC checks reject partial images.</p>
 <h1><a class="anchor" id="autotoc_md26"></a>
 Protocol</h1>
 <p>START, CRC, JUMP, DATA, and response IDs come from <a href="../../../generators/configs/"><code>generators/configs</code></a>; front and rear driveline use separate IDs. Each command is a separate CAN message with a four-byte little-endian argument. DATA uses a 24-bit little-endian word index followed by four word bytes (DLC 7); resident firmware also accepts the legacy DLC 6 frame with a 16-bit index.</p>
@@ -184,7 +184,9 @@ Recovery</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>ERROR/FLASH</code>   </td><td class="markdownTableBodyNone">Power and flash protection.    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>ERROR/ADDRESS</code>   </td><td class="markdownTableBodyNone">Linker layout, metadata, and vectors.   </td></tr>
+<td class="markdownTableBodyNone"><code>ERROR/ADDRESS</code>   </td><td class="markdownTableBodyNone">Linker layout, metadata, and vectors.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Stalled update   </td><td class="markdownTableBodyNone">Wait 30 s for recovery, then retry from <code>START</code>.   </td></tr>
 </table>
 <p>The protocol has no authentication or rollback. Keep power stable and retain a known-good resident bootloader. </p>
 </div></div><!-- contents -->

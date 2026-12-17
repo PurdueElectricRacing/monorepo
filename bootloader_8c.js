@@ -37,6 +37,7 @@ var bootloader_8c =
     [ "bl_boot_status_requested", "bootloader_8c.html#aaafe472cb88c3622442661b42d1c092d", null ],
     [ "bl_firmware_size", "bootloader_8c.html#a60ec6458793746c09811ff2eb07c5c84", null ],
     [ "bl_info_sent", "bootloader_8c.html#aa75907cd0ed5647ae0ea4a120c086a7c", null ],
+    [ "bl_last_activity_ms", "bootloader_8c.html#ac7c32a760d891b4fb365b78badb6124c", null ],
     [ "bl_last_info_ms", "bootloader_8c.html#abbd621abae9447410acb67b8a27f4d6b", null ],
     [ "bl_millis", "bootloader_8c.html#ad1c24edcfe29abd9a8bd85b1d2e3ead4", null ],
     [ "bl_next_word", "bootloader_8c.html#a8f3727333e63a169e3b73e26028cb573", null ],

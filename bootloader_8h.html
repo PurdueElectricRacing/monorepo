@@ -115,6 +115,8 @@ This graph shows which files directly or indirectly include this file:</div>
 Macros</h2></td></tr>
 <tr class="memitem:a7042013b56b3fc7d66aac9e9fd4d0d62" id="r_a7042013b56b3fc7d66aac9e9fd4d0d62"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7042013b56b3fc7d66aac9e9fd4d0d62">BL_STARTUP_WINDOW_MS</a>&#160;&#160;&#160;500U</td></tr>
 <tr class="separator:a7042013b56b3fc7d66aac9e9fd4d0d62"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:accb1962a6aba299590ea99269a52c79e" id="r_accb1962a6aba299590ea99269a52c79e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accb1962a6aba299590ea99269a52c79e">BL_UPDATE_TIMEOUT_MS</a>&#160;&#160;&#160;30000U</td></tr>
+<tr class="separator:accb1962a6aba299590ea99269a52c79e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -141,6 +143,21 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Bound the post-READY startup handshake before normal application launch. </p>
+
+</div>
+</div>
+<a id="accb1962a6aba299590ea99269a52c79e" name="accb1962a6aba299590ea99269a52c79e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#accb1962a6aba299590ea99269a52c79e">&#9670;&#160;</a></span>BL_UPDATE_TIMEOUT_MS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BL_UPDATE_TIMEOUT_MS&#160;&#160;&#160;30000U</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Abort an active update if the host stops sending frames Must exceed CRC retry window (BOOT_TIMEOUT 5 s * (MAX_RETRIES + 1)) </p>
 
 </div>
 </div>
