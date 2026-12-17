@@ -24,9 +24,7 @@ application payloads; it does not replace resident bootloaders.
 
 ## Update an application
 
-1. Connect DaqApp and choose a **CAN Bus** selection that includes every
-   target's bus (for example **Vehicle** for VCAN and SCAN targets). Confirm
-   target telemetry is visible.
+1. Connect DaqApp to CAN bus(s) and confirm target telemetry is visible.
 2. Open **Bootloader** from the sidebar or command palette.
 3. Select `artifacts/firmware/manifest.json` or `firmware_*.tar.gz`.
 4. Select targets with recent bootloader telemetry for normal updates, or choose
