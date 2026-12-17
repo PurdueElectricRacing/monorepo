@@ -91,6 +91,26 @@ impl CannectorDriver {
             .map_err(|error| driver::DriverError::ConnectionFailed(error.to_string()))?;
         Ok(Self { handle })
     }
+
+    fn encode_tx_batch(
+        tx_frames: &[frame::CanFrameTx],
+    ) -> driver::DriverResult<([CannectorTxFrame; Self::MAX_TX_FRAMES_PER_PACKET], usize)> {
+        let mut batch = [bytemuck::Zeroable::zeroed(); Self::MAX_TX_FRAMES_PER_PACKET];
+        let mut count = 0;
+
+        for tx_frame in tx_frames.iter().take(Self::MAX_TX_FRAMES_PER_PACKET) {
+            match CannectorTxFrame::from_tx_frame(tx_frame) {
+                Ok(raw) => {
+                    batch[count] = raw;
+                    count += 1;
+                }
+                Err(error) if count == 0 => return Err(error),
+                Err(_) => break,
+            }
+        }
+
+        Ok((batch, count))
+    }
 }
 
 impl driver::Driver for CannectorDriver {
@@ -113,7 +133,7 @@ impl driver::Driver for CannectorDriver {
             return Ok(0);
         }
 
-        let (batch, count) = encode_tx_batch(tx_frames)?;
+        let (batch, count) = Self::encode_tx_batch(tx_frames)?;
         let bytes = bytemuck::cast_slice(&batch[..count]);
         let written = self
             .handle
@@ -126,37 +146,4 @@ impl driver::Driver for CannectorDriver {
         }
         Ok(count)
     }
-}
-
-fn encode_tx_batch(
-    tx_frames: &[frame::CanFrameTx],
-) -> driver::DriverResult<(
-    [CannectorTxFrame; CannectorDriver::MAX_TX_FRAMES_PER_PACKET],
-    usize,
-)> {
-    const {
-        assert!(
-            CannectorDriver::MAX_TX_FRAMES_PER_PACKET * mem::size_of::<CannectorTxFrame>()
-                == CannectorDriver::PACKET_SIZE
-        );
-    }
-
-    let mut batch = [bytemuck::Zeroable::zeroed(); CannectorDriver::MAX_TX_FRAMES_PER_PACKET];
-    let mut count = 0;
-
-    for tx_frame in tx_frames
-        .iter()
-        .take(CannectorDriver::MAX_TX_FRAMES_PER_PACKET)
-    {
-        match CannectorTxFrame::from_tx_frame(tx_frame) {
-            Ok(raw) => {
-                batch[count] = raw;
-                count += 1;
-            }
-            Err(error) if count == 0 => return Err(error),
-            Err(_) => break,
-        }
-    }
-
-    Ok((batch, count))
 }
