@@ -38,19 +38,6 @@ pub trait Driver {
     /// 0 only when tx_frames is empty
     fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> DriverResult<usize>;
 
-    fn write_all_frames(&mut self, mut tx_frames: &[frame::CanFrameTx]) -> DriverResult<()> {
-        while !tx_frames.is_empty() {
-            let written = self.write_frames(tx_frames)?;
-            if written == 0 || written > tx_frames.len() {
-                return Err(DriverError::Write(
-                    "driver returned invalid frame write count".into(),
-                ));
-            }
-            tx_frames = &tx_frames[written..];
-        }
-        Ok(())
-    }
-
     fn bus_speed(&self) -> Option<connection::CanBusSpeed> {
         None
     }
