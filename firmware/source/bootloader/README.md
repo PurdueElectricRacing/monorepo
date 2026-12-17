@@ -37,8 +37,10 @@ enters recovery; an invalid image remains resident.
 3. `CRC(expected_crc)` validates the image, vectors, and CRC, then writes metadata.
 4. `JUMP` validates the committed image and launches it.
 
-An interrupted transfer leaves metadata invalid. Resets during programming keep
-the bootloader resident; vector and CRC checks reject partial images.
+An interrupted transfer leaves metadata invalid; after 30 s without data (or on
+an early `CRC`), the bootloader enters recovery and resumes info frames. Resets
+during programming keep the bootloader resident; vector and CRC checks reject
+partial images.
 
 ## Protocol
 
@@ -94,6 +96,7 @@ The package builder, DaqApp, and target use the same word-based STM32 CRC.
 | `CRC_ERROR` | Compare the target CRC and package image. |
 | `ERROR/FLASH` | Power and flash protection. |
 | `ERROR/ADDRESS` | Linker layout, metadata, and vectors. |
+| Stalled update | Wait 30 s for recovery, then retry from `START`. |
 
 The protocol has no authentication or rollback. Keep power stable and retain
 a known-good resident bootloader.

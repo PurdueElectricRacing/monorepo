@@ -7,6 +7,12 @@
 #define BL_STARTUP_WINDOW_MS 500U
 
 /**
+ * Abort an active update if the host stops sending frames
+ * Must exceed CRC retry window (BOOT_TIMEOUT 5 s * (MAX_RETRIES + 1))
+ */
+#define BL_UPDATE_TIMEOUT_MS 30000U
+
+/**
  * @brief Configure the node-specific transport and announce readiness.
  *
  * The system clock must be configured before this function is called.
