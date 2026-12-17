@@ -108,15 +108,12 @@ bool PHAL_TIM_initPwmInput(TIM_TypeDef *tim, const PHAL_TIM_PwmInputConfig_t *co
     }
 
     uint32_t clock_hz = PHAL_TIM_priv_getClockHz(tim);
-    if (clock_hz == 0U) {
+    if (clock_hz == 0U || config->tick_hz > clock_hz) {
         return false;
     }
 
     // Round to the nearest divider so the tick rate is as close as we can get.
     uint32_t divider = (clock_hz + (config->tick_hz / 2U)) / config->tick_hz;
-    if (divider == 0U) {
-        divider = 1U;
-    }
     if (divider > PHAL_TIM_PRIV_16BIT_COUNTS) {
         return false;
     }
