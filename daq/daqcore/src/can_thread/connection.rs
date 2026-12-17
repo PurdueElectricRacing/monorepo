@@ -59,15 +59,6 @@ impl ConnectionManager {
         driver.read_frames()
     }
 
-    pub fn write(&mut self, frame: &frame::CanFrameTx) -> driver::DriverResult<()> {
-        let driver = self
-            .driver
-            .as_mut()
-            .ok_or_else(|| driver::DriverError::Write("disconnected".into()))?;
-
-        driver.write_frame(frame)
-    }
-
     pub fn write_frames(&mut self, frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
         let driver = self
             .driver

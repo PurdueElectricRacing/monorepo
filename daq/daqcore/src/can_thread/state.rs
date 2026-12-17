@@ -1,5 +1,5 @@
 use crate::{can, can_thread, connection, driver, firmware, frame, hil};
-use std::{ops, path, sync::mpsc, time};
+use std::{ops, path, slice, sync::mpsc, time};
 
 pub struct CanThreadState {
     out: mpsc::Sender<can_thread::CanThreadEvent>,
@@ -399,7 +399,16 @@ impl CanThreadState {
             let write_result = frame
                 .into_can_frame()
                 .map_err(driver::DriverError::Write)
-                .and_then(|tx_frame| self.connection.write(&tx_frame));
+                .and_then(|tx_frame| self.connection.write_frames(slice::from_ref(&tx_frame)))
+                .and_then(|written| {
+                    if written == 1 {
+                        Ok(())
+                    } else {
+                        Err(driver::DriverError::Write(
+                            "driver returned invalid frame write count".into(),
+                        ))
+                    }
+                });
 
             if let Err(error) = write_result {
                 if let Some(progress) = self.firmware.fail(&error) {
