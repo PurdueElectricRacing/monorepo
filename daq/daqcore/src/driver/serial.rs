@@ -94,10 +94,13 @@ impl driver::Driver for SerialDriver {
             .map(|frame| vec![frame])
     }
 
-    fn write_frame(&mut self, tx_frame: frame::CanFrameTx) -> driver::DriverResult<()> {
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+        let Some(tx_frame) = tx_frames.first() else {
+            return Ok(0);
+        };
         let id = to_wire_id(tx_frame.frame.identity, tx_frame.is_extended_id)
             .ok_or_else(|| driver::DriverError::Write("invalid ID".into()))?;
-        let frame = tx_frame.frame;
+        let frame = &tx_frame.frame;
         let wire: slcan::CanFrame = match frame.kind {
             frame::FrameKind::Data => slcan::Can2Frame::new_data(id, &frame.data).map(Into::into),
             frame::FrameKind::Remote => {
@@ -109,7 +112,8 @@ impl driver::Driver for SerialDriver {
         .ok_or_else(|| driver::DriverError::Write("invalid payload".into()))?;
         self.socket
             .send(wire)
-            .map_err(|error| driver::DriverError::Write(error.to_string()))
+            .map_err(|error| driver::DriverError::Write(error.to_string()))?;
+        Ok(1)
     }
 
     fn bus_speed(&self) -> Option<connection::CanBusSpeed> {

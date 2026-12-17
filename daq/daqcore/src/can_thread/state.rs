@@ -1,5 +1,5 @@
-use crate::{can, can_thread, connection, driver, firmware, frame, hil, superdbc};
-use std::{ops, path, sync::mpsc, time};
+use crate::{can, can_thread, connection, driver, firmware, frame, hil};
+use std::{iter, ops, path, slice, sync::mpsc, time};
 
 pub struct CanThreadState {
     out: mpsc::Sender<can_thread::CanThreadEvent>,
@@ -271,75 +271,89 @@ impl CanThreadState {
             return ops::ControlFlow::Continue(());
         }
 
-        for (key, tx_frame) in self.sends.due(now) {
-            self.send_scheduled_frame(key, tx_frame)?;
-            if !self.connection.connected() {
-                return ops::ControlFlow::Continue(());
-            }
+        self.send_scheduled_frames(now)?;
+        if !self.connection.connected() {
+            return ops::ControlFlow::Continue(());
         }
 
-        while self.connection.connected()
-            && let Some(entry) = self.hil.pop_tx()
-        {
-            self.send_hil_frame(entry)?;
+        self.send_hil_frames()
+    }
+
+    fn send_scheduled_frames(&mut self, now: time::Instant) -> ops::ControlFlow<()> {
+        let (keys, frames): (Vec<_>, Vec<_>) = self.sends.due(now).into_iter().unzip();
+        let mut offset = 0;
+
+        while offset < frames.len() {
+            match self.connection.write_frames(&frames[offset..]) {
+                Ok(written) => {
+                    let sent_at = time::Instant::now();
+                    let timestamp = crate::time::Time::now();
+                    for &key in &keys[offset..offset + written] {
+                        let amount_left = self.sends.commit(key, sent_at);
+                        self.emit(can_thread::CanThreadEvent::MessageSent {
+                            key,
+                            timestamp,
+                            amount_left,
+                        })?;
+                    }
+                    offset += written;
+                }
+                Err(error) => {
+                    let key = keys[offset];
+                    let unsupported = matches!(error, driver::DriverError::Unsupported(_));
+                    self.emit(can_thread::CanThreadEvent::SendFailed {
+                        key,
+                        error: error.to_string(),
+                        retrying: !unsupported,
+                    })?;
+                    if unsupported {
+                        self.sends.delete(key);
+                        offset += 1;
+                        continue;
+                    }
+                    return self.fail_connection(error);
+                }
+            }
         }
 
         ops::ControlFlow::Continue(())
     }
 
-    fn send_scheduled_frame(
-        &mut self,
-        key: superdbc::message::MessageKey,
-        tx_frame: frame::CanFrameTx,
-    ) -> ops::ControlFlow<()> {
-        match self.connection.write(tx_frame) {
-            Ok(()) => {
-                let amount_left = self.sends.commit(key, time::Instant::now());
-                self.emit(can_thread::CanThreadEvent::MessageSent {
-                    key,
-                    timestamp: crate::time::Time::now(),
-                    amount_left,
-                })
-            }
-            Err(error) => {
-                let unsupported = matches!(error, driver::DriverError::Unsupported(_));
-                self.emit(can_thread::CanThreadEvent::SendFailed {
-                    key,
-                    error: error.to_string(),
-                    retrying: !unsupported,
-                })?;
+    fn send_hil_frames(&mut self) -> ops::ControlFlow<()> {
+        let pending: Vec<_> = iter::from_fn(|| self.hil.pop_tx()).collect();
+        let frames: Vec<_> = pending.iter().map(|entry| entry.frame().clone()).collect();
+        let mut pending = pending.into_iter();
+        let mut offset = 0;
 
-                if unsupported {
-                    self.sends.delete(key);
-                    return ops::ControlFlow::Continue(());
+        while offset < frames.len() {
+            match self.connection.write_frames(&frames[offset..]) {
+                Ok(written) => {
+                    for entry in pending.by_ref().take(written) {
+                        self.hil.record_tx(entry, hil::run::TxResult::Sent);
+                    }
+                    offset += written;
                 }
-
-                self.fail_connection(error)
+                Err(error) => {
+                    let unsupported = matches!(error, driver::DriverError::Unsupported(_));
+                    self.emit(can_thread::CanThreadEvent::Diagnostic(format!(
+                        "HIL TX send failed: {error}"
+                    )))?;
+                    if unsupported {
+                        if let Some(entry) = pending.next() {
+                            self.hil.record_tx(entry, hil::run::TxResult::Failed);
+                        }
+                        offset += 1;
+                        continue;
+                    }
+                    for entry in pending.rev() {
+                        self.hil.requeue_tx(entry);
+                    }
+                    return self.fail_connection(error);
+                }
             }
         }
-    }
 
-    fn send_hil_frame(&mut self, entry: hil::engine::HilQueuedTx) -> ops::ControlFlow<()> {
-        match self.connection.write(entry.frame().clone()) {
-            Ok(()) => {
-                self.hil.record_tx(entry, hil::run::TxResult::Sent);
-                ops::ControlFlow::Continue(())
-            }
-            Err(error) => {
-                let unsupported = matches!(error, driver::DriverError::Unsupported(_));
-                self.emit(can_thread::CanThreadEvent::Diagnostic(format!(
-                    "HIL TX send failed: {error}"
-                )))?;
-
-                if unsupported {
-                    self.hil.record_tx(entry, hil::run::TxResult::Failed);
-                    return ops::ControlFlow::Continue(());
-                }
-
-                self.hil.requeue_tx(entry);
-                self.fail_connection(error)
-            }
-        }
+        ops::ControlFlow::Continue(())
     }
 
     // Pace firmware words
@@ -359,7 +373,7 @@ impl CanThreadState {
             let write_result = frame
                 .into_can_frame()
                 .map_err(driver::DriverError::Write)
-                .and_then(|tx_frame| self.connection.write(tx_frame));
+                .and_then(|tx_frame| self.connection.write_frames(slice::from_ref(&tx_frame)));
 
             if let Err(error) = write_result {
                 if let Some(progress) = self.firmware.fail(&error) {

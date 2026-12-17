@@ -14,8 +14,9 @@ impl driver::Driver for LoopbackDriver {
         Ok(mem::take(&mut self.queued))
     }
 
-    fn write_frame(&mut self, tx_frame: frame::CanFrameTx) -> driver::DriverResult<()> {
-        self.queued.push(tx_frame.frame);
-        Ok(())
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+        self.queued
+            .extend(tx_frames.iter().map(|tx_frame| tx_frame.frame.clone()));
+        Ok(tx_frames.len())
     }
 }

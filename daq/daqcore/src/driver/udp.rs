@@ -25,7 +25,10 @@ impl driver::Driver for UdpDriver {
         driver::parse_daq_buffer(&buf[..len])
     }
 
-    fn write_frame(&mut self, _: frame::CanFrameTx) -> driver::DriverResult<()> {
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+        if tx_frames.is_empty() {
+            return Ok(0);
+        }
         Err(driver::DriverError::Unsupported(
             "UDP transmission is unsupported".into(),
         ))

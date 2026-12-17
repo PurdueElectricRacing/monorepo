@@ -137,7 +137,7 @@ impl driver::Driver for SimulatedDriver {
         Ok(vec![frame])
     }
 
-    fn write_frame(&mut self, _: frame::CanFrameTx) -> driver::DriverResult<()> {
-        Ok(())
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+        Ok(tx_frames.len())
     }
 }

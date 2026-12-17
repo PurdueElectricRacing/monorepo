@@ -59,13 +59,22 @@ impl ConnectionManager {
         driver.read_frames()
     }
 
-    pub fn write(&mut self, frame: frame::CanFrameTx) -> driver::DriverResult<()> {
+    pub fn write_frames(&mut self, frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+        if frames.is_empty() {
+            return Ok(0);
+        }
         let driver = self
             .driver
             .as_mut()
             .ok_or_else(|| driver::DriverError::Write("disconnected".into()))?;
 
-        driver.write_frame(frame)
+        let written = driver.write_frames(frames)?;
+        if written == 0 || written > frames.len() {
+            return Err(driver::DriverError::Write(
+                "driver returned invalid frame write count".into(),
+            ));
+        }
+        Ok(written)
     }
 
     pub fn failed(&mut self, now: time::Instant) {

@@ -33,7 +33,10 @@ pub type DriverResult<T> = Result<T, DriverError>;
 
 pub trait Driver {
     fn read_frames(&mut self) -> DriverResult<Vec<frame::CanFrame>>;
-    fn write_frame(&mut self, tx_frame: frame::CanFrameTx) -> DriverResult<()>;
+
+    /// Returns the number of frames written
+    /// 0 only when tx_frames is empty
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> DriverResult<usize>;
 
     fn bus_speed(&self) -> Option<connection::CanBusSpeed> {
         None
