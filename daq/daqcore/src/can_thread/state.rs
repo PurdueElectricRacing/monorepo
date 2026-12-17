@@ -146,6 +146,8 @@ impl CanThreadState {
             }
         };
 
+        // Resolved firmware bus IDs belong to the previous selection
+        self.cancel_firmware_update()?;
         self.sends.clear();
         let hil_snapshot = self.hil.stop();
         self.load.reset(time::Instant::now());
@@ -187,13 +189,43 @@ impl CanThreadState {
         package: firmware::protocol::FirmwarePackage,
         armed: bool,
     ) -> ops::ControlFlow<()> {
+        let bus_ids = self.resolve_firmware_buses(&package);
         let progress = self.firmware.start(
             package,
+            bus_ids,
             armed,
             self.connection.connected(),
             time::Instant::now(),
         );
         self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))
+    }
+
+    /// Map each image's bootloader bus name to an active SuperDBC bus ID.
+    fn resolve_firmware_buses(
+        &self,
+        package: &firmware::protocol::FirmwarePackage,
+    ) -> Result<Vec<u8>, String> {
+        let database = self
+            .decoder
+            .database()
+            .ok_or("load a SuperDBC before updating firmware")?;
+        let active = self.decoder.active_buses();
+        package
+            .images
+            .iter()
+            .map(|image| {
+                let bus = database
+                    .bus(&image.can_bus)
+                    .ok_or_else(|| format!("{} uses unknown bus {}", image.name, image.can_bus))?;
+                if !active.iter().any(|active| active.bus_id() == bus.bus_id()) {
+                    return Err(format!(
+                        "{} is on {}; select a CAN bus that includes {}",
+                        image.name, image.can_bus, image.can_bus
+                    ));
+                }
+                Ok(bus.bus_id())
+            })
+            .collect()
     }
 
     fn cancel_firmware_update(&mut self) -> ops::ControlFlow<()> {
@@ -375,7 +407,10 @@ impl CanThreadState {
 
         let now = time::Instant::now();
         let updating = self.firmware.active();
-        if updating && let Some(progress) = self.firmware.receive(frame.identity, &frame.data, now)
+        if updating
+            && let Some(progress) =
+                self.firmware
+                    .receive(frame.bus_id, frame.identity, &frame.data, now)
         {
             self.emit(can_thread::CanThreadEvent::FirmwareProgress(progress))?;
         }

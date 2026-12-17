@@ -1,3 +1,4 @@
+use crate::app;
 use std::{
     collections::{HashMap, HashSet},
     path,
@@ -55,7 +56,11 @@ pub struct Bootloader {
     run_board_names: Vec<String>,
     confirming_update: bool,
     package_error: Option<String>,
-    protocol_observations: HashMap<u32, (HashSet<String>, time::Instant)>,
+    /// Recently seen bootloader command IDs, keyed by (bus ID, CAN ID).
+    protocol_observations: HashMap<(u8, u32), time::Instant>,
+    /// SuperDBC bus name to bus ID, refreshed every frame from the selection.
+    bus_ids: HashMap<String, u8>,
+    active_bus_ids: HashSet<u8>,
 }
 
 impl Bootloader {
@@ -73,6 +78,8 @@ impl Bootloader {
             confirming_update: false,
             package_error: None,
             protocol_observations: HashMap::new(),
+            bus_ids: HashMap::new(),
+            active_bus_ids: HashSet::new(),
         }
     }
 
@@ -80,8 +87,28 @@ impl Bootloader {
         &mut self,
         ui: &mut eframe::egui::Ui,
         ui_to_can_tx: &mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+        database: Option<&app::DatabaseSelection>,
     ) -> egui_tiles::UiResponse {
         ui.ctx().request_repaint_after(time::Duration::from_secs(1));
+        self.bus_ids = database
+            .map(|selection| {
+                selection
+                    .database
+                    .buses()
+                    .iter()
+                    .map(|bus| (bus.name().to_owned(), bus.bus_id()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        self.active_bus_ids = database
+            .map(|selection| {
+                selection
+                    .active_buses()
+                    .iter()
+                    .map(|bus| bus.bus_id())
+                    .collect()
+            })
+            .unwrap_or_default();
 
         eframe::egui::ScrollArea::vertical()
             .auto_shrink([false, false])
@@ -341,11 +368,12 @@ impl Bootloader {
             eframe::egui::ScrollArea::horizontal().show(ui, |ui| {
                 eframe::egui::Grid::new(eframe::egui::Id::new(("bootloader-targets", &self.title)))
                     .striped(true)
-                    .num_columns(6)
+                    .num_columns(7)
                     .spacing([14.0, 8.0])
                     .show(ui, |ui| {
                         ui.strong("");
                         ui.strong("Target");
+                        ui.strong("Bus");
                         ui.strong("Readiness");
                         ui.strong("Application");
                         ui.strong("Bootloader");
@@ -377,6 +405,13 @@ impl Bootloader {
                             }
 
                             ui.strong(display_target_name(name));
+                            let bus = self.target_bus(name).unwrap_or_default();
+                            if self.bus_active(name) {
+                                ui.label(bus);
+                            } else {
+                                ui.colored_label(ui.visuals().warn_fg_color, bus)
+                                    .on_hover_text("This bus is not in the active CAN bus selection");
+                            }
                             show_capability(ui, capability);
                             ui.label(
                                 eframe::egui::RichText::new(self.hash_label(name, true, now))
@@ -487,6 +522,22 @@ impl Bootloader {
                 );
             }
 
+            let inactive_bus_targets: Vec<_> = selected_names
+                .iter()
+                .filter(|name| !self.bus_active(name))
+                .collect();
+            let selected_buses_active = inactive_bus_targets.is_empty();
+            for name in &inactive_bus_targets {
+                let bus = self.target_bus(name).unwrap_or("unknown bus");
+                ui.colored_label(
+                    ui.visuals().error_fg_color,
+                    format!(
+                        "{} is on {bus}; select a CAN bus that includes {bus} to update it.",
+                        display_target_name(name)
+                    ),
+                );
+            }
+
             let has_protocol_warning = !protocol_matches.is_empty();
             if has_protocol_warning {
                 ui.add_space(6.0);
@@ -496,8 +547,9 @@ impl Bootloader {
                 );
                 for observation in protocol_matches {
                     ui.label(format!(
-                        "{}: standard ID 0x{:03X}",
+                        "{}: {} standard ID 0x{:03X}",
                         observation.boards.iter().map(|name| display_target_name(name)).collect::<Vec<_>>().join(", "),
+                        observation.bus,
                         observation.id
                     ));
                 }
@@ -524,11 +576,11 @@ impl Bootloader {
                 };
 
                 let start_button = ui.add_enabled(
-                    !selected_names.is_empty() && selected_targets_available,
+                    !selected_names.is_empty() && selected_targets_available && selected_buses_active,
                     eframe::egui::Button::new(start_label),
                 );
                 let arm_button = ui.add_enabled(
-                    selected_names.len() == 1,
+                    selected_names.len() == 1 && selected_buses_active,
                     eframe::egui::Button::new(arm_label),
                 );
                 let action = if start_button.clicked() {
@@ -623,7 +675,7 @@ impl Bootloader {
         }
     }
 
-    fn observe_protocol_frame(&mut self, id: u32, decoded_name: Option<&str>) {
+    fn observe_protocol_frame(&mut self, bus_id: u8, id: u32, decoded_name: Option<&str>) {
         if !is_protocol_frame_candidate(decoded_name) {
             return;
         }
@@ -632,37 +684,56 @@ impl Bootloader {
             return;
         };
 
-        let boards: HashSet<_> = package
+        // Record every candidate; bus ownership is checked against the
+        // current selection when matches are reported.
+        if package
             .images
             .iter()
-            .filter(|image| image_protocol_ids(image).contains(&id))
-            .map(|image| image.name.clone())
-            .collect();
-        if !boards.is_empty() {
+            .any(|image| image_protocol_ids(image).contains(&id))
+        {
             self.protocol_observations
-                .insert(id, (boards, time::Instant::now()));
+                .insert((bus_id, id), time::Instant::now());
         }
     }
 
     fn expire_protocol_observations(&mut self, now: time::Instant) {
-        self.protocol_observations.retain(|_, (_, seen)| {
-            now.saturating_duration_since(*seen) <= PROTOCOL_OBSERVATION_TIMEOUT
-        });
+        self.protocol_observations
+            .retain(|_, seen| now.saturating_duration_since(*seen) <= PROTOCOL_OBSERVATION_TIMEOUT);
     }
 
+    /// Report IDs seen on the same bus as the bootloader that owns them.
+    /// The same ID on another bus is an unrelated message and is ignored.
     fn recent_protocol_matches(&self, now: time::Instant) -> Vec<ProtocolMatch> {
+        let Some(package) = &self.package else {
+            return Vec::new();
+        };
+
         let mut matches: Vec<_> = self
             .protocol_observations
             .iter()
-            .filter(|(_, (_, seen))| {
-                now.saturating_duration_since(*seen) <= PROTOCOL_OBSERVATION_TIMEOUT
+            .filter(|(_, seen)| {
+                now.saturating_duration_since(**seen) <= PROTOCOL_OBSERVATION_TIMEOUT
             })
-            .map(|(id, (boards, _))| ProtocolMatch {
-                id: *id,
-                boards: boards.iter().cloned().collect(),
+            .filter_map(|(&(bus_id, id), _)| {
+                let boards: Vec<_> = package
+                    .images
+                    .iter()
+                    .filter(|image| {
+                        self.bus_ids.get(&image.can_bus) == Some(&bus_id)
+                            && image_protocol_ids(image).contains(&id)
+                    })
+                    .map(|image| image.name.clone())
+                    .collect();
+                let bus = package
+                    .images
+                    .iter()
+                    .find(|image| boards.contains(&image.name))?
+                    .can_bus
+                    .clone();
+                Some(ProtocolMatch { bus, id, boards })
             })
             .collect();
-        matches.sort_by_key(|observation| observation.id);
+        matches.sort_by(|a, b| (&a.bus, a.id).cmp(&(&b.bus, b.id)));
         matches
     }
 
@@ -673,6 +744,22 @@ impl Bootloader {
 
     fn capability_state(&self, target: &str, now: time::Instant) -> CapabilityState {
         capability_state(self.observations.get(target), now, CAPABILITY_TIMEOUT)
+    }
+
+    fn target_bus(&self, target: &str) -> Option<&str> {
+        self.package
+            .as_ref()?
+            .images
+            .iter()
+            .find(|image| image.name == target)
+            .map(|image| image.can_bus.as_str())
+    }
+
+    /// Whether the target's bootloader bus is in the active bus selection.
+    fn bus_active(&self, target: &str) -> bool {
+        self.target_bus(target)
+            .and_then(|bus| self.bus_ids.get(bus))
+            .is_some_and(|bus_id| self.active_bus_ids.contains(bus_id))
     }
 
     fn hash_label(&self, target: &str, application: bool, now: time::Instant) -> String {
@@ -713,6 +800,7 @@ impl Bootloader {
             }
             daqcore::can_thread::CanThreadEvent::Frame(frame) => {
                 self.observe_protocol_frame(
+                    frame.bus_id,
                     frame.identity,
                     frame.decoded.as_ref().map(|d| d.name()),
                 );
@@ -820,6 +908,7 @@ impl Bootloader {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct ProtocolMatch {
+    bus: String,
     id: u32,
     boards: Vec<String>,
 }

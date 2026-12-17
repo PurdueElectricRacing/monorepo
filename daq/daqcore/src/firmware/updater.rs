@@ -16,6 +16,7 @@ const MAX_RETRIES: u8 = 3;
 
 #[derive(Clone, Debug)]
 pub struct OutboundFrame {
+    pub bus_id: u8,
     pub id: u32,
     pub data: Vec<u8>,
 }
@@ -23,7 +24,7 @@ pub struct OutboundFrame {
 impl OutboundFrame {
     /// Convert a bootloader frame to a standard CAN transmit frame.
     pub fn into_can_frame(self) -> Result<frame::CanFrameTx, String> {
-        frame::CanFrameTx::data(None, self.id, false, self.data)
+        frame::CanFrameTx::data(Some(self.bus_id), self.id, false, self.data)
     }
 }
 
@@ -40,6 +41,8 @@ enum Stage {
 
 pub struct FirmwareUpdater {
     package: firmware::protocol::FirmwarePackage,
+    /// Resolved SuperDBC bus ID for each image, in package order.
+    bus_ids: Vec<u8>,
     board_index: usize,
     byte_offset: usize,
     stage: Stage,
@@ -58,24 +61,28 @@ impl FirmwareUpdater {
     /// update directly when the board is already in its bootloader.
     pub fn new(
         package: firmware::protocol::FirmwarePackage,
+        bus_ids: Vec<u8>,
         now: time::Instant,
     ) -> (Self, firmware::FirmwareProgress) {
-        Self::new_with_arm(package, false, now)
+        Self::new_with_arm(package, bus_ids, false, now)
     }
 
     /// Wait for one target's READY frame without sending a reset request.
     pub fn new_armed(
         package: firmware::protocol::FirmwarePackage,
+        bus_ids: Vec<u8>,
         now: time::Instant,
     ) -> (Self, firmware::FirmwareProgress) {
-        Self::new_with_arm(package, true, now)
+        Self::new_with_arm(package, bus_ids, true, now)
     }
 
     fn new_with_arm(
         package: firmware::protocol::FirmwarePackage,
+        bus_ids: Vec<u8>,
         armed: bool,
         now: time::Instant,
     ) -> (Self, firmware::FirmwareProgress) {
+        debug_assert_eq!(package.images.len(), bus_ids.len());
         let stage = if armed {
             Stage::Armed
         } else {
@@ -84,6 +91,7 @@ impl FirmwareUpdater {
 
         let mut updater = Self {
             package,
+            bus_ids,
             board_index: 0,
             byte_offset: 0,
             stage,
@@ -92,9 +100,8 @@ impl FirmwareUpdater {
             retries: 0,
         };
 
-        let first = updater.current_image();
         if !armed {
-            updater.pending_frame = Some(Self::start_frame(first));
+            updater.pending_frame = Some(updater.start_frame());
         }
 
         let phase = if armed {
@@ -111,25 +118,30 @@ impl FirmwareUpdater {
         &self.package.images[self.board_index]
     }
 
-    fn start_frame(image: &firmware::protocol::FirmwareImage) -> OutboundFrame {
+    fn current_bus_id(&self) -> u8 {
+        self.bus_ids[self.board_index]
+    }
+
+    fn frame(&self, id: u32, data: Vec<u8>) -> OutboundFrame {
         OutboundFrame {
-            id: image.start_id,
-            data: argument(image.bytes.len() as u32),
+            bus_id: self.current_bus_id(),
+            id,
+            data,
         }
     }
 
-    fn crc_frame(image: &firmware::protocol::FirmwareImage) -> OutboundFrame {
-        OutboundFrame {
-            id: image.crc_id,
-            data: argument(image.crc32),
-        }
+    fn start_frame(&self) -> OutboundFrame {
+        let image = self.current_image();
+        self.frame(image.start_id, argument(image.bytes.len() as u32))
     }
 
-    fn jump_frame(image: &firmware::protocol::FirmwareImage) -> OutboundFrame {
-        OutboundFrame {
-            id: image.jump_id,
-            data: argument(0),
-        }
+    fn crc_frame(&self) -> OutboundFrame {
+        let image = self.current_image();
+        self.frame(image.crc_id, argument(image.crc32))
+    }
+
+    fn jump_frame(&self) -> OutboundFrame {
+        self.frame(self.current_image().jump_id, argument(0))
     }
 
     fn progress(
@@ -189,15 +201,9 @@ impl FirmwareUpdater {
 
         if now >= self.deadline {
             let (frame, phase) = match self.stage {
-                Stage::WaitReady => (
-                    Some(Self::start_frame(self.current_image())),
-                    "retrying bootloader request",
-                ),
-                Stage::WaitStartAck => (
-                    Some(Self::start_frame(self.current_image())),
-                    "retrying erase",
-                ),
-                Stage::WaitCrcAck => (Some(Self::crc_frame(self.current_image())), "retrying CRC"),
+                Stage::WaitReady => (Some(self.start_frame()), "retrying bootloader request"),
+                Stage::WaitStartAck => (Some(self.start_frame()), "retrying erase"),
+                Stage::WaitCrcAck => (Some(self.crc_frame()), "retrying CRC"),
                 Stage::WaitJump => {
                     // JUMP transfers control to the application and has no response.
                     if self.board_index + 1 < self.package.images.len() {
@@ -206,7 +212,7 @@ impl FirmwareUpdater {
                         self.stage = Stage::WaitReady;
                         self.retries = 0;
                         self.deadline = now + BOOT_TIMEOUT;
-                        let frame = Self::start_frame(self.current_image());
+                        let frame = self.start_frame();
                         return TickResult {
                             frame: Some(frame),
                             progress: Some(self.progress("requesting bootloader", None)),
@@ -247,7 +253,7 @@ impl FirmwareUpdater {
 
         if matches!(self.stage, Stage::SendingData) {
             if self.byte_offset >= self.current_image().bytes.len() {
-                let crc_frame = Self::crc_frame(self.current_image());
+                let crc_frame = self.crc_frame();
                 self.stage = Stage::WaitCrcAck;
                 self.deadline = now + BOOT_TIMEOUT;
                 self.retries = 0;
@@ -265,6 +271,7 @@ impl FirmwareUpdater {
                 let image = self.current_image();
                 let word = &image.bytes[self.byte_offset..self.byte_offset + 4];
                 OutboundFrame {
+                    bus_id: self.current_bus_id(),
                     id: image.data_id,
                     data: vec![
                         (index & 0xFF) as u8,
@@ -298,13 +305,20 @@ impl FirmwareUpdater {
     }
 
     /// Consume a response from the active board; unrelated traffic is ignored.
+    /// `bus_id` is `None` for single-bus drivers that do not report a bus.
     pub fn on_response(
         &mut self,
+        bus_id: Option<u8>,
         id: u32,
         data: &[u8],
         now: time::Instant,
     ) -> Option<firmware::FirmwareProgress> {
-        if self.is_finished() || id != self.current_image().response_id || data.len() < 5 {
+        let other_bus = bus_id.is_some_and(|bus_id| bus_id != self.current_bus_id());
+        if self.is_finished()
+            || other_bus
+            || id != self.current_image().response_id
+            || data.len() < 5
+        {
             return None;
         }
 
@@ -346,7 +360,7 @@ impl FirmwareUpdater {
 
         match self.stage {
             Stage::Armed if status == READY => {
-                let start_frame = Self::start_frame(self.current_image());
+                let start_frame = self.start_frame();
                 self.stage = Stage::WaitStartAck;
                 self.deadline = now + BOOT_TIMEOUT;
                 self.retries = 0;
@@ -356,7 +370,7 @@ impl FirmwareUpdater {
             Stage::WaitReady if status == READY => {
                 // READY confirms the bootloader is listening; START now erases
                 // the pages covering the requested application image.
-                let start_frame = Self::start_frame(self.current_image());
+                let start_frame = self.start_frame();
                 self.stage = Stage::WaitStartAck;
                 self.deadline = now + BOOT_TIMEOUT;
                 self.retries = 0;
@@ -374,7 +388,7 @@ impl FirmwareUpdater {
                 Some(self.progress("uploading", None))
             }
             Stage::WaitCrcAck if status == ACK => {
-                let jump_frame = Self::jump_frame(self.current_image());
+                let jump_frame = self.jump_frame();
                 self.stage = Stage::WaitJump;
                 self.deadline = now + JUMP_DELAY;
                 self.pending_frame = Some(jump_frame);
