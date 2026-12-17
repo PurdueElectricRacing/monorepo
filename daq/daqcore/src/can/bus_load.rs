@@ -1,6 +1,6 @@
 //! Monotonic bus-load measurements owned by the CAN worker.
 
-use crate::{connection, frame, superdbc};
+use crate::{can, connection, frame, superdbc};
 use std::{
     collections::{BTreeMap, VecDeque},
     time,
@@ -44,14 +44,18 @@ impl BusLoadTracker {
     pub fn record_frame(
         &mut self,
         bus_id: u8,
-        is_extended: bool,
-        kind: frame::FrameKind,
-        data_bytes: usize,
+        frame: &frame::CanFrame,
+        database: Option<&superdbc::database::Database>,
         now: time::Instant,
     ) {
-        let payload_bytes = match kind {
+        let is_extended = database
+            .and_then(|database| database.message(bus_id, frame.identity))
+            .map_or(frame.identity > can::STANDARD_ID_MASK, |message| {
+                message.is_extended_id()
+            });
+        let payload_bytes = match frame.kind {
             frame::FrameKind::Remote => 0,
-            frame::FrameKind::Data | frame::FrameKind::Fd { .. } => data_bytes,
+            frame::FrameKind::Data | frame::FrameKind::Fd { .. } => frame.data.len(),
         };
         let stuffed_overhead: usize = if is_extended {
             EXTENDED_STUFFED_OVERHEAD_BITS

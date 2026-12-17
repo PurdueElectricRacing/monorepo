@@ -384,15 +384,8 @@ impl CanThreadState {
             return ops::ControlFlow::Continue(());
         };
 
-        let is_extended = self
-            .decoder
-            .database()
-            .and_then(|database| database.message(bus_id, frame.identity))
-            .map_or(frame.identity > can::STANDARD_ID_MASK, |message| {
-                message.is_extended_id()
-            });
         self.load
-            .record_frame(bus_id, is_extended, frame.kind, frame.data.len(), now);
+            .record_frame(bus_id, &frame, self.decoder.database(), now);
 
         let parsed = self.decoder.decode(frame, bus_id, crate::time::Time::now());
         if !updating {
