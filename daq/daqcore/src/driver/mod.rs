@@ -34,8 +34,8 @@ pub type DriverResult<T> = Result<T, DriverError>;
 pub trait Driver {
     fn read_frames(&mut self) -> DriverResult<Vec<frame::CanFrame>>;
 
-    /// Write up to the driver's single-transfer batch limit from `tx_frames`.
-    /// Returns the number of frames written (`0` only when `tx_frames` is empty).
+    /// Returns the number of frames written
+    /// 0 only when tx_frames is empty
     fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> DriverResult<usize>;
 
     fn write_all_frames(&mut self, mut tx_frames: &[frame::CanFrameTx]) -> DriverResult<()> {
