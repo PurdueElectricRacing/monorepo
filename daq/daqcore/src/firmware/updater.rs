@@ -402,3 +402,113 @@ impl FirmwareUpdater {
 fn argument(argument: u32) -> Vec<u8> {
     argument.to_le_bytes().to_vec()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const VCAN: u8 = 0;
+    const SCAN: u8 = 3;
+
+    fn image(name: &str, can_bus: &str, base_id: u32) -> firmware::protocol::FirmwareImage {
+        let bytes = vec![0xAA; 4];
+        firmware::protocol::FirmwareImage {
+            name: name.into(),
+            can_bus: can_bus.into(),
+            crc32: firmware::protocol::crc32_words(&bytes),
+            bytes,
+            start_id: base_id,
+            data_id: base_id + 1,
+            response_id: base_id + 2,
+            crc_id: base_id + 3,
+            jump_id: base_id + 4,
+        }
+    }
+
+    fn response(status: u8, detail: u32) -> Vec<u8> {
+        let mut data = vec![status];
+        data.extend(detail.to_le_bytes());
+        data
+    }
+
+    fn two_bus_updater(now: time::Instant) -> FirmwareUpdater {
+        let package = firmware::protocol::FirmwarePackage {
+            images: vec![
+                image("dashboard", "VCAN", 0x20),
+                image("front_driveline", "SCAN", 0x2C),
+            ],
+        };
+        FirmwareUpdater::new(package, vec![VCAN, SCAN], now).0
+    }
+
+    #[test]
+    fn frames_carry_target_bus() {
+        let now = time::Instant::now();
+        let mut updater = two_bus_updater(now);
+        let frame = updater.tick(now).frame.unwrap();
+        assert_eq!((frame.bus_id, frame.id), (VCAN, 0x20));
+        let tx = frame.into_can_frame().unwrap();
+        assert_eq!(tx.frame.bus_id, Some(VCAN));
+    }
+
+    #[test]
+    fn response_on_other_bus_is_ignored() {
+        let now = time::Instant::now();
+        let mut updater = two_bus_updater(now);
+        updater.tick(now);
+        let ready = response(READY, PROTOCOL_VERSION);
+        assert!(updater.on_response(Some(SCAN), 0x22, &ready, now).is_none());
+        assert!(updater.on_response(Some(VCAN), 0x22, &ready, now).is_some());
+    }
+
+    #[test]
+    fn response_without_bus_is_accepted() {
+        let now = time::Instant::now();
+        let mut updater = two_bus_updater(now);
+        updater.tick(now);
+        let ready = response(READY, PROTOCOL_VERSION);
+        assert!(updater.on_response(None, 0x22, &ready, now).is_some());
+    }
+
+    #[test]
+    fn sequential_update_switches_bus() {
+        let mut now = time::Instant::now();
+        let mut updater = two_bus_updater(now);
+        let mut sent = Vec::new();
+
+        for (bus, response_id) in [(VCAN, 0x22), (SCAN, 0x2E)] {
+            let crc = updater.current_image().crc32;
+            let replies = [
+                response(READY, PROTOCOL_VERSION),
+                response(ACK, 4),
+                response(ACK, crc),
+            ];
+            for reply in replies {
+                while let Some(frame) = updater.tick(now).frame {
+                    sent.push(frame);
+                }
+                assert!(
+                    updater
+                        .on_response(Some(bus), response_id, &reply, now)
+                        .is_some()
+                );
+            }
+            // Drain JUMP, then let the jump delay elapse to advance.
+            while let Some(frame) = updater.tick(now).frame {
+                sent.push(frame);
+            }
+            now += JUMP_DELAY;
+            if let Some(frame) = updater.tick(now).frame {
+                sent.push(frame);
+            }
+        }
+
+        assert!(updater.is_finished());
+        assert!(sent.iter().all(|frame| match frame.id {
+            0x20..=0x24 => frame.bus_id == VCAN,
+            0x2C..=0x30 => frame.bus_id == SCAN,
+            _ => false,
+        }));
+        assert!(sent.iter().any(|frame| frame.bus_id == SCAN));
+    }
+}
