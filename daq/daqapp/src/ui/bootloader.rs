@@ -368,11 +368,12 @@ impl Bootloader {
             eframe::egui::ScrollArea::horizontal().show(ui, |ui| {
                 eframe::egui::Grid::new(eframe::egui::Id::new(("bootloader-targets", &self.title)))
                     .striped(true)
-                    .num_columns(6)
+                    .num_columns(7)
                     .spacing([14.0, 8.0])
                     .show(ui, |ui| {
                         ui.strong("");
                         ui.strong("Target");
+                        ui.strong("Bus");
                         ui.strong("Readiness");
                         ui.strong("Application");
                         ui.strong("Bootloader");
@@ -404,6 +405,13 @@ impl Bootloader {
                             }
 
                             ui.strong(display_target_name(name));
+                            let bus = self.target_bus(name).unwrap_or_default();
+                            if self.bus_active(name) {
+                                ui.label(bus);
+                            } else {
+                                ui.colored_label(ui.visuals().warn_fg_color, bus)
+                                    .on_hover_text("This bus is not in the active CAN bus selection");
+                            }
                             show_capability(ui, capability);
                             ui.label(
                                 eframe::egui::RichText::new(self.hash_label(name, true, now))
@@ -514,6 +522,22 @@ impl Bootloader {
                 );
             }
 
+            let inactive_bus_targets: Vec<_> = selected_names
+                .iter()
+                .filter(|name| !self.bus_active(name))
+                .collect();
+            let selected_buses_active = inactive_bus_targets.is_empty();
+            for name in &inactive_bus_targets {
+                let bus = self.target_bus(name).unwrap_or("unknown bus");
+                ui.colored_label(
+                    ui.visuals().error_fg_color,
+                    format!(
+                        "{} is on {bus}; select a CAN bus that includes {bus} to update it.",
+                        display_target_name(name)
+                    ),
+                );
+            }
+
             let has_protocol_warning = !protocol_matches.is_empty();
             if has_protocol_warning {
                 ui.add_space(6.0);
@@ -552,11 +576,11 @@ impl Bootloader {
                 };
 
                 let start_button = ui.add_enabled(
-                    !selected_names.is_empty() && selected_targets_available,
+                    !selected_names.is_empty() && selected_targets_available && selected_buses_active,
                     eframe::egui::Button::new(start_label),
                 );
                 let arm_button = ui.add_enabled(
-                    selected_names.len() == 1,
+                    selected_names.len() == 1 && selected_buses_active,
                     eframe::egui::Button::new(arm_label),
                 );
                 let action = if start_button.clicked() {
@@ -720,6 +744,22 @@ impl Bootloader {
 
     fn capability_state(&self, target: &str, now: time::Instant) -> CapabilityState {
         capability_state(self.observations.get(target), now, CAPABILITY_TIMEOUT)
+    }
+
+    fn target_bus(&self, target: &str) -> Option<&str> {
+        self.package
+            .as_ref()?
+            .images
+            .iter()
+            .find(|image| image.name == target)
+            .map(|image| image.can_bus.as_str())
+    }
+
+    /// Whether the target's bootloader bus is in the active bus selection.
+    fn bus_active(&self, target: &str) -> bool {
+        self.target_bus(target)
+            .and_then(|bus| self.bus_ids.get(bus))
+            .is_some_and(|bus_id| self.active_bus_ids.contains(bus_id))
     }
 
     fn hash_label(&self, target: &str, application: bool, now: time::Instant) -> String {
