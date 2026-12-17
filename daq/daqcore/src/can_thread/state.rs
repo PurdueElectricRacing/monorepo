@@ -388,7 +388,7 @@ impl CanThreadState {
             .decoder
             .database()
             .and_then(|database| database.message(bus_id, frame.identity))
-            .map_or(frame.identity > crate::can::STANDARD_ID_MASK, |message| {
+            .map_or(frame.identity > can::STANDARD_ID_MASK, |message| {
                 message.is_extended_id()
             });
         self.load
