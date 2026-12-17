@@ -65,7 +65,7 @@ impl ConnectionManager {
             .as_mut()
             .ok_or_else(|| driver::DriverError::Write("disconnected".into()))?;
 
-        driver.write_frame(frame)
+        driver.write_frame(&frame)
     }
 
     pub fn failed(&mut self, now: time::Instant) {

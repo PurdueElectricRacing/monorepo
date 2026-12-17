@@ -7,7 +7,7 @@ pub mod simulated;
 pub mod udp;
 
 use crate::{connection, frame, log_parse, superdbc};
-use std::{error, fmt, io, mem, time};
+use std::{error, fmt, io, mem, slice, time};
 
 pub const READ_TIMEOUT: time::Duration = time::Duration::from_millis(2);
 pub const WRITE_TIMEOUT: time::Duration = time::Duration::from_millis(10);
@@ -33,7 +33,29 @@ pub type DriverResult<T> = Result<T, DriverError>;
 
 pub trait Driver {
     fn read_frames(&mut self) -> DriverResult<Vec<frame::CanFrame>>;
-    fn write_frame(&mut self, tx_frame: frame::CanFrameTx) -> DriverResult<()>;
+
+    /// Write up to the driver's single-transfer batch limit from `tx_frames`.
+    /// Returns the number of frames written (`0` only when `tx_frames` is empty).
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> DriverResult<usize>;
+
+    fn write_frame(&mut self, tx_frame: &frame::CanFrameTx) -> DriverResult<()> {
+        let written = self.write_frames(slice::from_ref(tx_frame))?;
+        if written != 1 {
+            return Err(DriverError::Write("driver wrote 0 frames".into()));
+        }
+        Ok(())
+    }
+
+    fn write_all_frames(&mut self, mut tx_frames: &[frame::CanFrameTx]) -> DriverResult<()> {
+        while !tx_frames.is_empty() {
+            let written = self.write_frames(tx_frames)?;
+            if written == 0 {
+                return Err(DriverError::Write("driver wrote 0 frames".into()));
+            }
+            tx_frames = &tx_frames[written..];
+        }
+        Ok(())
+    }
 
     fn bus_speed(&self) -> Option<connection::CanBusSpeed> {
         None

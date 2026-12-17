@@ -1,4 +1,5 @@
 use crate::{can, driver, frame};
+use std::mem;
 
 #[repr(C)]
 #[derive(bytemuck::Pod, bytemuck::Zeroable, Copy, Clone, Debug, PartialEq, Eq)]
@@ -13,8 +14,8 @@ struct CannectorTxFrame {
 }
 
 impl CannectorTxFrame {
-    fn from_tx_frame(tx_frame: frame::CanFrameTx) -> driver::DriverResult<Self> {
-        let frame = tx_frame.frame;
+    fn from_tx_frame(tx_frame: &frame::CanFrameTx) -> driver::DriverResult<Self> {
+        let frame = &tx_frame.frame;
         match frame.kind {
             frame::FrameKind::Data => {}
             frame::FrameKind::Remote => {
@@ -77,6 +78,7 @@ impl CannectorDriver {
     const BULK_IN_ENDPOINT: u8 = 0x81;
     const BULK_OUT_ENDPOINT: u8 = 0x01;
     const PACKET_SIZE: usize = 64; // 4 timestamped frames
+    const MAX_TX_FRAMES_PER_PACKET: usize = Self::PACKET_SIZE / mem::size_of::<CannectorTxFrame>();
 
     pub fn new() -> driver::DriverResult<Self> {
         let handle = rusb::open_device_with_vid_pid(Self::VID, Self::PID).ok_or_else(|| {
@@ -106,9 +108,13 @@ impl driver::Driver for CannectorDriver {
         driver::parse_daq_buffer(&buffer[..len])
     }
 
-    fn write_frame(&mut self, tx_frame: frame::CanFrameTx) -> driver::DriverResult<()> {
-        let raw = CannectorTxFrame::from_tx_frame(tx_frame)?;
-        let bytes = bytemuck::bytes_of(&raw);
+    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+        if tx_frames.is_empty() {
+            return Ok(0);
+        }
+
+        let (batch, count) = encode_tx_batch(tx_frames)?;
+        let bytes = bytemuck::cast_slice(&batch[..count]);
         let written = self
             .handle
             .write_bulk(Self::BULK_OUT_ENDPOINT, bytes, driver::WRITE_TIMEOUT)
@@ -118,6 +124,33 @@ impl driver::Driver for CannectorDriver {
                 "incomplete USB bulk write".into(),
             ));
         }
-        Ok(())
+        Ok(count)
     }
+}
+
+fn encode_tx_batch(
+    tx_frames: &[frame::CanFrameTx],
+) -> driver::DriverResult<([CannectorTxFrame; CannectorDriver::MAX_TX_FRAMES_PER_PACKET], usize)> {
+    const {
+        assert!(
+            CannectorDriver::MAX_TX_FRAMES_PER_PACKET * mem::size_of::<CannectorTxFrame>()
+                == CannectorDriver::PACKET_SIZE
+        );
+    }
+
+    let mut batch = [bytemuck::Zeroable::zeroed(); CannectorDriver::MAX_TX_FRAMES_PER_PACKET];
+    let mut count = 0;
+
+    for tx_frame in tx_frames.iter().take(CannectorDriver::MAX_TX_FRAMES_PER_PACKET) {
+        match CannectorTxFrame::from_tx_frame(tx_frame) {
+            Ok(raw) => {
+                batch[count] = raw;
+                count += 1;
+            }
+            Err(error) if count == 0 => return Err(error),
+            Err(_) => break,
+        }
+    }
+
+    Ok((batch, count))
 }
