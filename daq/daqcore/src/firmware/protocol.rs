@@ -9,6 +9,8 @@ pub const APPLICATION_SLOT_SIZE: usize = 480 * 1024;
 #[derive(Clone, Debug)]
 pub struct FirmwareImage {
     pub name: String,
+    /// SuperDBC bus name the resident bootloader listens on (e.g. "VCAN", "SCAN").
+    pub can_bus: String,
     pub bytes: Vec<u8>,
     pub crc32: u32,
     pub start_id: u32,
@@ -47,6 +49,7 @@ struct ManifestBoard {
     size_bytes: usize,
     crc32: String,
     application_address: String,
+    can_bus: String,
     start_id: String,
     crc_id: String,
     jump_id: String,
@@ -214,20 +217,26 @@ impl FirmwarePackage {
                 ));
             }
 
+            if board.can_bus.is_empty() {
+                return Err(format!("board {} has no can_bus", board.name));
+            }
+
             let start_id = parse_standard_can_id(&board.start_id, "start_id")?;
             let crc_id = parse_standard_can_id(&board.crc_id, "crc_id")?;
             let jump_id = parse_standard_can_id(&board.jump_id, "jump_id")?;
             let data_id = parse_standard_can_id(&board.data_id, "data_id")?;
             let response_id = parse_standard_can_id(&board.response_id, "response_id")?;
+            // CAN IDs are only unique within a bus
             if [start_id, crc_id, jump_id, data_id, response_id]
                 .into_iter()
-                .any(|id| !protocol_ids.insert(id))
+                .any(|id| !protocol_ids.insert((board.can_bus.clone(), id)))
             {
                 return Err(format!("board {} reuses a bootloader CAN ID", board.name));
             }
 
             images.push(FirmwareImage {
                 name: board.name,
+                can_bus: board.can_bus,
                 bytes,
                 crc32: expected_crc,
                 start_id,
