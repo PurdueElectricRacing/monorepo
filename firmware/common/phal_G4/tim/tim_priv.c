@@ -243,6 +243,10 @@ bool PHAL_TIM_priv_initPwmInput(TIM_TypeDef *tim, uint16_t prescaler, uint8_t ch
         return false;
     }
 
+    // CC1S/CC2S are writable only while the channels are disabled (CC1E = CC2E = 0).
+    tim->CCER = 0U;
+    tim->SMCR = 0U;
+
     // Same filter on both channels since they watch the same pin.
     uint32_t filter_bits = ((uint32_t)filter << TIM_CCMR1_IC1F_Pos) | ((uint32_t)filter << TIM_CCMR1_IC2F_Pos);
 
