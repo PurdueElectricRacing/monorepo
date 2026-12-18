@@ -9,6 +9,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 daqcore.workspace = true
 daqviewer.workspace = true
+
 eframe.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
