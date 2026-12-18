@@ -1,5 +1,8 @@
 use crate::{log_parse, superdbc};
-use std::{collections::HashMap, fs, path};
+use std::{
+    collections::{HashMap, HashSet},
+    fs, path,
+};
 
 const HEADER_ROW_COUNT: usize = 7;
 const HEADER_COLUMN_COUNT: usize = 3; // real time, daq timestamp, then per-row header label
@@ -99,49 +102,74 @@ impl TableBuilder {
         rows
     }
 
+    fn add_message_columns(&mut self, bus_name: &str, message: &superdbc::message::Message) {
+        for (i, signal) in message.signals().iter().enumerate() {
+            let key = (
+                bus_name.to_owned(),
+                message.name().to_owned(),
+                signal.name().to_owned(),
+            );
+            if self.indexer.contains_key(&key) {
+                continue;
+            }
+            self.push_column(
+                key.clone(),
+                TableColumn {
+                    bus: bus_name.to_owned(),
+                    node: message.transmitter().to_owned(),
+                    message: message.name().to_owned(),
+                    message_desc: if i == 0 {
+                        message.description().to_owned()
+                    } else {
+                        String::new()
+                    },
+                    signal: signal.name().to_owned(),
+                    signal_desc: signal.description().to_owned(),
+                    signal_unit: signal.unit().to_owned(),
+                },
+            );
+            let choices: Vec<_> = signal.choices().map(|(_, label)| label).collect();
+            if !choices.is_empty() {
+                self.push_enum_column(
+                    key,
+                    TableColumn {
+                        bus: bus_name.to_owned(),
+                        node: message.transmitter().to_owned(),
+                        message: message.name().to_owned(),
+                        signal: format!("{}_enum", signal.name()),
+                        signal_desc: format!("choices: {}", choices.join(", ")),
+                        ..TableColumn::default()
+                    },
+                );
+            }
+        }
+    }
+
     pub fn create_header(&mut self, bus: &superdbc::database::Bus) {
         let mut messages: Vec<_> = bus.messages().iter().collect();
         messages.sort_by_key(|message| message.identity());
         for message in messages {
-            for (i, signal) in message.signals().iter().enumerate() {
-                let key = (
-                    bus.name().to_owned(),
-                    message.name().to_owned(),
-                    signal.name().to_owned(),
-                );
-                if self.indexer.contains_key(&key) {
-                    continue;
-                }
-                self.push_column(
-                    key.clone(),
-                    TableColumn {
-                        bus: bus.name().to_owned(),
-                        node: message.transmitter().to_owned(),
-                        message: message.name().to_owned(),
-                        message_desc: if i == 0 {
-                            message.description().to_owned()
-                        } else {
-                            String::new()
-                        },
-                        signal: signal.name().to_owned(),
-                        signal_desc: signal.description().to_owned(),
-                        signal_unit: signal.unit().to_owned(),
-                    },
-                );
-                let choices: Vec<_> = signal.choices().map(|(_, label)| label).collect();
-                if !choices.is_empty() {
-                    self.push_enum_column(
-                        key,
-                        TableColumn {
-                            bus: bus.name().to_owned(),
-                            node: message.transmitter().to_owned(),
-                            message: message.name().to_owned(),
-                            signal: format!("{}_enum", signal.name()),
-                            signal_desc: format!("choices: {}", choices.join(", ")),
-                            ..TableColumn::default()
-                        },
-                    );
-                }
+            self.add_message_columns(bus.name(), message);
+        }
+    }
+
+    /// Build CSV headers only for messages present in `present_keys`, ordered
+    /// deterministically by `(bus_id, identity)` so unlogged buses and silent
+    /// messages do not bloat the output table.
+    pub fn create_header_for_messages(
+        &mut self,
+        database: &superdbc::database::Database,
+        present_keys: &HashSet<superdbc::message::MessageKey>,
+    ) {
+        for bus in (0..=log_parse::consts::MAX_BUS_ID).filter_map(|id| database.bus_by_id(id)) {
+            let mut messages: Vec<_> = bus
+                .messages()
+                .iter()
+                .filter(|message| present_keys.contains(&message.key()))
+                .collect();
+            messages.sort_by_key(|message| message.identity());
+            for message in messages {
+                self.add_message_columns(bus.name(), message);
             }
         }
     }
