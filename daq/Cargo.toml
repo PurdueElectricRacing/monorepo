@@ -6,6 +6,7 @@ members = [
     "daqlive",
     "daqstore",
     "daqviewer",
+    "daqweb",
     "daqcli",
     "daqcloud",
 ]
