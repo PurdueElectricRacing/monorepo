@@ -11,7 +11,7 @@ A monorepo of all firmware projects, shared libraries, code generation, and off-
 
 
 ## Directory Structure
-- `daq/` - Rust DAQ workspace ([details](daq/README.md))
+- `daq/` - Live CAN tooling, telemetry viewing, log parsing, and data backend
 - `docs/` - Shared documentation
 - `firmware/` - Embedded firmware, CAN library, and shared C code
 - `generators/` - CANpiler + Fault Generator
