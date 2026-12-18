@@ -11,12 +11,7 @@ A monorepo of all firmware projects, shared libraries, code generation, and off-
 
 
 ## Directory Structure
-- `daq/`
-	- Desktop app (`daqapp`)
-	- CLI (`daqcli`)
-	- Shared-library (`daqcore`)
-	- Live CAN hardware runtime (`daqlive`)
-	- Data backend (`daqcloud`)
+- `daq/` - Rust DAQ workspace ([details](daq/README.md))
 - `docs/` - Shared documentation
 - `firmware/` - Embedded firmware, CAN library, and shared C code
 - `generators/` - CANpiler + Fault Generator
