@@ -39,7 +39,7 @@ struct WorkspaceTileBehavior<'a> {
     bus_load: &'a [telemetry::BusLoadSample],
     action_queue: &'a mut Vec<action::AppAction>,
     database: Option<&'a app::DatabaseSelection>,
-    ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+    ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
     formatter: &'a Option<daqcore::formatter::Formatter>,
 }
 

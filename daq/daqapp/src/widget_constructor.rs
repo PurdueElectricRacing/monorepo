@@ -78,7 +78,7 @@ impl WidgetConstructor {
     pub fn create(
         self,
         widget_ids: &mut widget_ids::WidgetIds,
-        ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+        ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
         existing_count: usize,
     ) -> Option<widgets::Widget> {
         let kind = self.kind();

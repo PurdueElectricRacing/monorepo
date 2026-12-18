@@ -130,7 +130,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
 
             ui.horizontal(|ui| {
                 ui.label("CAN Speed:");
-                let speed_options = daqcore::connection::CanBusSpeed::options();
+                let speed_options = daqlive::connection::CanBusSpeed::options();
                 let selected_speed = app.can_bus_speed;
                 eframe::egui::ComboBox::from_id_salt("can_speed_combo")
                     .selected_text(selected_speed.display_name())
@@ -163,7 +163,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
 
             ui.horizontal(|ui| {
                 let selected_text = match &app.selected_source {
-                    Some(daqcore::connection::ConnectionSource::Serial(path, speed)) => {
+                    Some(daqlive::connection::ConnectionSource::Serial(path, speed)) => {
                         format!("Serial: {} ({})", path, speed.display_name())
                     }
                     Some(connection_source) => connection_source.display_name(),
@@ -180,7 +180,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
                             .map(|p| p.port_name.clone())
                             .collect();
                         for port_name in ports {
-                            let source = daqcore::connection::ConnectionSource::Serial(
+                            let source = daqlive::connection::ConnectionSource::Serial(
                                 port_name.clone(),
                                 app.can_bus_speed,
                             );
@@ -202,7 +202,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
                             && ui
                                 .selectable_value(
                                     &mut app.selected_source,
-                                    Some(daqcore::connection::ConnectionSource::Cannector),
+                                    Some(daqlive::connection::ConnectionSource::Cannector),
                                     "CANnector (USB)",
                                 )
                                 .changed()
@@ -212,7 +212,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
                         }
                         ui.separator();
                         ui.label("Network");
-                        let udp_source = daqcore::connection::ConnectionSource::Udp(app.udp_port);
+                        let udp_source = daqlive::connection::ConnectionSource::Udp(app.udp_port);
                         if ui
                             .selectable_value(
                                 &mut app.selected_source,
@@ -233,7 +233,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
 
                         for (connected, label) in sim_sources {
                             let sim_source =
-                                daqcore::connection::ConnectionSource::Simulated(connected);
+                                daqlive::connection::ConnectionSource::Simulated(connected);
 
                             if ui
                                 .selectable_value(
@@ -249,7 +249,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
                         }
                         ui.separator();
                         ui.label("Development");
-                        let loopback_source = daqcore::connection::ConnectionSource::Loopback;
+                        let loopback_source = daqlive::connection::ConnectionSource::Loopback;
                         if ui
                             .selectable_value(
                                 &mut app.selected_source,
@@ -300,7 +300,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
                     && let Some(path) = rfd::FileDialog::new().pick_folder()
                 {
                     let command =
-                        daqcore::can_thread::CanThreadCommand::UpdateLogFolder(path.clone());
+                        daqlive::can_thread::CanThreadCommand::UpdateLogFolder(path.clone());
 
                     if let Err(error) = app.ui_to_can_tx.send(command) {
                         log::error!("Failed to send log folder update: {error}");
@@ -366,11 +366,11 @@ fn show_bus_options(
     ui: &mut eframe::egui::Ui,
     database: &daqcore::superdbc::database::Database,
     multi_bus_allowed: bool,
-    current_selection: &mut daqcore::can_thread::BusSelection,
+    current_selection: &mut daqlive::can_thread::BusSelection,
 ) {
     let presets = [
-        daqcore::can_thread::BusSelection::Vehicle,
-        daqcore::can_thread::BusSelection::Charger,
+        daqlive::can_thread::BusSelection::Vehicle,
+        daqlive::can_thread::BusSelection::Charger,
     ];
     for preset in presets {
         let supported = multi_bus_allowed && preset.resolve_buses(database).is_some();
@@ -380,7 +380,7 @@ fn show_bus_options(
     }
     ui.separator();
     for bus in database.buses() {
-        let single = daqcore::can_thread::BusSelection::Single(bus.bus_id());
+        let single = daqlive::can_thread::BusSelection::Single(bus.bus_id());
         ui.selectable_value(current_selection, single, single.display_name(database));
     }
 }

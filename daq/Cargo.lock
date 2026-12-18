@@ -1057,6 +1057,7 @@ dependencies = [
  "chrono",
  "csv",
  "daqcore",
+ "daqlive",
  "eframe",
  "egui_extras",
  "egui_plot",
@@ -1107,16 +1108,29 @@ dependencies = [
  "indexmap",
  "log",
  "prettyplease",
- "rand 0.10.5",
  "regress",
+ "serde",
+ "serde_json",
+ "syn 2.0.119",
+ "tempfile",
+ "typify",
+]
+
+[[package]]
+name = "daqlive"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "chrono",
+ "daqcore",
+ "indexmap",
+ "log",
+ "rand 0.10.5",
  "rusb",
  "serde",
  "serde_json",
  "serialport",
  "slcan",
- "syn 2.0.119",
- "tempfile",
- "typify",
 ]
 
 [[package]]

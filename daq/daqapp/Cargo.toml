@@ -5,6 +5,7 @@ edition.workspace = true
 
 [dependencies]
 daqcore.workspace = true
+daqlive.workspace = true
 
 eframe = "0.33.3"
 egui_tiles = "0.14.1"
