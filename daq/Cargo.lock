@@ -1058,6 +1058,7 @@ dependencies = [
  "csv",
  "daqcore",
  "daqlive",
+ "daqstore",
  "eframe",
  "egui_extras",
  "egui_plot",
@@ -1078,9 +1079,9 @@ dependencies = [
 name = "daqcli"
 version = "0.1.0"
 dependencies = [
- "chrono",
  "clap",
  "daqcore",
+ "daqstore",
  "env_logger",
  "log",
 ]
