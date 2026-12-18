@@ -56,8 +56,8 @@ venv
 !/plot_factory/data/README.md
 /plot_factory/output/
 
-# daqcloud db
-daq/daqcloud/daqcloud.db
-daq/daqcloud/daqcloud.db-shm
-daq/daqcloud/daqcloud.db-wal
-daq/daqcloud/migrations/.diesel_lock
+# daqstore db
+daq/daqstore/daqstore.db
+daq/daqstore/daqstore.db-shm
+daq/daqstore/daqstore.db-wal
+daq/daqstore/migrations/.diesel_lock

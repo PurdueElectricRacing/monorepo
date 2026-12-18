@@ -59,12 +59,12 @@ jobs:
         run: cargo fmt --all --check
 
       - name: Verify checked-in diesel schema
-        working-directory: daq/daqcloud
+        working-directory: daq/daqstore
         shell: bash
         run: |
           database_dir="$(mktemp -d)"
           trap 'rm -rf "$database_dir"' EXIT
-          export DATABASE_URL="$database_dir/daqcloud.db"
+          export DATABASE_URL="$database_dir/daqstore.db"
           diesel migration run
           git diff --exit-code -- src/db/schema.rs
 
