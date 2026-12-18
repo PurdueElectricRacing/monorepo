@@ -58,7 +58,7 @@ SPI_InitConfig_t bms_spi_ccw_config = {
     .periph        = SPI1,
     .cpol = SPI_CPOL_IDLE_LOW,
     .cpha = SPI_CPHA_FIRST_EDGE,
-    .data_rate     = 500'000, // 500 kHz SPI clock for ADBMS6380
+    .data_rate     = 1'000'000, // ADBMS6380 SCK limit, yielding about 664 kHz at 170 MHz
 };
 
 static PHAL_DMA_Handle_t spi2_rx_dma = {
@@ -91,7 +91,7 @@ SPI_InitConfig_t bms_spi_cw_config = {
     .periph        = SPI2,
     .cpol          = SPI_CPOL_IDLE_LOW,
     .cpha          = SPI_CPHA_FIRST_EDGE,
-    .data_rate     = 500'000, // 500 kHz SPI clock for ADBMS6380
+    .data_rate     = 1'000'000, // ADBMS6380 SCK limit, yielding about 664 kHz at 170 MHz
 };
 
 volatile adc1_dma_buffer_t adc1_dma_buffer;
@@ -186,7 +186,7 @@ DEFINE_HEARTBEAT_TASK(nullptr);
 
 int main(void) {
     // Hardware Initilization
-    PHAL_RCC_init(PHAL_RCC_HSE_16MHZ);
+    PHAL_RCC_init(PHAL_RCC_HSE_170MHZ);
 
     WDG_init();
     if (!PHAL_GPIO_init(gpio_config, countof(gpio_config))) {
