@@ -361,11 +361,18 @@ Use the stable Rust toolchain:
 rustup default stable
 ```
 
+Install the WebAssembly target and tools (version must match `daq/Cargo.lock`):
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.128 --locked
+```
+
 Check:
 
 ```bash
 rustc --version
 cargo --version
+wasm-bindgen --version
 ```
 
 ### 5.2 Linux / WSL DAQ Dependencies

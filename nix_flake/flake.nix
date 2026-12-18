@@ -39,6 +39,21 @@
           mesa
           dbus
         ];
+
+        # Pin wasm-bindgen-cli to match wasm-bindgen in daq/Cargo.lock.
+        wasmBindgenCli = pkgs.buildWasmBindgenCli rec {
+          src = pkgs.fetchCrate {
+            pname = "wasm-bindgen-cli";
+            version = "0.2.128";
+            hash = "sha256-a7lcXJnnZkYReja+iUO7NqqrWyv3toxnUgQb8s4IS5s=";
+          };
+
+          cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+            inherit src;
+            inherit (src) pname version;
+            hash = "sha256-R1Tas33Ursy8kqsxguAkG0ZhNed2n5uFTAhw1l2qlLY=";
+          };
+        };
       in {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
@@ -66,7 +81,11 @@
                 "rustfmt"
                 "rust-analyzer"
               ];
+              targets = [
+                "wasm32-unknown-unknown"
+              ];
             })
+            wasmBindgenCli
 
             (diesel-cli.override {
               sqliteSupport = true;
@@ -109,6 +128,7 @@
             echo "  OpenOCD:    $(openocd --version 2>&1 | head -n1)"
             echo "  Python:     $(python --version)"
             echo "  Rust:       $(rustc --version)"
+            echo "  WASM:       $(wasm-bindgen --version)"
           '';
         };
       });
