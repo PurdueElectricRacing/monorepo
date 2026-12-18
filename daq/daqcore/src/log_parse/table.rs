@@ -153,9 +153,6 @@ impl TableBuilder {
         }
     }
 
-    /// Build CSV headers only for messages present in `present_keys`, ordered
-    /// deterministically by `(bus_id, identity)` so unlogged buses and silent
-    /// messages do not bloat the output table.
     pub fn create_header_for_messages(
         &mut self,
         database: &superdbc::database::Database,
