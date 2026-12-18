@@ -21,6 +21,7 @@
 #include "phal_G4/pin_defs/g474ret6.h"
 #include "utils/countof.h"
 #include "watchdog/watchdog.h"
+#include "diagnostics/diagnostics.h"
 
 /* Module Includes */
 #include "driver_interface.h"
@@ -121,6 +122,7 @@ RTOS_DEFINE_TASK(lap_timer_periodic, GPS_COORDINATES_PERIOD_MS, TASK_PRIORITY_LO
 // RTOS_DEFINE_TASK(calibrate_LWS, 0, TASK_PRIORITY_LOW, STACK_512); // ! only enable for calibration
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(sweep_external_leds);
+DEFINE_DIAGNOSTICS_TASK(CAN_SEND_dashboard_diag_task, CAN_SEND_dashboard_diag_summary, CAN_SEND_dashboard_diag_name);
 
 int main(void) {
     // Hardware Initialization
@@ -157,6 +159,7 @@ int main(void) {
     // RTOS_START_TASK(calibrate_LWS); // ! only enable for calibration
     START_WATCHDOG_TASK();
     START_HEARTBEAT_TASK();
+    START_DIAGNOSTICS_TASK();
 
     vTaskStartScheduler();
 

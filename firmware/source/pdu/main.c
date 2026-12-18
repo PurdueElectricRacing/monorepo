@@ -18,6 +18,7 @@
 #include "utils/countof.h"
 #include "watchdog/watchdog.h"
 #include "heartbeat/heartbeat.h"
+#include "diagnostics/diagnostics.h"
 
 /* Module Includes */
 #include "cooling_fsm.h"
@@ -129,6 +130,7 @@ RTOS_DEFINE_TASK(SWITCH_enable_all, 0, TASK_PRIORITY_LOW, STACK_512);
 RTOS_DEFINE_TASK(report_telemetry_02hz, TELEMETRY_02HZ_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
+DEFINE_DIAGNOSTICS_TASK(CAN_SEND_pdu_diag_task, CAN_SEND_pdu_diag_summary, CAN_SEND_pdu_diag_name);
 
 int main() {
     // Hardware Initialization
@@ -166,6 +168,7 @@ int main() {
     RTOS_START_TASK(report_telemetry_02hz);
     START_WATCHDOG_TASK();
     START_HEARTBEAT_TASK();
+    START_DIAGNOSTICS_TASK();
 
     vTaskStartScheduler();
 
