@@ -1,4 +1,3 @@
-//! Portable CAN domain types, SuperDBC decoding, and recorded-log parsing.
 pub mod cache;
 pub mod formatter;
 pub mod frame;
