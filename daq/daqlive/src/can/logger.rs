@@ -1,6 +1,5 @@
-use crate::{can, frame, log_parse};
-use chrono::Datelike as _;
-use chrono::Timelike as _;
+use crate::can;
+use chrono::{Datelike as _, Timelike as _};
 use std::{fs, io, path, time};
 
 pub const LOG_FILE_ROTATE_MS: u128 = 60000;
@@ -18,7 +17,7 @@ struct OpenLogFile {
 pub struct DaqLogger {
     open_file: Option<OpenLogFile>,
     folder_path: path::PathBuf,
-    buffer: Vec<log_parse::parse::TimestampedFrame>,
+    buffer: Vec<daqcore::log_parse::parse::TimestampedFrame>,
     file_created_at: time::Instant,
     start_time: time::Instant,
     last_flush: time::Instant,
@@ -63,9 +62,13 @@ impl DaqLogger {
         }
     }
 
-    pub fn log_frame(&mut self, frame: &frame::CanFrame, bus_id: u8) -> Result<(), String> {
-        if matches!(frame.kind, frame::FrameKind::Fd { .. })
-            || bus_id > log_parse::consts::MAX_BUS_ID
+    pub fn log_frame(
+        &mut self,
+        frame: &daqcore::frame::CanFrame,
+        bus_id: u8,
+    ) -> Result<(), String> {
+        if matches!(frame.kind, daqcore::frame::FrameKind::Fd { .. })
+            || bus_id > daqcore::log_parse::consts::MAX_BUS_ID
         {
             return Ok(());
         }
@@ -77,7 +80,7 @@ impl DaqLogger {
         // Convert vec to array, fill with 0s
         let data = std::array::from_fn(|i| frame.data.get(i).copied().unwrap_or(0));
 
-        let raw = log_parse::parse::TimestampedFrame::new(
+        let raw = daqcore::log_parse::parse::TimestampedFrame::new(
             self.start_time.elapsed().as_millis() as u32,
             frame.identity,
             bus_id,
@@ -89,7 +92,7 @@ impl DaqLogger {
         Ok(())
     }
 
-    fn add_frame(&mut self, frame: log_parse::parse::TimestampedFrame) {
+    fn add_frame(&mut self, frame: daqcore::log_parse::parse::TimestampedFrame) {
         self.buffer.push(frame);
 
         //Flush every 1 second

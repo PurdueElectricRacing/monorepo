@@ -19,7 +19,7 @@ pub struct SendUi {
     error: Option<String>,
 
     // Required to be stored on the struct so Drop can send cancellation messages when the UI closes
-    ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+    ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -38,7 +38,7 @@ struct SignalValue {
 }
 
 struct SendingMessage {
-    pub amount: daqcore::can_thread::tx::SendAmount,
+    pub amount: daqlive::can_thread::tx::SendAmount,
     pub bus_name: String,
     pub msg_name: String,
     pub key: daqcore::superdbc::message::MessageKey,
@@ -69,7 +69,7 @@ impl Drop for SendUi {
             let key = msg.key;
             if let Err(e) = self
                 .ui_to_can_tx
-                .send(daqcore::can_thread::CanThreadCommand::DeleteSendMessage { key })
+                .send(daqlive::can_thread::CanThreadCommand::DeleteSendMessage { key })
             {
                 // Don't panic in Drop, just log the error
                 log::error!(
@@ -86,7 +86,7 @@ impl Drop for SendUi {
 impl SendUi {
     pub fn new(
         num: usize,
-        ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+        ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
     ) -> Self {
         Self {
             title: format!("Send UI {}", num),
@@ -249,15 +249,15 @@ impl SendUi {
                             self.error = None;
 
                             let send_amount = match self.send_mode {
-                                SendMode::Once => daqcore::can_thread::tx::SendAmount::Once,
+                                SendMode::Once => daqlive::can_thread::tx::SendAmount::Once,
 
                                 SendMode::Infinite => {
-                                    daqcore::can_thread::tx::SendAmount::Infinite {
+                                    daqlive::can_thread::tx::SendAmount::Infinite {
                                         period: self.period_ms,
                                     }
                                 }
 
-                                SendMode::Finite => daqcore::can_thread::tx::SendAmount::Finite {
+                                SendMode::Finite => daqlive::can_thread::tx::SendAmount::Finite {
                                     amount: self.finite_amount,
                                     period: self.period_ms,
                                 },
@@ -277,7 +277,7 @@ impl SendUi {
                                 last_sent: daqcore::time::Time::now(),
                             });
 
-                            let add_send_msg = daqcore::can_thread::tx::AddSendMessage {
+                            let add_send_msg = daqlive::can_thread::tx::AddSendMessage {
                                 amount: send_amount,
                                 key,
                                 is_extended_id: selected_msg.is_extended_id(),
@@ -289,7 +289,7 @@ impl SendUi {
                             self.adjustable_values_enabled = false;
 
                             self.ui_to_can_tx
-                                .send(daqcore::can_thread::CanThreadCommand::AddSendMessage(
+                                .send(daqlive::can_thread::CanThreadCommand::AddSendMessage(
                                     add_send_msg,
                                 ))
                                 .unwrap_or_else(|error| {
@@ -340,8 +340,8 @@ impl SendUi {
                         self.error = None;
 
                         self.ui_to_can_tx
-                            .send(daqcore::can_thread::CanThreadCommand::AddSendMessage(
-                                daqcore::can_thread::tx::AddSendMessage {
+                            .send(daqlive::can_thread::CanThreadCommand::AddSendMessage(
+                                daqlive::can_thread::tx::AddSendMessage {
                                     amount: self.sending_messages[idx].amount,
                                     key: self.sending_messages[idx].key,
                                     is_extended_id: self.sending_messages[idx].is_extended_id,
@@ -357,7 +357,7 @@ impl SendUi {
                                 self.sending_messages.retain(|msg| msg.key != key);
                                 self.ui_to_can_tx
                                     .send(
-                                        daqcore::can_thread::CanThreadCommand::DeleteSendMessage {
+                                        daqlive::can_thread::CanThreadCommand::DeleteSendMessage {
                                             key,
                                         },
                                     )
@@ -382,8 +382,8 @@ impl SendUi {
         self.error = None;
     }
 
-    pub fn handle_can_message(&mut self, msg: &daqcore::can_thread::CanThreadEvent) {
-        if let daqcore::can_thread::CanThreadEvent::SendFailed {
+    pub fn handle_can_message(&mut self, msg: &daqlive::can_thread::CanThreadEvent) {
+        if let daqlive::can_thread::CanThreadEvent::SendFailed {
             key,
             error,
             retrying,
@@ -399,7 +399,7 @@ impl SendUi {
             );
         }
 
-        if let daqcore::can_thread::CanThreadEvent::MessageSent {
+        if let daqlive::can_thread::CanThreadEvent::MessageSent {
             key,
             timestamp,
             amount_left,

@@ -1,4 +1,4 @@
-use crate::{can_thread, frame, hil, superdbc};
+use crate::{can_thread, hil};
 use std::{collections::VecDeque, mem, ops, path, time};
 
 const UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);
@@ -12,11 +12,11 @@ pub enum HilCommand {
 pub struct HilQueuedTx {
     test_index: usize,
     message: hil::config::TxMessage,
-    frame: frame::CanFrameTx,
+    frame: daqcore::frame::CanFrameTx,
 }
 
 impl HilQueuedTx {
-    pub fn frame(&self) -> &frame::CanFrameTx {
+    pub fn frame(&self) -> &daqcore::frame::CanFrameTx {
         &self.frame
     }
 }
@@ -60,12 +60,12 @@ impl HilSnapshot {
 }
 
 fn resolve_decoder<'a>(
-    database: Option<&'a superdbc::database::Database>,
+    database: Option<&'a daqcore::superdbc::database::Database>,
     selection: &can_thread::BusSelection,
 ) -> Result<
     (
-        &'a superdbc::database::Database,
-        Vec<&'a superdbc::database::Bus>,
+        &'a daqcore::superdbc::database::Database,
+        Vec<&'a daqcore::superdbc::database::Bus>,
     ),
     String,
 > {
@@ -76,10 +76,10 @@ fn resolve_decoder<'a>(
 
 fn encode_tx_frame(
     tx_message: &hil::config::TxMessage,
-    database: &superdbc::database::Database,
-    active_buses: &[&superdbc::database::Bus],
+    database: &daqcore::superdbc::database::Database,
+    active_buses: &[&daqcore::superdbc::database::Bus],
     selection: &can_thread::BusSelection,
-) -> Result<frame::CanFrameTx, String> {
+) -> Result<daqcore::frame::CanFrameTx, String> {
     let message = active_buses
         .iter()
         .flat_map(|bus| bus.messages())
@@ -102,7 +102,7 @@ fn encode_tx_frame(
         .encode(key.bus_id, key.identity, &values)
         .map_err(|error| error.to_string())?;
 
-    frame::CanFrameTx::data(
+    daqcore::frame::CanFrameTx::data(
         Some(key.bus_id),
         key.identity,
         message.is_extended_id(),
@@ -210,7 +210,7 @@ impl HilRun {
         }
     }
 
-    fn process_parsed(&mut self, parsed: &frame::ParsedFrame, now: time::Instant) {
+    fn process_parsed(&mut self, parsed: &daqcore::frame::ParsedFrame, now: time::Instant) {
         if self.stopped_early {
             return;
         }
@@ -228,7 +228,7 @@ impl HilRun {
     fn queue_tx(
         &mut self,
         now: time::Instant,
-        database: Option<&superdbc::database::Database>,
+        database: Option<&daqcore::superdbc::database::Database>,
         selection: &can_thread::BusSelection,
         errors: &mut Vec<String>,
     ) {
@@ -261,8 +261,8 @@ impl HilRun {
         &mut self,
         test_index: usize,
         elapsed: time::Duration,
-        database: &superdbc::database::Database,
-        active_buses: &[&superdbc::database::Bus],
+        database: &daqcore::superdbc::database::Database,
+        active_buses: &[&daqcore::superdbc::database::Bus],
         selection: &can_thread::BusSelection,
         errors: &mut Vec<String>,
     ) {
@@ -361,7 +361,7 @@ impl HilEngine {
         &mut self,
         command: HilCommand,
         now: time::Instant,
-        database: Option<&superdbc::database::Database>,
+        database: Option<&daqcore::superdbc::database::Database>,
         selection: &can_thread::BusSelection,
     ) -> HilSnapshot {
         if !matches!(&command, HilCommand::Stop) && !self.allowed_start(database, selection) {
@@ -397,7 +397,7 @@ impl HilEngine {
     pub fn poll(
         &mut self,
         now: time::Instant,
-        database: Option<&superdbc::database::Database>,
+        database: Option<&daqcore::superdbc::database::Database>,
         selection: &can_thread::BusSelection,
     ) -> HilPollResult {
         let HilState::Running(run) = &mut self.state else {
@@ -454,7 +454,7 @@ impl HilEngine {
         }
     }
 
-    pub fn process_parsed(&mut self, parsed: &frame::ParsedFrame, now: time::Instant) {
+    pub fn process_parsed(&mut self, parsed: &daqcore::frame::ParsedFrame, now: time::Instant) {
         if let HilState::Running(run) = &mut self.state {
             run.process_parsed(parsed, now);
         }
@@ -472,7 +472,7 @@ impl HilEngine {
 
     fn allowed_start(
         &mut self,
-        database: Option<&superdbc::database::Database>,
+        database: Option<&daqcore::superdbc::database::Database>,
         selection: &can_thread::BusSelection,
     ) -> bool {
         if let Err(error) = resolve_decoder(database, selection) {

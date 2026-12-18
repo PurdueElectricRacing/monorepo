@@ -1,12 +1,11 @@
-use serde::{Deserialize, Serialize};
 use std::{fs, path};
 // Read HIL config files (preset and tests)
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(transparent)]
 pub struct PresetsFile(pub indexmap::IndexMap<String, PresetDefinition>);
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TestFile {
     pub name: String,
     pub description: String,
@@ -17,7 +16,7 @@ pub struct TestFile {
     pub expect: Vec<Expectation>,
 }
 
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AcceptPolicy {
     #[default]
@@ -26,7 +25,7 @@ pub enum AcceptPolicy {
     Any,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TxMessage {
     pub timestamp: f64,
     pub msg_name: String,
@@ -34,7 +33,7 @@ pub struct TxMessage {
     pub signals: indexmap::IndexMap<String, f64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Expectation {
     pub window: [f64; 2],
 
@@ -62,7 +61,7 @@ pub struct TestInfo {
     pub description: String,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExecutionMode {
     Parallel,
@@ -70,7 +69,7 @@ pub enum ExecutionMode {
     SequentialStopFail,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PresetDefinition {
     #[serde(rename = "ordering")]
     pub mode: ExecutionMode,

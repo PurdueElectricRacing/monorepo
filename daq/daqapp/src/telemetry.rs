@@ -88,5 +88,5 @@ pub fn decimate(points: &[[f64; 2]], pixels: usize) -> Vec<[f64; 2]> {
 
 pub struct BusLoadSample {
     pub timestamp: daqcore::time::Time,
-    pub buses: Vec<daqcore::can::bus_load::BusLoadReading>,
+    pub buses: Vec<daqlive::can::bus_load::BusLoadReading>,
 }

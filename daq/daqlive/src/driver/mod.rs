@@ -6,7 +6,7 @@ pub mod serial;
 pub mod simulated;
 pub mod udp;
 
-use crate::{connection, frame, log_parse, superdbc};
+use crate::connection;
 use std::{error, fmt, io, mem, time};
 
 pub const READ_TIMEOUT: time::Duration = time::Duration::from_millis(2);
@@ -32,11 +32,11 @@ impl error::Error for DriverError {}
 pub type DriverResult<T> = Result<T, DriverError>;
 
 pub trait Driver {
-    fn read_frames(&mut self) -> DriverResult<Vec<frame::CanFrame>>;
+    fn read_frames(&mut self) -> DriverResult<Vec<daqcore::frame::CanFrame>>;
 
     /// Returns the number of frames written
     /// 0 only when tx_frames is empty
-    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> DriverResult<usize>;
+    fn write_frames(&mut self, tx_frames: &[daqcore::frame::CanFrameTx]) -> DriverResult<usize>;
 
     fn bus_speed(&self) -> Option<connection::CanBusSpeed> {
         None
@@ -49,7 +49,7 @@ pub trait Driver {
 
 pub fn create_driver(
     source: &connection::ConnectionSource,
-    buses: &[&superdbc::database::Bus],
+    buses: &[&daqcore::superdbc::database::Bus],
 ) -> DriverResult<Box<dyn Driver>> {
     match source {
         connection::ConnectionSource::Serial(path, speed) => {
@@ -78,8 +78,9 @@ pub fn io_read(error: io::Error) -> DriverError {
     DriverError::Read(error.to_string())
 }
 
-pub fn parse_daq_buffer(buf: &[u8]) -> DriverResult<Vec<frame::CanFrame>> {
-    const TIMESTAMPED_FRAME_SIZE: usize = mem::size_of::<log_parse::parse::TimestampedFrame>();
+pub fn parse_daq_buffer(buf: &[u8]) -> DriverResult<Vec<daqcore::frame::CanFrame>> {
+    const TIMESTAMPED_FRAME_SIZE: usize =
+        mem::size_of::<daqcore::log_parse::parse::TimestampedFrame>();
 
     if buf.len() < TIMESTAMPED_FRAME_SIZE || !buf.len().is_multiple_of(TIMESTAMPED_FRAME_SIZE) {
         return Err(DriverError::Read(
@@ -90,10 +91,17 @@ pub fn parse_daq_buffer(buf: &[u8]) -> DriverResult<Vec<frame::CanFrame>> {
         .0
         .iter()
         .map(|bytes| {
-            let raw = bytemuck::try_pod_read_unaligned::<log_parse::parse::TimestampedFrame>(bytes)
+            let raw =
+                bytemuck::try_pod_read_unaligned::<daqcore::log_parse::parse::TimestampedFrame>(
+                    bytes,
+                )
                 .map_err(|error| DriverError::Read(error.to_string()))?;
-            frame::CanFrame::data(Some(raw.bus_id()), raw.can_identity(), raw.data.to_vec())
-                .map_err(DriverError::Read)
+            daqcore::frame::CanFrame::data(
+                Some(raw.bus_id()),
+                raw.can_identity(),
+                raw.data.to_vec(),
+            )
+            .map_err(DriverError::Read)
         })
         .collect()
 }

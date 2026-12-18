@@ -25,15 +25,15 @@ fn main() -> Result<(), Box<dyn error::Error>> {
         .unwrap_or_else(|| settings::DEFAULT_LOG_FOLDER.into());
     let hil_dir = env::current_dir()?.join("hil_config");
 
-    let config = daqcore::can_thread::CanThreadConfig {
+    let config = daqlive::can_thread::CanThreadConfig {
         log_folder: Some(log_folder),
         hil_dir,
     };
 
-    let can_thread = daqcore::can_thread::spawn_can_thread(config, can_to_ui_tx)?;
+    let can_thread = daqlive::can_thread::spawn_can_thread(config, can_to_ui_tx)?;
 
     if let Some(source) = settings.selected_source.clone() {
-        let command = daqcore::can_thread::CanThreadCommand::Connect(Some(source));
+        let command = daqlive::can_thread::CanThreadCommand::Connect(Some(source));
 
         if let Err(error) = can_thread.command(command) {
             log::error!("Failed to submit initial connection: {error}");

@@ -7,7 +7,7 @@ const UI_SCALE_STEP: f32 = 0.2;
 
 pub struct DatabaseSelection {
     pub database: daqcore::superdbc::database::Database,
-    pub selection: daqcore::can_thread::BusSelection,
+    pub selection: daqlive::can_thread::BusSelection,
 }
 
 impl DatabaseSelection {
@@ -23,8 +23,8 @@ impl DatabaseSelection {
             .map_or("Unknown", |bus| bus.name())
     }
 
-    pub fn source(&self) -> Option<daqcore::can_thread::DatabaseSource> {
-        Some(daqcore::can_thread::DatabaseSource {
+    pub fn source(&self) -> Option<daqlive::can_thread::DatabaseSource> {
+        Some(daqlive::can_thread::DatabaseSource {
             path: self.database.path()?.to_owned(),
             selection: self.selection,
         })
@@ -45,10 +45,10 @@ pub struct DAQApp {
     pub command_palette: ui::command_palette::CommandPalette,
     pub tile_tree: egui_tiles::Tree<widgets::Widget>,
     pub widget_ids: widget_ids::WidgetIds,
-    pub can_to_ui_rx: mpsc::Receiver<daqcore::can_thread::CanThreadEvent>,
-    pub ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+    pub can_to_ui_rx: mpsc::Receiver<daqlive::can_thread::CanThreadEvent>,
+    pub ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
     pub action_queue: Vec<action::AppAction>,
-    pub selected_source: Option<daqcore::connection::ConnectionSource>,
+    pub selected_source: Option<daqlive::connection::ConnectionSource>,
     pub theme: eframe::egui::Style,
     pub theme_selection: ui::theme::ThemeSelection,
     pub pixels_per_point: Option<f32>,
@@ -57,13 +57,13 @@ pub struct DAQApp {
     pub database: Option<DatabaseSelection>,
     pending_database: Option<u64>,
     selection_request: u64,
-    pub can_bus_speed: daqcore::connection::CanBusSpeed,
+    pub can_bus_speed: daqlive::connection::CanBusSpeed,
     pub udp_port: u16,
     pub session: daqcore::session::Session,
     pub bus_load_samples: Vec<telemetry::BusLoadSample>,
-    pub can_thread: daqcore::can_thread::CanThreadHandle,
-    hil_snapshot: daqcore::hil::engine::HilSnapshot,
-    active_source: Option<daqcore::connection::ConnectionSource>,
+    pub can_thread: daqlive::can_thread::CanThreadHandle,
+    hil_snapshot: daqlive::hil::engine::HilSnapshot,
+    active_source: Option<daqlive::connection::ConnectionSource>,
     pub diagnostic: Option<String>,
     pub log_folder: Option<path::PathBuf>,
 }
@@ -89,8 +89,8 @@ impl DAQApp {
     }
 
     pub fn new(
-        can_to_ui_rx: mpsc::Receiver<daqcore::can_thread::CanThreadEvent>,
-        can_thread: daqcore::can_thread::CanThreadHandle,
+        can_to_ui_rx: mpsc::Receiver<daqlive::can_thread::CanThreadEvent>,
+        can_thread: daqlive::can_thread::CanThreadHandle,
         settings: settings::Settings,
         cc: &eframe::CreationContext,
     ) -> Result<Self, Box<dyn error::Error + Send + Sync>> {
@@ -133,7 +133,7 @@ impl DAQApp {
             udp_port: settings.udp_port,
             session,
             bus_load_samples: Vec::new(),
-            hil_snapshot: daqcore::hil::engine::HilSnapshot::idle(),
+            hil_snapshot: daqlive::hil::engine::HilSnapshot::idle(),
             active_source: None,
             diagnostic: None,
             log_folder: settings.log_folder,
@@ -157,22 +157,22 @@ impl DAQApp {
     pub fn request_database(
         &mut self,
         path: &path::Path,
-        preferred_selection: Option<daqcore::can_thread::BusSelection>,
+        preferred_selection: Option<daqlive::can_thread::BusSelection>,
     ) {
         let preferred_selection = if !self.supports_multi_bus()
             && preferred_selection.is_none_or(|selection| selection.is_multi_bus())
         {
-            Some(daqcore::can_thread::BusSelection::Single(0))
+            Some(daqlive::can_thread::BusSelection::Single(0))
         } else {
             preferred_selection
         };
-        self.request_selection(daqcore::can_thread::DatabaseRequest::Load {
+        self.request_selection(daqlive::can_thread::DatabaseRequest::Load {
             path: path.to_owned(),
             preferred_selection,
         });
     }
 
-    pub fn request_bus_selection(&mut self, new_selection: daqcore::can_thread::BusSelection) {
+    pub fn request_bus_selection(&mut self, new_selection: daqlive::can_thread::BusSelection) {
         let Some(selection) = &self.database else {
             return;
         };
@@ -186,7 +186,7 @@ impl DAQApp {
             ));
             return;
         }
-        self.request_selection(daqcore::can_thread::DatabaseRequest::Bus {
+        self.request_selection(daqlive::can_thread::DatabaseRequest::Bus {
             selection: new_selection,
         });
     }
@@ -195,19 +195,19 @@ impl DAQApp {
         if !self.supports_multi_bus()
             && let Some(db) = &self.database
             && db.selection.is_multi_bus()
-            && let Some(fallback) = daqcore::can_thread::BusSelection::default_single(&db.database)
+            && let Some(fallback) = daqlive::can_thread::BusSelection::default_single(&db.database)
         {
             self.request_bus_selection(fallback);
         }
     }
 
-    fn request_selection(&mut self, selection: daqcore::can_thread::DatabaseRequest) {
+    fn request_selection(&mut self, selection: daqlive::can_thread::DatabaseRequest) {
         if self.selection_pending() {
             return;
         }
         self.selection_request += 1;
         let request_id = self.selection_request;
-        let command = daqcore::can_thread::CanThreadCommand::SelectDatabase {
+        let command = daqlive::can_thread::CanThreadCommand::SelectDatabase {
             request_id,
             selection,
         };
@@ -220,14 +220,14 @@ impl DAQApp {
     fn apply_database_result(
         &mut self,
         request_id: u64,
-        result: Result<daqcore::can_thread::DatabaseUpdate, String>,
+        result: Result<daqlive::can_thread::DatabaseUpdate, String>,
     ) -> bool {
         if self.pending_database != Some(request_id) {
             return false;
         }
         self.pending_database = None;
         match result {
-            Ok(daqcore::can_thread::DatabaseUpdate::Loaded {
+            Ok(daqlive::can_thread::DatabaseUpdate::Loaded {
                 database,
                 selection,
             }) => {
@@ -236,7 +236,7 @@ impl DAQApp {
                     selection,
                 });
             }
-            Ok(daqcore::can_thread::DatabaseUpdate::Bus { selection }) => {
+            Ok(daqlive::can_thread::DatabaseUpdate::Bus { selection }) => {
                 let Some(db_selection) = &mut self.database else {
                     self.diagnostic = Some("No UI database is loaded".to_owned());
                     return false;
@@ -250,7 +250,7 @@ impl DAQApp {
         }
         self.session.reset(daqcore::time::Time::now());
         self.bus_load_samples.clear();
-        self.hil_snapshot = daqcore::hil::engine::HilSnapshot::idle();
+        self.hil_snapshot = daqlive::hil::engine::HilSnapshot::idle();
         self.diagnostic = None;
         for tile in self.tile_tree.tiles.tiles_mut() {
             if let egui_tiles::Tile::Pane(widget) = tile {
@@ -298,7 +298,7 @@ impl DAQApp {
 
         let _ = self
             .ui_to_can_tx
-            .send(daqcore::can_thread::CanThreadCommand::Connect(Some(
+            .send(daqlive::can_thread::CanThreadCommand::Connect(Some(
                 source.clone(),
             )));
     }
@@ -319,7 +319,7 @@ impl DAQApp {
                     existing_count,
                 ) {
                     Some(mut widget) => {
-                        widget.handle_operational_event(&daqcore::can_thread::CanThreadEvent::Hil(
+                        widget.handle_operational_event(&daqlive::can_thread::CanThreadEvent::Hil(
                             self.hil_snapshot.clone(),
                         ));
                         self.add_widget_to_tree(widget);
@@ -384,31 +384,31 @@ impl eframe::App for DAQApp {
             }
 
             match event {
-                daqcore::can_thread::CanThreadEvent::DatabaseSelected { request_id, result } => {
+                daqlive::can_thread::CanThreadEvent::DatabaseSelected { request_id, result } => {
                     if self.apply_database_result(request_id, result) {
                         self.save_settings();
                     }
                 }
-                daqcore::can_thread::CanThreadEvent::Frame(frame) => {
+                daqlive::can_thread::CanThreadEvent::Frame(frame) => {
                     self.session.ingest_frame(frame);
                 }
-                daqcore::can_thread::CanThreadEvent::SourceSelected(Some(source)) => {
+                daqlive::can_thread::CanThreadEvent::SourceSelected(Some(source)) => {
                     if self.active_source.as_ref() != Some(&source) {
                         self.session.reset(daqcore::time::Time::now());
                         self.bus_load_samples.clear();
                     }
                     self.active_source = Some(source);
                 }
-                daqcore::can_thread::CanThreadEvent::ConnectionFailed(error) => {
+                daqlive::can_thread::CanThreadEvent::ConnectionFailed(error) => {
                     self.connection_status = ConnectionStatus::Error(error)
                 }
-                daqcore::can_thread::CanThreadEvent::ConnectionSuccessful => {
+                daqlive::can_thread::CanThreadEvent::ConnectionSuccessful => {
                     self.connection_status = ConnectionStatus::Connected
                 }
-                daqcore::can_thread::CanThreadEvent::Disconnection => {
+                daqlive::can_thread::CanThreadEvent::Disconnection => {
                     self.connection_status = ConnectionStatus::Disconnected;
                 }
-                daqcore::can_thread::CanThreadEvent::BusLoad { timestamp, buses } => {
+                daqlive::can_thread::CanThreadEvent::BusLoad { timestamp, buses } => {
                     let sample = telemetry::BusLoadSample { timestamp, buses };
 
                     let index = self
@@ -416,9 +416,9 @@ impl eframe::App for DAQApp {
                         .partition_point(|s| s.timestamp <= timestamp);
                     self.bus_load_samples.insert(index, sample);
                 }
-                daqcore::can_thread::CanThreadEvent::Hil(snapshot) => self.hil_snapshot = snapshot,
-                daqcore::can_thread::CanThreadEvent::Diagnostic(error)
-                | daqcore::can_thread::CanThreadEvent::SendFailed { error, .. } => {
+                daqlive::can_thread::CanThreadEvent::Hil(snapshot) => self.hil_snapshot = snapshot,
+                daqlive::can_thread::CanThreadEvent::Diagnostic(error)
+                | daqlive::can_thread::CanThreadEvent::SendFailed { error, .. } => {
                     log::error!("{error}");
                     self.diagnostic = Some(error);
                 }

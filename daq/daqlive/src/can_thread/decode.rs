@@ -1,13 +1,13 @@
-use crate::{can_thread, frame, superdbc, time};
+use crate::can_thread;
 
 #[derive(Default)]
 pub struct FrameDecoder {
-    database: Option<superdbc::database::Database>,
+    database: Option<daqcore::superdbc::database::Database>,
     selection: can_thread::BusSelection,
 }
 
 impl FrameDecoder {
-    pub fn database(&self) -> Option<&superdbc::database::Database> {
+    pub fn database(&self) -> Option<&daqcore::superdbc::database::Database> {
         self.database.as_ref()
     }
 
@@ -26,8 +26,8 @@ impl FrameDecoder {
                 path,
                 preferred_selection,
             } => {
-                let database =
-                    superdbc::database::Database::load(path).map_err(|error| error.to_string())?;
+                let database = daqcore::superdbc::database::Database::load(path)
+                    .map_err(|error| error.to_string())?;
                 let fallback_preset = match preferred_selection {
                     Some(can_thread::BusSelection::Single(_)) => None,
                     _ => Some(can_thread::BusSelection::Vehicle),
@@ -62,7 +62,7 @@ impl FrameDecoder {
         }
     }
 
-    pub fn active_buses(&self) -> Vec<&superdbc::database::Bus> {
+    pub fn active_buses(&self) -> Vec<&daqcore::superdbc::database::Bus> {
         self.database
             .as_ref()
             .and_then(|db| self.selection.resolve_buses(db))
@@ -71,7 +71,7 @@ impl FrameDecoder {
 
     /// Return the frame's bus ID, falling back to the primary active bus (or 0)
     /// when the driver does not report one.
-    pub fn raw_frame_bus(&self, frame: &frame::CanFrame) -> u8 {
+    pub fn raw_frame_bus(&self, frame: &daqcore::frame::CanFrame) -> u8 {
         frame
             .bus_id
             .or_else(|| self.active_buses().first().map(|bus| bus.bus_id()))
@@ -80,7 +80,7 @@ impl FrameDecoder {
 
     /// Resolve the bus ID for a received frame, returning `None` if the frame
     /// belongs to a bus outside the active selection.
-    pub fn resolve_frame_bus(&self, frame: &frame::CanFrame) -> Option<u8> {
+    pub fn resolve_frame_bus(&self, frame: &daqcore::frame::CanFrame) -> Option<u8> {
         let bus_id = self.raw_frame_bus(frame);
         let buses = self.active_buses();
         (buses.is_empty() || buses.iter().any(|bus| bus.bus_id() == bus_id)).then_some(bus_id)
@@ -88,11 +88,11 @@ impl FrameDecoder {
 
     pub fn decode(
         &self,
-        frame: frame::CanFrame,
+        frame: daqcore::frame::CanFrame,
         bus_id: u8,
-        timestamp: time::Time,
-    ) -> frame::ParsedFrame {
-        let decoded = if frame.kind == frame::FrameKind::Data {
+        timestamp: daqcore::time::Time,
+    ) -> daqcore::frame::ParsedFrame {
+        let decoded = if frame.kind == daqcore::frame::FrameKind::Data {
             self.database
                 .as_ref()
                 .and_then(|db| db.bus_by_id(bus_id))
@@ -100,7 +100,7 @@ impl FrameDecoder {
         } else {
             None
         };
-        frame::ParsedFrame {
+        daqcore::frame::ParsedFrame {
             kind: frame.kind,
             dlc: frame.dlc,
             timestamp,

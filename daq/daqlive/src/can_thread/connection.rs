@@ -1,4 +1,4 @@
-use crate::{connection, driver, frame, superdbc};
+use crate::{connection, driver};
 use std::time;
 
 pub struct ConnectionManager {
@@ -25,7 +25,7 @@ impl ConnectionManager {
     pub fn connect(
         &mut self,
         now: time::Instant,
-        buses: &[&superdbc::database::Bus],
+        buses: &[&daqcore::superdbc::database::Bus],
     ) -> Option<Result<(), String>> {
         if self.driver.is_some() || now < self.retry_at {
             return None;
@@ -53,13 +53,16 @@ impl ConnectionManager {
         self.driver.as_ref().and_then(|d| d.bus_speed())
     }
 
-    pub fn read(&mut self) -> driver::DriverResult<Vec<frame::CanFrame>> {
+    pub fn read(&mut self) -> driver::DriverResult<Vec<daqcore::frame::CanFrame>> {
         let driver = self.driver.as_mut().ok_or(driver::DriverError::Timeout)?;
 
         driver.read_frames()
     }
 
-    pub fn write_frames(&mut self, frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+    pub fn write_frames(
+        &mut self,
+        frames: &[daqcore::frame::CanFrameTx],
+    ) -> driver::DriverResult<usize> {
         if frames.is_empty() {
             return Ok(0);
         }

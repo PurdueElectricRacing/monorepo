@@ -24,7 +24,7 @@ pub struct WidgetContext<'a> {
     pub bus_load: &'a [telemetry::BusLoadSample],
     pub action_queue: &'a mut Vec<action::AppAction>,
     pub database: Option<&'a app::DatabaseSelection>,
-    pub ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+    pub ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
     pub formatter: &'a Option<daqcore::formatter::Formatter>,
 }
 
@@ -109,7 +109,7 @@ impl Widget {
         }
     }
 
-    pub fn handle_operational_event(&mut self, event: &daqcore::can_thread::CanThreadEvent) {
+    pub fn handle_operational_event(&mut self, event: &daqlive::can_thread::CanThreadEvent) {
         match self {
             Widget::Bootloader(w) => w.handle_can_message(event),
             Widget::SendUi(w) => w.handle_can_message(event),

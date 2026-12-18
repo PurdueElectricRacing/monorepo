@@ -23,6 +23,10 @@
   - changed-files:
       - any-glob-to-any-file: ['daq/daqcore/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
 
+"daqlive":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqlive/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
 "node configs":
   - changed-files:
       - any-glob-to-any-file: ['generators/configs/**']

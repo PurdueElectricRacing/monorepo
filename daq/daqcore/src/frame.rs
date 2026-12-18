@@ -1,6 +1,10 @@
 //! Transport-neutral frames; owned by the receiving thread until moved to its caller.
 
-use crate::{can, superdbc, time};
+use crate::{superdbc, time};
+
+pub const STANDARD_ID_MASK: u32 = 0x7FF;
+pub const EXTENDED_ID_MASK: u32 = 0x1FFFFFFF;
+pub const CLASSIC_CAN_MAX_BYTES: usize = 8;
 
 /// A 11-bit or 29-bit CAN identifier.
 pub type CanIdentity = u32;
@@ -25,7 +29,7 @@ pub struct CanFrame {
 
 impl CanFrame {
     pub fn data(bus_id: Option<u8>, identity: CanIdentity, data: Vec<u8>) -> Result<Self, String> {
-        if data.len() > can::CLASSIC_CAN_MAX_BYTES {
+        if data.len() > CLASSIC_CAN_MAX_BYTES {
             return Err("classic CAN payload exceeds 8 bytes".into());
         }
 

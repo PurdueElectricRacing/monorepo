@@ -1,4 +1,4 @@
-use crate::{hil, superdbc};
+use crate::hil;
 use std::{path, time};
 
 // Must exceed the worker loop's worst-case latency between a TX becoming due
@@ -174,7 +174,7 @@ impl HilRunningTest {
 
     pub fn process_can(
         &mut self,
-        decoded: &superdbc::decode::DecodedMessage,
+        decoded: &daqcore::superdbc::decode::DecodedMessage,
         elapsed: time::Duration,
     ) {
         self.update_expect_statuses(elapsed);
@@ -297,7 +297,7 @@ impl InProgressExpect {
             .and_then(|i| self.messages.get(i))
     }
 
-    pub fn matches_message(&self, decoded: &superdbc::decode::DecodedMessage) -> bool {
+    pub fn matches_message(&self, decoded: &daqcore::superdbc::decode::DecodedMessage) -> bool {
         self.expect.msg_name == decoded.name()
     }
 }

@@ -26,7 +26,7 @@ fn max_bus_load(samples: &[telemetry::BusLoadSample], bus_id: u8, window_idx: us
 fn show_load_row(
     ui: &mut eframe::egui::Ui,
     samples: &[telemetry::BusLoadSample],
-    reading: &daqcore::can::bus_load::BusLoadReading,
+    reading: &daqlive::can::bus_load::BusLoadReading,
 ) {
     let color = color_for_bus(reading.bus_id);
     ui.colored_label(color, format!("■ {}", reading.bus_name));
@@ -144,7 +144,7 @@ impl BusLoad {
             .spacing([16.0, 4.0])
             .show(ui, |ui| {
                 ui.label(eframe::egui::RichText::new("Bus").strong());
-                for seconds in daqcore::can::bus_load::WINDOWS_SECS {
+                for seconds in daqlive::can::bus_load::WINDOWS_SECS {
                     ui.label(
                         eframe::egui::RichText::new(format!("{seconds}s (Cur / Max)")).strong(),
                     );

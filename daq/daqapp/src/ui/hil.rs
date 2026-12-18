@@ -2,38 +2,38 @@ use std::{path, sync::mpsc};
 
 pub struct Hil {
     pub title: String,
-    pub found_presets: Vec<daqcore::hil::config::PresetInfo>,
-    pub found_tests: Vec<daqcore::hil::config::TestInfo>,
+    pub found_presets: Vec<daqlive::hil::config::PresetInfo>,
+    pub found_tests: Vec<daqlive::hil::config::TestInfo>,
     pub load_errors: Vec<String>,
-    pub snapshot: daqcore::hil::engine::HilSnapshot,
-    ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>,
+    pub snapshot: daqlive::hil::engine::HilSnapshot,
+    ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>,
 }
 
 impl Hil {
-    pub fn new(ui_to_can_tx: mpsc::Sender<daqcore::can_thread::CanThreadCommand>) -> Self {
+    pub fn new(ui_to_can_tx: mpsc::Sender<daqlive::can_thread::CanThreadCommand>) -> Self {
         let (presets, tests, errors) =
-            daqcore::hil::config::list_available_tests(path::Path::new("hil_config"));
+            daqlive::hil::config::list_available_tests(path::Path::new("hil_config"));
 
         Self {
             title: "HIL".to_string(),
             found_presets: presets,
             found_tests: tests,
             load_errors: errors,
-            snapshot: daqcore::hil::engine::HilSnapshot::idle(),
+            snapshot: daqlive::hil::engine::HilSnapshot::idle(),
             ui_to_can_tx,
         }
     }
 
-    pub fn handle_can_message(&mut self, msg: &daqcore::can_thread::CanThreadEvent) {
-        if let daqcore::can_thread::CanThreadEvent::Hil(snapshot) = msg {
+    pub fn handle_can_message(&mut self, msg: &daqlive::can_thread::CanThreadEvent) {
+        if let daqlive::can_thread::CanThreadEvent::Hil(snapshot) = msg {
             self.snapshot = snapshot.clone();
         }
     }
 
-    fn send_command(&self, command: daqcore::hil::engine::HilCommand) {
+    fn send_command(&self, command: daqlive::hil::engine::HilCommand) {
         if let Err(error) = self
             .ui_to_can_tx
-            .send(daqcore::can_thread::CanThreadCommand::Hil(command))
+            .send(daqlive::can_thread::CanThreadCommand::Hil(command))
         {
             log::error!("Failed to submit HIL command: {error}");
         }
@@ -41,7 +41,7 @@ impl Hil {
 
     fn reload_tests(&mut self) {
         let (presets, tests, errors) =
-            daqcore::hil::config::list_available_tests(path::Path::new("hil_config"));
+            daqlive::hil::config::list_available_tests(path::Path::new("hil_config"));
         self.found_presets = presets;
         self.found_tests = tests;
         self.load_errors = errors;
@@ -50,10 +50,10 @@ impl Hil {
 
     pub fn show(&mut self, ui: &mut eframe::egui::Ui) -> egui_tiles::UiResponse {
         eframe::egui::ScrollArea::vertical().show(ui, |ui| match self.snapshot.status {
-            daqcore::hil::engine::HilStatus::Idle => {
+            daqlive::hil::engine::HilStatus::Idle => {
                 self.show_idle(ui);
             }
-            daqcore::hil::engine::HilStatus::Running => {
+            daqlive::hil::engine::HilStatus::Running => {
                 self.show_running(ui);
             }
         });
@@ -92,7 +92,7 @@ impl Hil {
             }
 
             if let Some(preset) = selected_preset {
-                self.send_command(daqcore::hil::engine::HilCommand::StartPreset(preset));
+                self.send_command(daqlive::hil::engine::HilCommand::StartPreset(preset));
             }
             ui.separator();
         }
@@ -108,7 +108,7 @@ impl Hil {
             }
 
             if let Some(test) = selected_test {
-                self.send_command(daqcore::hil::engine::HilCommand::StartTest(test));
+                self.send_command(daqlive::hil::engine::HilCommand::StartTest(test));
             }
         }
     }
@@ -202,11 +202,11 @@ impl Hil {
         }
 
         if stop_requested {
-            self.send_command(daqcore::hil::engine::HilCommand::Stop);
+            self.send_command(daqlive::hil::engine::HilCommand::Stop);
         }
     }
 
-    fn show_preset_summary(ui: &mut eframe::egui::Ui, tests: &[daqcore::hil::run::HilRunningTest]) {
+    fn show_preset_summary(ui: &mut eframe::egui::Ui, tests: &[daqlive::hil::run::HilRunningTest]) {
         if tests.is_empty() || !tests.iter().all(|t| t.is_finished()) {
             return;
         }
@@ -220,12 +220,12 @@ impl Hil {
             let passed_expects = t
                 .in_progress_expects
                 .iter()
-                .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
+                .filter(|e| matches!(e.result, daqlive::hil::run::ExpectResult::Passed))
                 .count();
             let passed_tx_expects = t
                 .tx_expects
                 .iter()
-                .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
+                .filter(|e| matches!(e.result, daqlive::hil::run::ExpectResult::Passed))
                 .count();
 
             total_expects_passed += passed_expects;
@@ -256,7 +256,7 @@ impl Hil {
         );
     }
 
-    fn show_test(ui: &mut eframe::egui::Ui, test: &daqcore::hil::run::HilRunningTest) {
+    fn show_test(ui: &mut eframe::egui::Ui, test: &daqlive::hil::run::HilRunningTest) {
         eframe::egui::CollapsingHeader::new(&test.test_info.name)
             .id_salt(&test.test_info.basename)
             .default_open(true)
@@ -280,7 +280,7 @@ impl Hil {
             });
     }
 
-    fn show_test_progress(ui: &mut eframe::egui::Ui, test: &daqcore::hil::run::HilRunningTest) {
+    fn show_test_progress(ui: &mut eframe::egui::Ui, test: &daqlive::hil::run::HilRunningTest) {
         let (not_in_window, in_progress, completed) = test.expect_counts();
         let total = not_in_window + in_progress + completed;
         if total > 0 {
@@ -294,7 +294,7 @@ impl Hil {
 
     fn show_test_finished_summary(
         ui: &mut eframe::egui::Ui,
-        test: &daqcore::hil::run::HilRunningTest,
+        test: &daqlive::hil::run::HilRunningTest,
     ) {
         if !test.is_finished() {
             return;
@@ -306,17 +306,17 @@ impl Hil {
         let passed_expects = test
             .in_progress_expects
             .iter()
-            .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
+            .filter(|e| matches!(e.result, daqlive::hil::run::ExpectResult::Passed))
             .count();
         let passed_tx = test
             .tx_completed
             .iter()
-            .filter(|(_, result)| matches!(result, daqcore::hil::run::TxResult::Sent))
+            .filter(|(_, result)| matches!(result, daqlive::hil::run::TxResult::Sent))
             .count();
         let passed_tx_expects = test
             .tx_expects
             .iter()
-            .filter(|e| matches!(e.result, daqcore::hil::run::ExpectResult::Passed))
+            .filter(|e| matches!(e.result, daqlive::hil::run::ExpectResult::Passed))
             .count();
 
         let color = if !test.has_failed() {
@@ -342,7 +342,7 @@ impl Hil {
     fn show_expects_table(
         ui: &mut eframe::egui::Ui,
         id_salt: &str,
-        expects: &[daqcore::hil::run::InProgressExpect],
+        expects: &[daqlive::hil::run::InProgressExpect],
     ) {
         // Only row addresses are built here; message contents are drawn lazily
         // by the table for the rows currently in view.
@@ -503,8 +503,8 @@ impl Hil {
 
     fn show_message_signals(
         ui: &mut eframe::egui::Ui,
-        ipe: &daqcore::hil::run::InProgressExpect,
-        message: Option<&daqcore::hil::run::CapturedMessage>,
+        ipe: &daqlive::hil::run::InProgressExpect,
+        message: Option<&daqlive::hil::run::CapturedMessage>,
         show_expected: bool,
     ) {
         if ipe.expect.signals.is_empty() {
@@ -513,7 +513,7 @@ impl Hil {
         for (name, range) in &ipe.expect.signals {
             if let Some(message) = message {
                 let raw_value = message.signals.get(name).copied().flatten();
-                let failed = !daqcore::hil::run::signal_in_range(raw_value, *range);
+                let failed = !daqlive::hil::run::signal_in_range(raw_value, *range);
                 let value = raw_value
                     .map(|value| format!("{value:.2}"))
                     .unwrap_or_else(|| "missing".to_owned());
@@ -551,8 +551,8 @@ impl Drop for Hil {
     fn drop(&mut self) {
         if let Err(e) = self
             .ui_to_can_tx
-            .send(daqcore::can_thread::CanThreadCommand::Hil(
-                daqcore::hil::engine::HilCommand::Stop,
+            .send(daqlive::can_thread::CanThreadCommand::Hil(
+                daqlive::hil::engine::HilCommand::Stop,
             ))
         {
             log::error!("Failed to send HIL stop command on drop: {}", e);
@@ -560,12 +560,12 @@ impl Drop for Hil {
     }
 }
 
-fn expect_color(result: daqcore::hil::run::ExpectResult) -> eframe::egui::Color32 {
+fn expect_color(result: daqlive::hil::run::ExpectResult) -> eframe::egui::Color32 {
     match result {
-        daqcore::hil::run::ExpectResult::NotInWindow => eframe::egui::Color32::GRAY,
-        daqcore::hil::run::ExpectResult::InProgress => eframe::egui::Color32::YELLOW,
-        daqcore::hil::run::ExpectResult::Passed => eframe::egui::Color32::GREEN,
-        daqcore::hil::run::ExpectResult::FailedNoMessage
-        | daqcore::hil::run::ExpectResult::FailedValueOutOfRange => eframe::egui::Color32::RED,
+        daqlive::hil::run::ExpectResult::NotInWindow => eframe::egui::Color32::GRAY,
+        daqlive::hil::run::ExpectResult::InProgress => eframe::egui::Color32::YELLOW,
+        daqlive::hil::run::ExpectResult::Passed => eframe::egui::Color32::GREEN,
+        daqlive::hil::run::ExpectResult::FailedNoMessage
+        | daqlive::hil::run::ExpectResult::FailedValueOutOfRange => eframe::egui::Color32::RED,
     }
 }
