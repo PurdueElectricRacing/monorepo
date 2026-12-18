@@ -1,5 +1,4 @@
 use crate::telemetry;
-use eframe::egui;
 use std::collections::{BTreeMap, BTreeSet};
 
 // Matches configMAX_TASK_NAME_LEN in firmware/common/rtos/FreeRTOSConfig.h.
@@ -45,7 +44,7 @@ impl Diagnostics {
 
     pub fn show(
         &mut self,
-        ui: &mut egui::Ui,
+        ui: &mut eframe::egui::Ui,
         view: &telemetry::TelemetryView<'_>,
     ) -> egui_tiles::UiResponse {
         let boards = Self::snapshot(view);
@@ -68,7 +67,7 @@ impl Diagnostics {
         ui.add_space(8.0);
 
         let query = self.search.to_lowercase();
-        egui::ScrollArea::vertical().show(ui, |ui| {
+        eframe::egui::ScrollArea::vertical().show(ui, |ui| {
             for (board_name, board) in &boards {
                 self.show_board(ui, board_name, board, &query);
             }
@@ -78,7 +77,7 @@ impl Diagnostics {
 
     fn show_cpu_plot(
         &self,
-        ui: &mut egui::Ui,
+        ui: &mut eframe::egui::Ui,
         view: &telemetry::TelemetryView<'_>,
         cpu_history: &BTreeMap<String, Vec<[f64; 2]>>,
     ) {
@@ -109,14 +108,15 @@ impl Diagnostics {
                     ));
                 }
                 plot_ui.vline(
-                    egui_plot::VLine::new("Playhead", playhead).color(egui::Color32::YELLOW),
+                    egui_plot::VLine::new("Playhead", playhead)
+                        .color(eframe::egui::Color32::YELLOW),
                 );
             });
     }
 
     fn show_board(
         &self,
-        ui: &mut egui::Ui,
+        ui: &mut eframe::egui::Ui,
         board_name: &str,
         board: &BoardDiagnostics,
         query: &str,
@@ -133,20 +133,20 @@ impl Diagnostics {
             return;
         }
 
-        ui.label(egui::RichText::new(board_name).strong().size(16.0));
+        ui.label(eframe::egui::RichText::new(board_name).strong().size(16.0));
 
         let cpu_str = match board.cpu_util {
             Some(cpu) => format!("CPU: {cpu}%"),
             None => "CPU: Invalid".to_string(),
         };
-        ui.label(egui::RichText::new(cpu_str).strong());
+        ui.label(eframe::egui::RichText::new(cpu_str).strong());
 
         if let Some(sample_count) = board.sample_count {
             ui.label(format!("Sample #{sample_count}"));
         }
         if board.capacity_exceeded {
             ui.colored_label(
-                egui::Color32::YELLOW,
+                eframe::egui::Color32::YELLOW,
                 "Task snapshot unavailable: capacity exceeded",
             );
             ui.add_space(12.0);
@@ -161,13 +161,18 @@ impl Diagnostics {
         ui.add_space(12.0);
     }
 
-    fn show_task_table(&self, ui: &mut egui::Ui, board_name: &str, tasks: &[&TaskDiagnostics]) {
-        egui::Frame::group(ui.style())
+    fn show_task_table(
+        &self,
+        ui: &mut eframe::egui::Ui,
+        board_name: &str,
+        tasks: &[&TaskDiagnostics],
+    ) {
+        eframe::egui::Frame::group(ui.style())
             .fill(ui.visuals().faint_bg_color)
-            .corner_radius(egui::CornerRadius::same(8))
-            .inner_margin(egui::Margin::symmetric(8, 6))
+            .corner_radius(eframe::egui::CornerRadius::same(8))
+            .inner_margin(eframe::egui::Margin::symmetric(8, 6))
             .show(ui, |ui| {
-                egui::Grid::new((&self.title, "board_tasks", board_name))
+                eframe::egui::Grid::new((&self.title, "board_tasks", board_name))
                     .striped(true)
                     .spacing([24.0, 6.0])
                     .show(ui, |ui| {

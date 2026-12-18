@@ -1,4 +1,5 @@
 use crate::{telemetry, ui};
+use std::f64;
 
 const AXIS_LIMIT_G: f32 = 2.0;
 fn vehicle_accel_to_plot_xy(ax_g: f32, ay_g: f32) -> [f64; 2] {
@@ -95,7 +96,7 @@ impl GgPlot {
             .map(|radius| {
                 let mut points = Vec::with_capacity(65);
                 for i in 0..=64 {
-                    let theta = (i as f64 / 64.0) * std::f64::consts::TAU;
+                    let theta = (i as f64 / 64.0) * f64::consts::TAU;
                     points.push([*radius * theta.cos(), *radius * theta.sin()]);
                 }
                 (format!("{radius:.1}g"), points)
