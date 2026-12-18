@@ -15,6 +15,7 @@ A monorepo of all firmware projects, shared libraries, code generation, and off-
 	- Desktop app (`daqapp`)
 	- CLI (`daqcli`)
 	- Shared-library (`daqcore`)
+	- Live CAN hardware runtime (`daqlive`)
 	- Data backend (`daqcloud`)
 - `docs/` - Shared documentation
 - `firmware/` - Embedded firmware, CAN library, and shared C code
