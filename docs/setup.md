@@ -355,11 +355,14 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 Then restart your terminal.
 
-Use the stable Rust toolchain and install the WebAssembly target and CLI tools
-(version-pinned to match `daq/Cargo.lock`):
+Use the stable Rust toolchain:
 
 ```bash
 rustup default stable
+```
+
+Install the WebAssembly target and tools (version must match `daq/Cargo.lock`):
+```bash
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.128 --locked
 ```
