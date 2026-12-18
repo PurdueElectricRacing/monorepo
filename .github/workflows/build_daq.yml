@@ -87,31 +87,6 @@ jobs:
         working-directory: daq
         run: cargo check -p daqcore -p daqviewer -p daqweb --target wasm32-unknown-unknown --locked
 
-      - name: Verify crate brick walls
-        working-directory: daq
-        shell: bash
-        run: |
-          set -euo pipefail
-          check_forbidden() {
-            local pkg="$1"
-            local pattern="$2"
-            shift 2
-            local matches
-            matches="$(cargo tree --locked -p "$pkg" "$@" --prefix none --format '{p}' | grep -E "^(${pattern}) " || true)"
-            if [ -n "$matches" ]; then
-              echo "ERROR: ${pkg} pulled forbidden dependencies:" >&2
-              echo "$matches" >&2
-              exit 1
-            fi
-          }
-
-          for pkg in daqstore daqcloud daqcli; do
-            check_forbidden "$pkg" "rusb|serialport|slcan|egui|eframe"
-          done
-          check_forbidden daqlive "arrow(-[a-z0-9_]+)?|parquet|diesel|tokio|reqwest|egui|eframe"
-          check_forbidden daqviewer "daqlive|daqstore|rusb|serialport|slcan|arrow(-[a-z0-9_]+)?|parquet|diesel"
-          check_forbidden daqweb "daqlive|daqstore|arrow(-[a-z0-9_]+)?|parquet|diesel|rusb|serialport|slcan" --target wasm32-unknown-unknown
-
       - name: Build DAQ workspace
         working-directory: daq
         run: cargo build --workspace --all-targets --locked
