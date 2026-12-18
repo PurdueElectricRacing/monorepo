@@ -83,6 +83,10 @@ jobs:
           cargo check -p daqcore --locked
           git diff --exit-code -- daqcore/src/superdbc/model_generated.rs
 
+      - name: Check daqcore wasm32 target
+        working-directory: daq
+        run: cargo check -p daqcore --target wasm32-unknown-unknown --locked
+
       - name: Build DAQ workspace
         working-directory: daq
         run: cargo build --workspace --all-targets --locked
