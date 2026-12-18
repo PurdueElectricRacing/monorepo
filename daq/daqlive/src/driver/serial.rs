@@ -1,5 +1,4 @@
 use crate::{connection, driver};
-use daqcore::frame;
 
 const SERIAL_BAUD_RATE: u32 = 115_200;
 
@@ -41,24 +40,24 @@ fn to_wire_id(raw_id: u32, is_extended_id: bool) -> Option<slcan::Id> {
     }
 }
 
-fn identity(id: slcan::Id) -> frame::CanIdentity {
+fn identity(id: slcan::Id) -> daqcore::frame::CanIdentity {
     match id {
         slcan::Id::Standard(id) => u32::from(id.as_raw()),
         slcan::Id::Extended(id) => id.as_raw(),
     }
 }
 
-fn from_wire(frame: slcan::CanFrame) -> driver::DriverResult<frame::CanFrame> {
+fn from_wire(frame: slcan::CanFrame) -> driver::DriverResult<daqcore::frame::CanFrame> {
     let frame = match frame {
         slcan::CanFrame::Can2(wire_frame) => {
             let identity = identity(wire_frame.id());
             let kind = if wire_frame.is_remote() {
-                frame::FrameKind::Remote
+                daqcore::frame::FrameKind::Remote
             } else {
-                frame::FrameKind::Data
+                daqcore::frame::FrameKind::Data
             };
 
-            frame::CanFrame {
+            daqcore::frame::CanFrame {
                 bus_id: None,
                 identity,
                 kind,
@@ -68,10 +67,10 @@ fn from_wire(frame: slcan::CanFrame) -> driver::DriverResult<frame::CanFrame> {
         }
         slcan::CanFrame::CanFd(wire_frame) => {
             let identity = identity(wire_frame.id());
-            frame::CanFrame {
+            daqcore::frame::CanFrame {
                 bus_id: None,
                 identity,
-                kind: frame::FrameKind::Fd {
+                kind: daqcore::frame::FrameKind::Fd {
                     bit_rate_switched: wire_frame.is_bit_rate_switched(),
                 },
                 dlc: wire_frame.dlc() as u8,
@@ -84,7 +83,7 @@ fn from_wire(frame: slcan::CanFrame) -> driver::DriverResult<frame::CanFrame> {
 }
 
 impl driver::Driver for SerialDriver {
-    fn read_frames(&mut self) -> driver::DriverResult<Vec<frame::CanFrame>> {
+    fn read_frames(&mut self) -> driver::DriverResult<Vec<daqcore::frame::CanFrame>> {
         self.socket
             .read()
             .map_err(|error| match error {
@@ -95,7 +94,10 @@ impl driver::Driver for SerialDriver {
             .map(|frame| vec![frame])
     }
 
-    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+    fn write_frames(
+        &mut self,
+        tx_frames: &[daqcore::frame::CanFrameTx],
+    ) -> driver::DriverResult<usize> {
         let Some(tx_frame) = tx_frames.first() else {
             return Ok(0);
         };
@@ -103,12 +105,16 @@ impl driver::Driver for SerialDriver {
             .ok_or_else(|| driver::DriverError::Write("invalid ID".into()))?;
         let frame = &tx_frame.frame;
         let wire: slcan::CanFrame = match frame.kind {
-            frame::FrameKind::Data => slcan::Can2Frame::new_data(id, &frame.data).map(Into::into),
-            frame::FrameKind::Remote => {
+            daqcore::frame::FrameKind::Data => {
+                slcan::Can2Frame::new_data(id, &frame.data).map(Into::into)
+            }
+            daqcore::frame::FrameKind::Remote => {
                 slcan::Can2Frame::new_remote(id, usize::from(frame.dlc)).map(Into::into)
             }
-            frame::FrameKind::Fd { bit_rate_switched } => slcan::CanFdFrame::new(id, &frame.data)
-                .map(|fd_frame| fd_frame.with_bit_rate_switched(bit_rate_switched).into()),
+            daqcore::frame::FrameKind::Fd { bit_rate_switched } => {
+                slcan::CanFdFrame::new(id, &frame.data)
+                    .map(|fd_frame| fd_frame.with_bit_rate_switched(bit_rate_switched).into())
+            }
         }
         .ok_or_else(|| driver::DriverError::Write("invalid payload".into()))?;
         self.socket

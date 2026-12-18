@@ -1,5 +1,4 @@
 use crate::firmware;
-use daqcore::frame;
 use std::time;
 
 // Values mirror bootloader_status_t in firmware/common/can_library/generated/can_types.h.
@@ -24,8 +23,8 @@ pub struct OutboundFrame {
 
 impl OutboundFrame {
     /// Convert a bootloader frame to a standard CAN transmit frame.
-    pub fn into_can_frame(self) -> Result<frame::CanFrameTx, String> {
-        frame::CanFrameTx::data(Some(self.bus_id), self.id, false, self.data)
+    pub fn into_can_frame(self) -> Result<daqcore::frame::CanFrameTx, String> {
+        daqcore::frame::CanFrameTx::data(Some(self.bus_id), self.id, false, self.data)
     }
 }
 

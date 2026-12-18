@@ -1,21 +1,17 @@
 use crate::{can, driver};
-use daqcore::{frame, superdbc};
 use std::time;
 
-use rand::Rng as _;
-use rand::RngExt as _;
-use rand::prelude::IndexedRandom as _;
-use rand::seq::IteratorRandom as _;
+use rand::{Rng as _, RngExt as _, prelude::IndexedRandom as _, seq::IteratorRandom as _};
 
 const FRAME_INTERVAL: time::Duration = time::Duration::from_millis(1);
 
 pub struct SimulatedDriver {
-    buses: Vec<Vec<superdbc::message::Message>>,
+    buses: Vec<Vec<daqcore::superdbc::message::Message>>,
     next: time::Instant,
 }
 
 impl SimulatedDriver {
-    pub fn new(buses: &[&superdbc::database::Bus]) -> Self {
+    pub fn new(buses: &[&daqcore::superdbc::database::Bus]) -> Self {
         let buses = buses.iter().map(|bus| bus.messages().to_vec()).collect();
         Self {
             buses,
@@ -24,9 +20,9 @@ impl SimulatedDriver {
     }
 
     fn message_frame(
-        message: &superdbc::message::Message,
+        message: &daqcore::superdbc::message::Message,
         rng: &mut impl rand::Rng,
-    ) -> driver::DriverResult<frame::CanFrame> {
+    ) -> driver::DriverResult<daqcore::frame::CanFrame> {
         let identity = message.identity();
         let bus_id = message.key().bus_id;
         let size = usize::from(message.length_bytes());
@@ -45,21 +41,28 @@ impl SimulatedDriver {
             }
         }
 
-        frame::CanFrame::data(Some(bus_id), identity, data).map_err(driver::DriverError::Read)
+        daqcore::frame::CanFrame::data(Some(bus_id), identity, data)
+            .map_err(driver::DriverError::Read)
     }
 
-    fn signal_bits(signal: &superdbc::message::SignalDefinition, rng: &mut impl rand::Rng) -> u64 {
+    fn signal_bits(
+        signal: &daqcore::superdbc::message::SignalDefinition,
+        rng: &mut impl rand::Rng,
+    ) -> u64 {
         if let Some((raw, _)) = signal.choices().choose(rng) {
             return raw as u64;
         }
         match signal.raw_type() {
-            superdbc::message::RawType::Float32 => Self::float_bits(signal, rng),
+            daqcore::superdbc::message::RawType::Float32 => Self::float_bits(signal, rng),
             _ => Self::integer_bits(signal, rng),
         }
     }
 
     // Sample a representable raw integer within physical limits when possible
-    fn integer_bits(signal: &superdbc::message::SignalDefinition, rng: &mut impl rand::Rng) -> u64 {
+    fn integer_bits(
+        signal: &daqcore::superdbc::message::SignalDefinition,
+        rng: &mut impl rand::Rng,
+    ) -> u64 {
         let (mut lower, mut upper) = (signal.codec.min, signal.codec.max);
         if let Some(limits) = signal.limits() {
             let r1 = (limits.min - signal.offset()) / signal.scale();
@@ -81,7 +84,10 @@ impl SimulatedDriver {
     }
 
     // Sample a finite raw float within physical limits when possible and return its wire bits
-    fn float_bits(signal: &superdbc::message::SignalDefinition, rng: &mut impl rand::Rng) -> u64 {
+    fn float_bits(
+        signal: &daqcore::superdbc::message::SignalDefinition,
+        rng: &mut impl rand::Rng,
+    ) -> u64 {
         let (r1, r2) = match signal.limits() {
             Some(limits) => (
                 (limits.min - signal.offset()) / signal.scale(),
@@ -109,7 +115,7 @@ impl SimulatedDriver {
 }
 
 impl driver::Driver for SimulatedDriver {
-    fn read_frames(&mut self) -> driver::DriverResult<Vec<frame::CanFrame>> {
+    fn read_frames(&mut self) -> driver::DriverResult<Vec<daqcore::frame::CanFrame>> {
         let now = time::Instant::now();
         if now < self.next {
             return Err(driver::DriverError::Timeout);
@@ -133,12 +139,15 @@ impl driver::Driver for SimulatedDriver {
         let identity = rng.random_range(0..=can::STANDARD_ID_MASK);
         let mut data = vec![0u8; can::CLASSIC_CAN_MAX_BYTES];
         rng.fill_bytes(&mut data);
-        let frame =
-            frame::CanFrame::data(None, identity, data).map_err(driver::DriverError::Read)?;
+        let frame = daqcore::frame::CanFrame::data(None, identity, data)
+            .map_err(driver::DriverError::Read)?;
         Ok(vec![frame])
     }
 
-    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+    fn write_frames(
+        &mut self,
+        tx_frames: &[daqcore::frame::CanFrameTx],
+    ) -> driver::DriverResult<usize> {
         Ok(tx_frames.len())
     }
 }

@@ -1,7 +1,6 @@
 //! Monotonic bus-load measurements owned by the CAN worker.
 
 use crate::{can, connection};
-use daqcore::{frame, superdbc};
 use std::{
     collections::{BTreeMap, VecDeque},
     time,
@@ -45,8 +44,8 @@ impl BusLoadTracker {
     pub fn record_frame(
         &mut self,
         bus_id: u8,
-        frame: &frame::CanFrame,
-        database: Option<&superdbc::database::Database>,
+        frame: &daqcore::frame::CanFrame,
+        database: Option<&daqcore::superdbc::database::Database>,
         now: time::Instant,
     ) {
         let is_extended = database
@@ -55,8 +54,10 @@ impl BusLoadTracker {
                 message.is_extended_id()
             });
         let payload_bytes = match frame.kind {
-            frame::FrameKind::Remote => 0,
-            frame::FrameKind::Data | frame::FrameKind::Fd { .. } => frame.data.len(),
+            daqcore::frame::FrameKind::Remote => 0,
+            daqcore::frame::FrameKind::Data | daqcore::frame::FrameKind::Fd { .. } => {
+                frame.data.len()
+            }
         };
         let stuffed_overhead: usize = if is_extended {
             EXTENDED_STUFFED_OVERHEAD_BITS
@@ -74,7 +75,7 @@ impl BusLoadTracker {
 
     pub fn poll(
         &mut self,
-        active_buses: &[&superdbc::database::Bus],
+        active_buses: &[&daqcore::superdbc::database::Bus],
         driver_speed: Option<connection::CanBusSpeed>,
         now: time::Instant,
     ) -> Option<Vec<BusLoadReading>> {

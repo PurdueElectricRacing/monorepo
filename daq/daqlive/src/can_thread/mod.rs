@@ -9,7 +9,6 @@ mod run;
 mod state;
 pub mod tx;
 use crate::{can, can_thread, firmware, hil};
-use daqcore::{frame, superdbc, time};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum BusSelection {
@@ -32,7 +31,7 @@ impl BusSelection {
         matches!(self, Self::Vehicle | Self::Charger)
     }
 
-    pub fn default_single(database: &superdbc::database::Database) -> Option<Self> {
+    pub fn default_single(database: &daqcore::superdbc::database::Database) -> Option<Self> {
         database
             .bus_by_id(0)
             .or_else(|| database.buses().first())
@@ -41,8 +40,8 @@ impl BusSelection {
 
     pub fn resolve_buses(
         self,
-        database: &superdbc::database::Database,
-    ) -> Option<Vec<&superdbc::database::Bus>> {
+        database: &daqcore::superdbc::database::Database,
+    ) -> Option<Vec<&daqcore::superdbc::database::Bus>> {
         match self {
             Self::Vehicle => Self::VEHICLE_BUS_NAMES
                 .into_iter()
@@ -56,7 +55,7 @@ impl BusSelection {
         }
     }
 
-    pub fn display_name(self, database: &superdbc::database::Database) -> String {
+    pub fn display_name(self, database: &daqcore::superdbc::database::Database) -> String {
         match self {
             Self::Vehicle => "Vehicle (VCAN, MCAN, SCAN)".to_owned(),
             Self::Charger => "Charger (VCAN, CCAN, SCAN)".to_owned(),
@@ -91,7 +90,7 @@ pub enum DatabaseRequest {
 #[derive(Debug)]
 pub enum DatabaseUpdate {
     Loaded {
-        database: Box<superdbc::database::Database>,
+        database: Box<daqcore::superdbc::database::Database>,
         selection: BusSelection,
     },
     Bus {
@@ -113,7 +112,7 @@ pub enum CanThreadCommand {
     },
     AddSendMessage(can_thread::tx::AddSendMessage),
     DeleteSendMessage {
-        key: superdbc::message::MessageKey,
+        key: daqcore::superdbc::message::MessageKey,
     },
     UpdateLogFolder(path::PathBuf),
     Stop,
@@ -128,24 +127,24 @@ pub enum CanThreadEvent {
         request_id: u64,
         result: Result<DatabaseUpdate, String>,
     },
-    Frame(frame::ParsedFrame),
+    Frame(daqcore::frame::ParsedFrame),
     SourceSelected(Option<crate::connection::ConnectionSource>),
     Disconnection,
     ConnectionSuccessful,
     ConnectionFailed(String),
     MessageSent {
-        key: superdbc::message::MessageKey,
-        timestamp: time::Time,
+        key: daqcore::superdbc::message::MessageKey,
+        timestamp: daqcore::time::Time,
         amount_left: Option<can_thread::tx::SendAmount>,
     },
     SendFailed {
-        key: superdbc::message::MessageKey,
+        key: daqcore::superdbc::message::MessageKey,
         error: String,
         retrying: bool,
     },
     Diagnostic(String),
     BusLoad {
-        timestamp: time::Time,
+        timestamp: daqcore::time::Time,
         buses: Vec<can::bus_load::BusLoadReading>,
     },
     Hil(hil::engine::HilSnapshot),

@@ -1,5 +1,4 @@
 use crate::driver;
-use daqcore::frame;
 use std::net;
 
 const MAX_UDP_PACKET_BYTES: usize = 65_536;
@@ -20,13 +19,16 @@ impl UdpDriver {
 }
 
 impl driver::Driver for UdpDriver {
-    fn read_frames(&mut self) -> driver::DriverResult<Vec<frame::CanFrame>> {
+    fn read_frames(&mut self) -> driver::DriverResult<Vec<daqcore::frame::CanFrame>> {
         let mut buf = [0; MAX_UDP_PACKET_BYTES];
         let len = self.socket.recv(&mut buf).map_err(driver::io_read)?;
         driver::parse_daq_buffer(&buf[..len])
     }
 
-    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+    fn write_frames(
+        &mut self,
+        tx_frames: &[daqcore::frame::CanFrameTx],
+    ) -> driver::DriverResult<usize> {
         if tx_frames.is_empty() {
             return Ok(0);
         }

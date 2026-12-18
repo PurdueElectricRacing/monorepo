@@ -1,5 +1,4 @@
 use crate::{can, can_thread, connection, driver, firmware, hil};
-use daqcore::frame;
 use std::{iter, ops, path, slice, sync::mpsc, time};
 
 pub struct CanThreadState {
@@ -412,7 +411,7 @@ impl CanThreadState {
         }
     }
 
-    fn process_frame(&mut self, frame: frame::CanFrame) -> ops::ControlFlow<()> {
+    fn process_frame(&mut self, frame: daqcore::frame::CanFrame) -> ops::ControlFlow<()> {
         let raw_bus_id = self.decoder.raw_frame_bus(&frame);
         if let Some(logger) = &mut self.logger
             && let Err(error) = logger.log_frame(&frame, raw_bus_id)

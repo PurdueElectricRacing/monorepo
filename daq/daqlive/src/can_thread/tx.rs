@@ -1,4 +1,3 @@
-use daqcore::{frame, superdbc};
 use std::{collections::BTreeMap, time};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,19 +38,19 @@ impl SendAmount {
 
 pub struct AddSendMessage {
     pub amount: SendAmount,
-    pub key: superdbc::message::MessageKey,
+    pub key: daqcore::superdbc::message::MessageKey,
     pub is_extended_id: bool,
     pub msg_bytes: Vec<u8>,
 }
 
 struct Scheduled {
-    frame: frame::CanFrameTx,
+    frame: daqcore::frame::CanFrameTx,
     amount: SendAmount,
     sent: Option<time::Instant>,
 }
 
 #[derive(Default)]
-pub struct SendTable(BTreeMap<superdbc::message::MessageKey, Scheduled>);
+pub struct SendTable(BTreeMap<daqcore::superdbc::message::MessageKey, Scheduled>);
 
 impl SendTable {
     pub fn add(&mut self, msg: AddSendMessage) -> Result<(), String> {
@@ -65,7 +64,7 @@ impl SendTable {
             return Err("send count and period must be positive".into());
         }
 
-        let frame = frame::CanFrameTx::data(
+        let frame = daqcore::frame::CanFrameTx::data(
             Some(msg.key.bus_id),
             msg.key.identity,
             msg.is_extended_id,
@@ -83,7 +82,7 @@ impl SendTable {
         Ok(())
     }
 
-    pub fn delete(&mut self, key: superdbc::message::MessageKey) {
+    pub fn delete(&mut self, key: daqcore::superdbc::message::MessageKey) {
         self.0.remove(&key);
     }
 
@@ -94,7 +93,10 @@ impl SendTable {
     pub fn due(
         &self,
         now: time::Instant,
-    ) -> Vec<(superdbc::message::MessageKey, frame::CanFrameTx)> {
+    ) -> Vec<(
+        daqcore::superdbc::message::MessageKey,
+        daqcore::frame::CanFrameTx,
+    )> {
         self.0
             .iter()
             .filter(|(_, scheduled)| {
@@ -113,7 +115,7 @@ impl SendTable {
 
     pub fn commit(
         &mut self,
-        key: superdbc::message::MessageKey,
+        key: daqcore::superdbc::message::MessageKey,
         now: time::Instant,
     ) -> Option<SendAmount> {
         let scheduled = self.0.get_mut(&key)?;

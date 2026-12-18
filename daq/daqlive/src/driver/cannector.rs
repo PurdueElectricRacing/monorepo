@@ -1,5 +1,4 @@
 use crate::{can, driver};
-use daqcore::frame;
 use std::mem;
 
 #[repr(C)]
@@ -15,16 +14,16 @@ struct CannectorTxFrame {
 }
 
 impl CannectorTxFrame {
-    fn from_tx_frame(tx_frame: &frame::CanFrameTx) -> driver::DriverResult<Self> {
+    fn from_tx_frame(tx_frame: &daqcore::frame::CanFrameTx) -> driver::DriverResult<Self> {
         let frame = &tx_frame.frame;
         match frame.kind {
-            frame::FrameKind::Data => {}
-            frame::FrameKind::Remote => {
+            daqcore::frame::FrameKind::Data => {}
+            daqcore::frame::FrameKind::Remote => {
                 return Err(driver::DriverError::Unsupported(
                     "CANnector remote frame transmission is unsupported".into(),
                 ));
             }
-            frame::FrameKind::Fd { .. } => {
+            daqcore::frame::FrameKind::Fd { .. } => {
                 return Err(driver::DriverError::Unsupported(
                     "CANnector CAN FD transmission is unsupported".into(),
                 ));
@@ -94,7 +93,7 @@ impl CannectorDriver {
     }
 
     fn encode_tx_batch(
-        tx_frames: &[frame::CanFrameTx],
+        tx_frames: &[daqcore::frame::CanFrameTx],
     ) -> driver::DriverResult<([CannectorTxFrame; Self::MAX_TX_FRAMES_PER_PACKET], usize)> {
         let mut batch = [bytemuck::Zeroable::zeroed(); Self::MAX_TX_FRAMES_PER_PACKET];
         let mut count = 0;
@@ -115,7 +114,7 @@ impl CannectorDriver {
 }
 
 impl driver::Driver for CannectorDriver {
-    fn read_frames(&mut self) -> driver::DriverResult<Vec<frame::CanFrame>> {
+    fn read_frames(&mut self) -> driver::DriverResult<Vec<daqcore::frame::CanFrame>> {
         // Read one packet
         // Avoids timeout after a full 64-byte packet
         let mut buffer = [0; Self::PACKET_SIZE];
@@ -129,7 +128,10 @@ impl driver::Driver for CannectorDriver {
         driver::parse_daq_buffer(&buffer[..len])
     }
 
-    fn write_frames(&mut self, tx_frames: &[frame::CanFrameTx]) -> driver::DriverResult<usize> {
+    fn write_frames(
+        &mut self,
+        tx_frames: &[daqcore::frame::CanFrameTx],
+    ) -> driver::DriverResult<usize> {
         if tx_frames.is_empty() {
             return Ok(0);
         }
