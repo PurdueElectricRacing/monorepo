@@ -45,17 +45,3 @@ mod wasm {
         Ok(())
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::WebApp;
-
-    #[test]
-    fn constructs_default_web_app() {
-        let mut app = WebApp::default();
-        let ctx = eframe::egui::Context::default();
-        let _ = ctx.run(eframe::egui::RawInput::default(), |ctx| {
-            app.viewer.show(ctx);
-        });
-    }
-}

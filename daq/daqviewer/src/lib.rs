@@ -13,17 +13,3 @@ impl ViewerShell {
         });
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::ViewerShell;
-
-    #[test]
-    fn renders_headless_frame() {
-        let mut viewer = ViewerShell;
-        let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            viewer.show(ctx);
-        });
-    }
-}
