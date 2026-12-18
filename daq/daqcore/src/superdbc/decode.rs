@@ -65,7 +65,7 @@ pub struct DecodedSignalValue {
 impl DecodedSignalValue {
     /// Return `raw * scale + offset` as a physical `f64` for plots or numeric displays.
     ///
-    /// Large integers can lose precision here; use [`Self::raw`] when exactness
+    /// Large integers can lose precision here; use `raw()` when exactness
     /// matters. Non-finite float telemetry or arithmetic overflow may yield NaN
     /// or infinity, and declared physical limits are not enforced.
     pub fn physical(&self) -> f64 {
@@ -93,7 +93,7 @@ impl DecodedSignalValue {
     /// Integer signals return their exact unscaled raw integer. Float32 signals
     /// instead round the scaled physical value with ties away from zero, then
     /// convert to `i128`. That conversion saturates at `i128::MIN`/`i128::MAX`,
-    /// including infinities, with NaN producing zero. Use [`Self::raw`] for the
+    /// including infinities, with NaN producing zero. Use `raw()` for the
     /// original Float32 value rather than this presentation conversion.
     pub fn int_rounded(&self) -> i128 {
         match self.raw {
@@ -126,12 +126,12 @@ impl superdbc::message::Message {
     ///
     /// Non-finite Float32 values and out-of-limit physical values are retained as
     /// telemetry. Large raw integers may lose precision in the physical `f64`, but
-    /// remain exact in [`DecodedSignalValue::raw`]. Results remain usable after the
+    /// remain exact in `raw()`. Results remain usable after the
     /// database or input payload is dropped.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::DecodeError::InvalidPayloadLength`] when the payload is shorter
+    /// Returns `DecodeError::InvalidPayloadLength` when the payload is shorter
     /// than the declared length or longer than eight bytes. Layout validation was
     /// already performed when loading the definition.
     pub fn decode(&self, data: &[u8]) -> Result<DecodedMessage, superdbc::error::DecodeError> {

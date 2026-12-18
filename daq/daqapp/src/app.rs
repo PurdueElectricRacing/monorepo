@@ -6,6 +6,7 @@ use std::{error, mem, path, sync::mpsc};
 const UI_SCALE_STEP: f32 = 0.2;
 
 pub struct DatabaseSelection {
+    pub path: path::PathBuf,
     pub database: daqcore::superdbc::database::Database,
     pub selection: daqlive::can_thread::BusSelection,
 }
@@ -25,7 +26,7 @@ impl DatabaseSelection {
 
     pub fn source(&self) -> Option<daqlive::can_thread::DatabaseSource> {
         Some(daqlive::can_thread::DatabaseSource {
-            path: self.database.path()?.to_owned(),
+            path: self.path.clone(),
             selection: self.selection,
         })
     }
@@ -106,7 +107,7 @@ impl DAQApp {
             30.0
         };
 
-        let session = daqcore::session::Session::live(daqcore::time::Time::now(), window_secs)?;
+        let session = daqcore::session::Session::live(daqlive::clock::now(), window_secs)?;
         let preferred_selection = settings.bus_selection;
 
         let mut app = Self {
@@ -228,10 +229,12 @@ impl DAQApp {
         self.pending_database = None;
         match result {
             Ok(daqlive::can_thread::DatabaseUpdate::Loaded {
+                path,
                 database,
                 selection,
             }) => {
                 self.database = Some(DatabaseSelection {
+                    path,
                     database: *database,
                     selection,
                 });
@@ -248,7 +251,7 @@ impl DAQApp {
                 return false;
             }
         }
-        self.session.reset(daqcore::time::Time::now());
+        self.session.reset(daqlive::clock::now());
         self.bus_load_samples.clear();
         self.hil_snapshot = daqlive::hil::engine::HilSnapshot::idle();
         self.diagnostic = None;
@@ -394,7 +397,7 @@ impl eframe::App for DAQApp {
                 }
                 daqlive::can_thread::CanThreadEvent::SourceSelected(Some(source)) => {
                     if self.active_source.as_ref() != Some(&source) {
-                        self.session.reset(daqcore::time::Time::now());
+                        self.session.reset(daqlive::clock::now());
                         self.bus_load_samples.clear();
                     }
                     self.active_source = Some(source);

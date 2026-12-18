@@ -90,6 +90,7 @@ pub enum DatabaseRequest {
 #[derive(Debug)]
 pub enum DatabaseUpdate {
     Loaded {
+        path: path::PathBuf,
         database: Box<daqcore::superdbc::database::Database>,
         selection: BusSelection,
     },

@@ -34,7 +34,7 @@ impl Codec {
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::ParseError::InvalidDefinition`] for an invalid start or width,
+    /// Returns `ParseError::InvalidDefinition` for an invalid start or width,
     /// a Float32 width other than 32, or bits outside the declared payload.
     /// The caller must supply a classic-CAN payload length no larger than eight.
     pub fn compile(
@@ -141,7 +141,7 @@ impl Codec {
 
     /// Interpret extracted bits as a two's-complement integer of the compiled width.
     ///
-    /// Use for signed signals after [`Self::extract`]. The `i128` result preserves
+    /// Use for signed signals after `extract`. The `i128` result preserves
     /// every 64-bit signed value. Bits outside the compiled width must be zero.
     pub fn signed(&self, bits: u64) -> i128 {
         let value = i128::from(bits);

@@ -31,7 +31,7 @@ impl<'a> TelemetryView<'a> {
         }
 
         let view_time = if timeline.is_live() {
-            daqcore::time::Time::now()
+            daqlive::clock::now()
         } else {
             timeline.setpoint()
         };

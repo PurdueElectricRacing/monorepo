@@ -1,7 +1,7 @@
 use crate::{log_parse, superdbc};
 use std::{
     collections::{HashMap, HashSet},
-    fs, path,
+    io,
 };
 
 const HEADER_ROW_COUNT: usize = 7;
@@ -171,87 +171,88 @@ impl TableBuilder {
         }
     }
 
-    pub fn create_and_write_tables(
-        &self,
-        out_folder: &path::Path,
+    /// Compute the deterministic CSV filename for a correlated chunk.
+    pub fn chunk_filename(
         output_prefix: &str,
-        correlated_chunks: Vec<log_parse::correlate::CorrelationChunkResult>,
+        chunk_idx: usize,
+        chunk: &log_parse::correlate::CorrelationChunkResult,
+    ) -> String {
+        let first_time = chunk.parsed_msgs.first().map(|m| m.timestamp).unwrap_or(0);
+        let first_correlated_time: Option<String> = chunk.correlation_fn.as_ref().and_then(|cf| {
+            cf.correlate(first_time).map(|dt| {
+                dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
+                    .replace(':', "-")
+            })
+        });
+
+        match first_correlated_time {
+            Some(t) => format!("{output_prefix}_{chunk_idx:03}_{t}.csv"),
+            None => format!("{output_prefix}_{chunk_idx:03}.csv"),
+        }
+    }
+
+    /// Write a single correlated chunk as a binned CSV table into any `io::Write` sink.
+    pub fn write_chunk_table<W: io::Write>(
+        &self,
+        writer: W,
+        chunk: &log_parse::correlate::CorrelationChunkResult,
     ) -> Result<(), csv::Error> {
-        fs::create_dir_all(out_folder)?;
+        let first_time = chunk.parsed_msgs.first().map(|m| m.timestamp).unwrap_or(0);
+        let last_time = chunk.parsed_msgs.last().map(|m| m.timestamp).unwrap_or(0);
 
-        for (chunk_idx, chunk) in correlated_chunks.iter().enumerate() {
-            let first_time = chunk.parsed_msgs.first().map(|m| m.timestamp).unwrap_or(0);
-            let last_time = chunk.parsed_msgs.last().map(|m| m.timestamp).unwrap_or(0);
+        let bin_width = u64::from(log_parse::consts::BIN_WIDTH_MS);
+        let first_row_time = u64::from(first_time) / bin_width * bin_width;
+        let last_row_time = u64::from(last_time).div_ceil(bin_width) * bin_width;
+        let num_rows = last_row_time.saturating_sub(first_row_time) / bin_width + 1;
 
-            let bin_width = u64::from(log_parse::consts::BIN_WIDTH_MS);
-            let first_row_time = u64::from(first_time) / bin_width * bin_width;
-            let last_row_time = u64::from(last_time).div_ceil(bin_width) * bin_width;
-            let num_rows = last_row_time.saturating_sub(first_row_time) / bin_width + 1;
-
-            let first_correlated_time: Option<String> =
-                chunk.correlation_fn.as_ref().and_then(|cf| {
-                    cf.correlate(first_time).map(|dt| {
-                        dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
-                            .replace(':', "-")
-                    })
-                });
-
-            let out_file = match first_correlated_time {
-                Some(t) => out_folder.join(format!("{}_{:03}_{}.csv", output_prefix, chunk_idx, t)),
-                None => out_folder.join(format!("{}_{:03}.csv", output_prefix, chunk_idx)),
-            };
-
-            let mut writer = csv::Writer::from_path(&out_file)?;
-            for row in self.build_header_rows() {
-                writer.write_record(&row)?;
-            }
-
-            let mut msg_iter = chunk.parsed_msgs.iter().peekable();
-            for row_idx in 0..num_rows {
-                let row_time = first_row_time + row_idx * bin_width;
-                let row_end = row_time + bin_width;
-                let mut row = vec![String::new(); self.row_width()];
-
-                if let Some(ct) = chunk.correlation_fn.as_ref().and_then(|cf| {
-                    u32::try_from(row_time)
-                        .ok()
-                        .and_then(|time| cf.correlate(time))
-                }) {
-                    row[0] = ct.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-                }
-                row[1] = format!("{:.3}", row_time as f32 / 1000.0);
-
-                while let Some(msg) = msg_iter.next_if(|msg| u64::from(msg.timestamp) < row_end) {
-                    let decoded = &msg.decoded;
-                    for (sig_name, sig_value) in decoded.iter() {
-                        let key = (
-                            msg.bus_name.clone(),
-                            decoded.name().to_owned(),
-                            sig_name.to_owned(),
-                        );
-                        if let Some(&col_idx) = self.indexer.get(&key) {
-                            row[col_idx] = if sig_value.enum_label().is_some() {
-                                sig_value.int_rounded().to_string()
-                            } else {
-                                sig_value.physical().to_string()
-                            };
-                        }
-                        if let Some(&enum_col_idx) = self.enum_indexer.get(&key) {
-                            row[enum_col_idx] = match sig_value.enum_label() {
-                                Some(label) => label.to_owned(),
-                                None => "[UNKNOWN]".to_string(),
-                            };
-                        }
-                    }
-                }
-
-                writer.write_record(&row)?;
-            }
-
-            writer.flush()?;
-            log::info!("Wrote chunk {} to CSV ({})", chunk_idx, out_file.display());
+        let mut writer = csv::Writer::from_writer(writer);
+        for row in self.build_header_rows() {
+            writer.write_record(&row)?;
         }
 
+        let mut msg_iter = chunk.parsed_msgs.iter().peekable();
+        for row_idx in 0..num_rows {
+            let row_time = first_row_time + row_idx * bin_width;
+            let row_end = row_time + bin_width;
+            let mut row = vec![String::new(); self.row_width()];
+
+            if let Some(ct) = chunk.correlation_fn.as_ref().and_then(|cf| {
+                u32::try_from(row_time)
+                    .ok()
+                    .and_then(|time| cf.correlate(time))
+            }) {
+                row[0] = ct.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+            }
+            row[1] = format!("{:.3}", row_time as f32 / 1000.0);
+
+            while let Some(msg) = msg_iter.next_if(|msg| u64::from(msg.timestamp) < row_end) {
+                let decoded = &msg.decoded;
+                for (sig_name, sig_value) in decoded.iter() {
+                    let key = (
+                        msg.bus_name.clone(),
+                        decoded.name().to_owned(),
+                        sig_name.to_owned(),
+                    );
+                    if let Some(&col_idx) = self.indexer.get(&key) {
+                        row[col_idx] = if sig_value.enum_label().is_some() {
+                            sig_value.int_rounded().to_string()
+                        } else {
+                            sig_value.physical().to_string()
+                        };
+                    }
+                    if let Some(&enum_col_idx) = self.enum_indexer.get(&key) {
+                        row[enum_col_idx] = match sig_value.enum_label() {
+                            Some(label) => label.to_owned(),
+                            None => "[UNKNOWN]".to_string(),
+                        };
+                    }
+                }
+            }
+
+            writer.write_record(&row)?;
+        }
+
+        writer.flush()?;
         Ok(())
     }
 }

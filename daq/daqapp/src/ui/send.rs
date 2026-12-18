@@ -274,7 +274,7 @@ impl SendUi {
                                 msg_bytes: msg_bytes.clone(),
                                 signal_values: self.signal_values.clone(),
                                 adjustable_values_enabled: self.adjustable_values_enabled,
-                                last_sent: daqcore::time::Time::now(),
+                                last_sent: daqlive::clock::now(),
                             });
 
                             let add_send_msg = daqlive::can_thread::tx::AddSendMessage {
@@ -455,7 +455,7 @@ impl SendingMessage {
             ui.label(
                 eframe::egui::RichText::new(format!(
                     "~{} ms ago",
-                    (daqcore::time::Time::now().secs(self.last_sent) * 1000.0) as i64
+                    (daqlive::clock::now().secs(self.last_sent) * 1000.0) as i64
                 ))
                 .italics()
                 .color(ui.visuals().weak_text_color()),

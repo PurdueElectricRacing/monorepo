@@ -40,8 +40,12 @@ pub struct CorrelationChunkResult {
 
 pub fn time_correlate_chunks(
     chunks: Vec<Vec<log_parse::parse::ParsedMessage>>,
+    reference_year: i32,
 ) -> Vec<CorrelationChunkResult> {
-    chunks.into_iter().map(time_correlate_chunk).collect()
+    chunks
+        .into_iter()
+        .map(|chunk| time_correlate_chunk(chunk, reference_year))
+        .collect()
 }
 
 impl CorrelationChunkResult {
@@ -67,7 +71,10 @@ pub fn physical_to_u64(dsv: &superdbc::decode::DecodedSignalValue) -> u64 {
     dsv.physical().round() as u64
 }
 
-pub fn time_correlate_chunk(chunk: Vec<log_parse::parse::ParsedMessage>) -> CorrelationChunkResult {
+pub fn time_correlate_chunk(
+    chunk: Vec<log_parse::parse::ParsedMessage>,
+    reference_year: i32,
+) -> CorrelationChunkResult {
     // Idea: in the chunk, look for GPS messages which have both a timestamp and a corresponding real time
     // Use those to create a mapping from the log's timestamps to real time, and use that mapping to convert
     // all messages in the chunk to have real timestamps.
@@ -98,8 +105,7 @@ pub fn time_correlate_chunk(chunk: Vec<log_parse::parse::ParsedMessage>) -> Corr
                 {
                     let dt_utc = chrono::Utc.from_utc_datetime(&dt);
 
-                    let current_year = chrono::Utc::now().year();
-                    if dt_utc.year() < current_year - 2 || dt_utc.year() > current_year + 2 {
+                    if dt_utc.year() < reference_year - 2 || dt_utc.year() > reference_year + 2 {
                         log::warn!(
                             "GPS message at {} ms has suspicious year value {}, skipping",
                             msg.timestamp,

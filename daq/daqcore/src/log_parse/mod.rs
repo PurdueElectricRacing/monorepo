@@ -1,20 +1,19 @@
-use std::{collections::HashSet, path};
+use crate::superdbc;
+use std::collections::HashSet;
 
 pub mod consts;
 pub mod correlate;
 pub mod parse;
 pub mod table;
-use crate::superdbc;
 
-pub fn parse_logs_to_tables(
-    logs_dir: &path::Path,
-    output_dir: &path::Path,
-    output_prefix: &str,
+/// Chunk, time-correlate, and build a CSV table header for decoded log messages.
+pub fn prepare_tables(
+    parsed: Vec<parse::ParsedMessage>,
     database: &superdbc::database::Database,
-) -> Result<(), csv::Error> {
-    let parsed = parse::parse_log_files(logs_dir, database)?;
+    reference_year: i32,
+) -> (table::TableBuilder, Vec<correlate::CorrelationChunkResult>) {
     let chunked = parse::chunk_parsed(parsed);
-    let correlated = correlate::time_correlate_chunks(chunked);
+    let correlated = correlate::time_correlate_chunks(chunked, reference_year);
 
     let present_messages: HashSet<_> = correlated
         .iter()
@@ -24,5 +23,6 @@ pub fn parse_logs_to_tables(
 
     let mut table_builder = table::TableBuilder::default();
     table_builder.create_header_for_messages(database, &present_messages);
-    table_builder.create_and_write_tables(output_dir, output_prefix, correlated)
+
+    (table_builder, correlated)
 }

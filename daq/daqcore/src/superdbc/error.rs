@@ -1,14 +1,7 @@
 //! Operation-specific errors: loading/parsing, decoding, and encoding.
 
 use crate::superdbc;
-use std::{error, fmt, io};
-
-/// Reading a file or parsing its contents failed.
-#[derive(Debug)]
-pub enum LoadError {
-    Io(io::Error),
-    Parse(ParseError),
-}
+use std::{error, fmt};
 
 /// The document could not be deserialized or compiled into valid definitions.
 #[derive(Debug)]
@@ -97,15 +90,6 @@ impl fmt::Display for superdbc::message::MessageKey {
     }
 }
 
-impl fmt::Display for LoadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Io(error) => write!(f, "cannot read SuperDBC: {error}"),
-            Self::Parse(error) => error.fmt(f),
-        }
-    }
-}
-
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -182,15 +166,6 @@ impl fmt::Display for EncodeError {
     }
 }
 
-impl error::Error for LoadError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
-        Some(match self {
-            Self::Io(error) => error,
-            Self::Parse(error) => error,
-        })
-    }
-}
-
 impl error::Error for ParseError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
@@ -202,18 +177,6 @@ impl error::Error for ParseError {
 
 impl error::Error for DecodeError {}
 impl error::Error for EncodeError {}
-
-impl From<io::Error> for LoadError {
-    fn from(error: io::Error) -> Self {
-        Self::Io(error)
-    }
-}
-
-impl From<ParseError> for LoadError {
-    fn from(error: ParseError) -> Self {
-        Self::Parse(error)
-    }
-}
 
 impl From<serde_json::Error> for ParseError {
     fn from(error: serde_json::Error) -> Self {

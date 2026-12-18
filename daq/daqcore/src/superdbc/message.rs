@@ -90,12 +90,12 @@ impl Message {
     /// Validate a deserialized message and compile its signal layouts.
     ///
     /// Used by the database loader; callers normally obtain definitions through
-    /// [`crate::superdbc::database::Database`]. `context` identifies the message
+    /// `Database`. `context` identifies the message
     /// in validation errors. Cross-message uniqueness is checked by the loader.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::ParseError::InvalidDefinition`] for invalid metadata or CAN
+    /// Returns `ParseError::InvalidDefinition` for invalid metadata or CAN
     /// identity, duplicate signal names, invalid signal definitions, overlapping
     /// bits, or layouts extending beyond the declared payload.
     pub fn compile(
@@ -184,7 +184,7 @@ impl Message {
         self.key
     }
 
-    /// Return the CAN identity; use [`Self::key`] when the bus must also be identified.
+    /// Return the CAN identity; use `key()` when the bus must also be identified.
     pub fn identity(&self) -> frame::CanIdentity {
         self.key.identity
     }
@@ -409,7 +409,7 @@ impl SignalDefinition {
         &self.description
     }
 
-    /// Return the declared logical data-type name; [`Self::raw_type`] determines wire interpretation.
+    /// Return the declared logical data-type name; `raw_type()` determines wire interpretation.
     pub fn data_type(&self) -> &str {
         &self.data_type
     }
@@ -495,7 +495,7 @@ impl SignalDefinition {
 ///
 /// # Errors
 ///
-/// Returns [`crate::superdbc::error::ParseError::InvalidDefinition`] when `value` is empty.
+/// Returns `ParseError::InvalidDefinition` when `value` is empty.
 pub fn nonempty(
     value: &str,
     context: &str,

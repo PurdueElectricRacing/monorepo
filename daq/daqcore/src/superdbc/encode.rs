@@ -11,7 +11,7 @@ impl superdbc::message::Message {
     /// Unused payload bits are zero. Physical limits and display formats are metadata
     /// and do not constrain this operation; wire representability does.
     ///
-    /// `f64` cannot represent every integer above 2^53. Use [`Self::encode_raw`] for
+    /// `f64` cannot represent every integer above 2^53. Use `encode_raw` for
     /// exact large integers or when the input is already an unscaled wire value.
     /// Values are never silently clamped or defaulted.
     ///
@@ -85,12 +85,12 @@ impl superdbc::message::Message {
     ///
     /// No scaling or offset is applied. Use this for exact counters, bitfields, or
     /// constructing test payloads. Supply every signal exactly once, in any order.
-    /// [`crate::superdbc::message::RawValue::Integer`] serves both signed and unsigned integer signals and is
-    /// checked against their bit-width range; [`crate::superdbc::message::RawValue::Float32`] serves Float32
+    /// `RawValue::Integer` serves both signed and unsigned integer signals and is
+    /// checked against their bit-width range; `RawValue::Float32` serves Float32
     /// signals and preserves the finite value's bit pattern, including signed zero.
     ///
     /// Returns the declared payload length with unused bits zero. Physical limits
-    /// and display formats do not affect encoding. See [`Self::encode`] for a
+    /// and display formats do not affect encoding. See `encode` for a
     /// comparison with physical encoding.
     ///
     /// # Errors
