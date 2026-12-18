@@ -1,4 +1,5 @@
-use crate::{connection, driver, frame, superdbc};
+use crate::{connection, driver};
+use daqcore::{frame, superdbc};
 use std::time;
 
 pub struct ConnectionManager {

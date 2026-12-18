@@ -1,4 +1,5 @@
-use crate::{driver, frame};
+use crate::driver;
+use daqcore::frame;
 use std::mem;
 
 #[derive(Default)]

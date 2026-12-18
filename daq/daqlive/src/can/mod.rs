@@ -1,6 +1,4 @@
-pub const STANDARD_ID_MASK: u32 = 0x7FF;
-pub const EXTENDED_ID_MASK: u32 = 0x1FFFFFFF;
-pub const CLASSIC_CAN_MAX_BYTES: usize = 8;
+pub use daqcore::frame::{CLASSIC_CAN_MAX_BYTES, EXTENDED_ID_MASK, STANDARD_ID_MASK};
 
 pub mod bus_load;
 pub mod logger;

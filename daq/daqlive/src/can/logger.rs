@@ -1,4 +1,5 @@
-use crate::{can, frame, log_parse};
+use crate::can;
+use daqcore::{frame, log_parse};
 use chrono::Datelike as _;
 use chrono::Timelike as _;
 use std::{fs, io, path, time};

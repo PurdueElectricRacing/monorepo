@@ -1,6 +1,7 @@
 //! Monotonic bus-load measurements owned by the CAN worker.
 
-use crate::{can, connection, frame, superdbc};
+use crate::{can, connection};
+use daqcore::{frame, superdbc};
 use std::{
     collections::{BTreeMap, VecDeque},
     time,

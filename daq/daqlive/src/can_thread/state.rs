@@ -1,4 +1,5 @@
-use crate::{can, can_thread, connection, driver, firmware, frame, hil};
+use crate::{can, can_thread, connection, driver, firmware, hil};
+use daqcore::frame;
 use std::{iter, ops, path, slice, sync::mpsc, time};
 
 pub struct CanThreadState {
@@ -287,7 +288,7 @@ impl CanThreadState {
             match self.connection.write_frames(&frames[offset..]) {
                 Ok(written) => {
                     let sent_at = time::Instant::now();
-                    let timestamp = crate::time::Time::now();
+                    let timestamp = daqcore::time::Time::now();
                     for &key in &keys[offset..offset + written] {
                         let amount_left = self.sends.commit(key, sent_at);
                         self.emit(can_thread::CanThreadEvent::MessageSent {
@@ -436,7 +437,7 @@ impl CanThreadState {
         self.load
             .record_frame(bus_id, &frame, self.decoder.database(), now);
 
-        let parsed = self.decoder.decode(frame, bus_id, crate::time::Time::now());
+        let parsed = self.decoder.decode(frame, bus_id, daqcore::time::Time::now());
         if !updating {
             self.hil.process_parsed(&parsed, now);
         }
@@ -451,7 +452,7 @@ impl CanThreadState {
             time::Instant::now(),
         ) {
             self.emit(can_thread::CanThreadEvent::BusLoad {
-                timestamp: crate::time::Time::now(),
+                timestamp: daqcore::time::Time::now(),
                 buses,
             })?;
         }

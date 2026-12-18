@@ -6,7 +6,8 @@ pub mod serial;
 pub mod simulated;
 pub mod udp;
 
-use crate::{connection, frame, log_parse, superdbc};
+use crate::connection;
+use daqcore::{frame, log_parse, superdbc};
 use std::{error, fmt, io, mem, time};
 
 pub const READ_TIMEOUT: time::Duration = time::Duration::from_millis(2);

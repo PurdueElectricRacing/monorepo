@@ -1,4 +1,5 @@
-use crate::{can, driver, frame, superdbc};
+use crate::{can, driver};
+use daqcore::{frame, superdbc};
 use std::time;
 
 use rand::Rng as _;

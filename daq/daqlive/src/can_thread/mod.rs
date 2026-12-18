@@ -8,7 +8,8 @@ mod firmware_session;
 mod run;
 mod state;
 pub mod tx;
-use crate::{can, can_thread, firmware, frame, hil, superdbc, time};
+use crate::{can, can_thread, firmware, hil};
+use daqcore::{frame, superdbc, time};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum BusSelection {

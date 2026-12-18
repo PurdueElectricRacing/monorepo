@@ -1,4 +1,5 @@
-use crate::{driver, frame};
+use crate::driver;
+use daqcore::frame;
 use std::net;
 
 const MAX_UDP_PACKET_BYTES: usize = 65_536;

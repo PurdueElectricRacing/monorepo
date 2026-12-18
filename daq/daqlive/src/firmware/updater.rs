@@ -1,4 +1,5 @@
-use crate::{firmware, frame};
+use crate::firmware;
+use daqcore::frame;
 use std::time;
 
 // Values mirror bootloader_status_t in firmware/common/can_library/generated/can_types.h.

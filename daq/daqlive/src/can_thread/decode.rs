@@ -1,4 +1,5 @@
-use crate::{can_thread, frame, superdbc, time};
+use crate::can_thread;
+use daqcore::{frame, superdbc, time};
 
 #[derive(Default)]
 pub struct FrameDecoder {

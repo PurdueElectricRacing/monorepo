@@ -1,4 +1,5 @@
-use crate::{can, driver, frame};
+use crate::{can, driver};
+use daqcore::frame;
 use std::mem;
 
 #[repr(C)]

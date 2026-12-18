@@ -1,4 +1,5 @@
-use crate::{hil, superdbc};
+use crate::hil;
+use daqcore::superdbc;
 use std::{path, time};
 
 // Must exceed the worker loop's worst-case latency between a TX becoming due

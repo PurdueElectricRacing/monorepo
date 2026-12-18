@@ -1,4 +1,4 @@
-use crate::{frame, superdbc};
+use daqcore::{frame, superdbc};
 use std::{collections::BTreeMap, time};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

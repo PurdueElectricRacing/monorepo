@@ -1,4 +1,5 @@
-use crate::{can_thread, frame, hil, superdbc};
+use crate::{can_thread, hil};
+use daqcore::{frame, superdbc};
 use std::{collections::VecDeque, mem, ops, path, time};
 
 const UPDATE_INTERVAL: time::Duration = time::Duration::from_millis(50);

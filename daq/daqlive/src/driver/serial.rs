@@ -1,4 +1,5 @@
-use crate::{connection, driver, frame};
+use crate::{connection, driver};
+use daqcore::frame;
 
 const SERIAL_BAUD_RATE: u32 = 115_200;
 
