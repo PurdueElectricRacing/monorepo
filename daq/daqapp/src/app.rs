@@ -107,7 +107,7 @@ impl DAQApp {
             30.0
         };
 
-        let session = daqcore::session::Session::live(daqcore::time::Time::now(), window_secs)?;
+        let session = daqcore::session::Session::live(daqlive::now(), window_secs)?;
         let preferred_selection = settings.bus_selection;
 
         let mut app = Self {
@@ -251,7 +251,7 @@ impl DAQApp {
                 return false;
             }
         }
-        self.session.reset(daqcore::time::Time::now());
+        self.session.reset(daqlive::now());
         self.bus_load_samples.clear();
         self.hil_snapshot = daqlive::hil::engine::HilSnapshot::idle();
         self.diagnostic = None;
@@ -397,7 +397,7 @@ impl eframe::App for DAQApp {
                 }
                 daqlive::can_thread::CanThreadEvent::SourceSelected(Some(source)) => {
                     if self.active_source.as_ref() != Some(&source) {
-                        self.session.reset(daqcore::time::Time::now());
+                        self.session.reset(daqlive::now());
                         self.bus_load_samples.clear();
                     }
                     self.active_source = Some(source);

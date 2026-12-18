@@ -287,7 +287,7 @@ impl CanThreadState {
             match self.connection.write_frames(&frames[offset..]) {
                 Ok(written) => {
                     let sent_at = time::Instant::now();
-                    let timestamp = daqcore::time::Time::now();
+                    let timestamp = crate::now();
                     for &key in &keys[offset..offset + written] {
                         let amount_left = self.sends.commit(key, sent_at);
                         self.emit(can_thread::CanThreadEvent::MessageSent {
@@ -438,7 +438,7 @@ impl CanThreadState {
 
         let parsed = self
             .decoder
-            .decode(frame, bus_id, daqcore::time::Time::now());
+            .decode(frame, bus_id, crate::now());
         if !updating {
             self.hil.process_parsed(&parsed, now);
         }
@@ -453,7 +453,7 @@ impl CanThreadState {
             time::Instant::now(),
         ) {
             self.emit(can_thread::CanThreadEvent::BusLoad {
-                timestamp: daqcore::time::Time::now(),
+                timestamp: crate::now(),
                 buses,
             })?;
         }
