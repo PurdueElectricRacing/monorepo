@@ -1,4 +1,4 @@
-use std::path;
+use std::{collections::HashSet, path};
 
 pub mod consts;
 pub mod correlate;
@@ -16,9 +16,13 @@ pub fn parse_logs_to_tables(
     let chunked = parse::chunk_parsed(parsed);
     let correlated = correlate::time_correlate_chunks(chunked);
 
+    let present_messages: HashSet<_> = correlated
+        .iter()
+        .flat_map(|chunk| chunk.parsed_msgs.iter())
+        .map(|msg| msg.decoded.key())
+        .collect();
+
     let mut table_builder = table::TableBuilder::default();
-    for bus in [0, 1].into_iter().filter_map(|id| database.bus_by_id(id)) {
-        table_builder.create_header(bus);
-    }
+    table_builder.create_header_for_messages(database, &present_messages);
     table_builder.create_and_write_tables(output_dir, output_prefix, correlated)
 }
