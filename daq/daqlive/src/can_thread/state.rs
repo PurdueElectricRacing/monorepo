@@ -1,4 +1,4 @@
-use crate::{can, can_thread, connection, driver, firmware, hil};
+use crate::{can, can_thread, clock, connection, driver, firmware, hil};
 use std::{iter, ops, path, slice, sync::mpsc, time};
 
 pub struct CanThreadState {
@@ -287,7 +287,7 @@ impl CanThreadState {
             match self.connection.write_frames(&frames[offset..]) {
                 Ok(written) => {
                     let sent_at = time::Instant::now();
-                    let timestamp = crate::now();
+                    let timestamp = clock::now();
                     for &key in &keys[offset..offset + written] {
                         let amount_left = self.sends.commit(key, sent_at);
                         self.emit(can_thread::CanThreadEvent::MessageSent {
@@ -436,7 +436,7 @@ impl CanThreadState {
         self.load
             .record_frame(bus_id, &frame, self.decoder.database(), now);
 
-        let parsed = self.decoder.decode(frame, bus_id, crate::now());
+        let parsed = self.decoder.decode(frame, bus_id, clock::now());
         if !updating {
             self.hil.process_parsed(&parsed, now);
         }
@@ -451,7 +451,7 @@ impl CanThreadState {
             time::Instant::now(),
         ) {
             self.emit(can_thread::CanThreadEvent::BusLoad {
-                timestamp: crate::now(),
+                timestamp: clock::now(),
                 buses,
             })?;
         }

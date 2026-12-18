@@ -1,11 +1,5 @@
 use std::collections::HashSet;
 
-use daqcore::{
-    log_parse::{correlate, parse, table},
-    superdbc::{database::Database, error::ParseError},
-    time::Time,
-};
-
 const TEST_SUPERDBC_JSON: &str = r#"{
   "content_hash": "0000000000000000000000000000000000000000000000000000000000000001",
   "versions": {
@@ -276,9 +270,11 @@ const TEST_SUPERDBC_JSON: &str = r#"{
 
 #[test]
 fn superdbc_from_json_and_from_json_bytes() {
-    let from_str = Database::from_json(TEST_SUPERDBC_JSON).expect("valid SuperDBC JSON");
+    let from_str = daqcore::superdbc::database::Database::from_json(TEST_SUPERDBC_JSON)
+        .expect("valid SuperDBC JSON");
     let from_bytes =
-        Database::from_json_bytes(TEST_SUPERDBC_JSON.as_bytes()).expect("valid SuperDBC bytes");
+        daqcore::superdbc::database::Database::from_json_bytes(TEST_SUPERDBC_JSON.as_bytes())
+            .expect("valid SuperDBC bytes");
 
     assert_eq!(
         from_str.content_hash(),
@@ -290,40 +286,50 @@ fn superdbc_from_json_and_from_json_bytes() {
     assert_eq!(from_bytes.buses().len(), 4);
 
     assert!(matches!(
-        Database::from_json_bytes(&[0xff, 0xfe, 0xfd]),
-        Err(ParseError::InvalidJson(_))
+        daqcore::superdbc::database::Database::from_json_bytes(&[0xff, 0xfe, 0xfd]),
+        Err(daqcore::superdbc::error::ParseError::InvalidJson(_))
     ));
 
     let wrong_version =
         TEST_SUPERDBC_JSON.replace(r#""schema_version": "1.1""#, r#""schema_version": "2.0""#);
     assert!(matches!(
-        Database::from_json(&wrong_version),
-        Err(ParseError::UnsupportedSchemaVersion { found }) if found == "2.0"
+        daqcore::superdbc::database::Database::from_json(&wrong_version),
+        Err(daqcore::superdbc::error::ParseError::UnsupportedSchemaVersion { found }) if found == "2.0"
     ));
 }
 
 #[test]
 fn time_pure_arithmetic() {
-    let t0 = Time::from_unix_millis(1_700_000_000_000);
+    let t0 = daqcore::time::Time::from_unix_millis(1_700_000_000_000);
     let t1 = t0.offset(2_500);
     assert_eq!(t0.unix_millis(), 1_700_000_000_000);
     assert_eq!(t1.unix_millis(), 1_700_000_002_500);
     assert!((t1.secs(t0) - 2.5).abs() < 1e-9);
     assert_eq!(
-        Time::from_unix_millis(i64::MAX).offset(10),
-        Time::from_unix_millis(i64::MAX)
+        daqcore::time::Time::from_unix_millis(i64::MAX).offset(10),
+        daqcore::time::Time::from_unix_millis(i64::MAX)
     );
 }
 
 #[test]
 fn log_parse_bytes_decodes_all_four_buses_and_skips_partial_tail() {
-    let db = Database::from_json(TEST_SUPERDBC_JSON).expect("valid SuperDBC");
+    let db = daqcore::superdbc::database::Database::from_json(TEST_SUPERDBC_JSON)
+        .expect("valid SuperDBC");
 
     let frames = [
-        parse::TimestampedFrame::new(100, 256, 0, [0xe8, 0x03, 0, 0, 0, 0, 0, 0]).unwrap(),
-        parse::TimestampedFrame::new(110, 258, 1, [1, 0, 0, 0, 0, 0, 0, 0]).unwrap(),
-        parse::TimestampedFrame::new(120, 259, 2, [1, 0, 0, 0, 0, 0, 0, 0]).unwrap(),
-        parse::TimestampedFrame::new(130, 260, 3, [42, 0, 0, 0, 0, 0, 0, 0]).unwrap(),
+        daqcore::log_parse::parse::TimestampedFrame::new(
+            100,
+            256,
+            0,
+            [0xe8, 0x03, 0, 0, 0, 0, 0, 0],
+        )
+        .unwrap(),
+        daqcore::log_parse::parse::TimestampedFrame::new(110, 258, 1, [1, 0, 0, 0, 0, 0, 0, 0])
+            .unwrap(),
+        daqcore::log_parse::parse::TimestampedFrame::new(120, 259, 2, [1, 0, 0, 0, 0, 0, 0, 0])
+            .unwrap(),
+        daqcore::log_parse::parse::TimestampedFrame::new(130, 260, 3, [42, 0, 0, 0, 0, 0, 0, 0])
+            .unwrap(),
     ];
 
     let mut bytes = Vec::new();
@@ -333,7 +339,7 @@ fn log_parse_bytes_decodes_all_four_buses_and_skips_partial_tail() {
     // Append a 5-byte partial frame to verify truncation resilience without cloning/padding.
     bytes.extend_from_slice(&[0xde, 0xad, 0xbe, 0xef, 0x00]);
 
-    let parsed = parse::parse_log_bytes(&bytes, "test.log", &db);
+    let parsed = daqcore::log_parse::parse::parse_log_bytes(&bytes, "test.log", &db);
     assert_eq!(parsed.len(), 4);
     assert_eq!(parsed[0].bus_name, "VCAN");
     assert_eq!(parsed[1].bus_name, "MCAN");
@@ -348,36 +354,58 @@ fn log_parse_bytes_decodes_all_four_buses_and_skips_partial_tail() {
 
 #[test]
 fn log_parse_correlate_reference_year_and_in_memory_csv_table() {
-    let db = Database::from_json(TEST_SUPERDBC_JSON).expect("valid SuperDBC");
+    let db = daqcore::superdbc::database::Database::from_json(TEST_SUPERDBC_JSON)
+        .expect("valid SuperDBC");
 
     // 2027-04-12T15:30:00.000Z and +1000 ms
-    let gps0 = parse::TimestampedFrame::new(1000, 257, 0, [27, 4, 12, 15, 30, 0, 0, 0]).unwrap();
-    let gps1 = parse::TimestampedFrame::new(2000, 257, 0, [27, 4, 12, 15, 30, 1, 0, 0]).unwrap();
-    let speed = parse::TimestampedFrame::new(1500, 256, 0, [0x2c, 0x01, 0, 0, 0, 0, 0, 0]).unwrap();
+    let gps0 = daqcore::log_parse::parse::TimestampedFrame::new(
+        1000,
+        257,
+        0,
+        [27, 4, 12, 15, 30, 0, 0, 0],
+    )
+    .unwrap();
+    let gps1 = daqcore::log_parse::parse::TimestampedFrame::new(
+        2000,
+        257,
+        0,
+        [27, 4, 12, 15, 30, 1, 0, 0],
+    )
+    .unwrap();
+    let speed = daqcore::log_parse::parse::TimestampedFrame::new(
+        1500,
+        256,
+        0,
+        [0x2c, 0x01, 0, 0, 0, 0, 0, 0],
+    )
+    .unwrap();
 
     let mut bytes = Vec::new();
     for frame in [&gps0, &speed, &gps1] {
         bytes.extend_from_slice(bytemuck::bytes_of(frame));
     }
 
-    let parsed = parse::parse_log_bytes(&bytes, "gps.log", &db);
-    let chunks = parse::chunk_parsed(parsed);
+    let parsed = daqcore::log_parse::parse::parse_log_bytes(&bytes, "gps.log", &db);
+    let chunks = daqcore::log_parse::parse::chunk_parsed(parsed);
     assert_eq!(chunks.len(), 1);
 
     // Explicit reference year outside +/-2 years rejects the GPS points cleanly.
-    let parsed_reject = parse::parse_log_bytes(&bytes, "gps.log", &db);
-    let rejected = correlate::time_correlate_chunks(parse::chunk_parsed(parsed_reject), 2020);
+    let parsed_reject = daqcore::log_parse::parse::parse_log_bytes(&bytes, "gps.log", &db);
+    let rejected = daqcore::log_parse::correlate::time_correlate_chunks(
+        daqcore::log_parse::parse::chunk_parsed(parsed_reject),
+        2020,
+    );
     assert!(rejected[0].correlation_fn.is_none());
     assert_eq!(
-        table::TableBuilder::chunk_filename("run", 0, &rejected[0]),
+        daqcore::log_parse::table::TableBuilder::chunk_filename("run", 0, &rejected[0]),
         "run_000.csv"
     );
 
     // Matching reference year correlates and renders deterministic filename + CSV rows.
-    let correlated = correlate::time_correlate_chunks(chunks, 2027);
+    let correlated = daqcore::log_parse::correlate::time_correlate_chunks(chunks, 2027);
     assert!(correlated[0].correlation_fn.is_some());
     assert_eq!(
-        table::TableBuilder::chunk_filename("run", 0, &correlated[0]),
+        daqcore::log_parse::table::TableBuilder::chunk_filename("run", 0, &correlated[0]),
         "run_000_2027-04-12T15-30-00.000Z.csv"
     );
 
@@ -386,7 +414,7 @@ fn log_parse_correlate_reference_year_and_in_memory_csv_table() {
         .iter()
         .map(|m| m.decoded.key())
         .collect();
-    let mut builder = table::TableBuilder::default();
+    let mut builder = daqcore::log_parse::table::TableBuilder::default();
     builder.create_header_for_messages(&db, &present);
 
     let mut csv_buf = Vec::new();

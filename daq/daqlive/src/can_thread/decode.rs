@@ -1,4 +1,5 @@
 use crate::can_thread;
+use std::fs;
 
 #[derive(Default)]
 pub struct FrameDecoder {
@@ -26,7 +27,7 @@ impl FrameDecoder {
                 path,
                 preferred_selection,
             } => {
-                let json = std::fs::read_to_string(path)
+                let json = fs::read_to_string(path)
                     .map_err(|error| format!("cannot read SuperDBC: {error}"))?;
                 let database = daqcore::superdbc::database::Database::from_json(&json)
                     .map_err(|error| error.to_string())?;

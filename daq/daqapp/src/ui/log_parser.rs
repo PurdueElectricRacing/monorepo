@@ -112,7 +112,7 @@ impl LogParser {
         self.parse_to_ui_rx = Some(rx);
         self.parse_text = "Parsing logs…".to_owned();
         thread::spawn(move || {
-            let result = std::fs::read_to_string(&path)
+            let result = fs::read_to_string(&path)
                 .map_err(|error| format!("cannot read SuperDBC: {error}"))
                 .and_then(|json| {
                     daqcore::superdbc::database::Database::from_json(&json)

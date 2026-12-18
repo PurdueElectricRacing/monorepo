@@ -79,7 +79,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
         }
 
         if ui.button("Clear history").clicked() {
-            app.session.reset(daqlive::now());
+            app.session.reset(daqlive::clock::now());
             app.bus_load_samples.clear();
         }
 
