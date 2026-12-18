@@ -14,7 +14,7 @@ These review checks capture the essence of consistent, safe, and maintainable co
 - `daq/`: Rust Cargo workspace with:
   - portable CAN domain types, SuperDBC decode/encode, and log parsing in `daqcore`
   - native CAN hardware runtime (drivers, `CanThread`, logger, bus load, bootloader, HIL) in `daqlive`
-  - native host storage, SuperDBC file loading, and Diesel registry schema in `daqstore`
+  - native host storage, SuperDBC file loading, and Diesel SQLite schema in `daqstore`
   - desktop UI in `daqapp`
   - CLI presentation in `daqcli`
   - Axum HTTP backend over `daqstore` in `daqcloud`

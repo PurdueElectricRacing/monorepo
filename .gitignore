@@ -57,7 +57,7 @@ venv
 /plot_factory/output/
 
 # daqstore db
-daq/daqstore/registry.sqlite
-daq/daqstore/registry.sqlite-shm
-daq/daqstore/registry.sqlite-wal
+daq/daqstore/daqstore.db
+daq/daqstore/daqstore.db-shm
+daq/daqstore/daqstore.db-wal
 daq/daqstore/migrations/.diesel_lock

@@ -64,9 +64,9 @@ jobs:
         run: |
           database_dir="$(mktemp -d)"
           trap 'rm -rf "$database_dir"' EXIT
-          export DATABASE_URL="$database_dir/registry.sqlite"
+          export DATABASE_URL="$database_dir/daqstore.db"
           diesel migration run
-          git diff --exit-code -- src/registry/schema.rs
+          git diff --exit-code -- src/db/schema.rs
 
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
