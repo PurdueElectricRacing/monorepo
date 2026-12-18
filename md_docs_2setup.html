@@ -347,9 +347,12 @@ Platforms supported</h2>
 </div><!-- fragment --><p>Then restart your terminal.</p>
 <p>Use the stable Rust toolchain:</p>
 <div class="fragment"><div class="line">rustup default stable</div>
+</div><!-- fragment --><p>Install the WebAssembly target and tools (version must match <code>daq/Cargo.lock</code>): </p><div class="fragment"><div class="line">rustup target add wasm32-unknown-unknown</div>
+<div class="line">cargo install wasm-bindgen-cli --version 0.2.128 --locked</div>
 </div><!-- fragment --><p>Check:</p>
 <div class="fragment"><div class="line">rustc --version</div>
 <div class="line">cargo --version</div>
+<div class="line">wasm-bindgen --version</div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md145"></a>
 5.2 Linux / WSL DAQ Dependencies</h2>
 <p>Linux needs additional packages for serial-device enumeration:</p>
