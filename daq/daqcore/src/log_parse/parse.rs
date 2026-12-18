@@ -1,5 +1,5 @@
 use crate::{frame, log_parse, superdbc};
-use std::{fs, io, mem, path};
+use std::mem;
 
 #[derive(Debug)]
 pub struct ParsedMessage {
@@ -49,72 +49,36 @@ impl TimestampedFrame {
     }
 }
 
-pub fn parse_log_files(
-    in_folder: &path::Path,
+/// Decode packed 16-byte [`TimestampedFrame`] records from an in-memory `.log` byte slice.
+///
+/// Trailing partial frames (when `bytes.len()` is not a multiple of 16 bytes) are skipped
+/// with a warning rather than returning an error.
+pub fn parse_log_bytes(
+    bytes: &[u8],
+    source_label: &str,
     database: &superdbc::database::Database,
-) -> io::Result<Vec<ParsedMessage>> {
-    let mut all_parsed = Vec::new();
-    let entries = fs::read_dir(in_folder)?;
-    let mut file_paths = entries
-        .collect::<io::Result<Vec<_>>>()?
-        .into_iter()
-        .map(|entry| entry.path())
-        .filter(|path| {
-            path.is_file() && path.extension().and_then(|ext| ext.to_str()) == Some("log")
-        })
-        .collect::<Vec<_>>();
-    file_paths.sort();
-    for path in file_paths {
-        log::info!("Parsing log file: {}", path.display());
-        let parsed = parse_log_file(&path, database)?;
-        all_parsed.extend(parsed);
-    }
-
-    Ok(all_parsed)
-}
-
-fn parse_log_file(
-    in_file: &path::Path,
-    database: &superdbc::database::Database,
-) -> io::Result<Vec<ParsedMessage>> {
-    let mut content = fs::read(in_file)?;
+) -> Vec<ParsedMessage> {
     let frame_size = mem::size_of::<TimestampedFrame>();
 
-    // add padding zeroes if content length is not multiple of raw frame size
-    let mut added_padding = false;
-    if !content.len().is_multiple_of(frame_size) {
+    if !bytes.len().is_multiple_of(frame_size) {
         log::warn!(
-            "Log file {} has length {} which is not a multiple of frame size {}. Possibly due to outdated log format.",
-            in_file.display(),
-            content.len(),
+            "Log {} has length {} which is not a multiple of frame size {}. Skipping trailing partial frame.",
+            source_label,
+            bytes.len(),
             frame_size
         );
-        let padding = frame_size - content.len() % frame_size;
-        content.resize(content.len() + padding, 0);
-        added_padding = true;
     }
 
-    let frames: Vec<TimestampedFrame> = content
-        .chunks_exact(frame_size)
-        .map(bytemuck::pod_read_unaligned)
-        .collect();
-    let mut parsed = Vec::with_capacity(frames.len());
+    let chunks = bytes.chunks_exact(frame_size);
+    let mut parsed = Vec::with_capacity(chunks.len());
 
-    for (i, frame) in frames.iter().enumerate() {
-        if added_padding && i == frames.len() - 1 {
-            log::info!(
-                "Skipping last frame in {} due to padding",
-                in_file.display()
-            );
-            break;
-        }
-
+    for raw_chunk in chunks {
+        let frame: TimestampedFrame = bytemuck::pod_read_unaligned(raw_chunk);
         let identity = frame.can_identity();
-
         let bus_id = frame.bus_id();
 
         let Some(bus) = database.bus_by_id(bus_id) else {
-            log::error!("Unknown bus {bus_id} in {}", in_file.display());
+            log::error!("Unknown bus {bus_id} in {source_label}");
             continue;
         };
 
@@ -134,7 +98,8 @@ fn parse_log_file(
             );
         }
     }
-    Ok(parsed)
+
+    parsed
 }
 
 pub fn chunk_parsed(parsed: Vec<ParsedMessage>) -> Vec<Vec<ParsedMessage>> {

@@ -223,8 +223,8 @@ impl Database {
     /// use std::error;
     ///
     /// # fn main() -> Result<(), Box<dyn error::Error>> {
-    /// let json = std::fs::read_to_string("superdbc.json")?;
-    /// let database = daqcore::superdbc::database::Database::from_json(&json)?;
+    /// let json = "{}";
+    /// let database = daqcore::superdbc::database::Database::from_json(json)?;
     /// let identity: daqcore::frame::CanIdentity = 0x123;
     /// if let Some(message) = database.message(0, identity) {
     ///     let payload = vec![0; usize::from(message.length_bytes())];
