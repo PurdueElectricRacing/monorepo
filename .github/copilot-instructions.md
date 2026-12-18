@@ -12,7 +12,8 @@ These review checks capture the essence of consistent, safe, and maintainable co
 - `firmware/common/fault_library/`: Fault runtime and generated fault data
 - `firmware/external/`: third-party and vendor dependencies
 - `daq/`: Rust Cargo workspace with:
-  - shared CAN/processing logic in `daqcore`
+  - portable CAN domain types, SuperDBC decode/encode, and log parsing in `daqcore`
+  - native CAN hardware runtime (drivers, `CanThread`, logger, bus load, bootloader, HIL) in `daqlive`
   - desktop UI in `daqapp`
   - CLI presentation in `daqcli`
   - Axum/Diesel SQLite backend in `daqcloud`
