@@ -1,6 +1,6 @@
 use chrono::Datelike as _;
 use clap::Parser as _;
-use std::{collections::HashSet, error, fs, io, path, process};
+use std::{error, fs, io, path, process};
 
 #[derive(clap::Parser)]
 #[command(name = "daqcli", about = "Parse DAQ logs into CSV tables")]
@@ -42,18 +42,8 @@ fn parse_logs_dir_to_tables(
         ));
     }
 
-    let chunked = daqcore::log_parse::parse::chunk_parsed(all_parsed);
-    let correlated =
-        daqcore::log_parse::correlate::time_correlate_chunks(chunked, chrono::Utc::now().year());
-
-    let present_messages: HashSet<_> = correlated
-        .iter()
-        .flat_map(|chunk| chunk.parsed_msgs.iter())
-        .map(|msg| msg.decoded.key())
-        .collect();
-
-    let mut table_builder = daqcore::log_parse::table::TableBuilder::default();
-    table_builder.create_header_for_messages(database, &present_messages);
+    let (table_builder, correlated) =
+        daqcore::log_parse::prepare_tables(all_parsed, database, chrono::Utc::now().year());
 
     fs::create_dir_all(output_dir)?;
     for (chunk_idx, chunk) in correlated.iter().enumerate() {
