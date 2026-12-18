@@ -437,7 +437,9 @@ impl CanThreadState {
         self.load
             .record_frame(bus_id, &frame, self.decoder.database(), now);
 
-        let parsed = self.decoder.decode(frame, bus_id, daqcore::time::Time::now());
+        let parsed = self
+            .decoder
+            .decode(frame, bus_id, daqcore::time::Time::now());
         if !updating {
             self.hil.process_parsed(&parsed, now);
         }

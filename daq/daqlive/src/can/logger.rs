@@ -1,7 +1,7 @@
 use crate::can;
-use daqcore::{frame, log_parse};
 use chrono::Datelike as _;
 use chrono::Timelike as _;
+use daqcore::{frame, log_parse};
 use std::{fs, io, path, time};
 
 pub const LOG_FILE_ROTATE_MS: u128 = 60000;
