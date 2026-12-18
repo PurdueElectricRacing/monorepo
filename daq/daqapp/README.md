@@ -81,10 +81,10 @@ cargo run
 The app's source is organized by responsibility:
 
 - `src/ui/` - application views and panels.
-- `../daqcore/src/can_thread/` - CAN worker and operational commands/events.
+- `../daqlive/src/can_thread/` - CAN worker and operational commands/events.
 - `../daqcore/src/superdbc/` - bus-aware definitions, decoding, and encoding.
 - `../daqcore/src/log_parse/` - recorded-log parsing and correlation.
-- `../daqcore/src/hil/` and `hil_config/` - HIL support and presets
+- `../daqlive/src/hil/` and `hil_config/` - HIL support and presets
 - `themes/` - user-selectable visual themes.
 
 ### Thread overview
