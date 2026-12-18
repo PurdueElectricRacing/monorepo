@@ -1,10 +1,7 @@
 //! Loading, validating, and looking up definitions across all buses in one object.
 
 use crate::{frame, superdbc};
-use std::{
-    collections::{HashMap, HashSet},
-    fs, path,
-};
+use std::collections::{HashMap, HashSet};
 
 /// An owned, validated SuperDBC database containing all of its buses.
 ///
@@ -13,7 +10,6 @@ use std::{
 /// after the database that produced them is dropped.
 #[derive(Debug, Clone)]
 pub struct Database {
-    path: Option<path::PathBuf>,
     content_hash: String,
     version_hash: String,
     schema_version: String,
@@ -24,41 +20,10 @@ pub struct Database {
 }
 
 impl Database {
-    /// Read a UTF-8 SuperDBC JSON artifact and compile its definitions.
+    /// Parse and compile a complete SuperDBC JSON document from UTF-8 text in memory.
     ///
-    /// Use this for a database stored on disk. The supplied path is retained by
-    /// [`Self::path`] without canonicalization; no content hash is verified.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`crate::superdbc::error::LoadError::Io`] if reading fails, or [`crate::superdbc::error::LoadError::Parse`] for
-    /// invalid JSON, an unsupported schema version, or invalid definitions.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    ///
-    /// use std::{error, path};
-    ///
-    /// # fn main() -> Result<(), Box<dyn error::Error>> {
-    /// let database = daqcore::superdbc::database::Database::load(path::Path::new("superdbc.json"))?;
-    /// for bus in database.buses() {
-    ///     println!("{}: {} messages", bus.name(), bus.messages().len());
-    /// }
-    /// # Ok(())
-    /// # }
-    /// ```
-    pub fn load(path: &path::Path) -> Result<Self, superdbc::error::LoadError> {
-        let json = fs::read_to_string(path)?;
-        let mut database = Self::from_json(&json)?;
-        database.path = Some(path.to_owned());
-        Ok(database)
-    }
-
-    /// Parse and compile a complete SuperDBC JSON document in memory.
-    ///
-    /// Use this for downloaded or embedded artifacts. The database owns all
-    /// metadata and retains no reference to `json`; [`Self::path`] returns `None`.
+    /// Use this for downloaded, embedded, or caller-read artifacts. The database owns all
+    /// metadata and retains no reference to `json`.
     ///
     /// # Errors
     ///
@@ -66,9 +31,20 @@ impl Database {
     /// [`crate::superdbc::error::ParseError::UnsupportedSchemaVersion`] for a different schema version,
     /// or [`crate::superdbc::error::ParseError::InvalidDefinition`] for invalid metadata or wire layouts.
     pub fn from_json(json: &str) -> Result<Self, superdbc::error::ParseError> {
+        Self::from_json_bytes(json.as_bytes())
+    }
+
+    /// Parse and compile a complete SuperDBC JSON document from raw UTF-8 bytes in memory.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`crate::superdbc::error::ParseError::InvalidJson`] for UTF-8 or deserialization failures,
+    /// [`crate::superdbc::error::ParseError::UnsupportedSchemaVersion`] for a different schema version,
+    /// or [`crate::superdbc::error::ParseError::InvalidDefinition`] for invalid metadata or wire layouts.
+    pub fn from_json_bytes(bytes: &[u8]) -> Result<Self, superdbc::error::ParseError> {
         // Probe the version before interpreting fields under the 1.1 schema.
-        // Deserialize from the original text to retain bus order.
-        let probe: superdbc::model::VersionProbe = serde_json::from_str(json)?;
+        // Deserialize from the original bytes to retain bus order.
+        let probe: superdbc::model::VersionProbe = serde_json::from_slice(bytes)?;
 
         if probe.versions.schema_version != superdbc::model::SCHEMA_VERSION {
             return Err(superdbc::error::ParseError::UnsupportedSchemaVersion {
@@ -76,7 +52,7 @@ impl Database {
             });
         }
 
-        let document: superdbc::model::Document = serde_json::from_str(json)?;
+        let document: superdbc::model::Document = serde_json::from_slice(bytes)?;
         // Keep definitions in document order; indexes point into the owned vectors
         // so fast lookups do not require duplicate definitions or shared ownership.
         let mut buses = Vec::with_capacity(document.buses.len());
@@ -163,7 +139,6 @@ impl Database {
 
         // Hashes are metadata supplied by the generator, not load-time checks.
         Ok(Self {
-            path: None,
             content_hash: document.content_hash.into(),
             version_hash: document.versions.hash.into(),
             schema_version: document.versions.schema_version,
@@ -172,11 +147,6 @@ impl Database {
             bus_ids,
             message_index,
         })
-    }
-
-    /// Return the supplied file path for [`Self::load`], or `None` for [`Self::from_json`].
-    pub fn path(&self) -> Option<&path::Path> {
-        self.path.as_deref()
     }
 
     /// Return the artifact's content-hash metadata, exactly as supplied.
@@ -250,11 +220,11 @@ impl Database {
     /// # Example
     ///
     /// ```no_run
-    ///
-    /// use std::{error, path};
+    /// use std::error;
     ///
     /// # fn main() -> Result<(), Box<dyn error::Error>> {
-    /// let database = daqcore::superdbc::database::Database::load(path::Path::new("superdbc.json"))?;
+    /// let json = std::fs::read_to_string("superdbc.json")?;
+    /// let database = daqcore::superdbc::database::Database::from_json(&json)?;
     /// let identity: daqcore::frame::CanIdentity = 0x123;
     /// if let Some(message) = database.message(0, identity) {
     ///     let payload = vec![0; usize::from(message.length_bytes())];

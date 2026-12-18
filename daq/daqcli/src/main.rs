@@ -19,7 +19,17 @@ fn main() -> process::ExitCode {
 
     let cli = Cli::parse();
 
-    let database = match daqcore::superdbc::database::Database::load(&cli.superdbc) {
+    let json = match std::fs::read_to_string(&cli.superdbc) {
+        Ok(json) => json,
+        Err(error) => {
+            log::error!(
+                "SuperDBC load failed ({}): cannot read SuperDBC: {error}",
+                cli.superdbc.display()
+            );
+            return process::ExitCode::FAILURE;
+        }
+    };
+    let database = match daqcore::superdbc::database::Database::from_json(&json) {
         Ok(database) => database,
         Err(error) => {
             log::error!("SuperDBC load failed ({}): {error}", cli.superdbc.display());

@@ -6,6 +6,7 @@ use std::{error, mem, path, sync::mpsc};
 const UI_SCALE_STEP: f32 = 0.2;
 
 pub struct DatabaseSelection {
+    pub path: path::PathBuf,
     pub database: daqcore::superdbc::database::Database,
     pub selection: daqlive::can_thread::BusSelection,
 }
@@ -25,7 +26,7 @@ impl DatabaseSelection {
 
     pub fn source(&self) -> Option<daqlive::can_thread::DatabaseSource> {
         Some(daqlive::can_thread::DatabaseSource {
-            path: self.database.path()?.to_owned(),
+            path: self.path.clone(),
             selection: self.selection,
         })
     }
@@ -228,10 +229,12 @@ impl DAQApp {
         self.pending_database = None;
         match result {
             Ok(daqlive::can_thread::DatabaseUpdate::Loaded {
+                path,
                 database,
                 selection,
             }) => {
                 self.database = Some(DatabaseSelection {
+                    path,
                     database: *database,
                     selection,
                 });

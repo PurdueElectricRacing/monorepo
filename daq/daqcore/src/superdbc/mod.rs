@@ -1,6 +1,6 @@
 //! Bus-aware CAN encoding, decoding, and metadata from a SuperDBC artifact.
 //!
-//! Start with [`database::Database::load`] or [`database::Database::from_json`].
+//! Start with [`database::Database::from_json`] or [`database::Database::from_json_bytes`].
 //! Lookups use a bus ID plus a [`crate::frame::CanIdentity`]. Reuse
 //! borrowed [`message::Message`] definitions
 //! for repeated codec operations; [`decode::DecodedMessage`] results own their

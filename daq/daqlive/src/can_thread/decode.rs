@@ -26,7 +26,9 @@ impl FrameDecoder {
                 path,
                 preferred_selection,
             } => {
-                let database = daqcore::superdbc::database::Database::load(path)
+                let json = std::fs::read_to_string(path)
+                    .map_err(|error| format!("cannot read SuperDBC: {error}"))?;
+                let database = daqcore::superdbc::database::Database::from_json(&json)
                     .map_err(|error| error.to_string())?;
                 let fallback_preset = match preferred_selection {
                     Some(can_thread::BusSelection::Single(_)) => None,
@@ -39,6 +41,7 @@ impl FrameDecoder {
                     .or_else(|| can_thread::BusSelection::default_single(&database))
                     .ok_or_else(|| "SuperDBC contains no selectable buses".to_owned())?;
                 let update = can_thread::DatabaseUpdate::Loaded {
+                    path: path.clone(),
                     database: Box::new(database.clone()),
                     selection,
                 };
