@@ -6,7 +6,7 @@ pub mod correlate;
 pub mod parse;
 pub mod table;
 
-/// Chunk, time-correlate, and build a [`table::TableBuilder`] header for decoded log messages.
+/// Chunk, time-correlate, and build a CSV table header for decoded log messages.
 pub fn prepare_tables(
     parsed: Vec<parse::ParsedMessage>,
     database: &superdbc::database::Database,

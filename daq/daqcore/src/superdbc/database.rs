@@ -27,9 +27,9 @@ impl Database {
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::ParseError::InvalidJson`] for deserialization failures,
-    /// [`crate::superdbc::error::ParseError::UnsupportedSchemaVersion`] for a different schema version,
-    /// or [`crate::superdbc::error::ParseError::InvalidDefinition`] for invalid metadata or wire layouts.
+    /// Returns `ParseError::InvalidJson` for deserialization failures,
+    /// `ParseError::UnsupportedSchemaVersion` for a different schema version,
+    /// or `ParseError::InvalidDefinition` for invalid metadata or wire layouts.
     pub fn from_json(json: &str) -> Result<Self, superdbc::error::ParseError> {
         Self::from_json_bytes(json.as_bytes())
     }
@@ -38,9 +38,9 @@ impl Database {
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::ParseError::InvalidJson`] for UTF-8 or deserialization failures,
-    /// [`crate::superdbc::error::ParseError::UnsupportedSchemaVersion`] for a different schema version,
-    /// or [`crate::superdbc::error::ParseError::InvalidDefinition`] for invalid metadata or wire layouts.
+    /// Returns `ParseError::InvalidJson` for UTF-8 or deserialization failures,
+    /// `ParseError::UnsupportedSchemaVersion` for a different schema version,
+    /// or `ParseError::InvalidDefinition` for invalid metadata or wire layouts.
     pub fn from_json_bytes(bytes: &[u8]) -> Result<Self, superdbc::error::ParseError> {
         // Probe the version before interpreting fields under the 1.1 schema.
         // Deserialize from the original bytes to retain bus order.
@@ -210,12 +210,12 @@ impl Database {
     /// at least the message's declared length and at most eight bytes; trailing
     /// padding is ignored. Scaling and offset are applied to physical values,
     /// while exact raw integers are retained. Non-finite telemetry is accepted.
-    /// See [`crate::superdbc::message::Message::decode`] for the numeric and ownership semantics.
+    /// See `Message::decode` for the numeric and ownership semantics.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::DecodeError::UnknownBus`], [`crate::superdbc::error::DecodeError::UnknownMessage`], or
-    /// [`crate::superdbc::error::DecodeError::InvalidPayloadLength`]. JSON errors occur only at load time.
+    /// Returns `DecodeError::UnknownBus`, `DecodeError::UnknownMessage`, or
+    /// `DecodeError::InvalidPayloadLength`. JSON errors occur only at load time.
     ///
     /// # Example
     ///
@@ -253,13 +253,13 @@ impl Database {
     /// scaling `(physical - offset) / scale`, rounds integer values with ties
     /// away from zero, and returns the declared payload length. Values are never
     /// clamped; physical limits are presentation metadata. For exact large
-    /// integers that `f64` cannot represent, use [`Self::encode_raw`].
+    /// integers that `f64` cannot represent, use `encode_raw`.
     ///
     /// # Errors
     ///
     /// Returns an error for an unknown bus or message, unknown/duplicate/missing
     /// signals, non-finite values, or values outside the wire representation.
-    /// See [`crate::superdbc::message::Message::encode`] for the conversion details.
+    /// See `Message::encode` for the conversion details.
     pub fn encode(
         &self,
         bus_id: u8,
@@ -282,7 +282,7 @@ impl Database {
     ///
     /// Returns an error for an unknown bus or message, unknown/duplicate/missing
     /// signals, mismatched raw types, out-of-range integers, or non-finite Float32
-    /// values. See [`crate::superdbc::message::Message::encode_raw`] for details.
+    /// values. See `Message::encode_raw` for details.
     pub fn encode_raw(
         &self,
         bus_id: u8,
@@ -295,7 +295,7 @@ impl Database {
     }
 }
 
-/// Definitions and metadata for one bus, borrowed from a [`crate::superdbc::database::Database`].
+/// Definitions and metadata for one bus, borrowed from a `Database`.
 ///
 /// Use its lookup and codec methods when the bus is already known, so callers
 /// only need to supply the CAN identity rather than repeating the bus ID.
@@ -356,12 +356,12 @@ impl Bus {
     /// Decode a frame on this bus, returning owned names and signal values.
     ///
     /// Accepts the declared payload length through eight bytes and ignores
-    /// padding. See [`crate::superdbc::message::Message::decode`] for scaling and raw-value semantics.
+    /// padding. See `Message::decode` for scaling and raw-value semantics.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::DecodeError::UnknownMessage`] if this bus lacks the identity,
-    /// or [`crate::superdbc::error::DecodeError::InvalidPayloadLength`] for a short or oversized payload.
+    /// Returns `DecodeError::UnknownMessage` if this bus lacks the identity,
+    /// or `DecodeError::InvalidPayloadLength` for a short or oversized payload.
     pub fn decode(
         &self,
         identity: frame::CanIdentity,
@@ -381,11 +381,11 @@ impl Bus {
     ///
     /// Applies inverse scaling and offset, with integer rounding. Supply every
     /// signal exactly once, in any order; the result has the declared payload
-    /// length. See [`crate::superdbc::message::Message::encode`] for precision and range details.
+    /// length. See `Message::encode` for precision and range details.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::EncodeError::UnknownMessage`] if absent, or an encoding error
+    /// Returns `EncodeError::UnknownMessage` if absent, or an encoding error
     /// for invalid signal names, completeness, or numeric values.
     pub fn encode(
         &self,
@@ -399,11 +399,11 @@ impl Bus {
     ///
     /// Bypasses scaling and offset. Supply every signal exactly once, in any
     /// order; the result has the declared payload length. See
-    /// [`crate::superdbc::message::Message::encode_raw`] for type and range requirements.
+    /// `Message::encode_raw` for type and range requirements.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::superdbc::error::EncodeError::UnknownMessage`] if absent, or an encoding error
+    /// Returns `EncodeError::UnknownMessage` if absent, or an encoding error
     /// for invalid signal names, completeness, raw types, or values.
     pub fn encode_raw(
         &self,

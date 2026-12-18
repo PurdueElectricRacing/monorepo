@@ -1,6 +1,6 @@
 use std::time;
 
-/// Read the host OS wall-clock as a [`daqcore::time::Time`].
+/// Read the current time from the host OS wall-clock.
 pub fn now() -> daqcore::time::Time {
     let ms = match time::SystemTime::now().duration_since(time::UNIX_EPOCH) {
         Ok(d) => d.as_millis().min(i64::MAX as u128) as i64,

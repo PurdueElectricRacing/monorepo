@@ -49,7 +49,7 @@ impl TimestampedFrame {
     }
 }
 
-/// Decode packed 16-byte [`TimestampedFrame`] records from an in-memory `.log` byte slice.
+/// Decode packed 16-byte timestamped frames from an in-memory `.log` byte slice.
 ///
 /// Trailing partial frames (when `bytes.len()` is not a multiple of 16 bytes) are skipped
 /// with a warning rather than returning an error.
