@@ -19,6 +19,10 @@
   - changed-files:
       - any-glob-to-any-file: ['daq/daqcli/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
 
+"daqcloud":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqcloud/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
 "daqcore":
   - changed-files:
       - any-glob-to-any-file: ['daq/daqcore/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
@@ -26,6 +30,18 @@
 "daqlive":
   - changed-files:
       - any-glob-to-any-file: ['daq/daqlive/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"daqstore":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqstore/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"daqviewer":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqviewer/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"daqweb":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqweb/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
 
 "node configs":
   - changed-files:
