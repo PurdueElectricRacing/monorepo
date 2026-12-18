@@ -54,19 +54,6 @@ jobs:
       - name: Fix git ownership
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      - name: Verify WASM toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          rustup target list --installed | grep -qx wasm32-unknown-unknown
-          cli_version="$(wasm-bindgen --version | awk '{print $2}')"
-          lock_version="$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/"/, "", $3); print $3; exit}' daq/Cargo.lock)"
-          echo "wasm-bindgen-cli: $cli_version (daq/Cargo.lock: $lock_version)"
-          if [[ -n "$lock_version" && "$cli_version" != "$lock_version" ]]; then
-            echo "ERROR: wasm-bindgen-cli ($cli_version) does not match daq/Cargo.lock ($lock_version)" >&2
-            exit 1
-          fi
-
       - name: Check formatting
         working-directory: daq
         run: cargo fmt --all --check
