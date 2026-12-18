@@ -20,6 +20,7 @@
 #include "utils/clamp.h"
 #include "utils/countof.h"
 #include "watchdog/watchdog.h"
+#include "diagnostics/diagnostics.h"
 
 /* Module Includes */
 #include "adbms.h"
@@ -183,6 +184,7 @@ RTOS_DEFINE_TASK(report_telemetry_02hz, TELEMETRY_02HZ_PERIOD_MS, TASK_PRIORITY_
 RTOS_DEFINE_TASK(imd_periodic, IMD_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
+DEFINE_DIAGNOSTICS_TASK(CAN_SEND_a_box_diag_task, CAN_SEND_a_box_diag_summary, CAN_SEND_a_box_diag_name);
 
 int main(void) {
     // Hardware Initilization
@@ -224,6 +226,7 @@ int main(void) {
     RTOS_START_TASK(imd_periodic);
     START_WATCHDOG_TASK();
     START_HEARTBEAT_TASK();
+    START_DIAGNOSTICS_TASK();
 
     vTaskStartScheduler();
 
