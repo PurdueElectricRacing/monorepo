@@ -8,9 +8,9 @@ daqcore.workspace = true
 daqlive.workspace = true
 daqstore.workspace = true
 
-eframe = "0.33.3"
-egui_tiles = "0.14.1"
-egui_plot = "0.34.1"
+eframe.workspace = true
+egui_tiles.workspace = true
+egui_plot.workspace = true
 walkers = "0.52.0"
 egui_extras = { version = "0.33.3", features = ["all_loaders"] }
 
