@@ -5,6 +5,7 @@ members = [
     "daqcore",
     "daqlive",
     "daqstore",
+    "daqviewer",
     "daqcli",
     "daqcloud",
 ]
@@ -16,6 +17,7 @@ edition = "2024"
 daqcore = { path = "daqcore" }
 daqlive = { path = "daqlive" }
 daqstore = { path = "daqstore" }
+daqviewer = { path = "daqviewer" }
 
 env_logger = "0.11.10"
 chrono = "0.4.44"
