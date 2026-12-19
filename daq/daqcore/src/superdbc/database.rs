@@ -1,7 +1,7 @@
 //! Loading, validating, and looking up definitions across all buses in one object.
 
 use crate::{frame, superdbc};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 /// An owned, validated SuperDBC database containing all of its buses.
 ///
@@ -17,6 +17,9 @@ pub struct Database {
     bus_names: HashMap<String, usize>,
     bus_ids: HashMap<u8, usize>,
     message_index: HashMap<superdbc::message::MessageKey, (usize, usize)>,
+    message_names: HashMap<String, (usize, usize)>,
+    signal_by_raw_name: HashMap<String, (usize, usize, usize)>,
+    canonical_to_raw: HashMap<String, String>,
 }
 
 impl Database {
@@ -59,6 +62,9 @@ impl Database {
         let mut bus_names = HashMap::with_capacity(document.buses.len());
         let mut bus_ids = HashMap::with_capacity(document.buses.len());
         let mut message_index = HashMap::new();
+        let mut message_names = HashMap::new();
+        let mut signal_by_raw_name = HashMap::new();
+        let mut canonical_to_raw = HashMap::new();
 
         for (name, model) in document.buses {
             let name: String = name.into();
@@ -95,21 +101,24 @@ impl Database {
 
             let mut messages = Vec::with_capacity(model.messages.len());
             let mut identities = HashMap::with_capacity(model.messages.len());
-            let mut names = HashSet::with_capacity(model.messages.len());
 
             for message in model.messages {
                 let message_context = format!("{context} / message {:?}", message.message_name);
+                let message =
+                    superdbc::message::Message::compile(bus_id, message, &message_context)?;
+                let message_position = messages.len();
 
-                if !names.insert(message.message_name.clone()) {
+                // Message names are globally unique across all buses so bus-agnostic
+                // "msg.sig" keys remain unambiguous across bus topology changes.
+                if message_names
+                    .insert(message.name().to_string(), (bus_index, message_position))
+                    .is_some()
+                {
                     return Err(superdbc::error::ParseError::definition(
                         message_context,
                         "duplicate message name",
                     ));
                 }
-
-                let message =
-                    superdbc::message::Message::compile(bus_id, message, &message_context)?;
-                let message_position = messages.len();
 
                 if identities
                     .insert(message.identity(), message_position)
@@ -119,6 +128,27 @@ impl Database {
                         message_context,
                         "duplicate CAN identity",
                     ));
+                }
+
+                for (signal_position, signal) in message.signals().iter().enumerate() {
+                    let raw_name = format!("{}.{}", message.name(), signal.name());
+                    signal_by_raw_name.insert(
+                        raw_name.clone(),
+                        (bus_index, message_position, signal_position),
+                    );
+
+                    if let Some(canonical) = signal.canonical()
+                        && canonical_to_raw
+                            .insert(canonical.to_string(), raw_name)
+                            .is_some()
+                    {
+                        let signal_context =
+                            format!("{message_context} / signal {:?}", signal.name());
+                        return Err(superdbc::error::ParseError::definition(
+                            signal_context,
+                            format!("duplicate canonical signal id {canonical:?}"),
+                        ));
+                    }
                 }
 
                 // A CAN identity is unique only within its bus. The global index
@@ -146,6 +176,9 @@ impl Database {
             bus_names,
             bus_ids,
             message_index,
+            message_names,
+            signal_by_raw_name,
+            canonical_to_raw,
         })
     }
 
@@ -202,6 +235,44 @@ impl Database {
         self.message_index
             .get(&key)
             .map(|&(bus, message)| &self.buses[bus].messages[message])
+    }
+
+    /// Look up a message by its globally unique name without specifying a bus.
+    pub fn message_by_name(&self, name: &str) -> Option<&superdbc::message::Message> {
+        self.message_names
+            .get(name)
+            .map(|&(bus, message)| &self.buses[bus].messages[message])
+    }
+
+    /// Look up a signal definition by its bus-agnostic `"msg.sig"` wire name.
+    pub fn signal_by_raw_name(
+        &self,
+        raw_name: &str,
+    ) -> Option<&superdbc::message::SignalDefinition> {
+        self.signal_by_raw_name
+            .get(raw_name)
+            .map(|&(bus, message, signal)| &self.buses[bus].messages[message].signals[signal])
+    }
+
+    /// Resolve a canonical signal ID to its bus-agnostic `"msg.sig"` wire name.
+    pub fn resolve_canonical(&self, canonical: &str) -> Option<&str> {
+        self.canonical_to_raw.get(canonical).map(String::as_str)
+    }
+
+    /// Look up a signal definition by its vehicle-wide canonical ID.
+    pub fn signal_by_canonical(
+        &self,
+        canonical: &str,
+    ) -> Option<&superdbc::message::SignalDefinition> {
+        let raw_name = self.resolve_canonical(canonical)?;
+        self.signal_by_raw_name(raw_name)
+    }
+
+    /// Iterate over all `(canonical, "msg.sig")` mappings present in this database.
+    pub fn canonical_signals(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.canonical_to_raw
+            .iter()
+            .map(|(canonical, raw_name)| (canonical.as_str(), raw_name.as_str()))
     }
 
     /// Look up and decode a frame on the specified bus into an owned result.
@@ -424,5 +495,207 @@ impl Bus {
                     identity,
                 },
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::superdbc;
+    use std::collections::BTreeMap;
+
+    fn sample_superdbc_json(mcan_msg_name: &str, mcan_canonical: Option<&str>) -> String {
+        let canonical_json = match mcan_canonical {
+            Some(value) => format!("{value:?}"),
+            None => "null".to_string(),
+        };
+        format!(
+            r#"{{
+              "content_hash": "0000000000000000000000000000000000000000000000000000000000000001",
+              "versions": {{
+                "schema_version": "1.2",
+                "hash": "test123"
+              }},
+              "buses": {{
+                "VCAN": {{
+                  "bus_id": 0,
+                  "baud_rate": 500000,
+                  "nodes": [{{ "name": "MAIN", "is_external": false }}],
+                  "messages": [{{
+                    "id": 256,
+                    "is_extended_id": false,
+                    "message_name": "pack_analog",
+                    "transmitter": "MAIN",
+                    "receivers": [],
+                    "length_bytes": 4,
+                    "nominal_period_ms": 100,
+                    "priority": 1,
+                    "description": "",
+                    "signals": [
+                      {{
+                        "signal_name": "pack_voltage",
+                        "description": "",
+                        "data_type": "uint16_t",
+                        "raw_type": "unsigned",
+                        "start_bit": 0,
+                        "bit_length": 16,
+                        "byte_order": "little_endian",
+                        "scale": 0.1,
+                        "offset": 0.0,
+                        "limits": null,
+                        "unit": "V",
+                        "choices": null,
+                        "display_format": "1f",
+                        "canonical": "hv.pack_voltage"
+                      }},
+                      {{
+                        "signal_name": "raw_adc",
+                        "description": "",
+                        "data_type": "uint16_t",
+                        "raw_type": "unsigned",
+                        "start_bit": 16,
+                        "bit_length": 16,
+                        "byte_order": "little_endian",
+                        "scale": 1.0,
+                        "offset": 0.0,
+                        "limits": null,
+                        "unit": "",
+                        "choices": null,
+                        "display_format": null,
+                        "canonical": null
+                      }}
+                    ]
+                  }}]
+                }},
+                "MCAN": {{
+                  "bus_id": 1,
+                  "baud_rate": 1000000,
+                  "nodes": [{{ "name": "INVA", "is_external": true }}],
+                  "messages": [{{
+                    "id": 512,
+                    "is_extended_id": false,
+                    "message_name": {mcan_msg_name:?},
+                    "transmitter": "INVA",
+                    "receivers": [],
+                    "length_bytes": 2,
+                    "nominal_period_ms": 10,
+                    "priority": 1,
+                    "description": "",
+                    "signals": [{{
+                      "signal_name": "actual_speed",
+                      "description": "",
+                      "data_type": "int16_t",
+                      "raw_type": "signed",
+                      "start_bit": 0,
+                      "bit_length": 16,
+                      "byte_order": "little_endian",
+                      "scale": 1.0,
+                      "offset": 0.0,
+                      "limits": null,
+                      "unit": "rpm",
+                      "choices": null,
+                      "display_format": "integer",
+                      "canonical": {canonical_json}
+                    }}]
+                  }}]
+                }}
+              }}
+            }}"#
+        )
+    }
+
+    #[test]
+    fn resolves_bus_agnostic_raw_names_and_canonical_ids() {
+        let json = sample_superdbc_json("inva_crit", Some("inv.fr.actual_speed"));
+        let db = superdbc::database::Database::from_json(&json).expect("parse SuperDBC");
+
+        let pack_msg = db
+            .message_by_name("pack_analog")
+            .expect("lookup VCAN message by name");
+        assert_eq!(pack_msg.key().bus_id, 0);
+
+        let inv_msg = db
+            .message_by_name("inva_crit")
+            .expect("lookup MCAN message by name");
+        assert_eq!(inv_msg.key().bus_id, 1);
+        assert!(db.message_by_name("missing").is_none());
+
+        let pack_voltage = db
+            .signal_by_raw_name("pack_analog.pack_voltage")
+            .expect("lookup VCAN signal by msg.sig");
+        assert_eq!(pack_voltage.unit(), "V");
+        assert_eq!(pack_voltage.canonical(), Some("hv.pack_voltage"));
+
+        let raw_adc = db
+            .signal_by_raw_name("pack_analog.raw_adc")
+            .expect("lookup untagged signal by msg.sig");
+        assert_eq!(raw_adc.canonical(), None);
+
+        let inv_speed = db
+            .signal_by_raw_name("inva_crit.actual_speed")
+            .expect("lookup MCAN signal by msg.sig");
+        assert_eq!(inv_speed.unit(), "rpm");
+        assert_eq!(inv_speed.canonical(), Some("inv.fr.actual_speed"));
+
+        assert!(db.signal_by_raw_name("pack_analog.missing").is_none());
+        assert!(db.signal_by_raw_name("pack_voltage").is_none());
+
+        assert_eq!(
+            db.resolve_canonical("hv.pack_voltage"),
+            Some("pack_analog.pack_voltage")
+        );
+        assert_eq!(
+            db.resolve_canonical("inv.fr.actual_speed"),
+            Some("inva_crit.actual_speed")
+        );
+        assert_eq!(db.resolve_canonical("hv.pack_current"), None);
+
+        let by_canonical = db
+            .signal_by_canonical("inv.fr.actual_speed")
+            .expect("lookup signal by canonical id");
+        assert_eq!(by_canonical.name(), "actual_speed");
+        assert_eq!(by_canonical.unit(), "rpm");
+        assert!(db.signal_by_canonical("hv.pack_current").is_none());
+
+        let all_canonicals: BTreeMap<&str, &str> = db.canonical_signals().collect();
+        assert_eq!(
+            all_canonicals,
+            BTreeMap::from([
+                ("hv.pack_voltage", "pack_analog.pack_voltage"),
+                ("inv.fr.actual_speed", "inva_crit.actual_speed"),
+            ])
+        );
+    }
+
+    #[test]
+    fn rejects_duplicate_message_name_across_buses() {
+        let json = sample_superdbc_json("pack_analog", Some("inv.fr.actual_speed"));
+        let err = superdbc::database::Database::from_json(&json)
+            .expect_err("duplicate message across buses must fail");
+        assert!(matches!(
+            err,
+            superdbc::error::ParseError::InvalidDefinition { .. }
+        ));
+    }
+
+    #[test]
+    fn rejects_duplicate_canonical_id_across_buses() {
+        let json = sample_superdbc_json("inva_crit", Some("hv.pack_voltage"));
+        let err = superdbc::database::Database::from_json(&json)
+            .expect_err("duplicate canonical id must fail");
+        assert!(matches!(
+            err,
+            superdbc::error::ParseError::InvalidDefinition { .. }
+        ));
+    }
+
+    #[test]
+    fn rejects_empty_canonical_id() {
+        let json = sample_superdbc_json("inva_crit", Some(""));
+        let err = superdbc::database::Database::from_json(&json)
+            .expect_err("empty canonical id must fail");
+        assert!(matches!(
+            err,
+            superdbc::error::ParseError::InvalidDefinition { .. }
+        ));
     }
 }
