@@ -1144,6 +1144,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "daqviewer"
+version = "0.1.0"
+dependencies = [
+ "daqcore",
+ "egui",
+ "egui_plot",
+ "egui_tiles",
+]
+
+[[package]]
+name = "daqweb"
+version = "0.1.0"
+dependencies = [
+ "daqcore",
+ "daqviewer",
+ "eframe",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "data-url"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4334,7 +4356,6 @@ dependencies = [
  "heapless",
  "num_enum",
  "thiserror 2.0.20",
- "tokio",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 use crate::can;
 use chrono::{Datelike as _, Timelike as _};
-use std::{fs, io, path, time};
+use std::{array, fs, io, path, time};
 
 pub const LOG_FILE_ROTATE_MS: u128 = 60000;
 pub const DEFAULT_FLUSH_MS: u128 = 1000;
@@ -78,7 +78,7 @@ impl DaqLogger {
         }
 
         // Convert vec to array, fill with 0s
-        let data = std::array::from_fn(|i| frame.data.get(i).copied().unwrap_or(0));
+        let data = array::from_fn(|i| frame.data.get(i).copied().unwrap_or(0));
 
         let raw = daqcore::log_parse::parse::TimestampedFrame::new(
             self.start_time.elapsed().as_millis() as u32,

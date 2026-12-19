@@ -1,16 +1,6 @@
 # label: globs (relative to repo root) that trigger it
-"tests":
-  - changed-files:
-      - any-glob-to-any-file: ["**/tests/**"]
 
-"firmware":
-  - changed-files:
-      - any-glob-to-any-file: ['firmware/**']
-
-"plot factory":
-  - changed-files:
-      - any-glob-to-any-file: ['plot_factory/**']
-
+# DAQ
 "daqapp":
   - changed-files:
       - any-glob-to-any-file: ['daq/daqapp/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
@@ -18,6 +8,10 @@
 "daqcli":
   - changed-files:
       - any-glob-to-any-file: ['daq/daqcli/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"daqcloud":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqcloud/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
 
 "daqcore":
   - changed-files:
@@ -27,9 +21,34 @@
   - changed-files:
       - any-glob-to-any-file: ['daq/daqlive/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
 
-"node configs":
+"daqstore":
   - changed-files:
-      - any-glob-to-any-file: ['generators/configs/**']
+      - any-glob-to-any-file: ['daq/daqstore/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"daqviewer":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqviewer/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"daqweb":
+  - changed-files:
+      - any-glob-to-any-file: ['daq/daqweb/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+
+"plot factory":
+  - changed-files:
+      - any-glob-to-any-file: ['plot_factory/**']
+
+# Firmware
+"firmware":
+  - changed-files:
+      - any-glob-to-any-file: ['firmware/**']
+
+"common":
+  - changed-files:
+      - any-glob-to-any-file: ['firmware/common/**']
+
+"phal":
+  - changed-files:
+      - any-glob-to-any-file: ['firmware/common/phal*/**']
 
 "a_box":
   - changed-files:
@@ -59,14 +78,18 @@
   - changed-files:
       - any-glob-to-any-file: ['firmware/source/torque_vector/**']
 
-"phal":
+# Generators
+"generators":
   - changed-files:
-      - any-glob-to-any-file: ['firmware/common/phal*/**']
+      - all-globs-to-any-file:
+          - 'generators/**'
+          - '!generators/configs/**'
 
-"common":
+"node configs":
   - changed-files:
-      - any-glob-to-any-file: ['firmware/common/**']
+      - any-glob-to-any-file: ['generators/configs/**']
 
+# Repo / Tooling
 "ci/cd":
   - changed-files:
       - any-glob-to-any-file: ['.github/**']
@@ -75,12 +98,10 @@
   - changed-files:
       - any-glob-to-any-file: ['docs/**', '**/*.md']
 
+"tests":
+  - changed-files:
+      - any-glob-to-any-file: ['**/tests/**']
+
 "vscode":
   - changed-files:
       - any-glob-to-any-file: ['.vscode/**']
-
-"generators":
-  - changed-files:
-      - all-globs-to-any-file:
-          - "generators/**"
-          - "!generators/configs/**"

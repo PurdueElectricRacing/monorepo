@@ -4,31 +4,32 @@ version = "26.0.0"
 edition.workspace = true
 
 [dependencies]
+# Workspace crates
 daqcore.workspace = true
 daqlive.workspace = true
 daqstore.workspace = true
 
-eframe = "0.33.3"
-egui_tiles = "0.14.1"
-egui_plot = "0.34.1"
-walkers = "0.52.0"
+# UI
+eframe.workspace = true
 egui_extras = { version = "0.33.3", features = ["all_loaders"] }
-
+egui_plot.workspace = true
+egui_tiles.workspace = true
 rfd = "0.17.2"
+walkers = "0.52.0"
 
-
+# Logging & time
 chrono.workspace = true
-
-hashbrown = "0.16.1"
-
-log.workspace = true
 env_logger.workspace = true
+log.workspace = true
 
-serialport.workspace = true
-rusb.workspace = true
-
-serde.workspace = true
-serde_json.workspace = true
+# Serialization & data
 bytemuck.workspace = true
 csv.workspace = true
+hashbrown = "0.16.1"
+serde.workspace = true
+serde_json.workspace = true
 toml = "0.9.8"
+
+# Hardware / CAN
+rusb.workspace = true
+serialport.workspace = true
