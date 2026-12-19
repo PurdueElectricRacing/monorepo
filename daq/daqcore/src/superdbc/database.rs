@@ -137,17 +137,8 @@ impl Database {
                         (bus_index, message_position, signal_position),
                     );
 
-                    if let Some(canonical) = signal.canonical()
-                        && canonical_to_raw
-                            .insert(canonical.to_string(), raw_name)
-                            .is_some()
-                    {
-                        let signal_context =
-                            format!("{message_context} / signal {:?}", signal.name());
-                        return Err(superdbc::error::ParseError::definition(
-                            signal_context,
-                            format!("duplicate canonical signal id {canonical:?}"),
-                        ));
+                    if let Some(canonical) = signal.canonical() {
+                        canonical_to_raw.insert(canonical.to_string(), raw_name);
                     }
                 }
 

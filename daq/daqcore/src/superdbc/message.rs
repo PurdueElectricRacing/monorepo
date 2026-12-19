@@ -362,10 +362,6 @@ impl SignalDefinition {
             choices.insert(raw, label);
         }
 
-        if let Some(canonical) = model.canonical.as_deref() {
-            nonempty(canonical, context, "canonical")?;
-        }
-
         // Presentation hints are parsed into metadata; they never affect
         // raw extraction, scaling, or encoder range checks.
         let display_format_text = model.display_format.map(|format| format.to_string());
