@@ -283,7 +283,8 @@
                     "description": "Torque setpoint (percentage of nominal torque)",
                     "data_type": "int16_t",
                     "unit": "%",
-                    "scale": 0.1
+                    "scale": 0.1,
+                    "canonical": "torque_setpoint"
                 },
                 {
                     "signal_name": "AMK_PositiveTorqueLimit",
@@ -311,14 +312,16 @@
                     "signal_name": "AMK_ActualSpeed",
                     "description": "Actual speed value",
                     "data_type": "int16_t",
-                    "unit": "rpm"
+                    "unit": "rpm",
+                    "canonical": "actual_speed"
                 },
                 {
                     "signal_name": "AMK_ActualTorque",
                     "description": "Actual torque value",
                     "data_type": "int16_t",
                     "unit": "%",
-                    "scale": 0.1
+                    "scale": 0.1,
+                    "canonical": "actual_torque"
                 },
                 {
                     "signal_name": "AMK_DisplayOverloadInverter",
@@ -441,21 +444,24 @@
                     "description": "Motor temperature",
                     "data_type": "int16_t",
                     "unit": "C",
-                    "scale": 0.1
+                    "scale": 0.1,
+                    "canonical": "motor_temp"
                 },
                 {
                     "signal_name": "AMK_InverterTemp",
                     "description": "Inverter cold plate temperature",
                     "data_type": "int16_t",
                     "unit": "C",
-                    "scale": 0.1
+                    "scale": 0.1,
+                    "canonical": "inverter_temp"
                 },
                 {
                     "signal_name": "AMK_IGBTTemp",
                     "description": "IGBT temperature",
                     "data_type": "int16_t",
                     "unit": "C",
-                    "scale": 0.1
+                    "scale": 0.1,
+                    "canonical": "igbt_temp"
                 }
             ]
         },
@@ -482,7 +488,8 @@
                     "description": "Estimated state of charge",
                     "data_type": "int16_t",
                     "unit": "%",
-                    "scale": 0.01
+                    "scale": 0.01,
+                    "canonical": "soc"
                 },
                 {
                     "signal_name": "soc_std",

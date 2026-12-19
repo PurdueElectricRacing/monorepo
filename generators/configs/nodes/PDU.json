@@ -12,7 +12,8 @@
                     "message_name": "lv_soc",
                     "common_message": "soc_info",
                     "description": "LV battery state of charge and UKF state",
-                    "period_ms": 20
+                    "period_ms": 20,
+                    "canonical_prefix": "lv"
                 },
                 {
                     "message_name": "pdu_version",
