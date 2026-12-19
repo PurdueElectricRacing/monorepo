@@ -60,6 +60,22 @@ def _resolve_tx_entry(
     template = common_messages.get(entry.common_message)
     if template is None:
         raise ValueError(f"Unknown common message '{entry.common_message}'")
+    signals = template.signals
+    if entry.canonical_prefix is not None:
+        if not any(signal.canonical is not None for signal in template.signals):
+            raise ValueError(
+                f"canonical_prefix '{entry.canonical_prefix}' set on message "
+                f"'{entry.message_name}', but common message "
+                f"'{entry.common_message}' has no signals with canonical IDs"
+            )
+        signals = [
+            signal.model_copy(
+                update={"canonical": f"{entry.canonical_prefix}.{signal.canonical}"}
+            )
+            if signal.canonical is not None
+            else signal
+            for signal in template.signals
+        ]
     kwargs: dict[str, object] = {
         "message_name": entry.message_name,
         "description": (
@@ -67,7 +83,7 @@ def _resolve_tx_entry(
             if entry.description is not None
             else template.description
         ),
-        "signals": template.signals,
+        "signals": signals,
         "priority": (
             entry.priority
             if entry.priority is not None
@@ -280,6 +296,7 @@ def compile_source(source: CanSource) -> CompiledCan:
 
     tx_messages = []
     issues = []
+    seen_canonical: dict[str, str] = {}
     for item in source.tx_messages:
         bus_definition = source.bus_definitions[item.bus_name]
         try:
@@ -294,6 +311,22 @@ def compile_source(source: CanSource) -> CompiledCan:
                 f"message '{item.message.message_name}': {error}"
             )
             continue
+
+        for signal in message.signals:
+            if signal.canonical is None:
+                continue
+            location = (
+                f"Node '{item.node_name}', bus '{item.bus_name}', "
+                f"message '{message.message_name}', signal '{signal.signal_name}'"
+            )
+            previous = seen_canonical.get(signal.canonical)
+            if previous is not None:
+                issues.append(
+                    f"{location}: duplicate canonical ID '{signal.canonical}' "
+                    f"(already assigned to {previous})"
+                )
+            else:
+                seen_canonical[signal.canonical] = location
 
         _warn_priority_period_convention(
             item.node_name,
@@ -502,6 +535,7 @@ def _compile_signal(
             if signal.display_format is not None
             else infer_display_format(base_type, bool(choices), signal.scale, signal.offset)
         ),
+        canonical=signal.canonical,
     )
 
 

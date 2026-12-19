@@ -48,6 +48,7 @@ Maps a firmware node onto hardware peripherals and message lists.
 - `max`: (Optional) Maximum theoretical value.
 - `choices`: (Optional) List of strings for enum-like labels in SuperDBC.
 - `display_format`: (Optional) Display override exported in SuperDBC: `"hex"`, `"binary"`, `"integer"`, `"0f"`, `"1f"`, `"2f"`, `"3f"`, `"4f"`, `"5f"`, `"6f"`, or `"7f"`. `"integer"` and `"0f"` both mean zero decimal places. CANpiler infers the display format from the signal type, scale, and offset if this field is omitted. Inferred precision beyond seven decimal places requires an explicit supported override.
+- `canonical`: (Optional) Vehicle-unique ID/name (e.g., `hv.pack_voltage`). Useful for shared/derived formulas or presets.
 
 
 > [!NOTE]
@@ -127,6 +128,7 @@ Any internal or external node `tx` entry may reference a template instead of def
 - `message_name`: Concrete CAN message name for this node.
 - `description`, `priority`, `period_ms`, `byte_order`: Optional per-instance overrides.
 - `id_override`: Optional manual CAN ID (`0x...`) for this instance.
+- `canonical_prefix`: Optional prefix (e.g., `inv.fl`) prepended to template signals that define `canonical`.
 
 ## G4 CAN bootloader
 

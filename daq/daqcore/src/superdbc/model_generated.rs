@@ -1,7 +1,7 @@
 // Generated from canpiler's Pydantic SuperDBC schema. Do not edit manually.
 // HOWEVER MAKE SURE THIS IS CHECKED IN TO GIT!
 
-pub const SCHEMA_VERSION: &str = "1.1";
+pub const SCHEMA_VERSION: &str = "1.2";
 
 ///`BusExport`
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
@@ -488,6 +488,8 @@ impl<'de> ::serde::Deserialize<'de> for ReceiversItem {
 pub struct SignalExport {
     pub bit_length: ::std::num::NonZeroU64,
     pub byte_order: ByteOrder,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub canonical: ::std::option::Option<::std::string::String>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub choices: ::std::option::Option<
         ::indexmap::IndexMap<::std::string::String, ::std::string::String>,
