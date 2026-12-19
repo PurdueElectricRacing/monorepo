@@ -2,6 +2,7 @@ pub mod cache;
 pub mod formatter;
 pub mod frame;
 pub mod log_parse;
+pub mod series;
 pub mod session;
 pub mod superdbc;
 pub mod time;
