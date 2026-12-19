@@ -209,25 +209,25 @@
                     "message_name": "INVA_SET",
                     "common_message": "amk_set",
                     "id_override": "0x111",
-                    "canonical_prefix": "inv.fr"
+                    "canonical_prefix": "inverter.front_right"
                 },
                 {
                     "message_name": "INVB_SET",
                     "common_message": "amk_set",
                     "id_override": "0x112",
-                    "canonical_prefix": "inv.fl"
+                    "canonical_prefix": "inverter.front_left"
                 },
                 {
                     "message_name": "INVC_SET",
                     "common_message": "amk_set",
                     "id_override": "0x113",
-                    "canonical_prefix": "inv.rl"
+                    "canonical_prefix": "inverter.rear_left"
                 },
                 {
                     "message_name": "INVD_SET",
                     "common_message": "amk_set",
                     "id_override": "0x114",
-                    "canonical_prefix": "inv.rr"
+                    "canonical_prefix": "inverter.rear_right"
                 }
             ],
             "rx": [

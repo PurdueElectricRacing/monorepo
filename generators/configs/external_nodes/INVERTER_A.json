@@ -6,7 +6,7 @@
             "message_name": "INVA_CRIT",
             "common_message": "amk_crit",
             "id_override": "0x121",
-            "canonical_prefix": "inv.fr"
+            "canonical_prefix": "inverter.front_right"
         },
         {
             "message_name": "INVA_INFO",
@@ -27,7 +27,7 @@
             "message_name": "INVA_TEMPS",
             "common_message": "amk_temps",
             "id_override": "0x461",
-            "canonical_prefix": "inv.fr"
+            "canonical_prefix": "inverter.front_right"
         },
         {
             "message_name": "INVA_PHASE_I",

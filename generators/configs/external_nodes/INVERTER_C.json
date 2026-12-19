@@ -6,7 +6,7 @@
             "message_name": "INVC_CRIT",
             "common_message": "amk_crit",
             "id_override": "0x123",
-            "canonical_prefix": "inv.rl"
+            "canonical_prefix": "inverter.rear_left"
         },
         {
             "message_name": "INVC_INFO",
@@ -27,7 +27,7 @@
             "message_name": "INVC_TEMPS",
             "common_message": "amk_temps",
             "id_override": "0x463",
-            "canonical_prefix": "inv.rl"
+            "canonical_prefix": "inverter.rear_left"
         },
         {
             "message_name": "INVC_PHASE_I",
