@@ -48,6 +48,7 @@ Maps a firmware node onto hardware peripherals and message lists.
 - `max`: (Optional) Maximum theoretical value.
 - `choices`: (Optional) List of strings for enum-like labels in SuperDBC.
 - `display_format`: (Optional) Display override exported in SuperDBC: `"hex"`, `"binary"`, `"integer"`, `"0f"`, `"1f"`, `"2f"`, `"3f"`, `"4f"`, `"5f"`, `"6f"`, or `"7f"`. `"integer"` and `"0f"` both mean zero decimal places. CANpiler infers the display format from the signal type, scale, and offset if this field is omitted. Inferred precision beyond seven decimal places requires an explicit supported override.
+- `canonical`: (Optional) Opt-in vehicle-unique dotted canonical signal ID exported in SuperDBC (e.g., `"hv.pack_voltage"`). Only core channels referenced by cross-run formulas or default presets need a canonical ID; all other signals omit it. Must be lowercase dot-separated segments (`[a-z][a-z0-9_]*(\.[a-z0-9_]+)*`).
 
 
 > [!NOTE]
@@ -127,6 +128,7 @@ Any internal or external node `tx` entry may reference a template instead of def
 - `message_name`: Concrete CAN message name for this node.
 - `description`, `priority`, `period_ms`, `byte_order`: Optional per-instance overrides.
 - `id_override`: Optional manual CAN ID (`0x...`) for this instance.
+- `canonical_prefix`: Optional dotted prefix (e.g., `"inv.fl"`) prepended to any template signal that declares a `canonical` ID (producing e.g. `"inv.fl.actual_speed"`). Signals without `canonical` remain untagged.
 
 ## G4 CAN bootloader
 
