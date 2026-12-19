@@ -488,6 +488,8 @@ impl<'de> ::serde::Deserialize<'de> for ReceiversItem {
 pub struct SignalExport {
     pub bit_length: ::std::num::NonZeroU64,
     pub byte_order: ByteOrder,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub canonical: ::std::option::Option<::std::string::String>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub choices: ::std::option::Option<
         ::indexmap::IndexMap<::std::string::String, ::std::string::String>,

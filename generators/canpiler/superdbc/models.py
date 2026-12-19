@@ -36,6 +36,7 @@ class SignalExport(ExportModel):
     unit: str
     choices: dict[int, str] | None
     display_format: DisplayFormat | None
+    canonical: str | None = None
 
 
 class MessageExport(ExportModel):
