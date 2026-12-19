@@ -488,7 +488,8 @@
                     "description": "Estimated state of charge",
                     "data_type": "int16_t",
                     "unit": "%",
-                    "scale": 0.01
+                    "scale": 0.01,
+                    "canonical": "soc"
                 },
                 {
                     "signal_name": "soc_std",

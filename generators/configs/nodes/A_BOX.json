@@ -19,7 +19,8 @@
                             "unit": "V",
                             "scale": 0.01,
                             "min": 362.5,
-                            "max": 609
+                            "max": 609,
+                            "canonical": "hv.pack_voltage_analog"
                         },
                         {
                             "signal_name": "pack_current",
@@ -28,7 +29,8 @@
                             "unit": "A",
                             "scale": 0.1,
                             "min": -250,
-                            "max": 250
+                            "max": 250,
+                            "canonical": "hv.pack_current"
                         }
                     ],
                     "priority": 5,
@@ -45,7 +47,8 @@
                             "unit": "V",
                             "scale": 0.01,
                             "min": 362.5,
-                            "max": 609
+                            "max": 609,
+                            "canonical": "hv.pack_voltage_bms"
                         },
                         {
                             "signal_name": "min_cell_voltage",
@@ -54,7 +57,8 @@
                             "unit": "V",
                             "scale": 0.01,
                             "min": 2.5,
-                            "max": 4.2
+                            "max": 4.2,
+                            "canonical": "bms.cell_voltage_min"
                         },
                         {
                             "signal_name": "max_cell_voltage",
@@ -63,7 +67,8 @@
                             "unit": "V",
                             "scale": 0.01,
                             "min": 2.5,
-                            "max": 4.2
+                            "max": 4.2,
+                            "canonical": "bms.cell_voltage_max"
                         },
                         {
                             "signal_name": "avg_cell_voltage",
@@ -88,7 +93,8 @@
                             "data_type": "uint8_t",
                             "unit": "C",
                             "min": 0,
-                            "max": 80
+                            "max": 80,
+                            "canonical": "bms.cell_temp_min"
                         },
                         {
                             "signal_name": "max_cell_temp",
@@ -96,7 +102,8 @@
                             "data_type": "uint8_t",
                             "unit": "C",
                             "min": 0,
-                            "max": 80
+                            "max": 80,
+                            "canonical": "bms.cell_temp_max"
                         },
                         {
                             "signal_name": "avg_cell_temp",
@@ -138,7 +145,8 @@
                     "message_name": "hv_soc",
                     "common_message": "soc_info",
                     "description": "HV pack state of charge and UKF state",
-                    "period_ms": 10
+                    "period_ms": 10,
+                    "canonical_prefix": "hv"
                 },
                 {
                     "message_name": "abox_version",
