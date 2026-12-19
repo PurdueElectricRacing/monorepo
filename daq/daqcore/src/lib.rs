@@ -1,3 +1,4 @@
+pub mod asset;
 pub mod cache;
 pub mod formatter;
 pub mod frame;
