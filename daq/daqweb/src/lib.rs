@@ -1,4 +1,3 @@
-/// Layer 4 browser shell hosting the portable viewer inside `eframe`.
 #[derive(Debug, Default)]
 pub struct WebApp {
     viewer: daqviewer::ViewerShell,
