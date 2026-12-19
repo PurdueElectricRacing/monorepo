@@ -3,11 +3,11 @@
 /// Resolution tier selected for a telemetry query or tile cache entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum LodTier {
-    /// 1000 ms buckets for wide viewport spans (roughly > 20 minutes).
+    /// 1000 ms buckets for wide viewport spans.
     Overview1Hz,
-    /// 100 ms buckets for medium viewport spans (roughly 1 to 20 minutes).
+    /// 100 ms buckets for medium viewport spans.
     Overview10Hz,
-    /// Native CAN sample rate for zoomed views, XY scatter, diagnostics, and exports.
+    /// Native CAN sample rate.
     FullRes,
 }
 
