@@ -26,6 +26,7 @@ BaseType = Literal[
 ]
 
 BitLength = Annotated[int, Field(ge=1, le=64)]
+CanonicalId = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$")]
 MessagePriority = Annotated[int, Field(ge=0, le=5)]
 NonNegativeInt = Annotated[int, Field(ge=0)]
 DisplayFormat = Literal[
@@ -76,6 +77,7 @@ class SignalDeclaration(DeclarationModel):
     offset: FiniteNumber | None = None
     min: FiniteNumber | None = None
     max: FiniteNumber | None = None
+    canonical: CanonicalId | None = None
 
     @field_validator("choices")
     @classmethod
@@ -156,6 +158,7 @@ class CommonMessageReference(DeclarationModel):
         pattern=r"^0x([0-1]?[0-9a-fA-F]{1,7}|[0-9a-fA-F]{1,7})$",
     )
     byte_order: ByteOrder | None = None
+    canonical_prefix: CanonicalId | None = None
 
 
 def _tx_entry_discriminator(value: object) -> str:
