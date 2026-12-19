@@ -1,7 +1,7 @@
 //! Loading, validating, and looking up definitions across all buses in one object.
 
 use crate::{frame, superdbc};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 /// An owned, validated SuperDBC database containing all of its buses.
 ///
@@ -17,6 +17,9 @@ pub struct Database {
     bus_names: HashMap<String, usize>,
     bus_ids: HashMap<u8, usize>,
     message_index: HashMap<superdbc::message::MessageKey, (usize, usize)>,
+    message_names: HashMap<String, (usize, usize)>,
+    signal_by_raw_name: HashMap<String, (usize, usize, usize)>,
+    canonical_to_raw: HashMap<String, String>,
 }
 
 impl Database {
@@ -59,6 +62,9 @@ impl Database {
         let mut bus_names = HashMap::with_capacity(document.buses.len());
         let mut bus_ids = HashMap::with_capacity(document.buses.len());
         let mut message_index = HashMap::new();
+        let mut message_names = HashMap::new();
+        let mut signal_by_raw_name = HashMap::new();
+        let mut canonical_to_raw = HashMap::new();
 
         for (name, model) in document.buses {
             let name: String = name.into();
@@ -95,21 +101,24 @@ impl Database {
 
             let mut messages = Vec::with_capacity(model.messages.len());
             let mut identities = HashMap::with_capacity(model.messages.len());
-            let mut names = HashSet::with_capacity(model.messages.len());
 
             for message in model.messages {
                 let message_context = format!("{context} / message {:?}", message.message_name);
+                let message =
+                    superdbc::message::Message::compile(bus_id, message, &message_context)?;
+                let message_position = messages.len();
 
-                if !names.insert(message.message_name.clone()) {
+                // Message names are globally unique across all buses so bus-agnostic
+                // "msg.sig" keys remain unambiguous across bus topology changes.
+                if message_names
+                    .insert(message.name().to_string(), (bus_index, message_position))
+                    .is_some()
+                {
                     return Err(superdbc::error::ParseError::definition(
                         message_context,
                         "duplicate message name",
                     ));
                 }
-
-                let message =
-                    superdbc::message::Message::compile(bus_id, message, &message_context)?;
-                let message_position = messages.len();
 
                 if identities
                     .insert(message.identity(), message_position)
@@ -119,6 +128,18 @@ impl Database {
                         message_context,
                         "duplicate CAN identity",
                     ));
+                }
+
+                for (signal_position, signal) in message.signals().iter().enumerate() {
+                    let raw_name = format!("{}.{}", message.name(), signal.name());
+                    signal_by_raw_name.insert(
+                        raw_name.clone(),
+                        (bus_index, message_position, signal_position),
+                    );
+
+                    if let Some(canonical) = signal.canonical() {
+                        canonical_to_raw.insert(canonical.to_string(), raw_name);
+                    }
                 }
 
                 // A CAN identity is unique only within its bus. The global index
@@ -146,6 +167,9 @@ impl Database {
             bus_names,
             bus_ids,
             message_index,
+            message_names,
+            signal_by_raw_name,
+            canonical_to_raw,
         })
     }
 
@@ -202,6 +226,44 @@ impl Database {
         self.message_index
             .get(&key)
             .map(|&(bus, message)| &self.buses[bus].messages[message])
+    }
+
+    /// Look up a message by its globally unique name without specifying a bus.
+    pub fn message_by_name(&self, name: &str) -> Option<&superdbc::message::Message> {
+        self.message_names
+            .get(name)
+            .map(|&(bus, message)| &self.buses[bus].messages[message])
+    }
+
+    /// Look up a signal definition by its bus-agnostic `"msg.sig"` wire name.
+    pub fn signal_by_raw_name(
+        &self,
+        raw_name: &str,
+    ) -> Option<&superdbc::message::SignalDefinition> {
+        self.signal_by_raw_name
+            .get(raw_name)
+            .map(|&(bus, message, signal)| &self.buses[bus].messages[message].signals[signal])
+    }
+
+    /// Resolve a canonical signal ID to its bus-agnostic `"msg.sig"` wire name.
+    pub fn resolve_canonical(&self, canonical: &str) -> Option<&str> {
+        self.canonical_to_raw.get(canonical).map(String::as_str)
+    }
+
+    /// Look up a signal definition by its vehicle-wide canonical ID.
+    pub fn signal_by_canonical(
+        &self,
+        canonical: &str,
+    ) -> Option<&superdbc::message::SignalDefinition> {
+        let raw_name = self.resolve_canonical(canonical)?;
+        self.signal_by_raw_name(raw_name)
+    }
+
+    /// Iterate over all `(canonical, "msg.sig")` mappings present in this database.
+    pub fn canonical_signals(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.canonical_to_raw
+            .iter()
+            .map(|(canonical, raw_name)| (canonical.as_str(), raw_name.as_str()))
     }
 
     /// Look up and decode a frame on the specified bus into an owned result.

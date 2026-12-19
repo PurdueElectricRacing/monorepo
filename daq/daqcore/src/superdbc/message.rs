@@ -276,6 +276,7 @@ pub struct SignalDefinition {
     offset: f64,
     limits: Option<SignalLimits>,
     unit: String,
+    canonical: Option<String>,
     display_format: Option<DisplayFormat>,
     choices: BTreeMap<i128, String>,
     /// Compiled layout used for extraction, insertion, and integer range checks.
@@ -393,6 +394,7 @@ impl SignalDefinition {
             offset: model.offset,
             limits,
             unit: model.unit,
+            canonical: model.canonical,
             display_format,
             choices,
             codec,
@@ -460,6 +462,11 @@ impl SignalDefinition {
     /// Return the physical unit label, which may be empty for a unitless signal.
     pub fn unit(&self) -> &str {
         &self.unit
+    }
+
+    /// Return the optional vehicle-wide canonical signal ID used by shared formulas and presets.
+    pub fn canonical(&self) -> Option<&str> {
+        self.canonical.as_deref()
     }
 
     /// Return the optional presentation hint, including decimal precisions 0 through 7.
