@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.declarations import DisplayFormat
 
-SchemaVersion = Literal["1.1"]
+SchemaVersion = Literal["1.2"]
 SCHEMA_VERSION = get_args(SchemaVersion)[0]
 
 Name = Annotated[str, Field(min_length=1)]
@@ -36,7 +36,7 @@ class SignalExport(ExportModel):
     unit: str
     choices: dict[int, str] | None
     display_format: DisplayFormat | None
-    canonical: str | None = None
+    canonical: str | None
 
 
 class MessageExport(ExportModel):

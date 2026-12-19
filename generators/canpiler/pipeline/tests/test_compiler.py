@@ -455,7 +455,7 @@ def test_superdbc_emits_canonical_field() -> None:
     schema = superdbc_json_schema()
     signal_schema = schema["$defs"]["SignalExport"]
     assert "canonical" in signal_schema["properties"]
-    assert "canonical" not in signal_schema.get("required", [])
+    assert "canonical" in signal_schema["required"]
 
     node = NodeDeclaration(
         node_name="A_BOX",
