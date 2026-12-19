@@ -198,7 +198,8 @@
                             "signal_name": "gps_speed",
                             "data_type": "int32_t",
                             "unit": "m/s",
-                            "scale": 0.001
+                            "scale": 0.001,
+                            "canonical": "gps.speed"
                         },
                         {
                             "signal_name": "gps_heading",
@@ -218,13 +219,15 @@
                             "signal_name": "latitude",
                             "data_type": "int32_t",
                             "unit": "deg",
-                            "scale": 1e-07
+                            "scale": 1e-07,
+                            "canonical": "gps.lat"
                         },
                         {
                             "signal_name": "longitude",
                             "data_type": "int32_t",
                             "unit": "deg",
-                            "scale": 1e-07
+                            "scale": 1e-07,
+                            "canonical": "gps.lon"
                         }
                     ],
                     "period_ms": 40,
@@ -253,7 +256,8 @@
                             "description": "Angular Rate around Z-axis",
                             "data_type": "int16_t",
                             "unit": "deg/s",
-                            "scale": 0.1
+                            "scale": 0.1,
+                            "canonical": "imu.yaw_rate"
                         },
                         {
                             "signal_name": "reserved",
@@ -273,21 +277,24 @@
                             "description": "Acceleration along X-axis",
                             "data_type": "int16_t",
                             "unit": "g",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "imu.ax"
                         },
                         {
                             "signal_name": "Y_axis",
                             "description": "Acceleration along Y-axis",
                             "data_type": "int16_t",
                             "unit": "g",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "imu.ay"
                         },
                         {
                             "signal_name": "Z_axis",
                             "description": "Acceleration along Z-axis",
                             "data_type": "int16_t",
                             "unit": "g",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "imu.az"
                         },
                         {
                             "signal_name": "temperature",

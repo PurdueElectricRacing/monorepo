@@ -18,7 +18,8 @@
                             "data_type": "uint8_t",
                             "unit": "%",
                             "min": 0,
-                            "max": 100
+                            "max": 100,
+                            "canonical": "driver.throttle"
                         },
                         {
                             "signal_name": "brake",
@@ -26,7 +27,8 @@
                             "data_type": "uint8_t",
                             "unit": "%",
                             "min": 0,
-                            "max": 100
+                            "max": 100,
+                            "canonical": "driver.brake"
                         }
                     ],
                     "period_ms": 15,
@@ -156,7 +158,8 @@
                             "data_type": "uint16_t",
                             "description": "brake line hydraulic pressure in PSI",
                             "unit": "psi",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "brake.pressure"
                         }
                     ],
                     "priority": 5,

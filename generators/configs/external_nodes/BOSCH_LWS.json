@@ -11,7 +11,8 @@
                     "description": "Steering Angle",
                     "data_type": "int16_t",
                     "unit": "deg",
-                    "scale": 0.1
+                    "scale": 0.1,
+                    "canonical": "driver.steering_angle"
                 },
                 {
                     "signal_name": "LWS_SPEED",

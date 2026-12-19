@@ -23,14 +23,16 @@
                             "description": "Length of front left shockpot",
                             "data_type": "uint16_t",
                             "unit": "mm",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "suspension.shockpot.fl"
                         },
                         {
                             "signal_name": "right",
                             "description": "Length of front right shockpot",
                             "data_type": "uint16_t",
                             "unit": "mm",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "suspension.shockpot.fr"
                         }
                     ],
                     "priority": 5,
@@ -45,14 +47,16 @@
                             "description": "Length of rear left shockpot",
                             "data_type": "uint16_t",
                             "unit": "mm",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "suspension.shockpot.rl"
                         },
                         {
                             "signal_name": "right",
                             "description": "Length of rear right shockpot",
                             "data_type": "uint16_t",
                             "unit": "mm",
-                            "scale": 0.01
+                            "scale": 0.01,
+                            "canonical": "suspension.shockpot.rr"
                         }
                     ],
                     "priority": 5,
