@@ -48,7 +48,7 @@ Maps a firmware node onto hardware peripherals and message lists.
 - `max`: (Optional) Maximum theoretical value.
 - `choices`: (Optional) List of strings for enum-like labels in SuperDBC.
 - `display_format`: (Optional) Display override exported in SuperDBC: `"hex"`, `"binary"`, `"integer"`, `"0f"`, `"1f"`, `"2f"`, `"3f"`, `"4f"`, `"5f"`, `"6f"`, or `"7f"`. `"integer"` and `"0f"` both mean zero decimal places. CANpiler infers the display format from the signal type, scale, and offset if this field is omitted. Inferred precision beyond seven decimal places requires an explicit supported override.
-- `canonical`: (Optional) Vehicle-unique dotted ID exported in SuperDBC (e.g., `hv.pack_voltage`) for signals used by shared formulas or presets. Uses lowercase letters, digits, underscores, and dots.
+- `canonical`: (Optional) Vehicle-unique ID/name (e.g., `hv.pack_voltage`). Useful for shared/derived formulas or presets.
 
 
 > [!NOTE]
