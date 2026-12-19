@@ -62,6 +62,12 @@ def _resolve_tx_entry(
         raise ValueError(f"Unknown common message '{entry.common_message}'")
     signals = template.signals
     if entry.canonical_prefix is not None:
+        if not any(signal.canonical is not None for signal in template.signals):
+            raise ValueError(
+                f"canonical_prefix '{entry.canonical_prefix}' set on message "
+                f"'{entry.message_name}', but common message "
+                f"'{entry.common_message}' has no signals with canonical IDs"
+            )
         signals = [
             signal.model_copy(
                 update={"canonical": f"{entry.canonical_prefix}.{signal.canonical}"}
