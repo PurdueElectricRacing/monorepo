@@ -5,7 +5,8 @@
         {
             "message_name": "INVD_CRIT",
             "common_message": "amk_crit",
-            "id_override": "0x124"
+            "id_override": "0x124",
+            "canonical_prefix": "inv.rr"
         },
         {
             "message_name": "INVD_INFO",
@@ -25,7 +26,8 @@
         {
             "message_name": "INVD_TEMPS",
             "common_message": "amk_temps",
-            "id_override": "0x464"
+            "id_override": "0x464",
+            "canonical_prefix": "inv.rr"
         },
         {
             "message_name": "INVD_PHASE_I",

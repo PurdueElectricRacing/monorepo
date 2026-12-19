@@ -15,7 +15,8 @@
                         {
                             "signal_name": "car_state",
                             "description": "Main car state",
-                            "data_type": "car_state_t"
+                            "data_type": "car_state_t",
+                            "canonical": "vehicle.car_state"
                         }
                     ],
                     "period_ms": 500,
@@ -207,22 +208,26 @@
                 {
                     "message_name": "INVA_SET",
                     "common_message": "amk_set",
-                    "id_override": "0x111"
+                    "id_override": "0x111",
+                    "canonical_prefix": "inv.fr"
                 },
                 {
                     "message_name": "INVB_SET",
                     "common_message": "amk_set",
-                    "id_override": "0x112"
+                    "id_override": "0x112",
+                    "canonical_prefix": "inv.fl"
                 },
                 {
                     "message_name": "INVC_SET",
                     "common_message": "amk_set",
-                    "id_override": "0x113"
+                    "id_override": "0x113",
+                    "canonical_prefix": "inv.rl"
                 },
                 {
                     "message_name": "INVD_SET",
                     "common_message": "amk_set",
-                    "id_override": "0x114"
+                    "id_override": "0x114",
+                    "canonical_prefix": "inv.rr"
                 }
             ],
             "rx": [
