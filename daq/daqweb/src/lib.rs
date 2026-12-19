@@ -16,7 +16,7 @@ mod wasm {
 
     /// Mounts `daqweb` onto the `<canvas>` element identified by `canvas_id`.
     #[wasm_bindgen::prelude::wasm_bindgen]
-    pub fn start(canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
+    pub async fn start(canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
         let document = web_sys::window()
             .and_then(|window| window.document())
             .ok_or_else(|| wasm_bindgen::JsValue::from_str("missing browser window/document"))?;
@@ -27,16 +27,12 @@ mod wasm {
             .map_err(|_| wasm_bindgen::JsValue::from_str("element is not an HtmlCanvasElement"))?;
 
         let web_options = eframe::WebOptions::default();
-        wasm_bindgen_futures::spawn_local(async move {
-            let _ = eframe::WebRunner::new()
-                .start(
-                    canvas,
-                    web_options,
-                    Box::new(|_cc| Ok(Box::new(WebApp::default()))),
-                )
-                .await;
-        });
-
-        Ok(())
+        eframe::WebRunner::new()
+            .start(
+                canvas,
+                web_options,
+                Box::new(|_cc| Ok(Box::new(WebApp::default()))),
+            )
+            .await
     }
 }
