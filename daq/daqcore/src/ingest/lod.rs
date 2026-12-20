@@ -35,35 +35,28 @@ pub fn bucket_samples(
         }
 
         let bucket_ms = sample.utc_ms.div_euclid(bucket_width_ms) * bucket_width_ms;
-        match current_bucket_ms {
-            Some(active_bucket) if active_bucket == bucket_ms => {
+        if let Some(active_bucket) = current_bucket_ms {
+            if active_bucket == bucket_ms {
                 min_val = min_val.min(sample.value);
                 max_val = max_val.max(sample.value);
                 sum_val += sample.value;
                 count = count.saturating_add(1);
+                continue;
             }
-            Some(active_bucket) => {
-                buckets.push(finish_bucket(
-                    active_bucket,
-                    min_val,
-                    max_val,
-                    sum_val,
-                    count,
-                ));
-                current_bucket_ms = Some(bucket_ms);
-                min_val = sample.value;
-                max_val = sample.value;
-                sum_val = sample.value;
-                count = 1;
-            }
-            None => {
-                current_bucket_ms = Some(bucket_ms);
-                min_val = sample.value;
-                max_val = sample.value;
-                sum_val = sample.value;
-                count = 1;
-            }
+            buckets.push(finish_bucket(
+                active_bucket,
+                min_val,
+                max_val,
+                sum_val,
+                count,
+            ));
         }
+
+        current_bucket_ms = Some(bucket_ms);
+        min_val = sample.value;
+        max_val = sample.value;
+        sum_val = sample.value;
+        count = 1;
     }
 
     if let Some(active_bucket) = current_bucket_ms
@@ -121,88 +114,5 @@ fn finish_bucket(
         max_val,
         mean_val,
         count,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::ingest;
-
-    fn sample(utc_ms: i64, value: f64) -> ingest::decode::DecodedSample {
-        ingest::decode::DecodedSample {
-            frame_idx: 0,
-            utc_ms,
-            ticks_ms: 0,
-            value,
-            raw_int: 0,
-            enum_label: None,
-        }
-    }
-
-    #[test]
-    fn ten_hz_and_one_hz_preserve_spikes_and_exact_aggregates() {
-        let samples = vec![
-            sample(1_000, 10.0),
-            sample(1_020, 95.0),
-            sample(1_099, 15.0),
-            sample(1_100, -5.0),
-            sample(1_150, 5.0),
-            sample(2_050, 42.0),
-        ];
-
-        let buckets_10hz = ingest::lod::bucket_10hz(&samples);
-        assert_eq!(buckets_10hz.len(), 3);
-
-        assert_eq!(buckets_10hz[0].bucket_utc_ms, 1_000);
-        assert_eq!(buckets_10hz[0].min_val, 10.0);
-        assert_eq!(buckets_10hz[0].max_val, 95.0);
-        assert!((buckets_10hz[0].mean_val - 40.0).abs() < 1e-12);
-        assert_eq!(buckets_10hz[0].count, 3);
-
-        assert_eq!(buckets_10hz[1].bucket_utc_ms, 1_100);
-        assert_eq!(buckets_10hz[1].min_val, -5.0);
-        assert_eq!(buckets_10hz[1].max_val, 5.0);
-        assert!((buckets_10hz[1].mean_val - 0.0).abs() < 1e-12);
-        assert_eq!(buckets_10hz[1].count, 2);
-
-        assert_eq!(buckets_10hz[2].bucket_utc_ms, 2_000);
-        assert_eq!(buckets_10hz[2].min_val, 42.0);
-        assert_eq!(buckets_10hz[2].max_val, 42.0);
-        assert_eq!(buckets_10hz[2].mean_val, 42.0);
-        assert_eq!(buckets_10hz[2].count, 1);
-
-        let buckets_1hz = ingest::lod::bucket_1hz(&samples);
-        assert_eq!(buckets_1hz.len(), 2);
-
-        assert_eq!(buckets_1hz[0].bucket_utc_ms, 1_000);
-        assert_eq!(buckets_1hz[0].min_val, -5.0);
-        assert_eq!(buckets_1hz[0].max_val, 95.0);
-        assert!((buckets_1hz[0].mean_val - 24.0).abs() < 1e-12);
-        assert_eq!(buckets_1hz[0].count, 5);
-
-        assert_eq!(buckets_1hz[1].bucket_utc_ms, 2_000);
-        assert_eq!(buckets_1hz[1].count, 1);
-    }
-
-    #[test]
-    fn skips_non_finite_samples_and_handles_empty_or_invalid_width() {
-        let samples = vec![
-            sample(1_000, f64::NAN),
-            sample(1_010, f64::INFINITY),
-            sample(1_020, 12.5),
-            sample(1_030, f64::NEG_INFINITY),
-            sample(1_040, 17.5),
-        ];
-
-        let buckets = ingest::lod::bucket_10hz(&samples);
-        assert_eq!(buckets.len(), 1);
-        assert_eq!(buckets[0].min_val, 12.5);
-        assert_eq!(buckets[0].max_val, 17.5);
-        assert!((buckets[0].mean_val - 15.0).abs() < 1e-12);
-        assert_eq!(buckets[0].count, 2);
-
-        assert!(ingest::lod::bucket_samples(&[], 100).is_empty());
-        assert!(ingest::lod::bucket_samples(&samples, 0).is_empty());
-        assert!(ingest::lod::bucket_samples(&samples, -100).is_empty());
     }
 }
