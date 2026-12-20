@@ -1,12 +1,14 @@
 use crate::{ingest, superdbc};
 use chrono::TimeZone as _;
 
-/// Nominal DAQ MCU tick rate (1 tick = 1 ms) used for single-point, manual, and non-physical slope fallbacks.
+/// Nominal DAQ MCU tick rate (1 tick = 1 ms) used when slope fitting is unavailable or non-physical.
 const UNIT_SLOPE: f64 = 1.0;
+/// Minimum inlier GPS tick span required before fitting crystal drift instead of unit slope.
+const MIN_SLOPE_FIT_SPAN_MS: f64 = 30_000.0;
 /// Maximum allowed deviation from unit slope before assuming GPS regression is non-physical.
-const MAX_PHYSICAL_SLOPE_DEVIATION: f64 = 0.1;
-/// Unit-slope intercept tolerance for median-consensus outlier rejection.
-const MEDIAN_INTERCEPT_TOLERANCE_MS: f64 = 10_000.0;
+const MAX_PHYSICAL_SLOPE_DEVIATION: f64 = 0.005;
+/// Unit-slope intercept radius for consensus outlier rejection.
+const CONSENSUS_INTERCEPT_TOLERANCE_MS: f64 = 10_000.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ClockConfidence {
@@ -70,17 +72,19 @@ impl ClockCorrelator {
         epoch: &ingest::BootEpoch,
         database: &superdbc::database::Database,
     ) -> Option<ClockCorrelation> {
+        let gps_message = database.message_by_name("gps_time")?;
+        let gps_key = gps_message.key();
+
         let mut gps_samples = Vec::new();
         for item in &epoch.frames {
-            let Some(bus) = database.bus_by_id(item.frame.bus_id()) else {
-                continue;
-            };
-            let Ok(decoded) = bus.decode(item.frame.can_identity(), &item.frame.payload) else {
-                continue;
-            };
-            if decoded.name() != "gps_time" {
+            if item.frame.bus_id() != gps_key.bus_id
+                || item.frame.can_identity() != gps_key.identity
+            {
                 continue;
             }
+            let Ok(decoded) = gps_message.decode(&item.frame.payload) else {
+                continue;
+            };
             if let Some(utc_ms) = decode_gps_time_utc_ms(&decoded) {
                 gps_samples.push(GpsTimeSample {
                     ticks_ms: item.frame.ticks_ms,
@@ -93,11 +97,7 @@ impl ClockCorrelator {
     }
 
     pub fn correlate_gps(gps_samples: &[GpsTimeSample]) -> Option<ClockCorrelation> {
-        if gps_samples.is_empty() {
-            return None;
-        }
-
-        let mut points: Vec<Point> = gps_samples
+        let raw_points: Vec<Point> = gps_samples
             .iter()
             .map(|s| Point {
                 x: f64::from(s.ticks_ms),
@@ -105,30 +105,8 @@ impl ClockCorrelator {
             })
             .collect();
 
-        if points.len() >= 3 {
-            let intercepts: Vec<f64> = points.iter().map(|p| p.y - p.x).collect();
-            let median_b = median(&intercepts);
-            let inliers: Vec<Point> = points
-                .iter()
-                .copied()
-                .filter(|p| ((p.y - p.x) - median_b).abs() <= MEDIAN_INTERCEPT_TOLERANCE_MS)
-                .collect();
-            if !inliers.is_empty() {
-                points = inliers;
-            }
-        }
-
-        let (mut slope, mut intercept) = linear_regression(&points)?;
-
-        if !slope.is_finite() || (slope - UNIT_SLOPE).abs() > MAX_PHYSICAL_SLOPE_DEVIATION {
-            log::warn!(
-                "GPS regression slope ({:.9}) is non-physical; falling back to unit slope",
-                slope
-            );
-            slope = UNIT_SLOPE;
-            intercept =
-                points.iter().map(|p| p.y - slope * p.x).sum::<f64>() / (points.len() as f64);
-        }
+        let points = select_consensus_inliers(&raw_points)?;
+        let (slope, intercept) = fit_clock_line(&points);
 
         Some(ClockCorrelation {
             clock_slope: slope,
@@ -183,15 +161,55 @@ struct Point {
     y: f64,
 }
 
-fn median(values: &[f64]) -> f64 {
-    let mut sorted = values.to_vec();
-    sorted.sort_by(|a, b| a.total_cmp(b));
-    let mid = sorted.len() / 2;
-    if sorted.len().is_multiple_of(2) {
-        0.5 * (sorted[mid - 1] + sorted[mid])
-    } else {
-        sorted[mid]
+/// Pick the densest unit-slope intercept cluster (breaking ties toward later samples, after GPS lock)
+/// and require at least half of all samples to agree.
+fn select_consensus_inliers(points: &[Point]) -> Option<Vec<Point>> {
+    if points.is_empty() {
+        return None;
     }
+    if points.len() == 1 {
+        return Some(points.to_vec());
+    }
+
+    let mut indexed: Vec<(f64, usize)> = points
+        .iter()
+        .enumerate()
+        .map(|(idx, p)| (p.y - p.x, idx))
+        .collect();
+    indexed.sort_by(|a, b| a.0.total_cmp(&b.0));
+
+    let mut left = 0;
+    let mut right = 0;
+    let mut best_key = (0usize, 0usize);
+    let mut best_intercept = indexed[0].0;
+
+    for &(anchor_b, orig_idx) in &indexed {
+        while anchor_b - indexed[left].0 > CONSENSUS_INTERCEPT_TOLERANCE_MS {
+            left += 1;
+        }
+        while right < indexed.len()
+            && indexed[right].0 - anchor_b <= CONSENSUS_INTERCEPT_TOLERANCE_MS
+        {
+            right += 1;
+        }
+        let candidate_key = (right - left, orig_idx);
+        if candidate_key > best_key {
+            best_key = candidate_key;
+            best_intercept = anchor_b;
+        }
+    }
+
+    let inliers: Vec<Point> = points
+        .iter()
+        .copied()
+        .filter(|p| ((p.y - p.x) - best_intercept).abs() <= CONSENSUS_INTERCEPT_TOLERANCE_MS)
+        .collect();
+
+    (inliers.len() >= points.len().div_ceil(2)).then_some(inliers)
+}
+
+fn unit_slope_intercept(points: &[Point]) -> f64 {
+    points.iter().map(|p| p.y - UNIT_SLOPE * p.x).sum::<f64>() / (points.len() as f64)
 }
 
 fn rms_error(points: &[Point], slope: f64, intercept: f64) -> f64 {
@@ -206,14 +224,13 @@ fn rms_error(points: &[Point], slope: f64, intercept: f64) -> f64 {
     mse.sqrt()
 }
 
-/// Centering avoids catastrophic cancellation when `y` is a large Unix epoch millisecond value.
-fn linear_regression(points: &[Point]) -> Option<(f64, f64)> {
-    if points.is_empty() {
-        return None;
-    }
-    if points.len() == 1 {
-        let p = points[0];
-        return Some((UNIT_SLOPE, p.y - UNIT_SLOPE * p.x));
+/// Fit centered OLS when the GPS tick span is wide enough to observe crystal drift; otherwise
+/// anchor with unit slope so short-window sampling jitter cannot extrapolate large skew.
+fn fit_clock_line(points: &[Point]) -> (f64, f64) {
+    let min_x = points.iter().map(|p| p.x).fold(f64::INFINITY, f64::min);
+    let max_x = points.iter().map(|p| p.x).fold(f64::NEG_INFINITY, f64::max);
+    if max_x - min_x < MIN_SLOPE_FIT_SPAN_MS {
+        return (UNIT_SLOPE, unit_slope_intercept(points));
     }
 
     let n = points.len() as f64;
@@ -229,11 +246,14 @@ fn linear_regression(points: &[Point]) -> Option<(f64, f64)> {
         sum_dx2 += dx * dx;
     }
 
-    if sum_dx2.abs() < 1e-9 {
-        return Some((UNIT_SLOPE, mean_y - UNIT_SLOPE * mean_x));
+    let slope = sum_dx_dy / sum_dx2;
+    if !slope.is_finite() || (slope - UNIT_SLOPE).abs() > MAX_PHYSICAL_SLOPE_DEVIATION {
+        log::warn!(
+            "GPS regression slope ({:.9}) is non-physical; falling back to unit slope",
+            slope
+        );
+        return (UNIT_SLOPE, unit_slope_intercept(points));
     }
 
-    let slope = sum_dx_dy / sum_dx2;
-    let intercept = mean_y - slope * mean_x;
-    Some((slope, intercept))
+    (slope, mean_y - slope * mean_x)
 }
