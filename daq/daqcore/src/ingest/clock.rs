@@ -195,22 +195,22 @@ pub fn decode_gps_time_utc_ms(decoded: &superdbc::decode::DecodedMessage) -> Opt
     let second = signal_u64("second")?;
     let millisecond = signal_u64("millisecond")?;
 
-    let full_year = if year < 100 {
-        2000 + year as i32
-    } else {
-        year as i32
-    };
+    let full_year = i32::try_from(if year < 100 { 2000 + year } else { year }).ok()?;
     if !(ingest::MIN_VALID_LOG_YEAR..=ingest::MAX_VALID_LOG_YEAR).contains(&full_year) {
         return None;
     }
 
-    let naive = chrono::NaiveDate::from_ymd_opt(full_year, month as u32, day as u32)?
-        .and_hms_milli_opt(
-            hour as u32,
-            minute as u32,
-            second as u32,
-            millisecond as u32,
-        )?;
+    let naive = chrono::NaiveDate::from_ymd_opt(
+        full_year,
+        u32::try_from(month).ok()?,
+        u32::try_from(day).ok()?,
+    )?
+    .and_hms_milli_opt(
+        u32::try_from(hour).ok()?,
+        u32::try_from(minute).ok()?,
+        u32::try_from(second).ok()?,
+        u32::try_from(millisecond).ok()?,
+    )?;
     Some(chrono::Utc.from_utc_datetime(&naive).timestamp_millis())
 }
 
