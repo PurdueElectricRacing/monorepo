@@ -1,7 +1,7 @@
 use crate::{ingest, superdbc};
 use chrono::TimeZone as _;
 
-/// Nominal DAQ MCU tick rate used for single-point, manual, and non-physical slope fallbacks.
+/// Nominal DAQ MCU tick rate (1 tick = 1 ms) used for single-point, manual, and non-physical slope fallbacks.
 const UNIT_SLOPE: f64 = 1.0;
 /// Maximum allowed deviation from unit slope before assuming GPS regression is non-physical.
 const MAX_PHYSICAL_SLOPE_DEVIATION: f64 = 0.1;
