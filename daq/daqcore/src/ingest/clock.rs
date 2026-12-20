@@ -1,5 +1,3 @@
-//! 3-tier clock correlation mapping MCU `ticks_ms` to Unix UTC milliseconds.
-
 use crate::{ingest, superdbc};
 use chrono::{Datelike as _, TimeZone as _};
 

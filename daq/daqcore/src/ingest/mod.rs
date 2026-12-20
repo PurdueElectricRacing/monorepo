@@ -1,5 +1,3 @@
-//! Pure in-RAM `.log` capture stitching and 3-tier clock correlation.
-
 pub mod clock;
 pub mod stitcher;
 
