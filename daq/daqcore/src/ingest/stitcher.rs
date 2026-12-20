@@ -153,12 +153,7 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
 
     if !has_non_rtc || !has_rtc {
         let all_frames: Vec<ingest::StitchedFrame> = frames_by_file.into_iter().flatten().collect();
-        let epochs = finalize_epochs(
-            split_monotonic_segments(all_frames)
-                .into_iter()
-                .map(|frames| (frames, Vec::new()))
-                .collect(),
-        );
+        let epochs = finalize_epochs(split_monotonic_segments(all_frames));
         return ingest::StitchedLogs { files, epochs };
     }
 
@@ -170,12 +165,7 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
     }
     let non_rtc_segments = split_monotonic_segments(non_rtc_frames);
 
-    struct RtcBootGroup {
-        file_indices: Vec<usize>,
-        frames: Vec<ingest::StitchedFrame>,
-    }
-
-    let mut rtc_boots: Vec<RtcBootGroup> = Vec::new();
+    let mut rtc_boots: Vec<Vec<ingest::StitchedFrame>> = Vec::new();
     let mut prev_rtc_ms: Option<i64> = None;
 
     for (file_idx, file_meta) in files.iter().enumerate() {
@@ -190,7 +180,7 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
             Some(cur_boot) => {
                 let rtc_gap_exceeded = prev_rtc_ms
                     .is_some_and(|prev| rtc_ms - prev > ingest::RTC_FILE_ROTATION_MAX_GAP_MS);
-                let tick_jump_exceeded = match (cur_boot.frames.last(), file_first_ticks) {
+                let tick_jump_exceeded = match (cur_boot.last(), file_first_ticks) {
                     (Some(last_f), Some(first_t)) => {
                         first_t < last_f.frame.ticks_ms
                             || first_t - last_f.frame.ticks_ms > ingest::MAX_JUMP_MS
@@ -202,62 +192,40 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
         };
 
         if starts_new_boot {
-            rtc_boots.push(RtcBootGroup {
-                file_indices: vec![file_idx],
-                frames: file_frames,
-            });
+            rtc_boots.push(file_frames);
         } else if let Some(cur_boot) = rtc_boots.last_mut() {
-            cur_boot.file_indices.push(file_idx);
-            cur_boot.frames.extend(file_frames);
+            cur_boot.extend(file_frames);
         }
 
         prev_rtc_ms = Some(rtc_ms);
     }
 
-    let mut raw_epochs: Vec<(Vec<ingest::StitchedFrame>, Vec<usize>)> = Vec::new();
+    let mut raw_epochs: Vec<Vec<ingest::StitchedFrame>> = Vec::new();
+    let mut used_boots = vec![false; rtc_boots.len()];
 
-    if non_rtc_segments.len() == rtc_boots.len() {
-        for (mut seg, boot) in non_rtc_segments.into_iter().zip(rtc_boots) {
-            if boot.frames.is_empty() {
-                raw_epochs.push((seg, boot.file_indices));
-            } else {
-                seg.extend(boot.frames);
-                for split in split_monotonic_segments(seg) {
-                    raw_epochs.push((split, Vec::new()));
-                }
-            }
+    for mut seg in non_rtc_segments {
+        let seg_last_ticks = seg.last().map(|f| f.frame.ticks_ms).unwrap_or(0);
+        let matched_idx = rtc_boots.iter().enumerate().position(|(idx, boot)| {
+            !used_boots[idx]
+                && boot.first().is_some_and(|first_f| {
+                    first_f.frame.ticks_ms >= seg_last_ticks
+                        && first_f.frame.ticks_ms - seg_last_ticks
+                            <= ingest::CONTINUATION_MAX_GAP_MS
+                })
+        });
+
+        if let Some(idx) = matched_idx {
+            used_boots[idx] = true;
+            seg.extend(mem::take(&mut rtc_boots[idx]));
+            raw_epochs.extend(split_monotonic_segments(seg));
+        } else {
+            raw_epochs.push(seg);
         }
-    } else {
-        let mut used_boots = vec![false; rtc_boots.len()];
+    }
 
-        for mut seg in non_rtc_segments {
-            let seg_last_ticks = seg.last().map(|f| f.frame.ticks_ms).unwrap_or(0);
-            let matched_idx = rtc_boots.iter().enumerate().position(|(idx, boot)| {
-                !used_boots[idx]
-                    && boot.frames.first().is_some_and(|first_f| {
-                        first_f.frame.ticks_ms >= seg_last_ticks
-                            && first_f.frame.ticks_ms - seg_last_ticks
-                                <= ingest::CONTINUATION_MAX_GAP_MS
-                    })
-            });
-
-            if let Some(idx) = matched_idx {
-                used_boots[idx] = true;
-                seg.extend(mem::take(&mut rtc_boots[idx].frames));
-                for split in split_monotonic_segments(seg) {
-                    raw_epochs.push((split, Vec::new()));
-                }
-            } else {
-                raw_epochs.push((seg, Vec::new()));
-            }
-        }
-
-        for (idx, boot) in rtc_boots.into_iter().enumerate() {
-            if !used_boots[idx] && !boot.frames.is_empty() {
-                for split in split_monotonic_segments(boot.frames) {
-                    raw_epochs.push((split, Vec::new()));
-                }
-            }
+    for (idx, boot) in rtc_boots.into_iter().enumerate() {
+        if !used_boots[idx] && !boot.is_empty() {
+            raw_epochs.extend(split_monotonic_segments(boot));
         }
     }
 
@@ -265,21 +233,16 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
     ingest::StitchedLogs { files, epochs }
 }
 
-fn finalize_epochs(
-    raw_epochs: Vec<(Vec<ingest::StitchedFrame>, Vec<usize>)>,
-) -> Vec<ingest::BootEpoch> {
+fn finalize_epochs(raw_epochs: Vec<Vec<ingest::StitchedFrame>>) -> Vec<ingest::BootEpoch> {
     raw_epochs
         .into_iter()
-        .filter(|(frames, _)| !frames.is_empty())
+        .filter(|frames| !frames.is_empty())
         .enumerate()
-        .map(|(idx, (mut frames, extra_file_indices))| {
+        .map(|(idx, mut frames)| {
             frames.sort_by_key(|f| f.frame.ticks_ms);
 
-            let mut source_file_indices: Vec<usize> = frames
-                .iter()
-                .map(|f| f.source_file_idx)
-                .chain(extra_file_indices)
-                .collect();
+            let mut source_file_indices: Vec<usize> =
+                frames.iter().map(|f| f.source_file_idx).collect();
             source_file_indices.sort_unstable();
             source_file_indices.dedup();
 
