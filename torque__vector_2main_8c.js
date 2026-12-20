@@ -1,6 +1,7 @@
 var torque__vector_2main_8c =
 [
     [ "DEFINE_CAN_TASKS", "torque__vector_2main_8c.html#a577e29103ef4d1e1121dc63cfb074498", null ],
+    [ "DEFINE_DIAGNOSTICS_TASK", "torque__vector_2main_8c.html#a9e0cc32eb5d69dcd683c4f2f24d5088a", null ],
     [ "DEFINE_HEARTBEAT_TASK", "torque__vector_2main_8c.html#a845eaf447179a8baf75c69794c49856d", null ],
     [ "DEFINE_WATCHDOG_TASK", "torque__vector_2main_8c.html#a11a067a3a0541dc1ed61e5c9bb7591b5", null ],
     [ "HardFault_Handler", "torque__vector_2main_8c.html#a2bffc10d5bd4106753b7c30e86903bea", null ],

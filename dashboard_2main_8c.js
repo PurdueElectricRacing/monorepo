@@ -2,6 +2,7 @@ var dashboard_2main_8c =
 [
     [ "calibrate_LWS", "dashboard_2main_8c.html#a358cf5443fb73a60b7d12d4c2c707728", null ],
     [ "DEFINE_CAN_TASKS", "dashboard_2main_8c.html#a577e29103ef4d1e1121dc63cfb074498", null ],
+    [ "DEFINE_DIAGNOSTICS_TASK", "dashboard_2main_8c.html#ab53ae8286c9a5df8ba6c32117e497c61", null ],
     [ "DEFINE_HEARTBEAT_TASK", "dashboard_2main_8c.html#ad9e952c64c0b2692ce9c74cc9bfb6a2e", null ],
     [ "DEFINE_WATCHDOG_TASK", "dashboard_2main_8c.html#a11a067a3a0541dc1ed61e5c9bb7591b5", null ],
     [ "HardFault_Handler", "dashboard_2main_8c.html#a2af56a8bf3197b2f06cac4c0b84ffc3e", null ],

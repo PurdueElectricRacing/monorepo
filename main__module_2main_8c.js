@@ -1,6 +1,7 @@
 var main__module_2main_8c =
 [
     [ "DEFINE_CAN_TASKS", "main__module_2main_8c.html#a577e29103ef4d1e1121dc63cfb074498", null ],
+    [ "DEFINE_DIAGNOSTICS_TASK", "main__module_2main_8c.html#afddb3d56b8588063d0415738eee3787c", null ],
     [ "DEFINE_HEARTBEAT_TASK", "main__module_2main_8c.html#a845eaf447179a8baf75c69794c49856d", null ],
     [ "DEFINE_WATCHDOG_TASK", "main__module_2main_8c.html#a11a067a3a0541dc1ed61e5c9bb7591b5", null ],
     [ "HardFault_Handler", "main__module_2main_8c.html#a2bffc10d5bd4106753b7c30e86903bea", null ],

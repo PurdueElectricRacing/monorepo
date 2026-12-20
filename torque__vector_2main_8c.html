@@ -116,13 +116,14 @@ $(function(){initNavTree('torque__vector_2main_8c.html',''); initResizable(true)
 <code>#include &quot;<a class="el" href="g474ret6_8h_source.html">phal_G4/pin_defs/g474ret6.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="countof_8h_source.html">utils/countof.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="watchdog_8h_source.html">watchdog/watchdog.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="diagnostics_8h_source.html">diagnostics/diagnostics.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="control__loop_8h_source.html">control_loop.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sensors_8h_source.html">sensors.h</a>&quot;</code><br />
 <code>#include &quot;telemetry.h&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for main.c:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="torque__vector_2main_8c__incl.svg" width="100%" height="571"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="torque__vector_2main_8c__incl.svg" width="100%" height="582"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
@@ -145,6 +146,8 @@ Functions</h2></td></tr>
 <tr class="separator:a11a067a3a0541dc1ed61e5c9bb7591b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a845eaf447179a8baf75c69794c49856d" id="r_a845eaf447179a8baf75c69794c49856d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a845eaf447179a8baf75c69794c49856d">DEFINE_HEARTBEAT_TASK</a> (nullptr)</td></tr>
 <tr class="separator:a845eaf447179a8baf75c69794c49856d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9e0cc32eb5d69dcd683c4f2f24d5088a" id="r_a9e0cc32eb5d69dcd683c4f2f24d5088a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e0cc32eb5d69dcd683c4f2f24d5088a">DEFINE_DIAGNOSTICS_TASK</a> (CAN_SEND_torque_vector_diag_task, CAN_SEND_torque_vector_diag_summary, CAN_SEND_torque_vector_diag_name)</td></tr>
+<tr class="separator:a9e0cc32eb5d69dcd683c4f2f24d5088a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a840291bc02cba5474a4cb46a9b9566fe" id="r_a840291bc02cba5474a4cb46a9b9566fe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a840291bc02cba5474a4cb46a9b9566fe">main</a> (void)</td></tr>
 <tr class="separator:a840291bc02cba5474a4cb46a9b9566fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -172,6 +175,32 @@ Variables</h2></td></tr>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9e0cc32eb5d69dcd683c4f2f24d5088a" name="a9e0cc32eb5d69dcd683c4f2f24d5088a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e0cc32eb5d69dcd683c4f2f24d5088a">&#9670;&#160;</a></span>DEFINE_DIAGNOSTICS_TASK()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DEFINE_DIAGNOSTICS_TASK </td>
+          <td>(</td>
+          <td class="paramtype">CAN_SEND_torque_vector_diag_task</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_torque_vector_diag_summary</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_torque_vector_diag_name</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

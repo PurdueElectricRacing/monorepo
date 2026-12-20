@@ -118,6 +118,7 @@ $(function(){initNavTree('a__box_2main_8c.html',''); initResizable(true); });
 <code>#include &quot;<a class="el" href="clamp_8h_source.html">utils/clamp.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="countof_8h_source.html">utils/countof.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="watchdog_8h_source.html">watchdog/watchdog.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="diagnostics_8h_source.html">diagnostics/diagnostics.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="adbms_8h_source.html">adbms.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="charging__fsm_8h_source.html">charging_fsm.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="hv__soc_8h_source.html">hv_soc.h</a>&quot;</code><br />
@@ -157,6 +158,8 @@ Functions</h2></td></tr>
 <tr class="separator:a11a067a3a0541dc1ed61e5c9bb7591b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a845eaf447179a8baf75c69794c49856d" id="r_a845eaf447179a8baf75c69794c49856d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a845eaf447179a8baf75c69794c49856d">DEFINE_HEARTBEAT_TASK</a> (nullptr)</td></tr>
 <tr class="separator:a845eaf447179a8baf75c69794c49856d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0e0a440df62ce6e37a818cfa1a50b2bd" id="r_a0e0a440df62ce6e37a818cfa1a50b2bd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e0a440df62ce6e37a818cfa1a50b2bd">DEFINE_DIAGNOSTICS_TASK</a> (CAN_SEND_a_box_diag_task, CAN_SEND_a_box_diag_summary, CAN_SEND_a_box_diag_name)</td></tr>
+<tr class="separator:a0e0a440df62ce6e37a818cfa1a50b2bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a840291bc02cba5474a4cb46a9b9566fe" id="r_a840291bc02cba5474a4cb46a9b9566fe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a840291bc02cba5474a4cb46a9b9566fe">main</a> (void)</td></tr>
 <tr class="separator:a840291bc02cba5474a4cb46a9b9566fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -235,6 +238,32 @@ Here is the caller graph for this function:</div>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0e0a440df62ce6e37a818cfa1a50b2bd" name="a0e0a440df62ce6e37a818cfa1a50b2bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e0a440df62ce6e37a818cfa1a50b2bd">&#9670;&#160;</a></span>DEFINE_DIAGNOSTICS_TASK()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DEFINE_DIAGNOSTICS_TASK </td>
+          <td>(</td>
+          <td class="paramtype">CAN_SEND_a_box_diag_task</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_a_box_diag_summary</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_a_box_diag_name</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -642,7 +671,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="aa__box_2main_8c_html_aac4007a039922c17a75b7297b2cb0d72"><div class="ttname"><a href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc_channels[]</div><div class="ttdef"><b>Definition</b> main.c:99</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_aac4007a039922c17a75b7297b2cb0d72"><div class="ttname"><a href="#aac4007a039922c17a75b7297b2cb0d72">adc_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc_channels[]</div><div class="ttdef"><b>Definition</b> main.c:100</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -683,8 +712,8 @@ Here is the call graph for this function:</div>
 <div class="line">    .cpha = <a class="code hl_enumvalue" href="phal__G4_2spi_2spi_8h.html#a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f">SPI_CPHA_FIRST_EDGE</a>,</div>
 <div class="line">    .data_rate     = 500&#39;000, </div>
 <div class="line">}</div>
-<div class="ttc" id="aa__box_2main_8c_html_a40a59859bbadb9d8ab250430b7793916"><div class="ttname"><a href="#a40a59859bbadb9d8ab250430b7793916">spi1_tx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi1_tx_dma</div><div class="ttdef"><b>Definition</b> main.c:41</div></div>
-<div class="ttc" id="aa__box_2main_8c_html_a74b59d963c2e2e12058d027a4392f3e8"><div class="ttname"><a href="#a74b59d963c2e2e12058d027a4392f3e8">spi1_rx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi1_rx_dma</div><div class="ttdef"><b>Definition</b> main.c:31</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_a40a59859bbadb9d8ab250430b7793916"><div class="ttname"><a href="#a40a59859bbadb9d8ab250430b7793916">spi1_tx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi1_tx_dma</div><div class="ttdef"><b>Definition</b> main.c:42</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_a74b59d963c2e2e12058d027a4392f3e8"><div class="ttname"><a href="#a74b59d963c2e2e12058d027a4392f3e8">spi1_rx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi1_rx_dma</div><div class="ttdef"><b>Definition</b> main.c:32</div></div>
 <div class="ttc" id="aa__box_2main_8h_html_a28e3b9a83990e6c65c180a9c03d9747a"><div class="ttname"><a href="a__box_2main_8h.html#a28e3b9a83990e6c65c180a9c03d9747a">SPI1_CS_PIN</a></div><div class="ttdeci">#define SPI1_CS_PIN</div><div class="ttdef"><b>Definition</b> main.h:33</div></div>
 <div class="ttc" id="aa__box_2main_8h_html_a898214e0ac884181dd81f34d8821829f"><div class="ttname"><a href="a__box_2main_8h.html#a898214e0ac884181dd81f34d8821829f">SPI1_CS_PORT</a></div><div class="ttdeci">#define SPI1_CS_PORT</div><div class="ttdef"><b>Definition</b> main.h:32</div></div>
 <div class="ttc" id="aphal__G4_2spi_2spi_8h_html_a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f"><div class="ttname"><a href="phal__G4_2spi_2spi_8h.html#a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f">SPI_CPHA_FIRST_EDGE</a></div><div class="ttdeci">@ SPI_CPHA_FIRST_EDGE</div><div class="ttdef"><b>Definition</b> spi.h:35</div></div>
@@ -715,8 +744,8 @@ Here is the call graph for this function:</div>
 <div class="line">    .cpha          = <a class="code hl_enumvalue" href="phal__G4_2spi_2spi_8h.html#a26da2bbd284e1fb8d8517cac6bd79bf4a938aa9bf0d6f5c65656fbc49b478b55f">SPI_CPHA_FIRST_EDGE</a>,</div>
 <div class="line">    .data_rate     = 500&#39;000, </div>
 <div class="line">}</div>
-<div class="ttc" id="aa__box_2main_8c_html_a0e3a2725d996464d76bfd1ef15e1aa74"><div class="ttname"><a href="#a0e3a2725d996464d76bfd1ef15e1aa74">spi2_rx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_rx_dma</div><div class="ttdef"><b>Definition</b> main.c:64</div></div>
-<div class="ttc" id="aa__box_2main_8c_html_a1f243bb04769d24d3217e916072ca44a"><div class="ttname"><a href="#a1f243bb04769d24d3217e916072ca44a">spi2_tx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_tx_dma</div><div class="ttdef"><b>Definition</b> main.c:74</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_a0e3a2725d996464d76bfd1ef15e1aa74"><div class="ttname"><a href="#a0e3a2725d996464d76bfd1ef15e1aa74">spi2_rx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_rx_dma</div><div class="ttdef"><b>Definition</b> main.c:65</div></div>
+<div class="ttc" id="aa__box_2main_8c_html_a1f243bb04769d24d3217e916072ca44a"><div class="ttname"><a href="#a1f243bb04769d24d3217e916072ca44a">spi2_tx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_tx_dma</div><div class="ttdef"><b>Definition</b> main.c:75</div></div>
 <div class="ttc" id="aa__box_2main_8h_html_a5c4e93f996f0605f569c9cbb6f94d2e9"><div class="ttname"><a href="a__box_2main_8h.html#a5c4e93f996f0605f569c9cbb6f94d2e9">SPI2_CS_PORT</a></div><div class="ttdeci">#define SPI2_CS_PORT</div><div class="ttdef"><b>Definition</b> main.h:42</div></div>
 <div class="ttc" id="aa__box_2main_8h_html_a90220cf36047806f0b786fd90a29233c"><div class="ttname"><a href="a__box_2main_8h.html#a90220cf36047806f0b786fd90a29233c">SPI2_CS_PIN</a></div><div class="ttdeci">#define SPI2_CS_PIN</div><div class="ttdef"><b>Definition</b> main.h:43</div></div>
 </div><!-- fragment -->

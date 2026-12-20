@@ -117,6 +117,7 @@ $(function(){initNavTree('pdu_2main_8c.html',''); initResizable(true); });
 <code>#include &quot;<a class="el" href="countof_8h_source.html">utils/countof.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="watchdog_8h_source.html">watchdog/watchdog.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="heartbeat_8h_source.html">heartbeat/heartbeat.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="diagnostics_8h_source.html">diagnostics/diagnostics.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="cooling__fsm_8h_source.html">cooling_fsm.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="current__sense_8h_source.html">current_sense.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="lv__batt_8h_source.html">lv_batt.h</a>&quot;</code><br />
@@ -149,6 +150,8 @@ Functions</h2></td></tr>
 <tr class="separator:a11a067a3a0541dc1ed61e5c9bb7591b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a845eaf447179a8baf75c69794c49856d" id="r_a845eaf447179a8baf75c69794c49856d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a845eaf447179a8baf75c69794c49856d">DEFINE_HEARTBEAT_TASK</a> (nullptr)</td></tr>
 <tr class="separator:a845eaf447179a8baf75c69794c49856d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa23c0810e2a8a7b2979861201e1dc71" id="r_aaa23c0810e2a8a7b2979861201e1dc71"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa23c0810e2a8a7b2979861201e1dc71">DEFINE_DIAGNOSTICS_TASK</a> (CAN_SEND_pdu_diag_task, CAN_SEND_pdu_diag_summary, CAN_SEND_pdu_diag_name)</td></tr>
+<tr class="separator:aaa23c0810e2a8a7b2979861201e1dc71"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae66f6b31b5ad750f1fe042a706a4e3d4" id="r_ae66f6b31b5ad750f1fe042a706a4e3d4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae66f6b31b5ad750f1fe042a706a4e3d4">main</a> ()</td></tr>
 <tr class="separator:ae66f6b31b5ad750f1fe042a706a4e3d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -196,6 +199,32 @@ Variables</h2></td></tr>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaa23c0810e2a8a7b2979861201e1dc71" name="aaa23c0810e2a8a7b2979861201e1dc71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa23c0810e2a8a7b2979861201e1dc71">&#9670;&#160;</a></span>DEFINE_DIAGNOSTICS_TASK()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DEFINE_DIAGNOSTICS_TASK </td>
+          <td>(</td>
+          <td class="paramtype">CAN_SEND_pdu_diag_task</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_pdu_diag_summary</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_pdu_diag_name</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -512,7 +541,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="adriveline_2main_8c_html_a855cda75692c284e6b359fc369d129a9"><div class="ttname"><a href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc1_channels[]</div><div class="ttdef"><b>Definition</b> main.c:50</div></div>
+<div class="ttc" id="adriveline_2main_8c_html_a855cda75692c284e6b359fc369d129a9"><div class="ttname"><a href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc1_channels[]</div><div class="ttdef"><b>Definition</b> main.c:51</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -590,7 +619,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="adriveline_2main_8c_html_a3f7f0ba1b5300ae13674ea48c86e5100"><div class="ttname"><a href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc2_channels[]</div><div class="ttdef"><b>Definition</b> main.c:66</div></div>
+<div class="ttc" id="adriveline_2main_8c_html_a3f7f0ba1b5300ae13674ea48c86e5100"><div class="ttname"><a href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc2_channels[]</div><div class="ttdef"><b>Definition</b> main.c:67</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -666,7 +695,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="driveline_2main_8c.html#a54189ae0fa484979190c92e2dd63852d">adc3_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a54189ae0fa484979190c92e2dd63852d">adc3_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a54189ae0fa484979190c92e2dd63852d">adc3_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="adriveline_2main_8c_html_a54189ae0fa484979190c92e2dd63852d"><div class="ttname"><a href="driveline_2main_8c.html#a54189ae0fa484979190c92e2dd63852d">adc3_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc3_channels[]</div><div class="ttdef"><b>Definition</b> main.c:83</div></div>
+<div class="ttc" id="adriveline_2main_8c_html_a54189ae0fa484979190c92e2dd63852d"><div class="ttname"><a href="driveline_2main_8c.html#a54189ae0fa484979190c92e2dd63852d">adc3_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc3_channels[]</div><div class="ttdef"><b>Definition</b> main.c:84</div></div>
 </div><!-- fragment -->
 </div>
 </div>

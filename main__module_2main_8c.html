@@ -117,6 +117,7 @@ $(function(){initNavTree('main__module_2main_8c.html',''); initResizable(true); 
 <code>#include &quot;<a class="el" href="g474ret6_8h_source.html">phal_G4/pin_defs/g474ret6.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="countof_8h_source.html">utils/countof.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="watchdog_8h_source.html">watchdog/watchdog.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="diagnostics_8h_source.html">diagnostics/diagnostics.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sdc_8h_source.html">sdc.h</a>&quot;</code><br />
 <code>#include &quot;telemetry.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="powertrain_8h_source.html">powertrain.h</a>&quot;</code><br />
@@ -149,6 +150,8 @@ Functions</h2></td></tr>
 <tr class="separator:a11a067a3a0541dc1ed61e5c9bb7591b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a845eaf447179a8baf75c69794c49856d" id="r_a845eaf447179a8baf75c69794c49856d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a845eaf447179a8baf75c69794c49856d">DEFINE_HEARTBEAT_TASK</a> (nullptr)</td></tr>
 <tr class="separator:a845eaf447179a8baf75c69794c49856d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afddb3d56b8588063d0415738eee3787c" id="r_afddb3d56b8588063d0415738eee3787c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afddb3d56b8588063d0415738eee3787c">DEFINE_DIAGNOSTICS_TASK</a> (CAN_SEND_main_module_diag_task, CAN_SEND_main_module_diag_summary, CAN_SEND_main_module_diag_name)</td></tr>
+<tr class="separator:afddb3d56b8588063d0415738eee3787c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a840291bc02cba5474a4cb46a9b9566fe" id="r_a840291bc02cba5474a4cb46a9b9566fe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a840291bc02cba5474a4cb46a9b9566fe">main</a> (void)</td></tr>
 <tr class="separator:a840291bc02cba5474a4cb46a9b9566fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -188,6 +191,32 @@ Variables</h2></td></tr>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afddb3d56b8588063d0415738eee3787c" name="afddb3d56b8588063d0415738eee3787c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afddb3d56b8588063d0415738eee3787c">&#9670;&#160;</a></span>DEFINE_DIAGNOSTICS_TASK()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DEFINE_DIAGNOSTICS_TASK </td>
+          <td>(</td>
+          <td class="paramtype">CAN_SEND_main_module_diag_task</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_main_module_diag_summary</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CAN_SEND_main_module_diag_name</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -512,7 +541,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="adriveline_2main_8c_html_a855cda75692c284e6b359fc369d129a9"><div class="ttname"><a href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc1_channels[]</div><div class="ttdef"><b>Definition</b> main.c:50</div></div>
+<div class="ttc" id="adriveline_2main_8c_html_a855cda75692c284e6b359fc369d129a9"><div class="ttname"><a href="driveline_2main_8c.html#a855cda75692c284e6b359fc369d129a9">adc1_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc1_channels[]</div><div class="ttdef"><b>Definition</b> main.c:51</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -588,7 +617,7 @@ Here is the call graph for this function:</div>
 <div class="line">    .channels      = <a class="code hl_variable" href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a>,</div>
 <div class="line">    .channel_count = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a>[0]),</div>
 <div class="line">}</div>
-<div class="ttc" id="adriveline_2main_8c_html_a3f7f0ba1b5300ae13674ea48c86e5100"><div class="ttname"><a href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc2_channels[]</div><div class="ttdef"><b>Definition</b> main.c:66</div></div>
+<div class="ttc" id="adriveline_2main_8c_html_a3f7f0ba1b5300ae13674ea48c86e5100"><div class="ttname"><a href="driveline_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100">adc2_channels</a></div><div class="ttdeci">static const PHAL_ADC_ChannelConfig_t adc2_channels[]</div><div class="ttdef"><b>Definition</b> main.c:67</div></div>
 </div><!-- fragment -->
 </div>
 </div>

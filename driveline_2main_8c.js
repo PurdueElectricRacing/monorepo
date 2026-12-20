@@ -5,6 +5,7 @@ var driveline_2main_8c =
     [ "raw_adc3_values_t", "structraw__adc3__values__t.html", "structraw__adc3__values__t" ],
     [ "raw_adc4_values_t", "structraw__adc4__values__t.html", "structraw__adc4__values__t" ],
     [ "DEFINE_CAN_TASKS", "driveline_2main_8c.html#a577e29103ef4d1e1121dc63cfb074498", null ],
+    [ "DEFINE_DIAGNOSTICS_TASK", "driveline_2main_8c.html#a52131fd1fd54f32d945a2f0afe5f94ec", null ],
     [ "DEFINE_HEARTBEAT_TASK", "driveline_2main_8c.html#a845eaf447179a8baf75c69794c49856d", null ],
     [ "DEFINE_WATCHDOG_TASK", "driveline_2main_8c.html#a11a067a3a0541dc1ed61e5c9bb7591b5", null ],
     [ "HardFault_Handler", "driveline_2main_8c.html#a2af56a8bf3197b2f06cac4c0b84ffc3e", null ],

@@ -1,6 +1,7 @@
 var pdu_2main_8c =
 [
     [ "DEFINE_CAN_TASKS", "pdu_2main_8c.html#a577e29103ef4d1e1121dc63cfb074498", null ],
+    [ "DEFINE_DIAGNOSTICS_TASK", "pdu_2main_8c.html#aaa23c0810e2a8a7b2979861201e1dc71", null ],
     [ "DEFINE_HEARTBEAT_TASK", "pdu_2main_8c.html#a845eaf447179a8baf75c69794c49856d", null ],
     [ "DEFINE_WATCHDOG_TASK", "pdu_2main_8c.html#a11a067a3a0541dc1ed61e5c9bb7591b5", null ],
     [ "HardFault_Handler", "pdu_2main_8c.html#a2af56a8bf3197b2f06cac4c0b84ffc3e", null ],

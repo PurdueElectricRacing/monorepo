@@ -1,5 +1,10 @@
 var NAVTREEINDEX19 =
 {
+"structdiagnostics__context__t.html#ae52d3c2420895d9788c9ed1b57cea6dd":[34,0,32,1],
+"structdiagnostics__prev__task__time__t.html":[34,0,33],
+"structdiagnostics__prev__task__time__t.html#a18b62d54b98d241b599ce1a8fc3317c9":[34,0,33,0],
+"structdiagnostics__prev__task__time__t.html#a2c06a534c8d6a27f773aa8bd6c0d13cf":[34,0,33,1],
+"structdiagnostics__snapshot__t.html":[34,0,34],
 "structdiagnostics__snapshot__t.html#a750013a6399d5a7dd572177842939bfc":[34,0,34,2],
 "structdiagnostics__snapshot__t.html#a7e2a3be5f9483f3ea184ee237e29a156":[34,0,34,0],
 "structdiagnostics__snapshot__t.html#a92ed1d4a32fd192b2acd9faa34e5a7ce":[34,0,34,4],
@@ -244,10 +249,5 @@ var NAVTREEINDEX19 =
 "structpage__handler__t.html#a733864a3437eac6774742cbdfff8528d":[34,0,85,1],
 "structpage__handler__t.html#af1108e14d47108ba9eb968123065477e":[34,0,85,4],
 "structpascal__t.html":[34,0,86],
-"structpascal__t.html#a06aa05792d9e859ef599cc3267c0300f":[34,0,86,0],
-"structpound__foot__t.html":[34,0,102],
-"structpound__foot__t.html#a1d6658437d546286105a86b83ac73066":[34,0,102,0],
-"structpound__force__t.html":[34,0,103],
-"structpound__force__t.html#a1e7f35863ee8e6e95084212b18f2a59f":[34,0,103,0],
-"structpound__per__square__inch__t.html":[34,0,104]
+"structpascal__t.html#a06aa05792d9e859ef599cc3267c0300f":[34,0,86,0]
 };

@@ -1,108 +1,115 @@
 <map id="firmware/source/a_box/main.c" name="firmware/source/a_box/main.c">
-<area shape="rect" id="Node000001" title="&quot;Abox&quot; node source code" alt="" coords="1171,5,1322,46"/>
-<area shape="rect" id="Node000002" href="$a__box_2main_8h.html" title="&quot;Abox&quot; node source code" alt="" coords="541,94,600,120"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1171,39,616,103,615,98,1170,33"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC public API. DMA&#45;only, DMA&#45;first conversions." alt="" coords="266,345,395,371"/>
-<area shape="poly" id="edge48_Node000001_Node000003" title=" " alt="" coords="1170,30,1018,33,831,43,738,51,654,63,583,78,530,96,495,119,462,147,433,178,408,212,368,279,343,332,338,329,364,276,404,209,429,175,459,143,491,115,528,92,581,72,653,57,738,46,831,37,1018,28,1170,24"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2gpio_2gpio_8h.html" title="G4 GPIO public API." alt="" coords="107,345,242,371"/>
-<area shape="poly" id="edge49_Node000001_Node000010" title=" " alt="" coords="1171,31,1011,37,813,48,623,67,545,81,487,97,439,119,392,147,348,179,308,213,240,281,195,334,191,331,236,277,304,209,345,175,389,142,436,114,486,91,544,75,622,62,812,43,1011,31,1170,26"/>
-<area shape="rect" id="Node000011" href="$adbms_8h.html" title="Primary logic and interface for ADBMS battery management system driver." alt="" coords="790,175,860,201"/>
-<area shape="poly" id="edge63_Node000001_Node000011" title=" " alt="" coords="1171,31,1112,37,1045,49,976,68,912,96,891,111,872,128,843,164,839,161,868,124,888,107,909,92,974,63,1044,43,1111,32,1170,26"/>
-<area shape="rect" id="Node000017" href="$faults__common_8h.html" title="Event&#45;based FIDR system." alt="" coords="1185,168,1308,208"/>
-<area shape="poly" id="edge35_Node000001_Node000017" title=" " alt="" coords="1249,47,1249,152,1244,152,1244,47"/>
-<area shape="rect" id="Node000018" title=" " alt="" coords="966,168,1111,208"/>
-<area shape="poly" id="edge38_Node000001_Node000018" title=" " alt="" coords="1172,47,1125,67,1083,96,1063,123,1050,154,1045,152,1058,121,1079,92,1122,62,1170,42"/>
-<area shape="rect" id="Node000019" href="$heartbeat_8h.html" title="Shared heartbeat task implementation for status LEDs." alt="" coords="1624,94,1768,120"/>
-<area shape="poly" id="edge39_Node000001_Node000019" title=" " alt="" coords="1323,38,1612,88,1611,93,1322,43"/>
-<area shape="rect" id="Node000020" href="$rtos_8h.html" title="Wrapper macros for FreeRTOS constructs (tasks, queues, semaphores) to simplify static memory allocati..." alt="" coords="1656,175,1736,201"/>
-<area shape="poly" id="edge57_Node000001_Node000020" title=" " alt="" coords="1323,32,1438,52,1501,69,1562,92,1623,126,1672,163,1669,167,1621,130,1560,96,1500,74,1437,58,1322,37"/>
+<area shape="rect" id="Node000001" title="&quot;Abox&quot; node source code" alt="" coords="1247,5,1398,46"/>
+<area shape="rect" id="Node000002" href="$a__box_2main_8h.html" title="&quot;Abox&quot; node source code" alt="" coords="768,94,827,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1247,40,860,97,842,100,841,94,859,91,1246,35"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC public API. DMA&#45;only, DMA&#45;first conversions." alt="" coords="759,264,888,290"/>
+<area shape="poly" id="edge48_Node000001_Node000003" title=" " alt="" coords="1247,40,1171,55,1082,81,991,118,948,142,908,170,869,210,840,252,836,249,865,207,905,166,945,138,989,113,1080,76,1169,50,1246,34"/>
+<area shape="rect" id="Node000010" href="$phal__G4_2gpio_2gpio_8h.html" title="G4 GPIO public API." alt="" coords="152,345,288,371"/>
+<area shape="poly" id="edge49_Node000001_Node000010" title=" " alt="" coords="1247,29,1088,35,986,42,875,54,757,72,637,97,518,129,403,170,325,204,296,225,263,258,241,294,228,331,223,329,237,292,259,255,292,221,323,199,402,165,516,124,635,92,756,67,874,49,986,37,1088,29,1246,24"/>
+<area shape="rect" id="Node000011" href="$adbms_8h.html" title="Primary logic and interface for ADBMS battery management system driver." alt="" coords="651,175,722,201"/>
+<area shape="poly" id="edge69_Node000001_Node000011" title=" " alt="" coords="1246,31,1124,37,981,48,849,67,796,80,757,96,739,110,723,127,701,163,696,160,719,124,735,106,755,92,794,75,847,62,981,43,1124,31,1246,26"/>
+<area shape="rect" id="Node000017" href="$faults__common_8h.html" title="Event&#45;based FIDR system." alt="" coords="918,168,1042,208"/>
+<area shape="poly" id="edge35_Node000001_Node000017" title=" " alt="" coords="1251,49,1189,70,1125,96,1069,128,1020,160,1017,156,1066,123,1123,92,1187,65,1250,44"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="1065,168,1209,208"/>
+<area shape="poly" id="edge38_Node000001_Node000018" title=" " alt="" coords="1247,37,1218,45,1188,57,1162,73,1141,96,1134,108,1131,123,1132,153,1126,153,1126,122,1129,107,1136,92,1159,69,1186,52,1216,40,1246,32"/>
+<area shape="rect" id="Node000019" href="$heartbeat_8h.html" title="Shared heartbeat task implementation for status LEDs." alt="" coords="1790,94,1933,120"/>
+<area shape="poly" id="edge39_Node000001_Node000019" title=" " alt="" coords="1399,35,1775,90,1774,95,1398,41"/>
+<area shape="rect" id="Node000020" href="$rtos_8h.html" title="Wrapper macros for FreeRTOS constructs (tasks, queues, semaphores) to simplify static memory allocati..." alt="" coords="1838,264,1917,290"/>
+<area shape="poly" id="edge57_Node000001_Node000020" title=" " alt="" coords="1398,27,1546,34,1718,46,1867,65,1919,77,1947,92,1959,112,1963,133,1960,155,1953,177,1929,219,1902,254,1897,250,1924,216,1948,175,1955,154,1958,133,1954,113,1943,96,1917,82,1866,71,1717,52,1545,39,1398,32"/>
 <area shape="rect" id="Node000027" href="$g474ret6_8h.html" title="Common G4 pin definitions for RET6 package." alt="" coords="5,264,192,290"/>
-<area shape="poly" id="edge50_Node000001_Node000027" title=" " alt="" coords="1171,31,937,35,637,46,491,55,364,66,266,80,233,88,212,96,191,111,173,129,144,171,122,213,109,250,104,248,117,211,139,168,169,126,188,107,209,92,231,83,265,75,363,61,491,50,637,41,937,30,1170,25"/>
-<area shape="rect" id="Node000028" href="$phal__G4_2rcc_2rcc_8h.html" title="G4 RCC public API implementation." alt="" coords="1334,345,1458,371"/>
-<area shape="poly" id="edge53_Node000001_Node000028" title=" " alt="" coords="1288,44,1323,65,1360,92,1395,126,1421,166,1429,188,1432,210,1431,256,1422,298,1410,332,1405,330,1416,296,1425,255,1427,211,1423,189,1416,169,1390,130,1357,96,1320,69,1286,49"/>
-<area shape="rect" id="Node000029" href="$clamp_8h.html" title="Utility header to clamp a value to a bounded range." alt="" coords="1791,94,1886,120"/>
-<area shape="poly" id="edge58_Node000001_Node000029" title=" " alt="" coords="1323,32,1524,56,1777,91,1776,96,1523,61,1322,38"/>
-<area shape="rect" id="Node000030" href="$countof_8h.html" title="macro&#45;based countof implementation" alt="" coords="1910,94,2012,120"/>
-<area shape="poly" id="edge59_Node000001_Node000030" title=" " alt="" coords="1323,30,1573,53,1895,91,1894,96,1572,58,1322,36"/>
-<area shape="rect" id="Node000031" href="$watchdog_8h.html" title="Basic watchdog implementation." alt="" coords="1402,94,1550,120"/>
-<area shape="poly" id="edge60_Node000001_Node000031" title=" " alt="" coords="1305,44,1427,86,1425,91,1303,49"/>
-<area shape="rect" id="Node000032" href="$charging__fsm_8h.html" title="Charger control state machine implementation." alt="" coords="1093,94,1202,120"/>
-<area shape="poly" id="edge64_Node000001_Node000032" title=" " alt="" coords="1224,48,1177,86,1173,82,1220,44"/>
-<area shape="rect" id="Node000033" href="$hv__soc_8h.html" title="HV pack state of charge estimation." alt="" coords="1332,175,1406,201"/>
-<area shape="poly" id="edge67_Node000001_Node000033" title=" " alt="" coords="1264,45,1353,161,1349,164,1259,48"/>
-<area shape="rect" id="Node000034" href="$imd_8h.html" title="ABOX IMD PWM capture and CAN reporting." alt="" coords="1106,419,1158,444"/>
-<area shape="poly" id="edge69_Node000001_Node000034" title=" " alt="" coords="1171,41,1113,56,1052,81,1023,98,997,118,975,141,957,169,949,188,947,203,950,216,957,226,981,241,1013,248,1083,252,1121,254,1133,272,1141,291,1147,332,1146,371,1141,404,1136,403,1141,371,1142,332,1136,293,1128,274,1119,259,1083,257,1013,254,979,245,953,230,945,218,942,204,944,186,952,166,970,138,994,114,1020,93,1050,76,1111,51,1170,35"/>
-<area shape="rect" id="Node000035" title=" " alt="" coords="2036,94,2121,120"/>
-<area shape="poly" id="edge71_Node000001_Node000035" title=" " alt="" coords="1323,28,1624,48,1820,66,2022,91,2021,97,1820,71,1624,53,1322,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="561,122,354,336,351,332,557,118"/>
-<area shape="poly" id="edge12_Node000002_Node000010" title=" " alt="" coords="551,123,472,170,207,338,204,334,469,165,548,118"/>
-<area shape="poly" id="edge16_Node000002_Node000011" title=" " alt="" coords="601,115,776,169,774,174,600,120"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="570,419,643,444"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="378,369,556,414,554,419,377,374"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="718,419,786,444"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="396,367,703,419,702,424,395,373"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="1100,492,1164,518"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="372,369,436,390,508,416,533,430,559,442,632,460,707,474,856,492,987,500,1085,502,1085,507,987,506,855,498,706,479,631,465,558,447,531,435,505,421,434,395,370,374"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="245,566,352,592"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="324,373,292,423,276,457,264,493,262,505,264,517,282,552,277,555,259,519,256,505,259,492,271,455,288,421,319,370"/>
-<area shape="rect" id="Node000008" href="$phal__G4_2dma_2dma_8h.html" title="G4 DMA Peripheral public API implementation." alt="" coords="356,419,494,444"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="348,369,399,407,396,411,345,373"/>
-<area shape="poly" id="edge8_Node000008_Node000006" title=" " alt="" coords="495,439,513,442,840,475,1085,497,1085,503,840,480,513,447,494,445"/>
-<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="440,443,453,458,466,478,472,499,466,519,446,540,422,556,395,567,368,574,366,569,393,562,419,551,443,536,462,517,467,499,461,480,449,462,436,446"/>
-<area shape="rect" id="Node000009" href="$dma__wiring_8h.html" title="G4 DMA Peripheral wiring configuration and definitions." alt="" coords="273,492,452,518"/>
-<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="417,446,385,482,381,479,413,443"/>
-<area shape="poly" id="edge11_Node000009_Node000007" title=" " alt="" coords="354,520,321,556,317,553,350,516"/>
-<area shape="poly" id="edge13_Node000010_Node000005" title=" " alt="" coords="243,366,255,368,656,416,703,422,702,427,656,421,254,373,242,372"/>
-<area shape="poly" id="edge14_Node000010_Node000006" title=" " alt="" coords="194,369,259,406,302,426,346,442,412,455,500,467,712,484,927,495,1085,500,1085,505,926,500,712,489,499,472,411,460,344,447,299,431,257,411,191,373"/>
-<area shape="poly" id="edge15_Node000010_Node000007" title=" " alt="" coords="182,370,211,434,255,517,281,552,277,556,251,519,206,436,177,372"/>
-<area shape="poly" id="edge17_Node000011_Node000004" title=" " alt="" coords="790,194,715,204,669,214,622,228,574,248,530,273,492,306,462,346,458,358,462,369,476,381,499,393,556,413,554,418,496,398,473,385,458,372,453,358,457,344,488,302,527,269,572,243,620,223,668,209,714,198,789,189"/>
-<area shape="poly" id="edge18_Node000011_Node000005" title=" " alt="" coords="839,200,865,231,892,275,902,299,907,324,905,349,895,372,876,393,853,408,802,426,800,421,850,403,873,389,891,369,900,348,902,324,897,301,887,277,861,234,835,203"/>
-<area shape="poly" id="edge19_Node000011_Node000006" title=" " alt="" coords="842,199,910,254,931,276,953,295,986,309,1015,314,1043,321,1057,330,1071,343,1085,368,1088,392,1089,416,1096,443,1116,478,1111,481,1091,445,1083,416,1083,392,1080,370,1067,347,1054,334,1041,326,1014,319,984,314,950,299,927,280,906,258,839,203"/>
-<area shape="rect" id="Node000012" href="$adbms6380_8h.html" title="Low level BMS driver specific to ADBMS6380 chip." alt="" coords="683,264,781,290"/>
-<area shape="poly" id="edge20_Node000011_Node000012" title=" " alt="" coords="814,203,757,256,754,252,810,199"/>
-<area shape="rect" id="Node000013" href="$adbms__config_8h.html" title="Shared pack topology configuration for the ADBMS driver." alt="" coords="770,345,881,371"/>
-<area shape="poly" id="edge32_Node000011_Node000013" title=" " alt="" coords="828,201,828,329,822,329,822,201"/>
-<area shape="rect" id="Node000014" href="$phal__G4_2spi_2spi_8h.html" title="G4 SPI public API." alt="" coords="471,345,592,371"/>
-<area shape="poly" id="edge34_Node000011_Node000014" title=" " alt="" coords="793,204,735,227,672,259,610,299,560,337,556,333,607,294,669,254,733,222,791,199"/>
-<area shape="rect" id="Node000016" title=" " alt="" coords="964,256,1108,297"/>
-<area shape="poly" id="edge33_Node000011_Node000016" title=" " alt="" coords="856,199,975,248,973,253,854,204"/>
-<area shape="poly" id="edge21_Node000012_Node000004" title=" " alt="" coords="720,292,665,347,623,406,619,403,660,343,716,288"/>
-<area shape="poly" id="edge22_Node000012_Node000005" title=" " alt="" coords="736,290,751,403,746,403,731,290"/>
-<area shape="poly" id="edge23_Node000012_Node000006" title=" " alt="" coords="727,291,711,321,697,362,693,384,693,405,698,425,708,443,734,461,773,475,822,486,877,493,991,501,1085,502,1085,507,990,506,876,498,821,491,771,480,731,465,705,446,693,427,688,406,688,383,692,361,706,319,722,289"/>
-<area shape="poly" id="edge24_Node000012_Node000013" title=" " alt="" coords="748,288,801,333,798,337,744,292"/>
-<area shape="poly" id="edge26_Node000012_Node000014" title=" " alt="" coords="702,293,578,341,576,336,700,288"/>
-<area shape="rect" id="Node000015" href="$strbuf_8h.html" title="Fixed&#45;size string builder. Useful for building large CMD strings before transmission." alt="" coords="956,345,1057,371"/>
-<area shape="poly" id="edge29_Node000012_Node000015" title=" " alt="" coords="775,288,950,338,949,343,773,293"/>
-<area shape="poly" id="edge25_Node000013_Node000005" title=" " alt="" coords="815,373,777,410,773,406,811,369"/>
-<area shape="poly" id="edge27_Node000014_Node000005" title=" " alt="" coords="570,369,704,412,703,417,568,374"/>
-<area shape="poly" id="edge28_Node000014_Node000008" title=" " alt="" coords="515,373,457,412,455,407,512,369"/>
-<area shape="poly" id="edge31_Node000015_Node000005" title=" " alt="" coords="964,374,801,419,800,414,963,369"/>
-<area shape="poly" id="edge30_Node000015_Node000006" title=" " alt="" coords="1013,370,1027,405,1051,443,1074,464,1098,482,1095,486,1070,468,1047,446,1023,407,1008,372"/>
-<area shape="poly" id="edge36_Node000017_Node000006" title=" " alt="" coords="1252,209,1255,254,1253,315,1242,382,1232,415,1217,446,1197,469,1173,487,1170,482,1193,465,1212,443,1227,413,1237,381,1248,314,1249,254,1246,209"/>
-<area shape="poly" id="edge37_Node000017_Node000016" title=" " alt="" coords="1200,211,1099,253,1097,248,1198,206"/>
-<area shape="poly" id="edge40_Node000019_Node000020" title=" " alt="" coords="1698,120,1698,159,1693,159,1693,120"/>
-<area shape="poly" id="edge47_Node000020_Node000006" title=" " alt="" coords="1657,204,1613,225,1591,240,1573,258,1557,283,1550,307,1548,354,1548,378,1545,401,1535,424,1515,446,1490,461,1454,474,1362,491,1263,501,1179,505,1179,500,1262,495,1361,486,1452,468,1487,457,1511,442,1530,421,1540,400,1543,377,1543,354,1545,306,1552,280,1568,255,1588,236,1610,220,1655,199"/>
-<area shape="rect" id="Node000021" title=" " alt="" coords="1753,264,1846,290"/>
-<area shape="poly" id="edge41_Node000020_Node000021" title=" " alt="" coords="1712,199,1776,252,1772,256,1709,203"/>
-<area shape="rect" id="Node000022" title=" " alt="" coords="1870,264,1919,290"/>
-<area shape="poly" id="edge42_Node000020_Node000022" title=" " alt="" coords="1728,199,1860,254,1860,254,1858,259,1857,259,1726,204"/>
-<area shape="rect" id="Node000023" title=" " alt="" coords="1943,264,2009,290"/>
-<area shape="poly" id="edge43_Node000020_Node000023" title=" " alt="" coords="1737,197,1827,221,1931,254,1935,255,1934,260,1930,259,1825,226,1735,202"/>
-<area shape="rect" id="Node000024" title=" " alt="" coords="2033,264,2108,290"/>
-<area shape="poly" id="edge44_Node000020_Node000024" title=" " alt="" coords="1736,193,1864,216,2022,254,2028,256,2027,261,2020,259,1863,221,1735,198"/>
-<area shape="rect" id="Node000025" title=" " alt="" coords="1582,264,1639,290"/>
-<area shape="poly" id="edge45_Node000020_Node000025" title=" " alt="" coords="1686,203,1635,254,1631,251,1682,199"/>
-<area shape="rect" id="Node000026" title=" " alt="" coords="1662,264,1730,290"/>
-<area shape="poly" id="edge46_Node000020_Node000026" title=" " alt="" coords="1698,201,1698,248,1693,248,1693,201"/>
-<area shape="poly" id="edge51_Node000027_Node000007" title=" " alt="" coords="98,290,92,327,92,349,97,370,112,401,131,430,177,482,226,525,268,555,265,560,222,529,173,486,127,433,107,403,92,372,87,349,86,327,92,289"/>
-<area shape="poly" id="edge52_Node000027_Node000010" title=" " alt="" coords="112,288,154,332,150,335,108,292"/>
-<area shape="poly" id="edge54_Node000028_Node000004" title=" " alt="" coords="1334,367,1061,389,707,421,659,427,658,421,706,416,1061,383,1333,361"/>
-<area shape="poly" id="edge55_Node000028_Node000006" title=" " alt="" coords="1390,373,1361,409,1340,429,1317,447,1283,465,1247,479,1179,498,1178,493,1245,474,1281,460,1314,442,1337,425,1357,405,1386,369"/>
-<area shape="poly" id="edge56_Node000028_Node000007" title=" " alt="" coords="1395,372,1379,408,1367,428,1351,446,1309,479,1271,497,1176,521,1105,533,1010,544,782,561,368,578,368,573,781,556,1010,539,1104,528,1175,515,1269,492,1306,475,1347,442,1362,425,1374,406,1390,370"/>
-<area shape="poly" id="edge61_Node000031_Node000006" title=" " alt="" coords="1481,120,1491,186,1497,275,1497,359,1495,373,1487,385,1460,408,1422,429,1374,448,1270,478,1179,498,1178,493,1269,473,1372,443,1419,424,1457,404,1483,382,1490,371,1492,359,1492,275,1486,187,1475,121"/>
-<area shape="poly" id="edge62_Node000031_Node000020" title=" " alt="" coords="1511,118,1649,167,1647,172,1509,123"/>
-<area shape="poly" id="edge65_Node000032_Node000006" title=" " alt="" coords="1152,120,1166,256,1173,418,1174,432,1173,445,1154,481,1150,478,1168,444,1169,432,1168,419,1161,257,1147,120"/>
-<area shape="poly" id="edge66_Node000032_Node000018" title=" " alt="" coords="1133,122,1079,161,1076,156,1130,118"/>
-<area shape="poly" id="edge68_Node000033_Node000006" title=" " alt="" coords="1369,202,1354,246,1329,310,1292,381,1268,415,1242,446,1212,470,1179,488,1177,484,1209,466,1238,442,1264,412,1287,378,1324,307,1349,244,1363,200"/>
-<area shape="poly" id="edge70_Node000034_Node000006" title=" " alt="" coords="1134,445,1134,477,1129,477,1129,445"/>
+<area shape="poly" id="edge50_Node000001_Node000027" title=" " alt="" coords="1246,30,997,34,673,44,515,53,377,64,271,79,235,87,212,96,191,111,173,129,144,171,122,213,109,250,104,248,117,211,139,168,169,125,188,107,209,92,233,82,270,73,376,59,515,48,673,39,997,29,1246,25"/>
+<area shape="rect" id="Node000028" href="$phal__G4_2rcc_2rcc_8h.html" title="G4 RCC public API implementation." alt="" coords="1284,264,1407,290"/>
+<area shape="poly" id="edge53_Node000001_Node000028" title=" " alt="" coords="1325,46,1325,118,1332,208,1340,248,1335,249,1327,209,1320,118,1319,46"/>
+<area shape="rect" id="Node000029" href="$clamp_8h.html" title="Utility header to clamp a value to a bounded range." alt="" coords="1385,94,1479,120"/>
+<area shape="poly" id="edge58_Node000001_Node000029" title=" " alt="" coords="1351,44,1404,82,1401,87,1348,49"/>
+<area shape="rect" id="Node000030" href="$countof_8h.html" title="macro&#45;based countof implementation" alt="" coords="1503,94,1606,120"/>
+<area shape="poly" id="edge59_Node000001_Node000030" title=" " alt="" coords="1381,44,1505,86,1503,91,1380,49"/>
+<area shape="rect" id="Node000031" href="$watchdog_8h.html" title="Basic watchdog implementation." alt="" coords="1577,175,1724,201"/>
+<area shape="poly" id="edge60_Node000001_Node000031" title=" " alt="" coords="1399,30,1467,38,1539,51,1601,68,1625,79,1642,92,1652,108,1657,125,1658,160,1652,160,1652,126,1647,110,1638,96,1622,84,1600,73,1538,56,1467,44,1398,36"/>
+<area shape="rect" id="Node000032" href="$diagnostics_8h.html" title="Common logger for basic CPU and FreeRTOS task profiling data." alt="" coords="1386,175,1553,201"/>
+<area shape="poly" id="edge63_Node000001_Node000032" title=" " alt="" coords="1399,31,1462,39,1528,52,1584,69,1605,80,1619,92,1627,106,1627,119,1620,131,1609,142,1577,160,1539,173,1538,168,1575,155,1606,138,1616,128,1621,118,1621,108,1615,96,1602,84,1582,74,1526,57,1461,45,1398,36"/>
+<area shape="rect" id="Node000033" href="$charging__fsm_8h.html" title="Charger control state machine implementation." alt="" coords="1150,94,1260,120"/>
+<area shape="poly" id="edge70_Node000001_Node000033" title=" " alt="" coords="1295,49,1237,87,1234,83,1292,44"/>
+<area shape="rect" id="Node000034" href="$hv__soc_8h.html" title="HV pack state of charge estimation." alt="" coords="1376,419,1450,444"/>
+<area shape="poly" id="edge73_Node000001_Node000034" title=" " alt="" coords="1327,46,1342,119,1356,164,1375,207,1387,221,1399,230,1411,239,1421,255,1424,276,1421,297,1417,403,1412,403,1416,297,1418,276,1416,257,1407,243,1396,234,1383,225,1371,210,1351,166,1337,121,1322,47"/>
+<area shape="rect" id="Node000035" href="$imd_8h.html" title="ABOX IMD PWM capture and CAN reporting." alt="" coords="1636,419,1689,444"/>
+<area shape="poly" id="edge75_Node000001_Node000035" title=" " alt="" coords="1399,26,1460,32,1528,43,1599,63,1666,92,1692,107,1711,121,1726,140,1738,167,1743,190,1742,215,1726,268,1690,346,1673,405,1667,403,1685,344,1721,266,1736,214,1738,190,1733,169,1721,143,1707,125,1689,111,1664,96,1598,68,1527,49,1459,37,1399,31"/>
+<area shape="rect" id="Node000036" title=" " alt="" coords="2008,94,2093,120"/>
+<area shape="poly" id="edge77_Node000001_Node000036" title=" " alt="" coords="1399,30,1661,53,1825,70,1990,91,1993,92,1992,97,1989,97,1824,75,1660,58,1399,35"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="802,120,822,248,817,249,796,121"/>
+<area shape="poly" id="edge12_Node000002_Node000010" title=" " alt="" coords="767,114,684,128,568,154,503,173,438,197,373,225,313,259,270,295,238,334,234,331,266,291,310,254,371,220,436,192,502,168,567,149,683,123,767,109"/>
+<area shape="poly" id="edge16_Node000002_Node000011" title=" " alt="" coords="782,122,717,168,714,164,779,118"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="1126,345,1199,371"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="877,287,1111,342,1110,347,875,293"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="582,419,650,444"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="811,292,708,373,649,412,646,408,705,369,808,288"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="1231,492,1294,518"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="870,288,980,318,1057,343,1112,375,1164,413,1242,480,1238,484,1160,417,1109,380,1055,347,979,323,868,293"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="306,566,414,592"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="875,288,914,301,948,319,961,330,969,343,970,357,963,372,938,403,910,431,845,478,774,514,698,540,622,559,550,571,429,580,429,575,549,565,621,553,697,535,772,509,843,473,906,427,934,400,959,369,965,356,964,345,957,334,945,324,911,306,873,293"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2dma_2dma_8h.html" title="G4 DMA Peripheral public API implementation." alt="" coords="346,419,483,444"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="808,292,685,373,638,390,590,404,499,422,498,417,589,399,637,385,683,368,805,288"/>
+<area shape="poly" id="edge8_Node000008_Node000006" title=" " alt="" coords="484,440,503,442,915,478,1215,498,1215,504,915,483,502,447,483,445"/>
+<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="382,447,350,466,336,478,325,493,321,508,324,524,340,553,336,556,319,525,316,508,320,491,332,475,347,461,380,443"/>
+<area shape="rect" id="Node000009" href="$dma__wiring_8h.html" title="G4 DMA Peripheral wiring configuration and definitions." alt="" coords="335,492,513,518"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="419,444,423,477,418,477,413,445"/>
+<area shape="poly" id="edge11_Node000009_Node000007" title=" " alt="" coords="415,520,383,556,379,553,411,516"/>
+<area shape="poly" id="edge13_Node000010_Node000005" title=" " alt="" coords="288,369,568,419,567,424,287,374"/>
+<area shape="poly" id="edge14_Node000010_Node000006" title=" " alt="" coords="233,369,275,407,303,427,334,442,412,462,517,477,641,488,774,495,1031,501,1215,502,1215,507,1031,507,774,500,641,493,517,482,411,467,332,447,300,431,271,411,229,373"/>
+<area shape="poly" id="edge15_Node000010_Node000007" title=" " alt="" coords="228,370,264,433,315,516,342,552,338,555,311,520,259,436,224,372"/>
+<area shape="poly" id="edge17_Node000011_Node000004" title=" " alt="" coords="723,194,806,217,855,233,902,254,931,275,960,295,1026,318,1112,341,1110,346,1025,323,957,299,928,279,900,259,853,238,805,222,721,199"/>
+<area shape="poly" id="edge18_Node000011_Node000005" title=" " alt="" coords="670,203,641,226,606,259,573,299,550,346,547,358,550,370,565,391,584,408,580,412,561,394,545,372,542,358,545,344,569,296,602,255,637,222,667,199"/>
+<area shape="poly" id="edge19_Node000011_Node000006" title=" " alt="" coords="651,196,550,214,490,229,433,248,384,271,365,284,351,299,342,314,338,331,342,349,353,369,367,386,382,396,414,405,451,407,495,416,533,430,571,442,662,458,756,472,940,490,1100,498,1215,501,1215,506,1100,504,940,495,756,477,662,464,570,447,531,436,494,421,450,412,413,410,380,401,364,390,348,372,337,351,333,331,337,313,347,296,362,280,381,266,431,243,489,224,549,209,650,191"/>
+<area shape="rect" id="Node000012" href="$adbms6380_8h.html" title="Low level BMS driver specific to ADBMS6380 chip." alt="" coords="637,264,736,290"/>
+<area shape="poly" id="edge20_Node000011_Node000012" title=" " alt="" coords="689,201,689,248,684,248,684,201"/>
+<area shape="rect" id="Node000013" href="$adbms__config_8h.html" title="Shared pack topology configuration for the ADBMS driver." alt="" coords="560,345,672,371"/>
+<area shape="poly" id="edge32_Node000011_Node000013" title=" " alt="" coords="673,203,648,227,628,257,618,294,616,330,611,329,613,293,623,255,644,223,669,199"/>
+<area shape="rect" id="Node000014" href="$phal__G4_2spi_2spi_8h.html" title="G4 SPI public API." alt="" coords="363,345,484,371"/>
+<area shape="poly" id="edge34_Node000011_Node000014" title=" " alt="" coords="652,199,581,220,542,237,505,258,468,295,440,333,436,330,464,292,502,254,539,232,579,215,650,194"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="1014,256,1159,297"/>
+<area shape="poly" id="edge33_Node000011_Node000016" title=" " alt="" coords="723,194,1000,254,999,259,721,200"/>
+<area shape="poly" id="edge21_Node000012_Node000004" title=" " alt="" coords="723,287,748,294,848,314,948,330,1111,349,1110,354,947,335,847,319,747,300,721,293"/>
+<area shape="poly" id="edge22_Node000012_Node000005" title=" " alt="" coords="692,290,695,327,693,350,686,372,671,394,651,412,648,408,667,391,681,369,688,349,690,327,686,290"/>
+<area shape="poly" id="edge23_Node000012_Node000006" title=" " alt="" coords="725,288,748,294,808,308,856,315,903,324,962,343,1018,368,1091,406,1230,482,1227,487,1089,410,1015,372,960,347,902,329,855,320,807,313,747,300,723,293"/>
+<area shape="poly" id="edge24_Node000012_Node000013" title=" " alt="" coords="678,292,639,335,635,331,674,288"/>
+<area shape="poly" id="edge26_Node000012_Node000014" title=" " alt="" coords="647,293,479,343,478,338,645,288"/>
+<area shape="rect" id="Node000015" href="$strbuf_8h.html" title="Fixed&#45;size string builder. Useful for building large CMD strings before transmission." alt="" coords="848,345,949,371"/>
+<area shape="poly" id="edge29_Node000012_Node000015" title=" " alt="" coords="720,288,853,337,851,342,718,293"/>
+<area shape="poly" id="edge25_Node000013_Node000005" title=" " alt="" coords="618,371,618,403,613,403,613,371"/>
+<area shape="poly" id="edge27_Node000014_Node000005" title=" " alt="" coords="457,369,570,410,568,415,455,374"/>
+<area shape="poly" id="edge28_Node000014_Node000008" title=" " alt="" coords="425,371,421,404,415,403,420,371"/>
+<area shape="poly" id="edge31_Node000015_Node000005" title=" " alt="" coords="851,374,665,421,664,415,850,369"/>
+<area shape="poly" id="edge30_Node000015_Node000006" title=" " alt="" coords="907,370,931,406,949,426,969,442,1032,471,1098,488,1162,498,1215,501,1215,507,1161,503,1097,494,1030,476,966,447,945,430,927,410,903,373"/>
+<area shape="poly" id="edge36_Node000017_Node000006" title=" " alt="" coords="981,209,984,253,991,276,1004,295,1029,314,1054,322,1080,322,1106,320,1132,317,1159,317,1187,325,1214,343,1237,374,1252,410,1261,445,1264,476,1259,477,1255,446,1247,411,1233,376,1210,347,1184,330,1159,322,1132,322,1106,325,1080,328,1053,327,1027,318,1001,299,986,278,979,254,975,209"/>
+<area shape="poly" id="edge37_Node000017_Node000016" title=" " alt="" coords="1006,207,1052,244,1049,249,1002,211"/>
+<area shape="poly" id="edge40_Node000019_Node000020" title=" " alt="" coords="1865,120,1877,248,1872,248,1860,120"/>
+<area shape="poly" id="edge47_Node000020_Node000006" title=" " alt="" coords="1868,292,1789,375,1741,419,1702,447,1670,458,1626,469,1517,485,1310,504,1310,498,1517,480,1625,463,1668,453,1700,442,1738,415,1785,371,1865,288"/>
+<area shape="rect" id="Node000021" title=" " alt="" coords="1830,345,1924,371"/>
+<area shape="poly" id="edge41_Node000020_Node000021" title=" " alt="" coords="1880,290,1880,329,1874,329,1874,290"/>
+<area shape="rect" id="Node000022" title=" " alt="" coords="1948,345,1996,371"/>
+<area shape="poly" id="edge42_Node000020_Node000022" title=" " alt="" coords="1893,288,1947,333,1944,337,1890,292"/>
+<area shape="rect" id="Node000023" title=" " alt="" coords="2020,345,2086,371"/>
+<area shape="poly" id="edge43_Node000020_Node000023" title=" " alt="" coords="1905,288,2014,336,2011,341,1903,293"/>
+<area shape="rect" id="Node000024" title=" " alt="" coords="2111,345,2185,371"/>
+<area shape="poly" id="edge44_Node000020_Node000024" title=" " alt="" coords="1918,287,2096,339,2095,344,1916,292"/>
+<area shape="rect" id="Node000025" title=" " alt="" coords="1700,345,1756,371"/>
+<area shape="poly" id="edge45_Node000020_Node000025" title=" " alt="" coords="1856,292,1765,340,1763,335,1853,288"/>
+<area shape="rect" id="Node000026" title=" " alt="" coords="2209,345,2276,371"/>
+<area shape="poly" id="edge46_Node000020_Node000026" title=" " alt="" coords="1918,283,2195,342,2193,347,1917,288"/>
+<area shape="poly" id="edge51_Node000027_Node000007" title=" " alt="" coords="105,289,119,326,142,369,188,426,240,478,332,554,329,558,237,482,184,430,138,372,114,329,100,291"/>
+<area shape="poly" id="edge52_Node000027_Node000010" title=" " alt="" coords="118,288,190,334,187,339,115,292"/>
+<area shape="poly" id="edge54_Node000028_Node000004" title=" " alt="" coords="1318,293,1205,341,1203,336,1316,288"/>
+<area shape="poly" id="edge55_Node000028_Node000006" title=" " alt="" coords="1347,290,1336,358,1325,402,1309,446,1286,482,1281,479,1304,443,1320,400,1331,357,1341,289"/>
+<area shape="poly" id="edge56_Node000028_Node000007" title=" " alt="" coords="1367,288,1405,315,1446,353,1462,375,1472,398,1474,422,1465,446,1449,467,1433,483,1398,501,1307,521,1229,535,1126,547,877,565,623,575,429,579,429,574,623,569,877,559,1126,542,1229,530,1306,515,1396,496,1430,478,1445,464,1460,443,1468,421,1467,399,1457,378,1442,357,1402,319,1363,292"/>
+<area shape="poly" id="edge61_Node000031_Node000006" title=" " alt="" coords="1649,202,1631,248,1599,314,1552,385,1523,418,1491,447,1447,472,1398,488,1351,499,1310,504,1309,499,1350,493,1397,483,1444,467,1488,442,1520,414,1548,382,1595,312,1626,246,1644,200"/>
+<area shape="poly" id="edge62_Node000031_Node000020" title=" " alt="" coords="1683,199,1832,255,1830,260,1682,204"/>
+<area shape="poly" id="edge64_Node000032_Node000004" title=" " alt="" coords="1415,204,1345,225,1308,241,1273,259,1223,297,1184,336,1180,332,1220,293,1270,254,1306,236,1343,220,1413,199"/>
+<area shape="poly" id="edge65_Node000032_Node000006" title=" " alt="" coords="1476,200,1488,244,1497,309,1497,345,1493,381,1483,415,1465,446,1449,462,1432,475,1391,493,1349,503,1310,507,1310,502,1348,498,1390,488,1429,471,1446,458,1460,443,1478,413,1488,379,1492,344,1492,309,1482,246,1471,202"/>
+<area shape="poly" id="edge66_Node000032_Node000016" title=" " alt="" coords="1416,204,1175,258,1174,253,1415,199"/>
+<area shape="poly" id="edge67_Node000032_Node000020" title=" " alt="" coords="1527,199,1823,261,1822,266,1526,204"/>
+<area shape="poly" id="edge68_Node000032_Node000025" title=" " alt="" coords="1489,199,1698,334,1695,338,1486,204"/>
+<area shape="poly" id="edge71_Node000033_Node000006" title=" " alt="" coords="1211,119,1242,240,1259,327,1272,419,1270,477,1264,477,1267,419,1254,328,1236,241,1206,121"/>
+<area shape="poly" id="edge72_Node000033_Node000018" title=" " alt="" coords="1197,122,1166,158,1162,154,1193,118"/>
+<area shape="poly" id="edge74_Node000034_Node000006" title=" " alt="" coords="1389,447,1303,488,1301,483,1386,442"/>
+<area shape="poly" id="edge76_Node000035_Node000006" title=" " alt="" coords="1637,440,1309,498,1308,493,1636,435"/>
 </map>

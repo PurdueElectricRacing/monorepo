@@ -1,5 +1,17 @@
 <map id="firmware/common/diagnostics/diagnostics.h" name="firmware/common/diagnostics/diagnostics.h">
-<area shape="rect" id="Node000001" title="Common logger for basic CPU and FreeRTOS task profiling data." alt="" coords="5,5,200,46"/>
+<area shape="rect" id="Node000001" title="Common logger for basic CPU and FreeRTOS task profiling data." alt="" coords="587,5,781,46"/>
 <area shape="rect" id="Node000002" href="$diagnostics_8c.html" title="Common logger for basic CPU and FreeRTOS task profiling data." alt="" coords="5,94,200,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,62,105,94,100,94,100,62"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="571,45,212,97,201,98,200,93,211,91,571,39"/>
+<area shape="rect" id="Node000003" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="224,94,376,135"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="582,53,377,99,375,93,581,47"/>
+<area shape="rect" id="Node000004" href="$dashboard_2main_8c.html" title="&quot;Dashboard&quot; node source code" alt="" coords="399,94,576,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="627,55,534,96,531,91,625,50"/>
+<area shape="rect" id="Node000005" href="$driveline_2main_8c.html" title="&quot;Driveline&quot; node source code" alt="" coords="601,94,766,135"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="686,62,686,94,681,94,681,62"/>
+<area shape="rect" id="Node000006" href="$main__module_2main_8c.html" title="&quot;Main Module&quot; node source code" alt="" coords="791,94,936,135"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="740,51,824,91,822,96,737,55"/>
+<area shape="rect" id="Node000007" href="$pdu_2main_8c.html" title="&quot;PDU&quot; node source code" alt="" coords="960,94,1098,135"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="778,48,960,93,959,98,777,53"/>
+<area shape="rect" id="Node000008" href="$torque__vector_2main_8c.html" title="&quot;Torque Vector&quot; node source code" alt="" coords="1122,94,1275,135"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="797,40,1111,91,1122,93,1121,99,1110,97,796,46"/>
 </map>
