@@ -1,7 +1,6 @@
 use crate::superdbc;
 use std::collections::HashSet;
 
-pub mod consts;
 pub mod correlate;
 pub mod parse;
 pub mod table;

@@ -4,6 +4,7 @@ use std::{
     io,
 };
 
+const BIN_WIDTH_MS: u32 = 1;
 const HEADER_ROW_COUNT: usize = 7;
 const HEADER_COLUMN_COUNT: usize = 3; // real time, daq timestamp, then per-row header label
 const HEADER_LABELS: [&str; HEADER_ROW_COUNT] = [
@@ -200,7 +201,7 @@ impl TableBuilder {
         let first_time = chunk.parsed_msgs.first().map(|m| m.timestamp).unwrap_or(0);
         let last_time = chunk.parsed_msgs.last().map(|m| m.timestamp).unwrap_or(0);
 
-        let bin_width = u64::from(log_parse::consts::BIN_WIDTH_MS);
+        let bin_width = u64::from(BIN_WIDTH_MS);
         let first_row_time = u64::from(first_time) / bin_width * bin_width;
         let last_row_time = u64::from(last_time).div_ceil(bin_width) * bin_width;
         let num_rows = last_row_time.saturating_sub(first_row_time) / bin_width + 1;
