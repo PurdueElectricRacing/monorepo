@@ -1,7 +1,7 @@
 //! 3-tier clock correlation mapping MCU `ticks_ms` to Unix UTC milliseconds.
 
 use crate::{ingest, superdbc};
-use chrono::TimeZone as _;
+use chrono::{Datelike as _, TimeZone as _};
 
 /// Nominal DAQ MCU tick rate (1 tick = 1 ms), used for single-point and non-physical slope fallbacks.
 const UNIT_SLOPE: f64 = 1.0;
@@ -24,7 +24,7 @@ pub enum ClockConfidence {
     GpsSynced,
     /// Anchored to STM32 hardware RTC timestamps embedded in rotated `.log` filenames.
     RtcEstimated,
-    /// Fallback anchored to host file modification time or caller-supplied fallback timestamp.
+    /// Fallback anchored to a valid host file modification time.
     FileMtimeEstimated,
 }
 
@@ -66,26 +66,26 @@ impl ClockCorrelator {
         epochs: &[ingest::BootEpoch],
         files: &[ingest::SourceFileMeta],
         database: &superdbc::database::Database,
-        fallback_utc_ms: i64,
-    ) -> Vec<ClockCorrelation> {
+    ) -> Vec<Option<ClockCorrelation>> {
         let mut results = Vec::with_capacity(epochs.len());
         let mut prev_tier3_end_utc_ms: Option<i64> = None;
 
         for epoch in epochs {
-            let mut correlation = Self::correlate_epoch(epoch, files, database, fallback_utc_ms);
+            let mut correlation = Self::correlate_epoch(epoch, files, database);
 
-            if correlation.confidence == ClockConfidence::FileMtimeEstimated
+            if let Some(corr) = correlation.as_mut()
+                && corr.confidence == ClockConfidence::FileMtimeEstimated
                 && let (Some(first), Some(last)) = (epoch.frames.first(), epoch.frames.last())
             {
-                let start_utc = correlation.ticks_to_utc_ms(first.frame.ticks_ms);
+                let start_utc = corr.ticks_to_utc_ms(first.frame.ticks_ms);
                 if let Some(prev_end) = prev_tier3_end_utc_ms
                     && start_utc <= prev_end
                 {
                     let adjusted_start = prev_end + TIER3_OVERLAP_GAP_MS;
-                    correlation.clock_intercept_ms =
+                    corr.clock_intercept_ms =
                         (adjusted_start as f64) - f64::from(first.frame.ticks_ms);
                 }
-                prev_tier3_end_utc_ms = Some(correlation.ticks_to_utc_ms(last.frame.ticks_ms));
+                prev_tier3_end_utc_ms = Some(corr.ticks_to_utc_ms(last.frame.ticks_ms));
             }
 
             results.push(correlation);
@@ -95,13 +95,15 @@ impl ClockCorrelator {
     }
 
     /// Correlate a single stitched boot epoch across GPS, RTC filename, and file mtime tiers.
+    ///
+    /// Returns `None` when none of the three tiers provide a valid anchor within
+    /// `MIN_VALID_LOG_YEAR..=MAX_VALID_LOG_YEAR`.
     pub fn correlate_epoch(
         epoch: &ingest::BootEpoch,
         files: &[ingest::SourceFileMeta],
         database: &superdbc::database::Database,
-        fallback_utc_ms: i64,
-    ) -> ClockCorrelation {
-        let first_ticks_ms = epoch.frames.first().map(|f| f.frame.ticks_ms).unwrap_or(0);
+    ) -> Option<ClockCorrelation> {
+        let first_ticks_ms = epoch.frames.first()?.frame.ticks_ms;
 
         let mut gps_samples = Vec::new();
         for item in &epoch.frames {
@@ -141,33 +143,35 @@ impl ClockCorrelator {
 
         let rtc_median = (!rtc_intercepts.is_empty()).then(|| median(&rtc_intercepts));
         if let Some(gps_corr) = correlate_gps_tier(&gps_samples, rtc_median) {
-            return gps_corr;
+            return Some(gps_corr);
         }
 
         if let Some(rtc_corr) = correlate_rtc_tier(&rtc_intercepts) {
-            return rtc_corr;
+            return Some(rtc_corr);
         }
 
-        let file_mtime_ms = epoch
+        let valid_mtime_ms = epoch
             .frames
             .first()
             .and_then(|f| files.get(f.source_file_idx))
             .and_then(|meta| meta.mtime_unix_ms)
+            .filter(|&ms| is_valid_log_utc_ms(ms))
             .or_else(|| {
-                epoch
-                    .source_file_indices
-                    .iter()
-                    .find_map(|&idx| files.get(idx)?.mtime_unix_ms)
-            });
+                epoch.source_file_indices.iter().find_map(|&idx| {
+                    files
+                        .get(idx)?
+                        .mtime_unix_ms
+                        .filter(|&ms| is_valid_log_utc_ms(ms))
+                })
+            })?;
 
-        let anchor_utc_ms = file_mtime_ms.unwrap_or(fallback_utc_ms);
-        ClockCorrelation {
+        Some(ClockCorrelation {
             clock_slope: UNIT_SLOPE,
-            clock_intercept_ms: (anchor_utc_ms as f64) - f64::from(first_ticks_ms),
+            clock_intercept_ms: (valid_mtime_ms as f64) - f64::from(first_ticks_ms),
             clock_rms_ms: 0.0,
             confidence: ClockConfidence::FileMtimeEstimated,
-            anchor_count: usize::from(file_mtime_ms.is_some()),
-        }
+            anchor_count: 1,
+        })
     }
 
     /// Fit a `GpsSynced` correlation directly from pre-extracted GPS samples.
@@ -339,6 +343,12 @@ fn correlate_rtc_tier(intercepts: &[f64]) -> Option<ClockCorrelation> {
         clock_rms_ms: mse.sqrt(),
         confidence: ClockConfidence::RtcEstimated,
         anchor_count: active.len(),
+    })
+}
+
+fn is_valid_log_utc_ms(utc_ms: i64) -> bool {
+    chrono::DateTime::from_timestamp_millis(utc_ms).is_some_and(|dt| {
+        (ingest::MIN_VALID_LOG_YEAR..=ingest::MAX_VALID_LOG_YEAR).contains(&dt.year())
     })
 }
 
