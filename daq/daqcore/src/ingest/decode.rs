@@ -103,16 +103,23 @@ pub fn decode_window(
         let frame_idx = next_frame_idx;
         next_frame_idx = next_frame_idx.saturating_add(1);
         let msg_name = decoded.name();
+        let msg_def = database.message_by_key(decoded.key());
 
         for (sig_name, sig_value) in decoded.iter() {
             let raw_signal = format!("{msg_name}.{sig_name}");
-            let column = columns
-                .entry(raw_signal)
-                .or_insert_with(|| DecodedSignalColumn {
-                    is_discrete: false,
-                    is_fault_flag: false,
+            let column = columns.entry(raw_signal).or_insert_with(|| {
+                let is_fault_flag = ingest::states::is_fault_flag_signal(msg_name, sig_name);
+                let is_discrete = is_fault_flag
+                    || sig_value.enum_label().is_some()
+                    || msg_def
+                        .and_then(|msg| msg.signal(sig_name))
+                        .is_some_and(|sig| ingest::states::is_discrete_signal(msg_name, sig));
+                DecodedSignalColumn {
+                    is_discrete,
+                    is_fault_flag,
                     samples: Vec::new(),
-                });
+                }
+            });
 
             let raw_int = sig_value
                 .int_rounded()
