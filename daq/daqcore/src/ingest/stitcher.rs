@@ -1,5 +1,11 @@
 use crate::ingest;
-use std::{cmp, mem};
+use chrono::Datelike as _;
+use std::mem;
+
+/// PER26 `sd_card.c` 1-minute rotation period before `log-0.log` switches to an RTC-named file.
+const LOG_ROTATION_PERIOD_MS: u32 = 60_000;
+/// Maximum filename timestamp delta across consecutive 1-minute RTC files of the same boot.
+const RTC_ROTATION_MAX_GAP_MS: i64 = 90_000;
 
 pub fn parse_raw_frames(bytes: &[u8], source_label: &str) -> Vec<ingest::RawFrame> {
     let frame_size = mem::size_of::<ingest::RawFrame>();
@@ -58,12 +64,17 @@ pub fn split_monotonic_segments(
     segments
 }
 
-/// Firmware opens rotated files with `FA_OPEN_APPEND`, so numbered `log-<n>.log` files can hold
-/// segments from multiple boots in chronological boot order, while timestamped files form a single
-/// chronological stream.
+/// Stitch PER26 `.log` captures into contiguous MCU boot epochs.
+///
+/// On cold boots before GPS sets the STM32 RTC, PER26 `sd_card.c` appends the first 60-second
+/// window to `log-0.log` (`FA_OPEN_APPEND`) and then rotates into `log-20YY-MM-DD--HH-MM-SS.log`
+/// files once per minute.
 pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs {
     let mut ordered: Vec<&ingest::LogFileInput<'_>> = inputs.iter().collect();
-    ordered.sort_by(|a, b| compare_log_names(a.file_name, b.file_name));
+    ordered.sort_by_key(|input| {
+        let (dir, base) = split_dir_and_name(input.file_name);
+        (dir, base != "log-0.log", base, input.file_name)
+    });
 
     let mut files = Vec::with_capacity(ordered.len());
     let mut raw_epochs: Vec<Vec<ingest::StitchedFrame>> = Vec::new();
@@ -100,9 +111,9 @@ fn stitch_directory_group(
     group: &[&ingest::LogFileInput<'_>],
     files: &mut Vec<ingest::SourceFileMeta>,
 ) -> Vec<Vec<ingest::StitchedFrame>> {
-    let mut numbered_epochs: Vec<(u64, Vec<ingest::StitchedFrame>)> = Vec::new();
-    let mut stream_epochs: Vec<Vec<ingest::StitchedFrame>> = Vec::new();
-    let mut prev_stream_tail: Option<usize> = None;
+    let mut pre_rtc_epochs: Vec<Vec<ingest::StitchedFrame>> = Vec::new();
+    let mut stream_epochs: Vec<(Vec<ingest::StitchedFrame>, bool)> = Vec::new();
+    let mut prev_stream_tail: Option<(usize, Option<i64>)> = None;
 
     for input in group {
         let file_idx = files.len();
@@ -121,98 +132,110 @@ fn stitch_directory_group(
                 .collect();
         let segments = split_monotonic_segments(file_frames);
 
-        if let Some(num_idx) = numbered_log_index(input.file_name) {
-            let eligible: Vec<usize> = if let Some(prev_num) = num_idx.checked_sub(1) {
-                numbered_epochs
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(idx, (last_num, _))| (*last_num == prev_num).then_some(idx))
-                    .collect()
-            } else {
-                Vec::new()
-            };
-            numbered_epochs = extend_aligned_epochs(numbered_epochs, &eligible, segments, num_idx);
-        } else {
-            let mut seg_iter = segments.into_iter();
-            let Some(first_seg) = seg_iter.next() else {
-                prev_stream_tail = None;
-                continue;
-            };
-
-            let first_ticks = first_seg[0].frame.ticks_ms;
-            let continued_prev = prev_stream_tail.filter(|&ep_idx| {
-                stream_epochs[ep_idx].last().is_some_and(|last| {
-                    first_ticks
-                        .checked_sub(last.frame.ticks_ms)
-                        .is_some_and(|gap| gap <= ingest::CONTINUATION_MAX_GAP_MS)
-                })
-            });
-
-            let mut last_ep_idx = if let Some(ep_idx) = continued_prev {
-                stream_epochs[ep_idx].extend(first_seg);
-                ep_idx
-            } else {
-                stream_epochs.push(first_seg);
-                stream_epochs.len() - 1
-            };
-
-            for seg in seg_iter {
-                stream_epochs.push(seg);
-                last_ep_idx = stream_epochs.len() - 1;
-            }
-            prev_stream_tail = Some(last_ep_idx);
+        let (_, base_name) = split_dir_and_name(input.file_name);
+        if base_name == "log-0.log" {
+            pre_rtc_epochs.extend(segments);
+            continue;
         }
+
+        let rtc_ms = parse_rtc_filename_ms(base_name);
+        let mut seg_iter = segments.into_iter();
+        let Some(first_seg) = seg_iter.next() else {
+            prev_stream_tail = None;
+            continue;
+        };
+
+        let first_ticks = first_seg[0].frame.ticks_ms;
+        let continued_prev = prev_stream_tail.and_then(|(ep_idx, prev_rtc_ms)| {
+            let rtc_adjacent = match (prev_rtc_ms, rtc_ms) {
+                (Some(prev), Some(curr)) => curr >= prev && curr - prev <= RTC_ROTATION_MAX_GAP_MS,
+                (None, None) => true,
+                _ => false,
+            };
+            let last_ticks = stream_epochs[ep_idx].0.last()?.frame.ticks_ms;
+            let tick_adjacent = first_ticks
+                .checked_sub(last_ticks)
+                .is_some_and(|gap| gap <= ingest::CONTINUATION_MAX_GAP_MS);
+            (rtc_adjacent && tick_adjacent).then_some(ep_idx)
+        });
+
+        let mut last_ep_idx = if let Some(ep_idx) = continued_prev {
+            stream_epochs[ep_idx].0.extend(first_seg);
+            ep_idx
+        } else {
+            stream_epochs.push((first_seg, rtc_ms.is_some()));
+            stream_epochs.len() - 1
+        };
+
+        for seg in seg_iter {
+            stream_epochs.push((seg, false));
+            last_ep_idx = stream_epochs.len() - 1;
+        }
+        prev_stream_tail = Some((last_ep_idx, rtc_ms));
     }
 
-    let all_numbered: Vec<usize> = (0..numbered_epochs.len()).collect();
-    extend_aligned_epochs(numbered_epochs, &all_numbered, stream_epochs, 0)
-        .into_iter()
-        .map(|(_, frames)| frames)
-        .collect()
-}
-
-fn extend_aligned_epochs<T: Copy>(
-    mut epochs: Vec<(T, Vec<ingest::StitchedFrame>)>,
-    eligible: &[usize],
-    incoming: Vec<Vec<ingest::StitchedFrame>>,
-    incoming_tag: T,
-) -> Vec<(T, Vec<ingest::StitchedFrame>)> {
-    let eligible_pairs: Vec<(usize, u32)> = eligible
+    // Only `log-0.log` segments that actually ran to the 60s file-rotation boundary can
+    // continue into an RTC-named `log-20YY-MM-DD--HH-MM-SS.log` chain from the same boot.
+    let min_rotation_ticks = LOG_ROTATION_PERIOD_MS.saturating_sub(ingest::CONTINUATION_MAX_GAP_MS);
+    let min_rotation_span = LOG_ROTATION_PERIOD_MS / 2;
+    let eligible: Vec<(usize, u32)> = pre_rtc_epochs
         .iter()
-        .filter_map(|&idx| epochs[idx].1.last().map(|f| (idx, f.frame.ticks_ms)))
+        .enumerate()
+        .filter_map(|(idx, ep)| {
+            let first_ticks = ep.first()?.frame.ticks_ms;
+            let last_ticks = ep.last()?.frame.ticks_ms;
+            let reached_rotation = last_ticks >= min_rotation_ticks
+                && last_ticks.saturating_sub(first_ticks) >= min_rotation_span;
+            reached_rotation.then_some((idx, last_ticks))
+        })
         .collect();
-    let tails: Vec<u32> = eligible_pairs.iter().map(|&(_, t)| t).collect();
-
-    let incoming: Vec<Vec<ingest::StitchedFrame>> =
-        incoming.into_iter().filter(|seg| !seg.is_empty()).collect();
-    let heads: Vec<u32> = incoming.iter().map(|seg| seg[0].frame.ticks_ms).collect();
+    let tails: Vec<u32> = eligible.iter().map(|&(_, t)| t).collect();
+    let heads: Vec<Option<u32>> = stream_epochs
+        .iter()
+        .map(|(ep, can_bridge)| {
+            if *can_bridge {
+                ep.first().map(|f| f.frame.ticks_ms)
+            } else {
+                None
+            }
+        })
+        .collect();
     let matches = align_continuations(&tails, &heads);
 
-    let mut merged = Vec::with_capacity(epochs.len() + incoming.len());
+    let mut merged = Vec::with_capacity(pre_rtc_epochs.len() + stream_epochs.len());
     let mut cursor = 0;
-    for (seg, matched) in incoming.into_iter().zip(matches) {
-        if let Some(elig_pos) = matched {
-            let target_idx = eligible_pairs[elig_pos].0;
-            for unmerged in &mut epochs[cursor..target_idx] {
-                merged.push((unmerged.0, mem::take(&mut unmerged.1)));
+    for (inc_idx, (stream_ep, _)) in stream_epochs.into_iter().enumerate() {
+        if let Some(elig_pos) = matches[inc_idx] {
+            let target_idx = eligible[elig_pos].0;
+            for unmerged in &mut pre_rtc_epochs[cursor..target_idx] {
+                merged.push(mem::take(unmerged));
             }
-            let mut combined = mem::take(&mut epochs[target_idx].1);
-            combined.extend(seg);
-            merged.push((incoming_tag, combined));
+            let mut combined = mem::take(&mut pre_rtc_epochs[target_idx]);
+            combined.extend(stream_ep);
+            merged.push(combined);
             cursor = target_idx + 1;
         } else {
-            merged.push((incoming_tag, seg));
+            let next_target = matches[inc_idx + 1..]
+                .iter()
+                .flatten()
+                .next()
+                .map_or(pre_rtc_epochs.len(), |&pos| eligible[pos].0);
+            for unmerged in &mut pre_rtc_epochs[cursor..next_target] {
+                merged.push(mem::take(unmerged));
+            }
+            cursor = next_target;
+            merged.push(stream_ep);
         }
     }
-    for unmerged in &mut epochs[cursor..] {
-        merged.push((unmerged.0, mem::take(&mut unmerged.1)));
+    for unmerged in &mut pre_rtc_epochs[cursor..] {
+        merged.push(mem::take(unmerged));
     }
     merged
 }
 
-/// Order-preserving sequence alignment matching continuation `heads` onto earlier epoch `tails`,
+/// Order-preserving sequence alignment matching RTC continuation `heads` onto `log-0.log` `tails`,
 /// maximizing matched count first and minimizing total tick gap second.
-fn align_continuations(tails: &[u32], heads: &[u32]) -> Vec<Option<usize>> {
+fn align_continuations(tails: &[u32], heads: &[Option<u32>]) -> Vec<Option<usize>> {
     let (m, n) = (tails.len(), heads.len());
     if m == 0 || n == 0 {
         return vec![None; n];
@@ -223,7 +246,7 @@ fn align_continuations(tails: &[u32], heads: &[u32]) -> Vec<Option<usize>> {
         for j in (0..m).rev() {
             let mut best = dp[i][j + 1].max(dp[i + 1][j]);
             if let Some(gap) = heads[i]
-                .checked_sub(tails[j])
+                .and_then(|h| h.checked_sub(tails[j]))
                 .filter(|&g| g <= ingest::CONTINUATION_MAX_GAP_MS)
             {
                 let (sub_count, sub_neg_gap) = dp[i + 1][j + 1];
@@ -240,7 +263,7 @@ fn align_continuations(tails: &[u32], heads: &[u32]) -> Vec<Option<usize>> {
     let (mut i, mut j) = (0, 0);
     while i < n && j < m {
         if let Some(gap) = heads[i]
-            .checked_sub(tails[j])
+            .and_then(|h| h.checked_sub(tails[j]))
             .filter(|&g| g <= ingest::CONTINUATION_MAX_GAP_MS)
         {
             let (sub_count, sub_neg_gap) = dp[i + 1][j + 1];
@@ -268,72 +291,14 @@ fn split_dir_and_name(path: &str) -> (&str, &str) {
     }
 }
 
-fn numbered_log_index(file_name: &str) -> Option<u64> {
-    let (_, base) = split_dir_and_name(file_name);
-    let digits = base.strip_prefix("log-")?.strip_suffix(".log")?;
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+fn parse_rtc_filename_ms(base_name: &str) -> Option<i64> {
+    if base_name.len() != "log-2000-00-00--00-00-00.log".len() || base_name.contains(' ') {
         return None;
     }
-    digits.parse().ok()
-}
-
-fn compare_log_names(a: &str, b: &str) -> cmp::Ordering {
-    let (dir_a, base_a) = split_dir_and_name(a);
-    let (dir_b, base_b) = split_dir_and_name(b);
-    dir_a
-        .cmp(dir_b)
-        .then_with(
-            || match (numbered_log_index(base_a), numbered_log_index(base_b)) {
-                (Some(ai), Some(bi)) => ai.cmp(&bi),
-                (Some(_), None) => cmp::Ordering::Less,
-                (None, Some(_)) => cmp::Ordering::Greater,
-                (None, None) => natural_cmp(base_a, base_b),
-            },
-        )
-        .then_with(|| natural_cmp(a, b))
-}
-
-/// Natural order so `log-0.log < log-2.log < log-10.log < log-2026-...`.
-fn natural_cmp(a: &str, b: &str) -> cmp::Ordering {
-    let (mut ai, mut bi) = (a.as_bytes(), b.as_bytes());
-
-    while !ai.is_empty() && !bi.is_empty() {
-        if ai[0].is_ascii_digit() && bi[0].is_ascii_digit() {
-            let a_end = ai
-                .iter()
-                .position(|c| !c.is_ascii_digit())
-                .unwrap_or(ai.len());
-            let b_end = bi
-                .iter()
-                .position(|c| !c.is_ascii_digit())
-                .unwrap_or(bi.len());
-
-            let a_num = trim_leading_zeros(&ai[..a_end]);
-            let b_num = trim_leading_zeros(&bi[..b_end]);
-
-            let ord = a_num.len().cmp(&b_num.len()).then_with(|| a_num.cmp(b_num));
-            if ord != cmp::Ordering::Equal {
-                return ord;
-            }
-            ai = &ai[a_end..];
-            bi = &bi[b_end..];
-        } else {
-            let ord = ai[0].cmp(&bi[0]);
-            if ord != cmp::Ordering::Equal {
-                return ord;
-            }
-            ai = &ai[1..];
-            bi = &bi[1..];
-        }
-    }
-
-    ai.len().cmp(&bi.len()).then_with(|| a.cmp(b))
-}
-
-fn trim_leading_zeros(digits: &[u8]) -> &[u8] {
-    let first_nonzero = digits
-        .iter()
-        .position(|&b| b != b'0')
-        .unwrap_or(digits.len());
-    &digits[first_nonzero..]
+    let naive = chrono::NaiveDateTime::parse_from_str(base_name, "log-%Y-%m-%d--%H-%M-%S.log")
+        .ok()
+        .filter(|dt| {
+            (ingest::MIN_VALID_LOG_YEAR..=ingest::MAX_VALID_LOG_YEAR).contains(&dt.year())
+        })?;
+    Some(naive.and_utc().timestamp_millis())
 }
