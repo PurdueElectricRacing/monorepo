@@ -70,7 +70,10 @@ pub fn time_correlate_chunk(
     }
 
     let Some(correlation) = ingest::clock::ClockCorrelator::correlate_gps(&gps_samples) else {
-        log::warn!("No GPS points found in chunk, cannot correlate timestamps");
+        log::warn!(
+            "GPS correlation failed for chunk ({} usable GPS samples), cannot correlate timestamps",
+            gps_samples.len()
+        );
         return CorrelationChunkResult::uncorrelated_new(chunk);
     };
 
