@@ -43,7 +43,13 @@ pub fn bucket_samples(
                 count = count.saturating_add(1);
             }
             Some(active_bucket) => {
-                buckets.push(finish_bucket(active_bucket, min_val, max_val, sum_val, count));
+                buckets.push(finish_bucket(
+                    active_bucket,
+                    min_val,
+                    max_val,
+                    sum_val,
+                    count,
+                ));
                 current_bucket_ms = Some(bucket_ms);
                 min_val = sample.value;
                 max_val = sample.value;
@@ -63,7 +69,13 @@ pub fn bucket_samples(
     if let Some(active_bucket) = current_bucket_ms
         && count > 0
     {
-        buckets.push(finish_bucket(active_bucket, min_val, max_val, sum_val, count));
+        buckets.push(finish_bucket(
+            active_bucket,
+            min_val,
+            max_val,
+            sum_val,
+            count,
+        ));
     }
 
     buckets
