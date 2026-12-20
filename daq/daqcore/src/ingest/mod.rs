@@ -1,3 +1,5 @@
+//! Pure in-RAM `.log` capture stitching and GPS clock correlation.
+
 pub mod clock;
 pub mod stitcher;
 
@@ -16,9 +18,7 @@ pub const MAX_VALID_LOG_YEAR: i32 = 2027;
 pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
 /// Maximum forward tick gap before starting a new boot epoch.
 pub const MAX_JUMP_MS: u32 = 300_000;
-/// Maximum RTC filename gap between rotated files in the same boot.
-pub const RTC_FILE_ROTATION_MAX_GAP_MS: i64 = 90_000;
-/// Maximum tick delta when pairing a pre-RTC `log-0.log` segment to an RTC continuation file.
+/// Maximum tick delta when chaining rotated `.log` files into the same boot epoch.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;
 
 /// Exact 16-byte binary record written to SD card and desktop `.log` files.
@@ -68,20 +68,17 @@ impl RawFrame {
     }
 }
 
-/// Caller-supplied in-RAM `.log` file payload and optional filesystem mtime.
+/// Caller-supplied in-RAM `.log` file payload.
 #[derive(Debug, Clone, Copy)]
 pub struct LogFileInput<'a> {
     pub file_name: &'a str,
     pub bytes: &'a [u8],
-    pub mtime_unix_ms: Option<i64>,
 }
 
 /// Provenance metadata captured for each input `.log` file.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SourceFileMeta {
     pub file_name: String,
-    pub rtc_timestamp_ms: Option<i64>,
-    pub mtime_unix_ms: Option<i64>,
     pub byte_size: usize,
 }
 
@@ -92,12 +89,12 @@ pub struct StitchedFrame {
     pub source_file_idx: usize,
 }
 
-/// Contiguous MCU boot session reconstructed from one or more 1-minute `.log` files.
+/// Contiguous MCU boot session reconstructed from one or more rotated `.log` files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BootEpoch {
     pub boot_epoch: u32,
     pub frames: Vec<StitchedFrame>,
-    /// Indices into `StitchedLogs::files` that contributed frames or RTC anchors to this boot.
+    /// Indices into `StitchedLogs::files` that contributed frames to this boot.
     pub source_file_indices: Vec<usize>,
 }
 
