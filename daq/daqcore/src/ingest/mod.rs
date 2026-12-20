@@ -1,5 +1,6 @@
 pub mod clock;
 pub mod decode;
+pub mod lod;
 pub mod stitcher;
 
 use crate::frame;
