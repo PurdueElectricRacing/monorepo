@@ -4,7 +4,6 @@ pub mod stitcher;
 use crate::frame;
 use std::mem;
 
-/// 3-bit bus ID occupying the top bits of `RawFrame::raw_can_id`.
 pub const BUS_ID_MASK: u32 = 0xE000_0000;
 pub const BUS_ID_OFFSET: u8 = 29;
 pub const MAX_BUS_ID: u8 = (BUS_ID_MASK >> BUS_ID_OFFSET) as u8;
@@ -12,15 +11,11 @@ pub const MAX_BUS_ID: u8 = (BUS_ID_MASK >> BUS_ID_OFFSET) as u8;
 pub const MIN_VALID_LOG_YEAR: i32 = 2026;
 pub const MAX_VALID_LOG_YEAR: i32 = 2027;
 
-/// Upper bound on plausible MCU uptime ticks used to discard corrupted flash words.
+/// Discards corrupted/erased flash words whose tick counters read as huge values.
 pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
-/// Maximum forward tick gap before starting a new boot epoch.
 pub const MAX_JUMP_MS: u32 = 300_000;
-/// Maximum tick delta when chaining rotated `.log` files into the same boot epoch.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;
 
-/// Exact 16-byte binary record written to SD card and desktop `.log` files.
-///
 /// Layout matches `timestamped_frame_t` in firmware.
 #[repr(C)]
 #[derive(bytemuck::Pod, bytemuck::Zeroable, Copy, Clone, Debug, PartialEq, Eq)]
@@ -33,7 +28,6 @@ pub struct RawFrame {
 const _: () = assert!(mem::size_of::<RawFrame>() == 16);
 
 impl RawFrame {
-    /// Pack a classic CAN frame with its 3-bit bus tag into the 16-byte `.log` record format.
     pub fn new(
         ticks_ms: u32,
         identity: frame::CanIdentity,
@@ -66,37 +60,31 @@ impl RawFrame {
     }
 }
 
-/// Caller-supplied in-RAM `.log` file payload.
 #[derive(Debug, Clone, Copy)]
 pub struct LogFileInput<'a> {
     pub file_name: &'a str,
     pub bytes: &'a [u8],
 }
 
-/// Provenance metadata captured for each input `.log` file.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SourceFileMeta {
     pub file_name: String,
     pub byte_size: usize,
 }
 
-/// A raw 16-byte CAN frame tagged with its originating file index in `StitchedLogs::files`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StitchedFrame {
     pub frame: RawFrame,
     pub source_file_idx: usize,
 }
 
-/// Contiguous MCU boot session reconstructed from one or more rotated `.log` files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BootEpoch {
     pub boot_epoch: u32,
     pub frames: Vec<StitchedFrame>,
-    /// Indices into `StitchedLogs::files` that contributed frames to this boot.
     pub source_file_indices: Vec<usize>,
 }
 
-/// Complete output of stitching a batch of in-RAM `.log` files into boot epochs.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StitchedLogs {
     pub files: Vec<SourceFileMeta>,

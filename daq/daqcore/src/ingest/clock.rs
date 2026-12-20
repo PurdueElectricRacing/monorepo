@@ -1,23 +1,16 @@
 use crate::{ingest, superdbc};
 use chrono::TimeZone as _;
 
-/// Nominal DAQ MCU tick rate used for single-point, manual, and non-physical slope fallbacks.
 const UNIT_SLOPE: f64 = 1.0;
-/// Maximum allowed deviation from unit slope before assuming GPS regression is non-physical.
 const MAX_PHYSICAL_SLOPE_DEVIATION: f64 = 0.1;
-/// Unit-slope intercept tolerance for median-consensus outlier rejection.
 const MEDIAN_INTERCEPT_TOLERANCE_MS: f64 = 10_000.0;
 
-/// Provenance establishing how a boot epoch's `ticks_ms` map onto UTC wall-clock time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ClockConfidence {
-    /// Linear regression fitted to decoded `gps_time` CAN frames.
     GpsSynced,
-    /// Explicitly anchored from a human-supplied start timestamp.
     Manual,
 }
 
-/// Affine mapping `utc_ms = round(clock_slope * ticks_ms + clock_intercept_ms)` for a boot epoch.
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ClockCorrelation {
     pub clock_slope: f64,
@@ -28,7 +21,6 @@ pub struct ClockCorrelation {
 }
 
 impl ClockCorrelation {
-    /// Construct a manual unit-slope correlation anchoring `first_ticks_ms` to `start_utc_ms`.
     pub fn manual(first_ticks_ms: u32, start_utc_ms: i64) -> Self {
         Self {
             clock_slope: UNIT_SLOPE,
@@ -49,19 +41,15 @@ impl ClockCorrelation {
     }
 }
 
-/// Validated `(ticks_ms, utc_ms)` pair extracted from a decoded `gps_time` CAN message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GpsTimeSample {
     pub ticks_ms: u32,
     pub utc_ms: i64,
 }
 
-/// Robust GPS clock correlator for stitched `.log` boot epochs.
 pub struct ClockCorrelator;
 
 impl ClockCorrelator {
-    /// Correlate a sequence of stitched boot epochs from decoded `gps_time` CAN frames.
-    ///
     /// Epochs without valid GPS frames yield `None` so callers can request a manual anchor.
     pub fn correlate_epochs(
         epochs: &[ingest::BootEpoch],
@@ -73,7 +61,6 @@ impl ClockCorrelator {
             .collect()
     }
 
-    /// Correlate a single stitched boot epoch from decoded `gps_time` CAN frames.
     pub fn correlate_epoch(
         epoch: &ingest::BootEpoch,
         database: &superdbc::database::Database,
@@ -100,7 +87,6 @@ impl ClockCorrelator {
         Self::correlate_gps(&gps_samples)
     }
 
-    /// Fit a `GpsSynced` correlation directly from pre-extracted GPS samples.
     pub fn correlate_gps(gps_samples: &[GpsTimeSample]) -> Option<ClockCorrelation> {
         if gps_samples.is_empty() {
             return None;
@@ -149,7 +135,6 @@ impl ClockCorrelator {
     }
 }
 
-/// Decode a `gps_time` SuperDBC message into Unix UTC milliseconds if its calendar fields are valid.
 pub fn decode_gps_time_utc_ms(decoded: &superdbc::decode::DecodedMessage) -> Option<i64> {
     let signal_u64 = |name: &str| -> Option<u64> {
         let val = decoded.signal(name)?.physical().round();
@@ -216,8 +201,6 @@ fn rms_error(points: &[Point], slope: f64, intercept: f64) -> f64 {
     mse.sqrt()
 }
 
-/// Centered ordinary least squares fit for `y = slope * x + intercept`.
-///
 /// Centering avoids catastrophic cancellation when `y` is a large Unix epoch millisecond value.
 fn linear_regression(points: &[Point]) -> Option<(f64, f64)> {
     if points.is_empty() {

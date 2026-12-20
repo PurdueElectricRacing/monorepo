@@ -1,9 +1,6 @@
 use crate::ingest;
 use std::{cmp, mem};
 
-/// Decode 16-byte raw frames from an in-RAM `.log` byte slice.
-///
-/// Trailing partial bytes are ignored with a warning and implausible tick values are skipped.
 pub fn parse_raw_frames(bytes: &[u8], source_label: &str) -> Vec<ingest::RawFrame> {
     let frame_size = mem::size_of::<ingest::RawFrame>();
 
@@ -34,7 +31,6 @@ pub fn parse_raw_frames(bytes: &[u8], source_label: &str) -> Vec<ingest::RawFram
     frames
 }
 
-/// Split a stream of frames whenever MCU ticks reset, roll over, or jump beyond `MAX_JUMP_MS`.
 pub fn split_monotonic_segments(
     frames: Vec<ingest::StitchedFrame>,
 ) -> Vec<Vec<ingest::StitchedFrame>> {
@@ -62,12 +58,9 @@ pub fn split_monotonic_segments(
     segments
 }
 
-/// Stitch a set of in-RAM `.log` files into contiguous MCU boot epochs.
-///
-/// Each file is split internally on tick discontinuities (handling `FA_OPEN_APPEND` across
-/// reboots), then chained across files by `ticks_ms` continuity. Because chaining depends only
-/// on MCU ticks and natural filename order, it handles numbered files (`log-0.log`, `log-1.log`,
-/// ...) and legacy timestamped files (`log-20YY-MM-DD--HH-MM-SS.log`) uniformly.
+/// Firmware opens rotated files with `FA_OPEN_APPEND`, so one file can hold segments from multiple
+/// boots; splitting each file first and chaining across files by `ticks_ms` handles both numbered
+/// (`log-0.log`, `log-1.log`, ...) and legacy timestamped filenames uniformly.
 pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs {
     let mut ordered: Vec<&ingest::LogFileInput<'_>> = inputs.iter().collect();
     ordered.sort_by(|a, b| natural_cmp(a.file_name, b.file_name));
@@ -135,7 +128,7 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
     ingest::StitchedLogs { files, epochs }
 }
 
-/// Natural filename order so `log-0.log < log-2.log < log-10.log < log-2026-...`.
+/// Natural order so `log-0.log < log-2.log < log-10.log < log-2026-...`.
 fn natural_cmp(a: &str, b: &str) -> cmp::Ordering {
     let (mut ai, mut bi) = (a.as_bytes(), b.as_bytes());
 
