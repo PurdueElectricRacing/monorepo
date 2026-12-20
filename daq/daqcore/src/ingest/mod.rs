@@ -14,12 +14,12 @@ pub const BUS_ID_OFFSET: u8 = 29;
 pub const MAX_BUS_ID: u8 = (BUS_ID_MASK >> BUS_ID_OFFSET) as u8;
 
 /// Minimum calendar year accepted for RTC filenames and GPS timestamps.
-pub const MIN_VALID_LOG_YEAR: i32 = 2020;
+pub const MIN_VALID_LOG_YEAR: i32 = 2026;
 /// Maximum calendar year accepted for RTC filenames and GPS timestamps.
-pub const MAX_VALID_LOG_YEAR: i32 = 2100;
+pub const MAX_VALID_LOG_YEAR: i32 = 2027;
 
-/// Upper bound on plausible MCU uptime ticks (7 days) used to discard erased flash words.
-pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 7 * 86_400_000;
+/// Upper bound on plausible MCU uptime ticks (3 days).
+pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
 /// Maximum forward tick gap within a single contiguous boot epoch (5 minutes).
 pub const MAX_JUMP_MS: u32 = 300_000;
 /// Maximum RTC filename gap between rotated 1-minute files in the same boot (1.5x 60s rotation).

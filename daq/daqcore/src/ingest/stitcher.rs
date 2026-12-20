@@ -3,8 +3,7 @@
 use crate::ingest;
 use std::{cmp, mem};
 
-/// Parse a firmware BCD RTC filename (`log-20YY-MM-DD--HH-MM-SS.log`) into Unix UTC milliseconds.
-///
+/// Parse a BCD RTC log filename (`log-20YY-MM-DD--HH-MM-SS.log`) into Unix UTC milliseconds.
 /// Returns `None` for pre-RTC filenames such as `log-0.log`, invalid calendar dates,
 /// or timestamps outside `MIN_VALID_LOG_YEAR..=MAX_VALID_LOG_YEAR`.
 pub fn parse_rtc_filename_ms(file_name: &str) -> Option<i64> {
@@ -46,9 +45,7 @@ pub fn parse_rtc_filename_ms(file_name: &str) -> Option<i64> {
 }
 
 /// Decode 16-byte raw frames from an in-RAM `.log` byte slice.
-///
-/// Power loss on the SD card can leave a trailing partial record or erased `0xFF` words;
-/// partial trailing bytes are ignored with a warning and implausible tick values are skipped.
+/// Partial trailing bytes are ignored (with warning) and implausible ticks are skipped.
 pub fn parse_raw_frames(bytes: &[u8], source_label: &str) -> Vec<ingest::RawFrame> {
     let frame_size = mem::size_of::<ingest::RawFrame>();
 
