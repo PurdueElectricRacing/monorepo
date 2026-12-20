@@ -1,29 +1,22 @@
-use crate::{ingest, superdbc};
-use chrono::{Datelike as _, TimeZone as _};
+//! GPS clock correlation mapping MCU `ticks_ms` to Unix UTC milliseconds.
 
-/// Nominal DAQ MCU tick rate (1 tick = 1 ms), used for single-point and non-physical slope fallbacks.
+use crate::{ingest, superdbc};
+use chrono::TimeZone as _;
+
+/// Nominal DAQ MCU tick rate used for single-point, manual, and non-physical slope fallbacks.
 const UNIT_SLOPE: f64 = 1.0;
 /// Maximum allowed deviation from unit slope before assuming GPS regression is non-physical.
 const MAX_PHYSICAL_SLOPE_DEVIATION: f64 = 0.1;
-/// Coarse RTC-anchored window used to reject u-blox cold-start dates before satellite lock.
-const RTC_GPS_COARSE_WINDOW_MS: f64 = 86_400_000.0;
 /// Unit-slope intercept tolerance for median-consensus outlier rejection.
 const MEDIAN_INTERCEPT_TOLERANCE_MS: f64 = 10_000.0;
-/// Residual threshold for second-pass OLS trimming when the median residual is tight.
-const REFINED_RESIDUAL_TOLERANCE_MS: f64 = 2_000.0;
-const REFINED_MEDIAN_CEILING_MS: f64 = 1_000.0;
-/// Minimum UTC separation inserted between overlapping Tier-3 mtime-estimated boot epochs.
-const TIER3_OVERLAP_GAP_MS: i64 = 1_000;
 
-/// Provenance tier establishing how a boot epoch's `ticks_ms` map onto UTC wall-clock time.
+/// Provenance establishing how a boot epoch's `ticks_ms` map onto UTC wall-clock time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ClockConfidence {
     /// Linear regression fitted to decoded `gps_time` CAN frames.
     GpsSynced,
-    /// Anchored to STM32 hardware RTC timestamps embedded in rotated `.log` filenames.
-    RtcEstimated,
-    /// Fallback anchored to a valid host file modification time.
-    FileMtimeEstimated,
+    /// Explicitly anchored from a human-supplied start timestamp.
+    Manual,
 }
 
 /// Affine mapping `utc_ms = round(clock_slope * ticks_ms + clock_intercept_ms)` for a boot epoch.
@@ -37,6 +30,17 @@ pub struct ClockCorrelation {
 }
 
 impl ClockCorrelation {
+    /// Construct a manual unit-slope correlation anchoring `first_ticks_ms` to `start_utc_ms`.
+    pub fn manual(first_ticks_ms: u32, start_utc_ms: i64) -> Self {
+        Self {
+            clock_slope: UNIT_SLOPE,
+            clock_intercept_ms: (start_utc_ms as f64) - f64::from(first_ticks_ms),
+            clock_rms_ms: 0.0,
+            confidence: ClockConfidence::Manual,
+            anchor_count: 1,
+        }
+    }
+
     pub fn ticks_to_utc_ms(&self, ticks_ms: u32) -> i64 {
         (self.clock_slope * f64::from(ticks_ms) + self.clock_intercept_ms).round() as i64
     }
@@ -54,55 +58,28 @@ pub struct GpsTimeSample {
     pub utc_ms: i64,
 }
 
-/// 3-tier robust clock correlator for stitched `.log` boot epochs.
+/// Robust GPS clock correlator for stitched `.log` boot epochs.
 pub struct ClockCorrelator;
 
 impl ClockCorrelator {
-    /// Correlate a sequence of stitched boot epochs in order, shifting overlapping Tier-3
-    /// mtime-estimated epochs forward so their timeline windows remain disjoint.
+    /// Correlate a sequence of stitched boot epochs from decoded `gps_time` CAN frames.
+    ///
+    /// Epochs without valid GPS frames yield `None` so callers can request a manual anchor.
     pub fn correlate_epochs(
         epochs: &[ingest::BootEpoch],
-        files: &[ingest::SourceFileMeta],
         database: &superdbc::database::Database,
     ) -> Vec<Option<ClockCorrelation>> {
-        let mut results = Vec::with_capacity(epochs.len());
-        let mut prev_tier3_end_utc_ms: Option<i64> = None;
-
-        for epoch in epochs {
-            let mut correlation = Self::correlate_epoch(epoch, files, database);
-
-            if let Some(corr) = correlation.as_mut()
-                && corr.confidence == ClockConfidence::FileMtimeEstimated
-                && let (Some(first), Some(last)) = (epoch.frames.first(), epoch.frames.last())
-            {
-                let start_utc = corr.ticks_to_utc_ms(first.frame.ticks_ms);
-                if let Some(prev_end) = prev_tier3_end_utc_ms
-                    && start_utc <= prev_end
-                {
-                    let adjusted_start = prev_end + TIER3_OVERLAP_GAP_MS;
-                    corr.clock_intercept_ms =
-                        (adjusted_start as f64) - f64::from(first.frame.ticks_ms);
-                }
-                prev_tier3_end_utc_ms = Some(corr.ticks_to_utc_ms(last.frame.ticks_ms));
-            }
-
-            results.push(correlation);
-        }
-
-        results
+        epochs
+            .iter()
+            .map(|epoch| Self::correlate_epoch(epoch, database))
+            .collect()
     }
 
-    /// Correlate a single stitched boot epoch across GPS, RTC filename, and file mtime tiers.
-    ///
-    /// Returns `None` when none of the three tiers provide a valid anchor within
-    /// `MIN_VALID_LOG_YEAR..=MAX_VALID_LOG_YEAR`.
+    /// Correlate a single stitched boot epoch from decoded `gps_time` CAN frames.
     pub fn correlate_epoch(
         epoch: &ingest::BootEpoch,
-        files: &[ingest::SourceFileMeta],
         database: &superdbc::database::Database,
     ) -> Option<ClockCorrelation> {
-        let first_ticks_ms = epoch.frames.first()?.frame.ticks_ms;
-
         let mut gps_samples = Vec::new();
         for item in &epoch.frames {
             let Some(bus) = database.bus_by_id(item.frame.bus_id()) else {
@@ -122,59 +99,55 @@ impl ClockCorrelator {
             }
         }
 
-        let mut rtc_intercepts = Vec::new();
-        for &file_idx in &epoch.source_file_indices {
-            let Some(rtc_utc_ms) = files.get(file_idx).and_then(|meta| meta.rtc_timestamp_ms)
-            else {
-                continue;
-            };
-            let Some(ticks_ms) = epoch
-                .frames
-                .iter()
-                .find(|f| f.source_file_idx == file_idx)
-                .map(|f| f.frame.ticks_ms)
-            else {
-                continue;
-            };
-            rtc_intercepts.push((rtc_utc_ms as f64) - f64::from(ticks_ms));
-        }
-
-        let rtc_median = (!rtc_intercepts.is_empty()).then(|| median(&rtc_intercepts));
-        if let Some(gps_corr) = correlate_gps_tier(&gps_samples, rtc_median) {
-            return Some(gps_corr);
-        }
-
-        if let Some(rtc_corr) = correlate_rtc_tier(&rtc_intercepts) {
-            return Some(rtc_corr);
-        }
-
-        let valid_mtime_ms = epoch
-            .frames
-            .first()
-            .and_then(|f| files.get(f.source_file_idx))
-            .and_then(|meta| meta.mtime_unix_ms)
-            .filter(|&ms| is_valid_log_utc_ms(ms))
-            .or_else(|| {
-                epoch.source_file_indices.iter().find_map(|&idx| {
-                    files
-                        .get(idx)?
-                        .mtime_unix_ms
-                        .filter(|&ms| is_valid_log_utc_ms(ms))
-                })
-            })?;
-
-        Some(ClockCorrelation {
-            clock_slope: UNIT_SLOPE,
-            clock_intercept_ms: (valid_mtime_ms as f64) - f64::from(first_ticks_ms),
-            clock_rms_ms: 0.0,
-            confidence: ClockConfidence::FileMtimeEstimated,
-            anchor_count: 1,
-        })
+        Self::correlate_gps(&gps_samples)
     }
 
     /// Fit a `GpsSynced` correlation directly from pre-extracted GPS samples.
     pub fn correlate_gps(gps_samples: &[GpsTimeSample]) -> Option<ClockCorrelation> {
-        correlate_gps_tier(gps_samples, None)
+        if gps_samples.is_empty() {
+            return None;
+        }
+
+        let mut points: Vec<Point> = gps_samples
+            .iter()
+            .map(|s| Point {
+                x: f64::from(s.ticks_ms),
+                y: s.utc_ms as f64,
+            })
+            .collect();
+
+        if points.len() >= 3 {
+            let intercepts: Vec<f64> = points.iter().map(|p| p.y - p.x).collect();
+            let median_b = median(&intercepts);
+            let inliers: Vec<Point> = points
+                .iter()
+                .copied()
+                .filter(|p| ((p.y - p.x) - median_b).abs() <= MEDIAN_INTERCEPT_TOLERANCE_MS)
+                .collect();
+            if !inliers.is_empty() {
+                points = inliers;
+            }
+        }
+
+        let (mut slope, mut intercept) = linear_regression(&points)?;
+
+        if !slope.is_finite() || (slope - UNIT_SLOPE).abs() > MAX_PHYSICAL_SLOPE_DEVIATION {
+            log::warn!(
+                "GPS regression slope ({:.9}) is non-physical; falling back to unit slope",
+                slope
+            );
+            slope = UNIT_SLOPE;
+            intercept =
+                points.iter().map(|p| p.y - slope * p.x).sum::<f64>() / (points.len() as f64);
+        }
+
+        Some(ClockCorrelation {
+            clock_slope: slope,
+            clock_intercept_ms: intercept,
+            clock_rms_ms: rms_error(&points, slope, intercept),
+            confidence: ClockConfidence::GpsSynced,
+            anchor_count: points.len(),
+        })
     }
 }
 
@@ -220,134 +193,6 @@ pub fn decode_gps_time_utc_ms(decoded: &superdbc::decode::DecodedMessage) -> Opt
 struct Point {
     x: f64,
     y: f64,
-}
-
-fn correlate_gps_tier(
-    gps_samples: &[GpsTimeSample],
-    rtc_median_intercept: Option<f64>,
-) -> Option<ClockCorrelation> {
-    if gps_samples.is_empty() {
-        return None;
-    }
-
-    let mut points: Vec<Point> = gps_samples
-        .iter()
-        .map(|s| Point {
-            x: f64::from(s.ticks_ms),
-            y: s.utc_ms as f64,
-        })
-        .collect();
-
-    // Discard u-blox cold-start dates before satellite lock when an RTC filename anchors the day.
-    if let Some(rtc_intercept) = rtc_median_intercept {
-        let within_day: Vec<Point> = points
-            .iter()
-            .copied()
-            .filter(|p| ((p.y - p.x) - rtc_intercept).abs() <= RTC_GPS_COARSE_WINDOW_MS)
-            .collect();
-        if !within_day.is_empty() {
-            points = within_day;
-        }
-    }
-
-    if points.len() >= 3 {
-        let intercepts: Vec<f64> = points.iter().map(|p| p.y - p.x).collect();
-        let median_b = median(&intercepts);
-        let inliers: Vec<Point> = points
-            .iter()
-            .copied()
-            .filter(|p| ((p.y - p.x) - median_b).abs() <= MEDIAN_INTERCEPT_TOLERANCE_MS)
-            .collect();
-        if !inliers.is_empty() {
-            points = inliers;
-        }
-    }
-
-    let (mut slope, mut intercept) = linear_regression(&points)?;
-
-    // Second-pass residual trim removes smaller single-frame GPS glitches when most points agree.
-    if points.len() >= 4 {
-        let abs_residuals: Vec<f64> = points
-            .iter()
-            .map(|p| (p.y - (slope * p.x + intercept)).abs())
-            .collect();
-        if median(&abs_residuals) <= REFINED_MEDIAN_CEILING_MS {
-            let refined: Vec<Point> = points
-                .iter()
-                .zip(abs_residuals.iter())
-                .filter(|(_, res)| **res <= REFINED_RESIDUAL_TOLERANCE_MS)
-                .map(|(p, _)| *p)
-                .collect();
-            if refined.len() >= 2 && refined.len() < points.len() {
-                points = refined;
-                (slope, intercept) = linear_regression(&points)?;
-            }
-        }
-    }
-
-    if !slope.is_finite() || (slope - UNIT_SLOPE).abs() > MAX_PHYSICAL_SLOPE_DEVIATION {
-        log::warn!(
-            "GPS regression slope ({:.9}) is non-physical; falling back to unit slope",
-            slope
-        );
-        slope = UNIT_SLOPE;
-        intercept = points.iter().map(|p| p.y - slope * p.x).sum::<f64>() / (points.len() as f64);
-    }
-
-    Some(ClockCorrelation {
-        clock_slope: slope,
-        clock_intercept_ms: intercept,
-        clock_rms_ms: rms_error(&points, slope, intercept),
-        confidence: ClockConfidence::GpsSynced,
-        anchor_count: points.len(),
-    })
-}
-
-fn correlate_rtc_tier(intercepts: &[f64]) -> Option<ClockCorrelation> {
-    if intercepts.is_empty() {
-        return None;
-    }
-
-    let inliers;
-    let active = if intercepts.len() >= 3 {
-        let median_b = median(intercepts);
-        inliers = intercepts
-            .iter()
-            .copied()
-            .filter(|b| (b - median_b).abs() <= MEDIAN_INTERCEPT_TOLERANCE_MS)
-            .collect::<Vec<_>>();
-        if inliers.is_empty() {
-            intercepts
-        } else {
-            &inliers
-        }
-    } else {
-        intercepts
-    };
-
-    let mean_intercept = active.iter().sum::<f64>() / (active.len() as f64);
-    let mse = active
-        .iter()
-        .map(|b| {
-            let err = b - mean_intercept;
-            err * err
-        })
-        .sum::<f64>()
-        / (active.len() as f64);
-
-    Some(ClockCorrelation {
-        clock_slope: UNIT_SLOPE,
-        clock_intercept_ms: mean_intercept,
-        clock_rms_ms: mse.sqrt(),
-        confidence: ClockConfidence::RtcEstimated,
-        anchor_count: active.len(),
-    })
-}
-
-fn is_valid_log_utc_ms(utc_ms: i64) -> bool {
-    chrono::DateTime::from_timestamp_millis(utc_ms).is_some_and(|dt| {
-        (ingest::MIN_VALID_LOG_YEAR..=ingest::MAX_VALID_LOG_YEAR).contains(&dt.year())
-    })
 }
 
 fn median(values: &[f64]) -> f64 {
