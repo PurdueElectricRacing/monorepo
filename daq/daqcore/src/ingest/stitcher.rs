@@ -60,19 +60,17 @@ pub fn parse_raw_frames(bytes: &[u8], source_label: &str) -> Vec<ingest::RawFram
 
     let chunks = bytes.chunks_exact(frame_size);
     let mut frames = Vec::with_capacity(chunks.len());
-    let mut skipped = 0usize;
 
     for raw_chunk in chunks {
         let frame: ingest::RawFrame = bytemuck::pod_read_unaligned(raw_chunk);
         if frame.ticks_ms > ingest::MAX_PLAUSIBLE_MCU_TICKS_MS {
-            skipped += 1;
+            log::warn!(
+                "Log {source_label}: skipping frame with implausible ticks_ms {}",
+                frame.ticks_ms
+            );
             continue;
         }
         frames.push(frame);
-    }
-
-    if skipped > 0 {
-        log::warn!("Log {source_label}: skipped {skipped} frames with implausible ticks");
     }
 
     frames
