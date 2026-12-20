@@ -72,17 +72,16 @@ impl ClockCorrelator {
         epoch: &ingest::BootEpoch,
         database: &superdbc::database::Database,
     ) -> Option<ClockCorrelation> {
-        let gps_message = database.message_by_name("gps_time")?;
-        let gps_key = gps_message.key();
-
         let mut gps_samples = Vec::new();
         for item in &epoch.frames {
-            if item.frame.bus_id() != gps_key.bus_id
-                || item.frame.can_identity() != gps_key.identity
-            {
+            let Some(message) = database.message(item.frame.bus_id(), item.frame.can_identity())
+            else {
+                continue;
+            };
+            if message.name() != "gps_time" {
                 continue;
             }
-            let Ok(decoded) = gps_message.decode(&item.frame.payload) else {
+            let Ok(decoded) = message.decode(&item.frame.payload) else {
                 continue;
             };
             if let Some(utc_ms) = decode_gps_time_utc_ms(&decoded) {
