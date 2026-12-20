@@ -149,8 +149,7 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
     let has_rtc = files.iter().any(|f| f.rtc_timestamp_ms.is_some());
 
     if !has_non_rtc || !has_rtc {
-        let all_frames: Vec<ingest::StitchedFrame> =
-            frames_by_file.into_iter().flatten().collect();
+        let all_frames: Vec<ingest::StitchedFrame> = frames_by_file.into_iter().flatten().collect();
         let epochs = finalize_epochs(
             split_monotonic_segments(all_frames)
                 .into_iter()
@@ -364,8 +363,10 @@ mod tests {
     #[test]
     fn stitches_log_zero_onto_consecutive_rtc_files_deterministically() {
         let log0_bytes = encode_frames(&[make_frame(1_000, 0x10, 0), make_frame(59_500, 0x10, 0)]);
-        let rtc1_bytes = encode_frames(&[make_frame(60_000, 0x10, 0), make_frame(119_500, 0x10, 0)]);
-        let rtc2_bytes = encode_frames(&[make_frame(120_000, 0x10, 0), make_frame(179_500, 0x10, 0)]);
+        let rtc1_bytes =
+            encode_frames(&[make_frame(60_000, 0x10, 0), make_frame(119_500, 0x10, 0)]);
+        let rtc2_bytes =
+            encode_frames(&[make_frame(120_000, 0x10, 0), make_frame(179_500, 0x10, 0)]);
 
         // Pass inputs out of chronological order to verify deterministic sorting.
         let stitched = ingest::stitcher::stitch_logs(&[
@@ -390,7 +391,10 @@ mod tests {
         let epoch = &stitched.epochs[0];
         assert_eq!(epoch.boot_epoch, 0);
         let ticks: Vec<u32> = epoch.frames.iter().map(|f| f.frame.ticks_ms).collect();
-        assert_eq!(ticks, vec![1_000, 59_500, 60_000, 119_500, 120_000, 179_500]);
+        assert_eq!(
+            ticks,
+            vec![1_000, 59_500, 60_000, 119_500, 120_000, 179_500]
+        );
         assert_eq!(epoch.source_file_indices, vec![0, 1, 2]);
     }
 

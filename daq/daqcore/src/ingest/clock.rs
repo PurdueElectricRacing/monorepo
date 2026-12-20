@@ -112,11 +112,7 @@ impl ClockCorrelator {
         database: &superdbc::database::Database,
         fallback_utc_ms: i64,
     ) -> ClockCorrelation {
-        let first_ticks_ms = epoch
-            .frames
-            .first()
-            .map(|f| f.frame.ticks_ms)
-            .unwrap_or(0);
+        let first_ticks_ms = epoch.frames.first().map(|f| f.frame.ticks_ms).unwrap_or(0);
         let gps_samples = extract_gps_time_samples(&epoch.frames, database);
         let rtc_anchors = extract_rtc_anchors(epoch, files);
         let file_mtime_ms = epoch
@@ -260,7 +256,12 @@ fn decode_gps_time_utc_ms(decoded: &superdbc::decode::DecodedMessage) -> Option<
     }
 
     let naive = chrono::NaiveDate::from_ymd_opt(full_year, month as u32, day as u32)?
-        .and_hms_milli_opt(hour as u32, minute as u32, second as u32, millisecond as u32)?;
+        .and_hms_milli_opt(
+            hour as u32,
+            minute as u32,
+            second as u32,
+            millisecond as u32,
+        )?;
     Some(chrono::Utc.from_utc_datetime(&naive).timestamp_millis())
 }
 
@@ -522,13 +523,8 @@ mod tests {
 
     fn encode_gps_frame(
         ticks_ms: u32,
-        yy: u8,
-        month: u8,
-        day: u8,
-        hour: u8,
-        minute: u8,
-        second: u8,
-        ms: u16,
+        (yy, month, day): (u8, u8, u8),
+        (hour, minute, second, ms): (u8, u8, u8, u16),
     ) -> ingest::RawFrame {
         let [ms_lo, ms_hi] = ms.to_le_bytes();
         ingest::RawFrame::new(
@@ -702,10 +698,10 @@ mod tests {
         let db = minimal_gps_superdbc();
         let raw_bytes: Vec<u8> = [
             // Invalid uninitialized GPS date (year=0, month=0, day=0).
-            encode_gps_frame(500, 0, 0, 0, 0, 0, 0, 0),
-            encode_gps_frame(1_000, 27, 4, 12, 14, 30, 0, 0),
-            encode_gps_frame(2_000, 27, 4, 12, 14, 30, 1, 0),
-            encode_gps_frame(3_000, 27, 4, 12, 14, 30, 2, 0),
+            encode_gps_frame(500, (0, 0, 0), (0, 0, 0, 0)),
+            encode_gps_frame(1_000, (27, 4, 12), (14, 30, 0, 0)),
+            encode_gps_frame(2_000, (27, 4, 12), (14, 30, 1, 0)),
+            encode_gps_frame(3_000, (27, 4, 12), (14, 30, 2, 0)),
         ]
         .iter()
         .flat_map(|f| bytemuck::bytes_of(f).iter().copied())
