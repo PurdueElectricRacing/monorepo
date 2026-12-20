@@ -228,7 +228,8 @@ pub fn extract_rtc_anchors(
     anchors
 }
 
-fn decode_gps_time_utc_ms(decoded: &superdbc::decode::DecodedMessage) -> Option<i64> {
+/// Decode a `gps_time` SuperDBC message into Unix UTC milliseconds if its calendar fields are valid.
+pub fn decode_gps_time_utc_ms(decoded: &superdbc::decode::DecodedMessage) -> Option<i64> {
     let signal_u64 = |name: &str| -> Option<u64> {
         let val = decoded.signal(name)?.physical().round();
         if val.is_finite() && val >= 0.0 {
