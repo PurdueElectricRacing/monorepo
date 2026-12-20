@@ -128,15 +128,15 @@ impl ClockCorrelator {
             else {
                 continue;
             };
-            let ticks_ms = epoch
+            let Some(ticks_ms) = epoch
                 .frames
                 .iter()
                 .find(|f| f.source_file_idx == file_idx)
                 .map(|f| f.frame.ticks_ms)
-                .or_else(|| epoch.frames.first().map(|f| f.frame.ticks_ms));
-            if let Some(ticks_ms) = ticks_ms {
-                rtc_intercepts.push((rtc_utc_ms as f64) - f64::from(ticks_ms));
-            }
+            else {
+                continue;
+            };
+            rtc_intercepts.push((rtc_utc_ms as f64) - f64::from(ticks_ms));
         }
 
         let rtc_median = (!rtc_intercepts.is_empty()).then(|| median(&rtc_intercepts));
