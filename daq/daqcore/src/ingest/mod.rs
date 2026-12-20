@@ -6,23 +6,19 @@ pub mod stitcher;
 use crate::frame;
 use std::mem;
 
-/// 3-bit bus ID mask occupying the top bits of `RawFrame::raw_can_id`.
+/// 3-bit bus ID occupying the top bits of `RawFrame::raw_can_id`.
 pub const BUS_ID_MASK: u32 = 0xE000_0000;
-/// Bit shift of the 3-bit bus ID inside `RawFrame::raw_can_id`.
 pub const BUS_ID_OFFSET: u8 = 29;
-/// Highest valid bus ID encodable in the 3-bit bus tag.
 pub const MAX_BUS_ID: u8 = (BUS_ID_MASK >> BUS_ID_OFFSET) as u8;
 
-/// Minimum calendar year accepted for RTC filenames and GPS timestamps.
 pub const MIN_VALID_LOG_YEAR: i32 = 2026;
-/// Maximum calendar year accepted for RTC filenames and GPS timestamps.
 pub const MAX_VALID_LOG_YEAR: i32 = 2027;
 
-/// Upper bound on plausible MCU uptime ticks (3 days).
+/// Upper bound on plausible MCU uptime ticks used to discard corrupted flash words.
 pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
-/// Maximum forward tick gap within a single contiguous boot epoch (5 minutes).
+/// Maximum forward tick gap before starting a new boot epoch.
 pub const MAX_JUMP_MS: u32 = 300_000;
-/// Maximum RTC filename gap between rotated 1-minute files in the same boot (1.5x 60s rotation).
+/// Maximum RTC filename gap between rotated files in the same boot.
 pub const RTC_FILE_ROTATION_MAX_GAP_MS: i64 = 90_000;
 /// Maximum tick delta when pairing a pre-RTC `log-0.log` segment to an RTC continuation file.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;

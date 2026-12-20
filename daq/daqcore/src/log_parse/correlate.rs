@@ -69,19 +69,10 @@ pub fn time_correlate_chunk(
         });
     }
 
-    if gps_samples.is_empty() {
+    let Some(correlation) = ingest::clock::ClockCorrelator::correlate_gps(&gps_samples) else {
         log::warn!("No GPS points found in chunk, cannot correlate timestamps");
         return CorrelationChunkResult::uncorrelated_new(chunk);
-    }
-
-    let first_ticks = chunk.first().map(|m| m.timestamp).unwrap_or(0);
-    let correlation = ingest::clock::ClockCorrelator::correlate_from_anchors(
-        first_ticks,
-        &gps_samples,
-        &[],
-        None,
-        0,
-    );
+    };
 
     log::info!(
         "GPS correlation successful: slope={:.9}, intercept_ms={:.3}, rms_error_ms={:.2}, points={}",
