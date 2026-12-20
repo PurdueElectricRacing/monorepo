@@ -2,6 +2,7 @@ pub mod asset;
 pub mod cache;
 pub mod formatter;
 pub mod frame;
+pub mod ingest;
 pub mod log_parse;
 pub mod series;
 pub mod session;
