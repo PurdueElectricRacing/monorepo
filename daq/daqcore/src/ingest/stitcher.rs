@@ -149,8 +149,7 @@ fn stitch_directory_group(
         let continued_prev = prev_stream_tail.and_then(|(ep_idx, prev_rtc_ms)| {
             let rtc_adjacent = match (prev_rtc_ms, rtc_ms) {
                 (Some(prev), Some(curr)) => curr >= prev && curr - prev <= RTC_ROTATION_MAX_GAP_MS,
-                (None, None) => true,
-                _ => false,
+                _ => true,
             };
             let last_ticks = stream_epochs[ep_idx].0.last()?.frame.ticks_ms;
             let tick_adjacent = first_ticks
@@ -161,6 +160,7 @@ fn stitch_directory_group(
 
         let mut last_ep_idx = if let Some(ep_idx) = continued_prev {
             stream_epochs[ep_idx].0.extend(first_seg);
+            stream_epochs[ep_idx].1 |= rtc_ms.is_some();
             ep_idx
         } else {
             stream_epochs.push((first_seg, rtc_ms.is_some()));
