@@ -1,5 +1,4 @@
 use crate::{ingest, log_parse};
-use chrono::Datelike as _;
 
 pub struct CorrelationChunkResult {
     pub parsed_msgs: Vec<log_parse::parse::ParsedMessage>,
@@ -8,12 +7,8 @@ pub struct CorrelationChunkResult {
 
 pub fn time_correlate_chunks(
     chunks: Vec<Vec<log_parse::parse::ParsedMessage>>,
-    reference_year: i32,
 ) -> Vec<CorrelationChunkResult> {
-    chunks
-        .into_iter()
-        .map(|chunk| time_correlate_chunk(chunk, reference_year))
-        .collect()
+    chunks.into_iter().map(time_correlate_chunk).collect()
 }
 
 impl CorrelationChunkResult {
@@ -35,10 +30,7 @@ impl CorrelationChunkResult {
     }
 }
 
-pub fn time_correlate_chunk(
-    chunk: Vec<log_parse::parse::ParsedMessage>,
-    reference_year: i32,
-) -> CorrelationChunkResult {
+pub fn time_correlate_chunk(chunk: Vec<log_parse::parse::ParsedMessage>) -> CorrelationChunkResult {
     let mut gps_samples = Vec::new();
 
     for msg in &chunk {
@@ -46,23 +38,12 @@ pub fn time_correlate_chunk(
             continue;
         }
         let Some(utc_ms) = ingest::clock::decode_gps_time_utc_ms(&msg.decoded) else {
-            log::error!(
-                "GPS message at {} ms has missing or invalid date/time values, skipping",
+            log::warn!(
+                "GPS message at {} ms has missing, invalid, or out-of-range date/time values, skipping",
                 msg.timestamp
             );
             continue;
         };
-        let Some(dt_utc) = chrono::DateTime::from_timestamp_millis(utc_ms) else {
-            continue;
-        };
-        if dt_utc.year() < reference_year - 2 || dt_utc.year() > reference_year + 2 {
-            log::warn!(
-                "GPS message at {} ms has suspicious year value {}, skipping",
-                msg.timestamp,
-                dt_utc.year()
-            );
-            continue;
-        }
         gps_samples.push(ingest::clock::GpsTimeSample {
             ticks_ms: msg.timestamp,
             utc_ms,

@@ -1,4 +1,3 @@
-use chrono::Datelike as _;
 use std::{error, fs, io, path};
 
 /// Walk a directory of recorded `.log` files and write correlated CSV tables to `output_dir`.
@@ -29,8 +28,7 @@ pub fn parse_logs_dir_to_tables(
         ));
     }
 
-    let (table_builder, correlated) =
-        daqcore::log_parse::prepare_tables(all_parsed, database, chrono::Utc::now().year());
+    let (table_builder, correlated) = daqcore::log_parse::prepare_tables(all_parsed, database);
 
     fs::create_dir_all(output_dir)?;
     for (chunk_idx, chunk) in correlated.iter().enumerate() {
