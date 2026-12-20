@@ -26,6 +26,9 @@
 #define SEND_VERSION CAN_SEND_front_driveline_version
 #define SEND_CAN_OVERFLOW CAN_SEND_front_driveline_can_overflow
 #define SEND_CAN_TEC CAN_SEND_front_driveline_can_tec
+#define SEND_DIAG_TASK CAN_SEND_front_driveline_diag_task
+#define SEND_DIAG_SUMMARY CAN_SEND_front_driveline_diag_summary
+#define SEND_DIAG_NAME CAN_SEND_front_driveline_diag_name
 #endif
 
 #ifdef IS_REAR_DRIVELINE
@@ -35,6 +38,9 @@
 #define SEND_VERSION CAN_SEND_rear_driveline_version
 #define SEND_CAN_OVERFLOW CAN_SEND_rear_driveline_can_overflow
 #define SEND_CAN_TEC CAN_SEND_rear_driveline_can_tec
+#define SEND_DIAG_TASK CAN_SEND_rear_driveline_diag_task
+#define SEND_DIAG_SUMMARY CAN_SEND_rear_driveline_diag_summary
+#define SEND_DIAG_NAME CAN_SEND_rear_driveline_diag_name
 #endif
 
 #endif // CONFIG_H

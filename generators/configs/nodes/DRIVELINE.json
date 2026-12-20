@@ -123,15 +123,27 @@
                     "common_message": "can_overflow"
                 },
                 {
-                    "message_name": "driveline_diag_task",
+                    "message_name": "front_driveline_diag_task",
                     "common_message": "diag_task"
                 },
                 {
-                    "message_name": "driveline_diag_summary",
+                    "message_name": "rear_driveline_diag_task",
+                    "common_message": "diag_task"
+                },
+                {
+                    "message_name": "front_driveline_diag_summary",
                     "common_message": "diag_summary"
                 },
                 {
-                    "message_name": "driveline_diag_name",
+                    "message_name": "rear_driveline_diag_summary",
+                    "common_message": "diag_summary"
+                },
+                {
+                    "message_name": "front_driveline_diag_name",
+                    "common_message": "diag_name"
+                },
+                {
+                    "message_name": "rear_driveline_diag_name",
                     "common_message": "diag_name"
                 },
                 {

@@ -18,6 +18,7 @@
 #include "phal_G4/pin_defs/g474ret6.h"
 #include "utils/countof.h"
 #include "watchdog/watchdog.h"
+#include "diagnostics/diagnostics.h"
 
 /* Module Includes */
 #include "config.h"
@@ -127,6 +128,7 @@ RTOS_DEFINE_TASK(oil_temps_periodic, FRONT_OIL_TEMPS_PERIOD_MS, TASK_PRIORITY_NO
 RTOS_DEFINE_TASK(report_telemetry_02hz, FRONT_DRIVELINE_VERSION_PERIOD_MS, TASK_PRIORITY_LOW, STACK_512);
 DEFINE_WATCHDOG_TASK();
 DEFINE_HEARTBEAT_TASK(nullptr);
+DEFINE_DIAGNOSTICS_TASK(SEND_DIAG_TASK, SEND_DIAG_SUMMARY, SEND_DIAG_NAME);
 
 int main(void) {
     // Hardware Initilization
@@ -165,6 +167,7 @@ int main(void) {
     RTOS_START_TASK(report_telemetry_02hz);
     START_WATCHDOG_TASK();
     START_HEARTBEAT_TASK();
+    START_DIAGNOSTICS_TASK();
 
     vTaskStartScheduler();
 

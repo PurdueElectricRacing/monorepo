@@ -205,9 +205,11 @@ impl Diagnostics {
     }
 
     fn matches_diag_message(msg: &daqcore::superdbc::decode::DecodedMessage, suffix: &str) -> bool {
-        msg.name()
-            .strip_suffix(suffix)
-            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(msg.tx_node()))
+        msg.name().strip_suffix(suffix).is_some_and(|prefix| {
+            let prefix = prefix.to_lowercase();
+            let node = msg.tx_node().to_lowercase();
+            prefix == node || prefix == format!("front_{node}") || prefix == format!("rear_{node}")
+        })
     }
 
     fn decode_task(msg: &daqcore::superdbc::decode::DecodedMessage) -> Option<TaskDiagnostics> {
@@ -290,8 +292,10 @@ impl Diagnostics {
             let Some(message) = &frame.decoded else {
                 continue;
             };
-            let board_name = message.tx_node().to_owned();
-
+            let Some((prefix, _)) = message.name().split_once("_diag_") else {
+                continue;
+            };
+            let board_name = prefix.to_uppercase();
             if let Some((task_id, index, byte)) = Self::decode_name_char(message) {
                 let chars = name_chars
                     .entry(board_name)
@@ -352,8 +356,12 @@ impl Diagnostics {
                 continue;
             };
             if let Some(cpu) = summary.cpu_util {
+                let Some((prefix, _)) = message.name().split_once("_diag_") else {
+                    continue;
+                };
+                let board_name = prefix.to_uppercase();
                 history
-                    .entry(message.tx_node().to_owned())
+                    .entry(board_name)
                     .or_default()
                     .push([frame.timestamp.secs(view.timeline.start()), f64::from(cpu)]);
             }
