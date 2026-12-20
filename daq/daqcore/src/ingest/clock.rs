@@ -144,7 +144,7 @@ impl ClockCorrelator {
             return gps_corr;
         }
 
-        if let Some(rtc_corr) = correlate_rtc_tier(&mut rtc_intercepts) {
+        if let Some(rtc_corr) = correlate_rtc_tier(&rtc_intercepts) {
             return rtc_corr;
         }
 
@@ -301,39 +301,44 @@ fn correlate_gps_tier(
     })
 }
 
-fn correlate_rtc_tier(intercepts: &mut Vec<f64>) -> Option<ClockCorrelation> {
+fn correlate_rtc_tier(intercepts: &[f64]) -> Option<ClockCorrelation> {
     if intercepts.is_empty() {
         return None;
     }
 
-    if intercepts.len() >= 3 {
+    let inliers;
+    let active = if intercepts.len() >= 3 {
         let median_b = median(intercepts);
-        let inliers: Vec<f64> = intercepts
+        inliers = intercepts
             .iter()
             .copied()
             .filter(|b| (b - median_b).abs() <= MEDIAN_INTERCEPT_TOLERANCE_MS)
-            .collect();
-        if !inliers.is_empty() {
-            *intercepts = inliers;
+            .collect::<Vec<_>>();
+        if inliers.is_empty() {
+            intercepts
+        } else {
+            &inliers
         }
-    }
+    } else {
+        intercepts
+    };
 
-    let mean_intercept = intercepts.iter().sum::<f64>() / (intercepts.len() as f64);
-    let mse = intercepts
+    let mean_intercept = active.iter().sum::<f64>() / (active.len() as f64);
+    let mse = active
         .iter()
         .map(|b| {
             let err = b - mean_intercept;
             err * err
         })
         .sum::<f64>()
-        / (intercepts.len() as f64);
+        / (active.len() as f64);
 
     Some(ClockCorrelation {
         clock_slope: UNIT_SLOPE,
         clock_intercept_ms: mean_intercept,
         clock_rms_ms: mse.sqrt(),
         confidence: ClockConfidence::RtcEstimated,
-        anchor_count: intercepts.len(),
+        anchor_count: active.len(),
     })
 }
 
