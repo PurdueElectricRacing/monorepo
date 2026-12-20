@@ -1,5 +1,3 @@
-//! Pure in-RAM `.log` capture stitching and GPS clock correlation.
-
 pub mod clock;
 pub mod stitcher;
 

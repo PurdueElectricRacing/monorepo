@@ -1,5 +1,3 @@
-//! Pure in-RAM `.log` frame parsing and filename-agnostic boot-epoch stitching.
-
 use crate::ingest;
 use std::{cmp, mem};
 

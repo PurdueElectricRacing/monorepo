@@ -1,5 +1,3 @@
-//! GPS clock correlation mapping MCU `ticks_ms` to Unix UTC milliseconds.
-
 use crate::{ingest, superdbc};
 use chrono::TimeZone as _;
 
