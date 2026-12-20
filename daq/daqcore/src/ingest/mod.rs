@@ -1,4 +1,5 @@
 pub mod clock;
+pub mod decode;
 pub mod stitcher;
 
 use crate::frame;
@@ -18,6 +19,12 @@ pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
 pub const MAX_JUMP_MS: u32 = 300_000;
 /// Maximum tick delta when chaining rotated `.log` files into the same boot epoch.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;
+/// Maximum UTC span covered by a single decoded partition window (15 minutes).
+pub const MAX_PARTITION_SPAN_MS: i64 = 15 * 60 * 1_000;
+/// Bucket width in milliseconds for 10 Hz overview envelopes.
+pub const BUCKET_10HZ_MS: i64 = 100;
+/// Bucket width in milliseconds for 1 Hz overview envelopes.
+pub const BUCKET_1HZ_MS: i64 = 1_000;
 
 /// Layout matches `timestamped_frame_t` in firmware.
 #[repr(C)]
