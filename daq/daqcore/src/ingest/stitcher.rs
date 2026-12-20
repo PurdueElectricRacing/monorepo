@@ -89,14 +89,16 @@ pub fn stitch_logs(inputs: &[ingest::LogFileInput<'_>]) -> ingest::StitchedLogs 
             };
 
             // Only chain onto an epoch whose tail came from an earlier file so distinct boots
-            // appended within the same file never re-merge.
-            let matched = active_epochs.iter_mut().find(|epoch| {
-                epoch.last().is_some_and(|last| {
-                    last.source_file_idx != file_idx
-                        && seg_first_ticks >= last.frame.ticks_ms
-                        && seg_first_ticks - last.frame.ticks_ms <= ingest::CONTINUATION_MAX_GAP_MS
+            // appended within the same file never re-merge; prefer the closest tail.
+            let matched = active_epochs
+                .iter_mut()
+                .filter_map(|epoch| {
+                    let last = epoch.last().filter(|l| l.source_file_idx != file_idx)?;
+                    let gap = seg_first_ticks.checked_sub(last.frame.ticks_ms)?;
+                    (gap <= ingest::CONTINUATION_MAX_GAP_MS).then_some((gap, epoch))
                 })
-            });
+                .min_by_key(|(gap, _)| *gap)
+                .map(|(_, epoch)| epoch);
 
             if let Some(epoch) = matched {
                 epoch.extend(seg);
