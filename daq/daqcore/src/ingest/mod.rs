@@ -4,6 +4,7 @@ pub mod stitcher;
 use crate::frame;
 use std::mem;
 
+/// 3-bit bus ID occupying the top bits of `RawFrame::raw_can_id`.
 pub const BUS_ID_MASK: u32 = 0xE000_0000;
 pub const BUS_ID_OFFSET: u8 = 29;
 pub const MAX_BUS_ID: u8 = (BUS_ID_MASK >> BUS_ID_OFFSET) as u8;
@@ -11,9 +12,11 @@ pub const MAX_BUS_ID: u8 = (BUS_ID_MASK >> BUS_ID_OFFSET) as u8;
 pub const MIN_VALID_LOG_YEAR: i32 = 2026;
 pub const MAX_VALID_LOG_YEAR: i32 = 2027;
 
-/// Discards corrupted/erased flash words whose tick counters read as huge values.
+/// Upper bound on plausible MCU uptime ticks used to discard corrupted flash words.
 pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
+/// Maximum forward tick gap before starting a new boot epoch.
 pub const MAX_JUMP_MS: u32 = 300_000;
+/// Maximum tick delta when chaining rotated `.log` files into the same boot epoch.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;
 
 /// Layout matches `timestamped_frame_t` in firmware.

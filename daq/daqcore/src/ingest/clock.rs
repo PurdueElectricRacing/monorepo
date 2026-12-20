@@ -1,13 +1,18 @@
 use crate::{ingest, superdbc};
 use chrono::TimeZone as _;
 
+/// Nominal DAQ MCU tick rate used for single-point, manual, and non-physical slope fallbacks.
 const UNIT_SLOPE: f64 = 1.0;
+/// Maximum allowed deviation from unit slope before assuming GPS regression is non-physical.
 const MAX_PHYSICAL_SLOPE_DEVIATION: f64 = 0.1;
+/// Unit-slope intercept tolerance for median-consensus outlier rejection.
 const MEDIAN_INTERCEPT_TOLERANCE_MS: f64 = 10_000.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ClockConfidence {
+    /// Linear regression fitted to decoded `gps_time` CAN frames.
     GpsSynced,
+    /// Explicitly anchored from a human-supplied start timestamp.
     Manual,
 }
 
