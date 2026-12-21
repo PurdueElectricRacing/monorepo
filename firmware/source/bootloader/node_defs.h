@@ -35,6 +35,21 @@ typedef struct {
     bootloader_target_id_t target_id;
 } BLTransportConfig_t;
 
+/**
+* @brief Board-specific details required for LED usage during bootloader
+*
+* Port and pin definitions are stored in the same format (port, pin)
+* as they are in the configurations for these boards.
+*/
+typedef struct {
+    GPIO_TypeDef *heartbeat_port;
+    GPIO_TypeDef *connection_port;
+    GPIO_TypeDef *error_port;
+    uint8_t heartbeat_pin;
+    uint8_t connection_pin;
+    uint8_t error_pin;
+} BLLEDConfig_t;
+
 #define APP_MAIN_MODULE     1
 #define APP_DASHBOARD       2
 #define APP_A_BOX           3
@@ -63,6 +78,15 @@ typedef struct {
         .info_dlc = BL_MAIN_MODULE_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
     }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOC, \
+        .connection_port = GPIOC, \
+        .error_pin = GPIOC, \
+        .heartbeat_pin = 7, \
+        .connection_pin = 8, \
+        .error_pin = 9, \
+    }
 #elif (APP_ID == APP_DASHBOARD)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_DASHBOARD
 /* VCAN: FDCAN1 on PA11/PA12. */
@@ -82,6 +106,15 @@ typedef struct {
         .info_id = BL_DASHBOARD_INFO_MSG_ID, \
         .info_dlc = BL_DASHBOARD_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
+    }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOC, \
+        .connection_port = GPIOC, \
+        .error_pin = GPIOC, \
+        .heartbeat_pin = 7, \
+        .connection_pin = 9, \
+        .error_pin = 8, \
     }
 #elif (APP_ID == APP_A_BOX)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_A_BOX
@@ -103,6 +136,15 @@ typedef struct {
         .info_dlc = BL_A_BOX_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
     }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOC, \
+        .connection_port = GPIOC, \
+        .error_pin = GPIOC, \
+        .heartbeat_pin = 9, \
+        .connection_pin = 7, \
+        .error_pin = 8, \
+    }
 #elif (APP_ID == APP_TORQUE_VECTOR)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_TORQUE_VECTOR
 /* VCAN: FDCAN2 on PB12/PB13. */
@@ -122,6 +164,15 @@ typedef struct {
         .info_id = BL_TORQUE_VECTOR_INFO_MSG_ID, \
         .info_dlc = BL_TORQUE_VECTOR_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
+    }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOB, \
+        .connection_port = GPIOB, \
+        .error_pin = GPIOA, \
+        .heartbeat_pin = 4, \
+        .connection_pin = 3, \
+        .error_pin = 15, \
     }
 #elif (APP_ID == APP_FRONT_DRIVELINE)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_FRONT_DRIVELINE
@@ -143,6 +194,15 @@ typedef struct {
         .info_dlc = BL_FRONT_DRIVELINE_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
     }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOA, \
+        .connection_port = GPIOB, \
+        .error_pin = GPIOB, \
+        .heartbeat_pin = 15, \
+        .connection_pin = 3, \
+        .error_pin = 4, \
+    }
 #elif (APP_ID == APP_REAR_DRIVELINE)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_REAR_DRIVELINE
 /* SCAN: FDCAN1 on PA11/PA12. */
@@ -163,6 +223,15 @@ typedef struct {
         .info_dlc = BL_REAR_DRIVELINE_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
     }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOA, \
+        .connection_port = GPIOB, \
+        .error_pin = GPIOB, \
+        .heartbeat_pin = 15, \
+        .connection_pin = 3, \
+        .error_pin = 4, \
+    }
 #elif (APP_ID == APP_PDU)
 #define BL_TARGET_ID BOOTLOADER_TARGET_ID_PDU
 /* VCAN: FDCAN1 on PA11/PA12. */
@@ -182,6 +251,15 @@ typedef struct {
         .info_id = BL_PDU_INFO_MSG_ID, \
         .info_dlc = BL_PDU_INFO_DLC, \
         .target_id = BL_TARGET_ID, \
+    }
+#define BL_LED_CONFIG \
+    { \
+        .heartbeat_port = GPIOC, \
+        .connection_port = GPIOC, \
+        .error_pin = GPIOC, \
+        .heartbeat_pin = 15, \
+        .connection_pin = 14, \
+        .error_pin = 13, \
     }
 #else
 #error "APP_ID is missing or is not a supported G4 bootloader node"
