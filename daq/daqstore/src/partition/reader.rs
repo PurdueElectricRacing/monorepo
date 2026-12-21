@@ -106,7 +106,7 @@ impl PartitionReader {
 
         for batch_result in reader {
             let batch = batch_result?;
-            let sig_col = downcast_dict_col(
+            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
                 batch.column(0).as_ref(),
                 "states col 0 must be Dictionary<Int32, Utf8>",
             )?;
@@ -117,15 +117,27 @@ impl PartitionReader {
                 continue;
             };
 
-            let start_col =
-                downcast_i64_col(batch.column(1).as_ref(), "start_utc_ms must be Int64")?;
-            let end_col = downcast_i64_col(batch.column(2).as_ref(), "end_utc_ms must be Int64")?;
-            let raw_col = downcast_i64_col(batch.column(3).as_ref(), "raw_int must be Int64")?;
-            let label_col = downcast_dict_col(
-                batch.column(4).as_ref(),
-                "states label must be Dictionary<Int32, Utf8>",
+            let start_col = downcast_col::<arrow::array::Int64Array>(
+                batch.column(1).as_ref(),
+                "start_utc_ms must be Int64",
             )?;
-            let label_values = dict_string_values(label_col, "states label values must be Utf8")?;
+            let end_col = downcast_col::<arrow::array::Int64Array>(
+                batch.column(2).as_ref(),
+                "end_utc_ms must be Int64",
+            )?;
+            let raw_col = downcast_col::<arrow::array::Int64Array>(
+                batch.column(3).as_ref(),
+                "raw_int must be Int64",
+            )?;
+            let label_col =
+                downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
+                    batch.column(4).as_ref(),
+                    "states label must be Dictionary<Int32, Utf8>",
+                )?;
+            let label_values = downcast_col::<arrow::array::StringArray>(
+                label_col.values().as_ref(),
+                "states label values must be Utf8",
+            )?;
 
             let sig_keys = sig_col.keys().values();
             let starts = start_col.values();
@@ -213,7 +225,7 @@ impl PartitionReader {
 
         for batch_result in reader {
             let batch = batch_result?;
-            let sig_col = downcast_dict_col(
+            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
                 batch.column(0).as_ref(),
                 "full_res col 0 must be Dictionary<Int32, Utf8>",
             )?;
@@ -224,8 +236,14 @@ impl PartitionReader {
                 continue;
             };
 
-            let utc_col = downcast_i64_col(batch.column(1).as_ref(), "utc_ms must be Int64")?;
-            let val_col = downcast_f64_col(batch.column(2).as_ref(), "value must be Float64")?;
+            let utc_col = downcast_col::<arrow::array::Int64Array>(
+                batch.column(1).as_ref(),
+                "utc_ms must be Int64",
+            )?;
+            let val_col = downcast_col::<arrow::array::Float64Array>(
+                batch.column(2).as_ref(),
+                "value must be Float64",
+            )?;
 
             let keys = sig_col.keys().values();
             let timestamps = utc_col.values();
@@ -301,7 +319,7 @@ impl PartitionReader {
 
         for batch_result in reader {
             let batch = batch_result?;
-            let sig_col = downcast_dict_col(
+            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
                 batch.column(0).as_ref(),
                 "overview col 0 must be Dictionary<Int32, Utf8>",
             )?;
@@ -312,11 +330,22 @@ impl PartitionReader {
                 continue;
             };
 
-            let bucket_col =
-                downcast_i64_col(batch.column(1).as_ref(), "bucket_utc_ms must be Int64")?;
-            let min_col = downcast_f64_col(batch.column(2).as_ref(), "min_val must be Float64")?;
-            let max_col = downcast_f64_col(batch.column(3).as_ref(), "max_val must be Float64")?;
-            let mean_col = downcast_f64_col(batch.column(4).as_ref(), "mean_val must be Float64")?;
+            let bucket_col = downcast_col::<arrow::array::Int64Array>(
+                batch.column(1).as_ref(),
+                "bucket_utc_ms must be Int64",
+            )?;
+            let min_col = downcast_col::<arrow::array::Float64Array>(
+                batch.column(2).as_ref(),
+                "min_val must be Float64",
+            )?;
+            let max_col = downcast_col::<arrow::array::Float64Array>(
+                batch.column(3).as_ref(),
+                "max_val must be Float64",
+            )?;
+            let mean_col = downcast_col::<arrow::array::Float64Array>(
+                batch.column(4).as_ref(),
+                "mean_val must be Float64",
+            )?;
 
             let keys = sig_col.keys().values();
             let buckets = bucket_col.values();
@@ -396,11 +425,14 @@ fn load_active_signals(
         if batch.num_rows() == 0 {
             continue;
         }
-        let sig_col = downcast_dict_col(
+        let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
             batch.column(0).as_ref(),
             "full_res col 0 must be Dictionary<Int32, Utf8>",
         )?;
-        let values = dict_string_values(sig_col, "raw_signal dictionary values must be Utf8")?;
+        let values = downcast_col::<arrow::array::StringArray>(
+            sig_col.values().as_ref(),
+            "raw_signal dictionary values must be Utf8",
+        )?;
         for idx in 0..values.len() {
             if !values.is_null(idx) {
                 signals.insert(values.value(idx).to_owned());
@@ -463,7 +495,10 @@ fn find_dictionary_key(
     dict_col: &arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
     target_signal: &str,
 ) -> Result<Option<i32>, partition::PartitionError> {
-    let values = dict_string_values(dict_col, "raw_signal dictionary values must be Utf8")?;
+    let values = downcast_col::<arrow::array::StringArray>(
+        dict_col.values().as_ref(),
+        "raw_signal dictionary values must be Utf8",
+    )?;
     for idx in 0..values.len() {
         if !values.is_null(idx) && values.value(idx) == target_signal {
             return Ok(Some(idx as i32));
@@ -499,41 +534,11 @@ fn batch_passed_sorted_signal(
     false
 }
 
-fn downcast_dict_col<'a>(
+fn downcast_col<'a, T: 'static>(
     col: &'a dyn arrow::array::Array,
     err_msg: &'static str,
-) -> Result<&'a arrow::array::DictionaryArray<arrow::datatypes::Int32Type>, partition::PartitionError>
-{
+) -> Result<&'a T, partition::PartitionError> {
     col.as_any()
-        .downcast_ref::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>()
-        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
-}
-
-fn dict_string_values<'a>(
-    dict_col: &'a arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
-    err_msg: &'static str,
-) -> Result<&'a arrow::array::StringArray, partition::PartitionError> {
-    dict_col
-        .values()
-        .as_any()
-        .downcast_ref::<arrow::array::StringArray>()
-        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
-}
-
-fn downcast_i64_col<'a>(
-    col: &'a dyn arrow::array::Array,
-    err_msg: &'static str,
-) -> Result<&'a arrow::array::Int64Array, partition::PartitionError> {
-    col.as_any()
-        .downcast_ref::<arrow::array::Int64Array>()
-        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
-}
-
-fn downcast_f64_col<'a>(
-    col: &'a dyn arrow::array::Array,
-    err_msg: &'static str,
-) -> Result<&'a arrow::array::Float64Array, partition::PartitionError> {
-    col.as_any()
-        .downcast_ref::<arrow::array::Float64Array>()
+        .downcast_ref::<T>()
         .ok_or(partition::PartitionError::InvalidColumn(err_msg))
 }
