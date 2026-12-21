@@ -17,8 +17,8 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
   - Bootloader
   - HIL engine
 - `daqstore` - Native host storage and file I/O
-  - Local SQLite database
-  - SuperDBC file loading
+  - Local SQLite database (`daqstore.db` Diesel migrations, WAL mode, metadata CRUD)
+  - Content-addressed SuperDBC archive (`superdbcs/<sha256>.json`) and file loading
   - Recorded log directory parsing
 - `daqviewer` - Portable telemetry viewer UI shared by desktop and web
 - `daqapp` - Native desktop application for live CAN monitoring, flashing, HIL testing, and log viewing
