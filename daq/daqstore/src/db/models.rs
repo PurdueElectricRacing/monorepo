@@ -114,7 +114,7 @@ pub struct RawAsset {
 #[derive(Debug, diesel::Insertable)]
 #[diesel(table_name = db::schema::assets)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
-pub(crate) struct NewAsset<'a> {
+pub struct NewAsset<'a> {
     pub asset_id: &'a str,
     pub name: &'a str,
     pub description: &'a str,
