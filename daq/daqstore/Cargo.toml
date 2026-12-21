@@ -4,9 +4,11 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
+arrow.workspace = true
 daqcore.workspace = true
 chrono.workspace = true
 log.workspace = true
+parquet.workspace = true
 
 diesel = { version = "2.3.14", default-features = false, features = ["sqlite", "r2d2"] }
 diesel_migrations = { version = "2.3.2", features = ["sqlite"] }
@@ -14,3 +16,6 @@ libsqlite3-sys = { version = "0.38.2", features = ["bundled"] }
 
 sha2 = "0.10.9"
 thiserror = "2.0.20"
+
+[dev-dependencies]
+tempfile.workspace = true
