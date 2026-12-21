@@ -1,6 +1,6 @@
 use sha2::Digest as _;
 use std::io::Write as _;
-use std::{error, fmt, fs, io, path, process, sync};
+use std::{fmt, fs, io, path, process, sync};
 
 pub const SUPERDBCS_DIR_NAME: &str = "superdbcs";
 
@@ -14,59 +14,23 @@ pub struct ArchivedSuperDbc {
     pub path: path::PathBuf,
 }
 
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum ArchiveError {
-    Io(io::Error),
-    Parse(daqcore::superdbc::error::ParseError),
+    #[error("SuperDBC archive filesystem error: {0}")]
+    Io(#[from] io::Error),
+    #[error("invalid SuperDBC document: {0}")]
+    Parse(#[from] daqcore::superdbc::error::ParseError),
+    #[error("invalid SuperDBC SHA-256 digest: {0:?}")]
     InvalidHash(String),
+    #[error(
+        "SuperDBC archive integrity mismatch at {} (expected {expected}, got {actual})",
+        path.display()
+    )]
     IntegrityMismatch {
         expected: String,
         actual: String,
         path: path::PathBuf,
     },
-}
-
-impl fmt::Display for ArchiveError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Io(err) => write!(f, "SuperDBC archive filesystem error: {err}"),
-            Self::Parse(err) => write!(f, "invalid SuperDBC document: {err}"),
-            Self::InvalidHash(hash) => {
-                write!(f, "invalid SuperDBC SHA-256 digest: {hash:?}")
-            }
-            Self::IntegrityMismatch {
-                expected,
-                actual,
-                path,
-            } => write!(
-                f,
-                "SuperDBC archive integrity mismatch at {} (expected {expected}, got {actual})",
-                path.display()
-            ),
-        }
-    }
-}
-
-impl error::Error for ArchiveError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
-        match self {
-            Self::Io(err) => Some(err),
-            Self::Parse(err) => Some(err),
-            Self::InvalidHash(_) | Self::IntegrityMismatch { .. } => None,
-        }
-    }
-}
-
-impl From<io::Error> for ArchiveError {
-    fn from(err: io::Error) -> Self {
-        Self::Io(err)
-    }
-}
-
-impl From<daqcore::superdbc::error::ParseError> for ArchiveError {
-    fn from(err: daqcore::superdbc::error::ParseError) -> Self {
-        Self::Parse(err)
-    }
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {

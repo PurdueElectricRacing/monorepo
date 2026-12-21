@@ -1155,6 +1155,7 @@ dependencies = [
  "libsqlite3-sys",
  "log",
  "sha2",
+ "thiserror 2.0.20",
 ]
 
 [[package]]

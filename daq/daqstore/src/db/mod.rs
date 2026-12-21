@@ -7,63 +7,25 @@ use diesel::{
     SelectableHelper as _, connection::SimpleConnection as _,
 };
 use diesel_migrations::MigrationHarness as _;
-use std::{error, fmt, fs, io, path};
+use std::{fs, io, path};
 
 pub const DB_FILENAME: &str = "daqstore.db";
 
 const MIGRATIONS: diesel_migrations::EmbeddedMigrations =
     diesel_migrations::embed_migrations!("migrations");
 
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum DbError {
-    Io(io::Error),
-    Pool(diesel::r2d2::PoolError),
-    Query(diesel::result::Error),
+    #[error("database filesystem error: {0}")]
+    Io(#[from] io::Error),
+    #[error("database connection pool error: {0}")]
+    Pool(#[from] diesel::r2d2::PoolError),
+    #[error("database query error: {0}")]
+    Query(#[from] diesel::result::Error),
+    #[error("database migration error: {0}")]
     Migration(String),
+    #[error("database path is not valid UTF-8: {}", .0.display())]
     InvalidPath(path::PathBuf),
-}
-
-impl fmt::Display for DbError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Io(err) => write!(f, "database filesystem error: {err}"),
-            Self::Pool(err) => write!(f, "database connection pool error: {err}"),
-            Self::Query(err) => write!(f, "database query error: {err}"),
-            Self::Migration(msg) => write!(f, "database migration error: {msg}"),
-            Self::InvalidPath(path) => {
-                write!(f, "database path is not valid UTF-8: {}", path.display())
-            }
-        }
-    }
-}
-
-impl error::Error for DbError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
-        match self {
-            Self::Io(err) => Some(err),
-            Self::Pool(err) => Some(err),
-            Self::Query(err) => Some(err),
-            Self::Migration(_) | Self::InvalidPath(_) => None,
-        }
-    }
-}
-
-impl From<io::Error> for DbError {
-    fn from(err: io::Error) -> Self {
-        Self::Io(err)
-    }
-}
-
-impl From<diesel::r2d2::PoolError> for DbError {
-    fn from(err: diesel::r2d2::PoolError) -> Self {
-        Self::Pool(err)
-    }
-}
-
-impl From<diesel::result::Error> for DbError {
-    fn from(err: diesel::result::Error) -> Self {
-        Self::Query(err)
-    }
 }
 
 #[derive(Debug)]
