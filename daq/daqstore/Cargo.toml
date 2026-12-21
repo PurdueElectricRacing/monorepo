@@ -11,6 +11,3 @@ diesel_migrations = { version = "2.3.2", features = ["sqlite"] }
 libsqlite3-sys = { version = "0.38.2", features = ["bundled"] }
 log.workspace = true
 sha2 = "0.10.9"
-
-[dev-dependencies]
-tempfile = "3.27.0"

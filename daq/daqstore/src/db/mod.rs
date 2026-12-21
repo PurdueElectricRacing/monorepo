@@ -92,20 +92,10 @@ impl Db {
     /// Open or initialize the SQLite metadata database inside a store directory.
     pub fn open(store_dir: &path::Path) -> Result<Self, DbError> {
         fs::create_dir_all(store_dir)?;
-        Self::open_file(&store_dir.join(DB_FILENAME))
-    }
-
-    /// Open or initialize the SQLite metadata database at an explicit file path.
-    pub fn open_file(db_path: &path::Path) -> Result<Self, DbError> {
-        if let Some(parent) = db_path.parent()
-            && !parent.as_os_str().is_empty()
-        {
-            fs::create_dir_all(parent)?;
-        }
-
+        let db_path = store_dir.join(DB_FILENAME);
         let db_url = db_path
             .to_str()
-            .ok_or_else(|| DbError::InvalidPath(db_path.to_path_buf()))?;
+            .ok_or_else(|| DbError::InvalidPath(db_path.clone()))?;
 
         let manager = diesel::r2d2::ConnectionManager::<diesel::SqliteConnection>::new(db_url);
         let pool = diesel::r2d2::Pool::builder()
@@ -128,20 +118,6 @@ impl Db {
         DbError,
     > {
         Ok(self.pool.get()?)
-    }
-
-    /// Query the active SQLite journal mode (expected to be "wal").
-    pub fn journal_mode(&self) -> Result<String, DbError> {
-        #[derive(diesel::QueryableByName)]
-        struct JournalModeRow {
-            #[diesel(sql_type = diesel::sql_types::Text)]
-            journal_mode: String,
-        }
-
-        let mut conn = self.conn()?;
-        let row: JournalModeRow =
-            diesel::sql_query("PRAGMA journal_mode;").get_result(&mut conn)?;
-        Ok(row.journal_mode)
     }
 
     /// Ensure an asset row exists so foreign keys from track days and partitions succeed.
