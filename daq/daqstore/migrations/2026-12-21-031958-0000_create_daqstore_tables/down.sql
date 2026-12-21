@@ -1,3 +1,4 @@
+-- drop in reverse foreign key dependency order
 DROP INDEX idx_annotations_day_time;
 DROP TABLE annotations;
 DROP TABLE derived_signals;
