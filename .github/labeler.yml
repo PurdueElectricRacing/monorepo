@@ -3,35 +3,35 @@
 # DAQ
 "daqapp":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqapp/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqapp/**']
 
 "daqcli":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqcli/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqcli/**']
 
 "daqcloud":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqcloud/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqcloud/**']
 
 "daqcore":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqcore/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqcore/**']
 
 "daqlive":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqlive/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqlive/**']
 
 "daqstore":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqstore/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqstore/**']
 
 "daqviewer":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqviewer/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqviewer/**']
 
 "daqweb":
   - changed-files:
-      - any-glob-to-any-file: ['daq/daqweb/**', 'daq/Cargo.toml', 'daq/Cargo.lock']
+      - any-glob-to-any-file: ['daq/daqweb/**']
 
 "plot factory":
   - changed-files:

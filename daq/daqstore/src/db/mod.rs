@@ -1,1 +1,224 @@
+pub mod models;
 pub mod schema;
+
+use crate::db;
+use diesel::{
+    ExpressionMethods as _, OptionalExtension as _, QueryDsl as _, RunQueryDsl as _,
+    SelectableHelper as _, connection::SimpleConnection as _,
+};
+use diesel_migrations::MigrationHarness as _;
+use std::{fs, io, path};
+
+pub const DB_FILENAME: &str = "daqstore.db";
+
+const MIGRATIONS: diesel_migrations::EmbeddedMigrations =
+    diesel_migrations::embed_migrations!("migrations");
+
+#[derive(Debug, thiserror::Error)]
+pub enum DbError {
+    #[error("database filesystem error: {0}")]
+    Io(#[from] io::Error),
+    #[error("database connection pool error: {0}")]
+    Pool(#[from] diesel::r2d2::PoolError),
+    #[error("database query error: {0}")]
+    Query(#[from] diesel::result::Error),
+    #[error("database migration error: {0}")]
+    Migration(String),
+    #[error("database path is not valid UTF-8: {}", .0.display())]
+    InvalidPath(path::PathBuf),
+}
+
+#[derive(Debug)]
+struct SqliteConnectionCustomizer;
+
+impl diesel::r2d2::CustomizeConnection<diesel::SqliteConnection, diesel::r2d2::Error>
+    for SqliteConnectionCustomizer
+{
+    fn on_acquire(&self, conn: &mut diesel::SqliteConnection) -> Result<(), diesel::r2d2::Error> {
+        conn.batch_execute(
+            "PRAGMA busy_timeout = 5000;
+             PRAGMA foreign_keys = ON;",
+        )
+        .map_err(diesel::r2d2::Error::QueryError)
+    }
+}
+
+#[derive(Clone)]
+pub struct Db {
+    pool: diesel::r2d2::Pool<diesel::r2d2::ConnectionManager<diesel::SqliteConnection>>,
+}
+
+impl Db {
+    /// Open or initialize the SQLite metadata database inside a store directory.
+    pub fn open(store_dir: &path::Path) -> Result<Self, DbError> {
+        fs::create_dir_all(store_dir)?;
+        let db_path = store_dir.join(DB_FILENAME);
+        let db_url = db_path
+            .to_str()
+            .ok_or_else(|| DbError::InvalidPath(db_path.clone()))?;
+
+        let manager = diesel::r2d2::ConnectionManager::<diesel::SqliteConnection>::new(db_url);
+        let pool = diesel::r2d2::Pool::builder()
+            .connection_customizer(Box::new(SqliteConnectionCustomizer))
+            .build(manager)?;
+
+        {
+            let mut conn = pool.get()?;
+            // WAL is persistent in the database header, so set it once rather than per connection.
+            conn.batch_execute("PRAGMA journal_mode = WAL;")?;
+            conn.run_pending_migrations(MIGRATIONS)
+                .map_err(|err| DbError::Migration(err.to_string()))?;
+        }
+
+        Ok(Self { pool })
+    }
+
+    fn conn(
+        &self,
+    ) -> Result<
+        diesel::r2d2::PooledConnection<diesel::r2d2::ConnectionManager<diesel::SqliteConnection>>,
+        DbError,
+    > {
+        Ok(self.pool.get()?)
+    }
+
+    pub fn upsert_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::track_days::table)
+            .values(track_day)
+            .on_conflict(db::schema::track_days::day_id)
+            .do_update()
+            .set(track_day)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn get_track_day(&self, day_id: &str) -> Result<Option<db::models::TrackDay>, DbError> {
+        Ok(db::schema::track_days::table
+            .find(day_id)
+            .select(db::models::TrackDay::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn list_track_days(&self) -> Result<Vec<db::models::TrackDay>, DbError> {
+        Ok(db::schema::track_days::table
+            .order((
+                db::schema::track_days::date_iso.desc(),
+                db::schema::track_days::day_id.asc(),
+            ))
+            .select(db::models::TrackDay::as_select())
+            .load(&mut self.conn()?)?)
+    }
+
+    pub fn delete_track_day(&self, day_id: &str) -> Result<usize, DbError> {
+        Ok(
+            diesel::delete(db::schema::track_days::table.find(day_id))
+                .execute(&mut self.conn()?)?,
+        )
+    }
+
+    pub fn upsert_partition(&self, partition: &db::models::Partition) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::partitions::table)
+            .values(partition)
+            .on_conflict(db::schema::partitions::partition_id)
+            .do_update()
+            .set(partition)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn get_partition(
+        &self,
+        partition_id: &str,
+    ) -> Result<Option<db::models::Partition>, DbError> {
+        Ok(db::schema::partitions::table
+            .find(partition_id)
+            .select(db::models::Partition::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn list_partitions_for_day(
+        &self,
+        day_id: &str,
+    ) -> Result<Vec<db::models::Partition>, DbError> {
+        Ok(db::schema::partitions::table
+            .filter(db::schema::partitions::day_id.eq(day_id))
+            .order((
+                db::schema::partitions::start_utc_ms.asc(),
+                db::schema::partitions::partition_id.asc(),
+            ))
+            .select(db::models::Partition::as_select())
+            .load(&mut self.conn()?)?)
+    }
+
+    pub fn delete_partition(&self, partition_id: &str) -> Result<usize, DbError> {
+        Ok(
+            diesel::delete(db::schema::partitions::table.find(partition_id))
+                .execute(&mut self.conn()?)?,
+        )
+    }
+
+    pub fn upsert_superdbc_blob(&self, blob: &db::models::SuperDbcBlob) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::superdbc_blobs::table)
+            .values(blob)
+            .on_conflict(db::schema::superdbc_blobs::sha256)
+            .do_update()
+            .set(blob)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn get_superdbc_blob(
+        &self,
+        sha256: &str,
+    ) -> Result<Option<db::models::SuperDbcBlob>, DbError> {
+        Ok(db::schema::superdbc_blobs::table
+            .find(sha256)
+            .select(db::models::SuperDbcBlob::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn list_superdbc_blobs(&self) -> Result<Vec<db::models::SuperDbcBlob>, DbError> {
+        Ok(db::schema::superdbc_blobs::table
+            .order((
+                db::schema::superdbc_blobs::created_at_ms.asc(),
+                db::schema::superdbc_blobs::sha256.asc(),
+            ))
+            .select(db::models::SuperDbcBlob::as_select())
+            .load(&mut self.conn()?)?)
+    }
+
+    pub fn upsert_raw_asset(&self, raw_asset: &db::models::RawAsset) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::raw_assets::table)
+            .values(raw_asset)
+            .on_conflict(db::schema::raw_assets::raw_hash)
+            .do_update()
+            .set(raw_asset)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn get_raw_asset(&self, raw_hash: &str) -> Result<Option<db::models::RawAsset>, DbError> {
+        Ok(db::schema::raw_assets::table
+            .find(raw_hash)
+            .select(db::models::RawAsset::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn list_raw_assets_for_partition(
+        &self,
+        partition_id: &str,
+    ) -> Result<Vec<db::models::RawAsset>, DbError> {
+        Ok(db::schema::raw_assets::table
+            .filter(db::schema::raw_assets::partition_id.eq(partition_id))
+            .order((
+                db::schema::raw_assets::filename.asc(),
+                db::schema::raw_assets::raw_hash.asc(),
+            ))
+            .select(db::models::RawAsset::as_select())
+            .load(&mut self.conn()?)?)
+    }
+}
