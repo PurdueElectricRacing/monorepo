@@ -18,9 +18,7 @@ pub struct PartitionWindow {
 }
 
 /// Single decoded signal observation carrying its originating CAN frame index.
-///
-/// Signals decoded from the same CAN frame share an identical `frame_idx`,
-/// keeping multi-signal messages 1:1 co-aligned even when frames share a millisecond.
+/// Signals decoded from the same CAN frame share an identical `frame_idx`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecodedSample {
     pub frame_idx: u32,
@@ -31,7 +29,7 @@ pub struct DecodedSample {
     pub enum_label: Option<String>,
 }
 
-/// Decoded samples for one bus-agnostic `msg.sig` channel, sorted by `(utc_ms, frame_idx)`.
+/// Decoded samples for one `msg.sig`, sorted by `(utc_ms, frame_idx)`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecodedSignalColumn {
     pub is_discrete: bool,
@@ -39,7 +37,7 @@ pub struct DecodedSignalColumn {
     pub samples: Vec<DecodedSample>,
 }
 
-/// In-RAM decoded partition keyed by bus-agnostic `msg.sig` names in lexicographical order.
+/// In-RAM decoded partition keyed by `msg.sig` names in lexicographical order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecodedPartition {
     pub start_utc_ms: i64,
