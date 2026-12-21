@@ -62,19 +62,11 @@ impl SuperDbcArchive {
         }
     }
 
-    pub fn dir(&self) -> &path::Path {
-        &self.dir
-    }
-
     pub fn blob_path(&self, sha256: &str) -> Result<path::PathBuf, ArchiveError> {
         if !is_valid_sha256(sha256) {
             return Err(ArchiveError::InvalidHash(sha256.to_string()));
         }
         Ok(self.dir.join(format!("{sha256}.json")))
-    }
-
-    pub fn exists(&self, sha256: &str) -> Result<bool, ArchiveError> {
-        Ok(self.blob_path(sha256)?.is_file())
     }
 
     /// Validate and atomically archive SuperDBC JSON bytes under their SHA-256 content address.
@@ -95,8 +87,7 @@ impl SuperDbcArchive {
         let dest = self.dir.join(format!("{sha256}.json"));
 
         if dest.exists() {
-            let existing = fs::read(&dest)?;
-            let actual = sha256_hex(&existing);
+            let actual = sha256_hex(&fs::read(&dest)?);
             if actual != sha256 {
                 return Err(ArchiveError::IntegrityMismatch {
                     expected: sha256,
@@ -104,31 +95,25 @@ impl SuperDbcArchive {
                     path: dest,
                 });
             }
-            return Ok(ArchivedSuperDbc {
-                sha256,
-                schema_version,
-                byte_size,
-                path: dest,
-            });
-        }
+        } else {
+            // Stage inside the destination directory so the rename stays atomic on the same filesystem.
+            let temp_path = self.create_temp_path(&sha256);
+            let write_result = (|| -> io::Result<()> {
+                let mut file = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&temp_path)?;
+                file.write_all(json_bytes)?;
+                file.sync_all()?;
+                drop(file);
+                fs::rename(&temp_path, &dest)?;
+                Ok(())
+            })();
 
-        // Stage inside the destination directory so the rename stays atomic on the same filesystem.
-        let temp_path = self.create_temp_path(&sha256);
-        let write_result = (|| -> io::Result<()> {
-            let mut file = fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temp_path)?;
-            file.write_all(json_bytes)?;
-            file.sync_all()?;
-            drop(file);
-            fs::rename(&temp_path, &dest)?;
-            Ok(())
-        })();
-
-        if let Err(err) = write_result {
-            let _ = fs::remove_file(&temp_path);
-            return Err(ArchiveError::Io(err));
+            if let Err(err) = write_result {
+                let _ = fs::remove_file(&temp_path);
+                return Err(ArchiveError::Io(err));
+            }
         }
 
         Ok(ArchivedSuperDbc {
@@ -137,11 +122,6 @@ impl SuperDbcArchive {
             byte_size,
             path: dest,
         })
-    }
-
-    pub fn archive_file(&self, source_path: &path::Path) -> Result<ArchivedSuperDbc, ArchiveError> {
-        let bytes = fs::read(source_path)?;
-        self.archive_bytes(&bytes)
     }
 
     /// Read raw archived SuperDBC bytes after verifying their SHA-256 digest matches the key.
