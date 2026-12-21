@@ -32,6 +32,7 @@ pub fn clock_confidence_from_str(value: &str) -> Option<daqcore::ingest::clock::
 )]
 #[diesel(table_name = db::schema::track_days)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+#[diesel(treat_none_as_null = true)]
 pub struct TrackDay {
     pub day_id: String,
     pub date_iso: String,
