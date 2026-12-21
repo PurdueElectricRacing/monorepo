@@ -42,12 +42,6 @@ impl PartitionReader {
         tier: daqcore::series::LodTier,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        if !self.active_signals.contains(raw_signal)
-            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
-        {
-            return Ok(empty_series_for_tier(tier));
-        }
-
         match tier {
             daqcore::series::LodTier::FullRes => self.read_full_res(raw_signal, time_range),
             daqcore::series::LodTier::Overview10Hz => {
@@ -111,7 +105,7 @@ impl PartitionReader {
                 "states col 0 must be Dictionary<Int32, Utf8>",
             )?;
             let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any || batch_passed_sorted_signal(sig_col, raw_signal) {
+                if found_any {
                     break;
                 }
                 continue;
@@ -180,7 +174,7 @@ impl PartitionReader {
                 if last_idx + 1 < batch.num_rows() {
                     break;
                 }
-            } else if found_any || batch_passed_sorted_signal(sig_col, raw_signal) {
+            } else if found_any {
                 break;
             }
         }
@@ -198,6 +192,15 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
+        if !self.active_signals.contains(raw_signal)
+            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
+        {
+            return Ok(daqcore::series::SignalSeries::Raw {
+                utc_ms: Vec::new(),
+                values: Vec::new(),
+            });
+        }
+
         let file = fs::File::open(self.partition_dir.join(partition::FULL_RES_FILE))?;
         let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
         let row_groups = prune_row_groups(
@@ -230,7 +233,7 @@ impl PartitionReader {
                 "full_res col 0 must be Dictionary<Int32, Utf8>",
             )?;
             let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any || batch_passed_sorted_signal(sig_col, raw_signal) {
+                if found_any {
                     break;
                 }
                 continue;
@@ -274,7 +277,7 @@ impl PartitionReader {
                 if last_idx + 1 < batch.num_rows() {
                     break;
                 }
-            } else if found_any || batch_passed_sorted_signal(sig_col, raw_signal) {
+            } else if found_any {
                 break;
             }
         }
@@ -288,6 +291,17 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
+        if !self.active_signals.contains(raw_signal)
+            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
+        {
+            return Ok(daqcore::series::SignalSeries::Envelope {
+                bucket_utc_ms: Vec::new(),
+                min: Vec::new(),
+                max: Vec::new(),
+                mean: Vec::new(),
+            });
+        }
+
         let file = fs::File::open(self.partition_dir.join(file_name))?;
         let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
         let row_groups = prune_row_groups(
@@ -324,7 +338,7 @@ impl PartitionReader {
                 "overview col 0 must be Dictionary<Int32, Utf8>",
             )?;
             let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any || batch_passed_sorted_signal(sig_col, raw_signal) {
+                if found_any {
                     break;
                 }
                 continue;
@@ -380,7 +394,7 @@ impl PartitionReader {
                 if last_idx + 1 < batch.num_rows() {
                     break;
                 }
-            } else if found_any || batch_passed_sorted_signal(sig_col, raw_signal) {
+            } else if found_any {
                 break;
             }
         }
@@ -391,23 +405,6 @@ impl PartitionReader {
             max,
             mean,
         })
-    }
-}
-
-fn empty_series_for_tier(tier: daqcore::series::LodTier) -> daqcore::series::SignalSeries {
-    match tier {
-        daqcore::series::LodTier::FullRes => daqcore::series::SignalSeries::Raw {
-            utc_ms: Vec::new(),
-            values: Vec::new(),
-        },
-        daqcore::series::LodTier::Overview10Hz | daqcore::series::LodTier::Overview1Hz => {
-            daqcore::series::SignalSeries::Envelope {
-                bucket_utc_ms: Vec::new(),
-                min: Vec::new(),
-                max: Vec::new(),
-                mean: Vec::new(),
-            }
-        }
     }
 }
 
@@ -505,33 +502,6 @@ fn find_dictionary_key(
         }
     }
     Ok(None)
-}
-
-fn batch_passed_sorted_signal(
-    dict_col: &arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
-    target_signal: &str,
-) -> bool {
-    let Some(values) = dict_col
-        .values()
-        .as_any()
-        .downcast_ref::<arrow::array::StringArray>()
-    else {
-        return false;
-    };
-    let keys = dict_col.keys().values();
-    let dict_len = values.len();
-    for row in (0..dict_col.len()).rev() {
-        if dict_col.is_null(row) {
-            continue;
-        }
-        if let Ok(key_idx) = usize::try_from(keys[row])
-            && key_idx < dict_len
-        {
-            return values.value(key_idx) > target_signal;
-        }
-        break;
-    }
-    false
 }
 
 fn downcast_col<'a, T: 'static>(
