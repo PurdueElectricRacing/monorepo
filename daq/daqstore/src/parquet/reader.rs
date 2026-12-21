@@ -35,56 +35,6 @@ impl PartitionReader {
         &self.active_signals
     }
 
-    /// Return row-group indices in the selected numeric tier that may contain the requested signal and time range.
-    pub fn matching_row_groups(
-        &self,
-        tier: daqcore::series::LodTier,
-        raw_signal: &str,
-        time_range: Option<parquet::TimeRange>,
-    ) -> Result<Vec<usize>, parquet::ParquetError> {
-        if let Some(range) = time_range
-            && range.start_utc_ms > range.end_utc_ms
-        {
-            return Ok(Vec::new());
-        }
-
-        let (file_name, ts_col) = match tier {
-            daqcore::series::LodTier::FullRes => (parquet::FULL_RES_FILE, 2),
-            daqcore::series::LodTier::Overview10Hz => (parquet::OVERVIEW_10HZ_FILE, 1),
-            daqcore::series::LodTier::Overview1Hz => (parquet::OVERVIEW_1HZ_FILE, 1),
-        };
-        let file = fs::File::open(self.partition_dir.join(file_name))?;
-        let builder =
-            ::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
-        Ok(prune_row_groups(
-            builder.metadata(),
-            raw_signal,
-            time_range.map(|range| (ts_col, ts_col, range)),
-        ))
-    }
-
-    /// Return row-group indices in states.parquet that may overlap the requested signal and time range.
-    pub fn matching_state_row_groups(
-        &self,
-        raw_signal: &str,
-        time_range: Option<parquet::TimeRange>,
-    ) -> Result<Vec<usize>, parquet::ParquetError> {
-        if let Some(range) = time_range
-            && range.start_utc_ms > range.end_utc_ms
-        {
-            return Ok(Vec::new());
-        }
-
-        let file = fs::File::open(self.partition_dir.join(parquet::STATES_FILE))?;
-        let builder =
-            ::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
-        Ok(prune_row_groups(
-            builder.metadata(),
-            raw_signal,
-            time_range.map(|range| (1, 2, range)),
-        ))
-    }
-
     /// Read a numeric signal slice at the requested LOD tier, pruned by row-group statistics.
     pub fn read_signal(
         &self,

@@ -8,20 +8,13 @@ static NEXT_TEMP_ID: sync::atomic::AtomicU64 = sync::atomic::AtomicU64::new(0);
 #[derive(Debug, Clone)]
 pub struct PartitionWriter {
     partitions_dir: path::PathBuf,
-    max_row_group_size: usize,
 }
 
 impl PartitionWriter {
     pub fn new(store_dir: &path::Path) -> Self {
         Self {
             partitions_dir: store_dir.join(parquet::PARTITIONS_DIR_NAME),
-            max_row_group_size: parquet::DEFAULT_MAX_ROW_GROUP_SIZE,
         }
-    }
-
-    pub fn with_max_row_group_size(mut self, max_row_group_size: usize) -> Self {
-        self.max_row_group_size = max_row_group_size.max(1);
-        self
     }
 
     pub fn partition_dir(
@@ -96,20 +89,6 @@ impl PartitionWriter {
         Ok(dest_dir)
     }
 
-    fn writer_properties(
-        &self,
-        sorting_columns: Vec<::parquet::format::SortingColumn>,
-    ) -> ::parquet::file::properties::WriterProperties {
-        ::parquet::file::properties::WriterProperties::builder()
-            .set_compression(::parquet::basic::Compression::ZSTD(
-                ::parquet::basic::ZstdLevel::default(),
-            ))
-            .set_statistics_enabled(::parquet::file::properties::EnabledStatistics::Page)
-            .set_sorting_columns(Some(sorting_columns))
-            .set_max_row_group_size(self.max_row_group_size)
-            .build()
-    }
-
     fn write_full_res(
         &self,
         target_path: &path::Path,
@@ -153,7 +132,7 @@ impl PartitionWriter {
             ],
         )?;
 
-        let props = self.writer_properties(vec![
+        let props = writer_properties(vec![
             ::parquet::format::SortingColumn::new(0, false, false),
             ::parquet::format::SortingColumn::new(2, false, false),
             ::parquet::format::SortingColumn::new(1, false, false),
@@ -203,7 +182,7 @@ impl PartitionWriter {
             ],
         )?;
 
-        let props = self.writer_properties(vec![
+        let props = writer_properties(vec![
             ::parquet::format::SortingColumn::new(0, false, false),
             ::parquet::format::SortingColumn::new(1, false, false),
         ]);
@@ -252,7 +231,7 @@ impl PartitionWriter {
             ],
         )?;
 
-        let props = self.writer_properties(vec![
+        let props = writer_properties(vec![
             ::parquet::format::SortingColumn::new(0, false, false),
             ::parquet::format::SortingColumn::new(1, false, false),
         ]);
@@ -265,6 +244,19 @@ impl PartitionWriter {
         self.partitions_dir
             .join(format!(".{partition_id}.{pid}.{seq}.tmp"))
     }
+}
+
+fn writer_properties(
+    sorting_columns: Vec<::parquet::format::SortingColumn>,
+) -> ::parquet::file::properties::WriterProperties {
+    ::parquet::file::properties::WriterProperties::builder()
+        .set_compression(::parquet::basic::Compression::ZSTD(
+            ::parquet::basic::ZstdLevel::default(),
+        ))
+        .set_statistics_enabled(::parquet::file::properties::EnabledStatistics::Page)
+        .set_sorting_columns(Some(sorting_columns))
+        .set_max_row_group_size(parquet::DEFAULT_MAX_ROW_GROUP_SIZE)
+        .build()
 }
 
 fn is_complete_partition_dir(dir: &path::Path) -> bool {

@@ -16,6 +16,3 @@ libsqlite3-sys = { version = "0.38.2", features = ["bundled"] }
 
 sha2 = "0.10.9"
 thiserror = "2.0.20"
-
-[dev-dependencies]
-tempfile.workspace = true
