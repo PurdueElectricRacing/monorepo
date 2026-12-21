@@ -1,7 +1,7 @@
 use crate::partition;
 use arrow::array::Array as _;
 use std::collections::BTreeSet;
-use std::{fs, path};
+use std::{fs, ops, path};
 
 /// Reads slices from an immutable 4-file Parquet partition using row-group statistics pruning.
 #[derive(Debug, Clone)]
@@ -59,93 +59,46 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        if !self.active_signals.contains(raw_signal)
-            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
-        {
-            return Ok(daqcore::series::SignalSeries::Discrete {
-                start_utc_ms: Vec::new(),
-                end_utc_ms: Vec::new(),
-                raw_int: Vec::new(),
-                labels: Vec::new(),
-            });
-        }
-
-        let file = fs::File::open(self.partition_dir.join(partition::STATES_FILE))?;
-        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
-        let row_groups = prune_row_groups(
-            builder.metadata(),
-            raw_signal,
-            time_range.map(|range| (1, 2, range)),
-        );
-        if row_groups.is_empty() {
-            return Ok(daqcore::series::SignalSeries::Discrete {
-                start_utc_ms: Vec::new(),
-                end_utc_ms: Vec::new(),
-                raw_int: Vec::new(),
-                labels: Vec::new(),
-            });
-        }
-
-        let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 1, 2, 3, 4]);
-        let reader = builder
-            .with_row_groups(row_groups)
-            .with_projection(mask)
-            .build()?;
-
         let mut start_utc_ms = Vec::new();
         let mut end_utc_ms = Vec::new();
         let mut raw_int = Vec::new();
         let mut labels = Vec::new();
-        let mut found_any = false;
 
-        for batch_result in reader {
-            let batch = batch_result?;
-            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
-                batch.column(0).as_ref(),
-                "states col 0 must be Dictionary<Int32, Utf8>",
-            )?;
-            let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any {
-                    break;
-                }
-                continue;
-            };
-
-            let start_col = downcast_col::<arrow::array::Int64Array>(
-                batch.column(1).as_ref(),
-                "start_utc_ms must be Int64",
-            )?;
-            let end_col = downcast_col::<arrow::array::Int64Array>(
-                batch.column(2).as_ref(),
-                "end_utc_ms must be Int64",
-            )?;
-            let raw_col = downcast_col::<arrow::array::Int64Array>(
-                batch.column(3).as_ref(),
-                "raw_int must be Int64",
-            )?;
-            let label_col =
-                downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
-                    batch.column(4).as_ref(),
-                    "states label must be Dictionary<Int32, Utf8>",
+        self.scan_signal_batches(
+            partition::STATES_FILE,
+            raw_signal,
+            time_range,
+            (1, 2),
+            &[0, 1, 2, 3, 4],
+            |batch, sig_keys, target_key, rows| {
+                let start_col = downcast_col::<arrow::array::Int64Array>(
+                    batch.column(1).as_ref(),
+                    "start_utc_ms must be Int64",
                 )?;
-            let label_values = downcast_col::<arrow::array::StringArray>(
-                label_col.values().as_ref(),
-                "states label values must be Utf8",
-            )?;
+                let end_col = downcast_col::<arrow::array::Int64Array>(
+                    batch.column(2).as_ref(),
+                    "end_utc_ms must be Int64",
+                )?;
+                let raw_col = downcast_col::<arrow::array::Int64Array>(
+                    batch.column(3).as_ref(),
+                    "raw_int must be Int64",
+                )?;
+                let label_col =
+                    downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
+                        batch.column(4).as_ref(),
+                        "states label must be Dictionary<Int32, Utf8>",
+                    )?;
+                let label_values = downcast_col::<arrow::array::StringArray>(
+                    label_col.values().as_ref(),
+                    "states label values must be Utf8",
+                )?;
 
-            let sig_keys = sig_col.keys().values();
-            let starts = start_col.values();
-            let ends = end_col.values();
-            let raws = raw_col.values();
-            let label_keys = label_col.keys().values();
+                let starts = start_col.values();
+                let ends = end_col.values();
+                let raws = raw_col.values();
+                let label_keys = label_col.keys().values();
 
-            if let Some(first_idx) = sig_keys.iter().position(|&k| k == target_key) {
-                found_any = true;
-                let last_idx = sig_keys
-                    .iter()
-                    .rposition(|&k| k == target_key)
-                    .unwrap_or(first_idx);
-                for row in first_idx..=last_idx {
+                for row in rows {
                     if sig_keys[row] != target_key {
                         continue;
                     }
@@ -171,13 +124,9 @@ impl PartitionReader {
                     raw_int.push(raws[row]);
                     labels.push(label_values.value(label_idx).to_owned());
                 }
-                if last_idx + 1 < batch.num_rows() {
-                    break;
-                }
-            } else if found_any {
-                break;
-            }
-        }
+                Ok(())
+            },
+        )?;
 
         Ok(daqcore::series::SignalSeries::Discrete {
             start_utc_ms,
@@ -192,74 +141,31 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        if !self.active_signals.contains(raw_signal)
-            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
-        {
-            return Ok(daqcore::series::SignalSeries::Raw {
-                utc_ms: Vec::new(),
-                values: Vec::new(),
-            });
-        }
-
-        let file = fs::File::open(self.partition_dir.join(partition::FULL_RES_FILE))?;
-        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
-        let row_groups = prune_row_groups(
-            builder.metadata(),
-            raw_signal,
-            time_range.map(|range| (2, 2, range)),
-        );
-        if row_groups.is_empty() {
-            return Ok(daqcore::series::SignalSeries::Raw {
-                utc_ms: Vec::new(),
-                values: Vec::new(),
-            });
-        }
-
-        // Project only raw_signal, utc_ms, and value; skip frame_idx and ticks_ms.
-        let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 2, 4]);
-        let reader = builder
-            .with_row_groups(row_groups)
-            .with_projection(mask)
-            .build()?;
-
         let mut utc_ms = Vec::new();
         let mut values = Vec::new();
-        let mut found_any = false;
 
-        for batch_result in reader {
-            let batch = batch_result?;
-            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
-                batch.column(0).as_ref(),
-                "full_res col 0 must be Dictionary<Int32, Utf8>",
-            )?;
-            let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any {
-                    break;
-                }
-                continue;
-            };
+        // Skip frame_idx and ticks_ms; SignalSeries::Raw only needs utc_ms and value.
+        self.scan_signal_batches(
+            partition::FULL_RES_FILE,
+            raw_signal,
+            time_range,
+            (2, 2),
+            &[0, 2, 4],
+            |batch, sig_keys, target_key, rows| {
+                let utc_col = downcast_col::<arrow::array::Int64Array>(
+                    batch.column(1).as_ref(),
+                    "utc_ms must be Int64",
+                )?;
+                let val_col = downcast_col::<arrow::array::Float64Array>(
+                    batch.column(2).as_ref(),
+                    "value must be Float64",
+                )?;
 
-            let utc_col = downcast_col::<arrow::array::Int64Array>(
-                batch.column(1).as_ref(),
-                "utc_ms must be Int64",
-            )?;
-            let val_col = downcast_col::<arrow::array::Float64Array>(
-                batch.column(2).as_ref(),
-                "value must be Float64",
-            )?;
+                let timestamps = utc_col.values();
+                let vals = val_col.values();
 
-            let keys = sig_col.keys().values();
-            let timestamps = utc_col.values();
-            let vals = val_col.values();
-
-            if let Some(first_idx) = keys.iter().position(|&k| k == target_key) {
-                found_any = true;
-                let last_idx = keys
-                    .iter()
-                    .rposition(|&k| k == target_key)
-                    .unwrap_or(first_idx);
-                for row in first_idx..=last_idx {
-                    if keys[row] != target_key {
+                for row in rows {
+                    if sig_keys[row] != target_key {
                         continue;
                     }
                     let ts = timestamps[row];
@@ -274,13 +180,9 @@ impl PartitionReader {
                     utc_ms.push(ts);
                     values.push(vals[row]);
                 }
-                if last_idx + 1 < batch.num_rows() {
-                    break;
-                }
-            } else if found_any {
-                break;
-            }
-        }
+                Ok(())
+            },
+        )?;
 
         Ok(daqcore::series::SignalSeries::Raw { utc_ms, values })
     }
@@ -291,90 +193,43 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        if !self.active_signals.contains(raw_signal)
-            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
-        {
-            return Ok(daqcore::series::SignalSeries::Envelope {
-                bucket_utc_ms: Vec::new(),
-                min: Vec::new(),
-                max: Vec::new(),
-                mean: Vec::new(),
-            });
-        }
-
-        let file = fs::File::open(self.partition_dir.join(file_name))?;
-        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
-        let row_groups = prune_row_groups(
-            builder.metadata(),
-            raw_signal,
-            time_range.map(|range| (1, 1, range)),
-        );
-        if row_groups.is_empty() {
-            return Ok(daqcore::series::SignalSeries::Envelope {
-                bucket_utc_ms: Vec::new(),
-                min: Vec::new(),
-                max: Vec::new(),
-                mean: Vec::new(),
-            });
-        }
-
-        // Project raw_signal, bucket_utc_ms, min_val, max_val, mean_val; skip count.
-        let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 1, 2, 3, 4]);
-        let reader = builder
-            .with_row_groups(row_groups)
-            .with_projection(mask)
-            .build()?;
-
         let mut bucket_utc_ms = Vec::new();
         let mut min = Vec::new();
         let mut max = Vec::new();
         let mut mean = Vec::new();
-        let mut found_any = false;
 
-        for batch_result in reader {
-            let batch = batch_result?;
-            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
-                batch.column(0).as_ref(),
-                "overview col 0 must be Dictionary<Int32, Utf8>",
-            )?;
-            let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any {
-                    break;
-                }
-                continue;
-            };
+        // Skip count; SignalSeries::Envelope only needs bucket_utc_ms, min, max, and mean.
+        self.scan_signal_batches(
+            file_name,
+            raw_signal,
+            time_range,
+            (1, 1),
+            &[0, 1, 2, 3, 4],
+            |batch, sig_keys, target_key, rows| {
+                let bucket_col = downcast_col::<arrow::array::Int64Array>(
+                    batch.column(1).as_ref(),
+                    "bucket_utc_ms must be Int64",
+                )?;
+                let min_col = downcast_col::<arrow::array::Float64Array>(
+                    batch.column(2).as_ref(),
+                    "min_val must be Float64",
+                )?;
+                let max_col = downcast_col::<arrow::array::Float64Array>(
+                    batch.column(3).as_ref(),
+                    "max_val must be Float64",
+                )?;
+                let mean_col = downcast_col::<arrow::array::Float64Array>(
+                    batch.column(4).as_ref(),
+                    "mean_val must be Float64",
+                )?;
 
-            let bucket_col = downcast_col::<arrow::array::Int64Array>(
-                batch.column(1).as_ref(),
-                "bucket_utc_ms must be Int64",
-            )?;
-            let min_col = downcast_col::<arrow::array::Float64Array>(
-                batch.column(2).as_ref(),
-                "min_val must be Float64",
-            )?;
-            let max_col = downcast_col::<arrow::array::Float64Array>(
-                batch.column(3).as_ref(),
-                "max_val must be Float64",
-            )?;
-            let mean_col = downcast_col::<arrow::array::Float64Array>(
-                batch.column(4).as_ref(),
-                "mean_val must be Float64",
-            )?;
+                let buckets = bucket_col.values();
+                let mins = min_col.values();
+                let maxs = max_col.values();
+                let means = mean_col.values();
 
-            let keys = sig_col.keys().values();
-            let buckets = bucket_col.values();
-            let mins = min_col.values();
-            let maxs = max_col.values();
-            let means = mean_col.values();
-
-            if let Some(first_idx) = keys.iter().position(|&k| k == target_key) {
-                found_any = true;
-                let last_idx = keys
-                    .iter()
-                    .rposition(|&k| k == target_key)
-                    .unwrap_or(first_idx);
-                for row in first_idx..=last_idx {
-                    if keys[row] != target_key {
+                for row in rows {
+                    if sig_keys[row] != target_key {
                         continue;
                     }
                     let ts = buckets[row];
@@ -391,6 +246,80 @@ impl PartitionReader {
                     max.push(maxs[row]);
                     mean.push(means[row]);
                 }
+                Ok(())
+            },
+        )?;
+
+        Ok(daqcore::series::SignalSeries::Envelope {
+            bucket_utc_ms,
+            min,
+            max,
+            mean,
+        })
+    }
+
+    fn scan_signal_batches(
+        &self,
+        file_name: &str,
+        raw_signal: &str,
+        time_range: Option<partition::TimeRange>,
+        time_cols: (usize, usize),
+        projection: &[usize],
+        mut on_batch: impl FnMut(
+            &arrow::record_batch::RecordBatch,
+            &[i32],
+            i32,
+            ops::RangeInclusive<usize>,
+        ) -> Result<(), partition::PartitionError>,
+    ) -> Result<(), partition::PartitionError> {
+        if !self.active_signals.contains(raw_signal)
+            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
+        {
+            return Ok(());
+        }
+
+        let file = fs::File::open(self.partition_dir.join(file_name))?;
+        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
+        let row_groups = prune_row_groups(
+            builder.metadata(),
+            raw_signal,
+            time_range.map(|range| (time_cols.0, time_cols.1, range)),
+        );
+        if row_groups.is_empty() {
+            return Ok(());
+        }
+
+        let mask = parquet::arrow::ProjectionMask::roots(
+            builder.parquet_schema(),
+            projection.iter().copied(),
+        );
+        let reader = builder
+            .with_row_groups(row_groups)
+            .with_projection(mask)
+            .build()?;
+
+        let mut found_any = false;
+        for batch_result in reader {
+            let batch = batch_result?;
+            let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
+                batch.column(0).as_ref(),
+                "col 0 must be Dictionary<Int32, Utf8>",
+            )?;
+            let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
+                if found_any {
+                    break;
+                }
+                continue;
+            };
+
+            let sig_keys = sig_col.keys().values();
+            if let Some(first_idx) = sig_keys.iter().position(|&k| k == target_key) {
+                found_any = true;
+                let last_idx = sig_keys
+                    .iter()
+                    .rposition(|&k| k == target_key)
+                    .unwrap_or(first_idx);
+                on_batch(&batch, sig_keys, target_key, first_idx..=last_idx)?;
                 if last_idx + 1 < batch.num_rows() {
                     break;
                 }
@@ -399,12 +328,7 @@ impl PartitionReader {
             }
         }
 
-        Ok(daqcore::series::SignalSeries::Envelope {
-            bucket_utc_ms,
-            min,
-            max,
-            mean,
-        })
+        Ok(())
     }
 }
 
