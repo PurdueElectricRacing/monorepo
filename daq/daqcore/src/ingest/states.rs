@@ -26,8 +26,8 @@ pub fn is_discrete_signal(msg_name: &str, sig_def: &superdbc::message::SignalDef
 
 /// Collapse time-sorted samples into contiguous run-length encoded state intervals.
 ///
-/// Adjacent transitions close the outgoing interval at the incoming sample's timestamp
-/// so state lanes render without artificial gaps. Unmapped values fall back to `UNKNOWN_<int>`.
+/// Adjacent transitions close the outgoing interval at the incoming sample's timestamp.
+/// Unmapped values fall back to `UNKNOWN_<int>`.
 pub fn extract_rle_states(samples: &[ingest::decode::DecodedSample]) -> Vec<StateInterval> {
     let mut intervals = Vec::new();
     let Some(first) = samples.first() else {
