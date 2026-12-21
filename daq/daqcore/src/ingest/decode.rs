@@ -151,7 +151,6 @@ pub fn decode_window(
     }
 }
 
-/// Slice a correlated boot epoch into `<= 15 min` windows and decode each partition.
 pub fn decode_boot_epoch(
     epoch: &ingest::BootEpoch,
     clock: &ingest::clock::ClockCorrelation,

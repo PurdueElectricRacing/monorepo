@@ -74,12 +74,10 @@ pub fn bucket_samples(
     buckets
 }
 
-/// Aggregate time-sorted decoded samples into 100 ms (10 Hz) overview buckets.
 pub fn bucket_10hz(samples: &[ingest::decode::DecodedSample]) -> Vec<LodBucket> {
     bucket_samples(samples, ingest::BUCKET_10HZ_MS)
 }
 
-/// Aggregate time-sorted decoded samples into 1000 ms (1 Hz) overview buckets.
 pub fn bucket_1hz(samples: &[ingest::decode::DecodedSample]) -> Vec<LodBucket> {
     bucket_samples(samples, ingest::BUCKET_1HZ_MS)
 }

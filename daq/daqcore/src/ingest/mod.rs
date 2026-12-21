@@ -21,11 +21,11 @@ pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
 pub const MAX_JUMP_MS: u32 = 300_000;
 /// Maximum tick delta when chaining rotated `.log` files into the same boot epoch.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;
-/// Maximum UTC span covered by a single decoded partition window (15 minutes).
+/// Bounds partition size so each Parquet slice stays fast to decode, prune, and upload.
 pub const MAX_PARTITION_SPAN_MS: i64 = 15 * 60 * 1_000;
-/// Bucket width in milliseconds for 10 Hz overview envelopes.
+/// Medium-zoom overview resolution, keeping a full partition under ~9,000 points per signal.
 pub const BUCKET_10HZ_MS: i64 = 100;
-/// Bucket width in milliseconds for 1 Hz overview envelopes.
+/// Day-wide scrubbing overview resolution, keeping an 8-hour track day under ~28,800 points per signal.
 pub const BUCKET_1HZ_MS: i64 = 1_000;
 
 /// Layout matches `timestamped_frame_t` in firmware.
