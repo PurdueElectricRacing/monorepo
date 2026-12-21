@@ -17,7 +17,7 @@ struct OpenLogFile {
 pub struct DaqLogger {
     open_file: Option<OpenLogFile>,
     folder_path: path::PathBuf,
-    buffer: Vec<daqcore::log_parse::parse::TimestampedFrame>,
+    buffer: Vec<daqcore::ingest::RawFrame>,
     file_created_at: time::Instant,
     start_time: time::Instant,
     last_flush: time::Instant,
@@ -68,7 +68,7 @@ impl DaqLogger {
         bus_id: u8,
     ) -> Result<(), String> {
         if matches!(frame.kind, daqcore::frame::FrameKind::Fd { .. })
-            || bus_id > daqcore::log_parse::consts::MAX_BUS_ID
+            || bus_id > daqcore::ingest::MAX_BUS_ID
         {
             return Ok(());
         }
@@ -80,7 +80,7 @@ impl DaqLogger {
         // Convert vec to array, fill with 0s
         let data = array::from_fn(|i| frame.data.get(i).copied().unwrap_or(0));
 
-        let raw = daqcore::log_parse::parse::TimestampedFrame::new(
+        let raw = daqcore::ingest::RawFrame::new(
             self.start_time.elapsed().as_millis() as u32,
             frame.identity,
             bus_id,
@@ -92,7 +92,7 @@ impl DaqLogger {
         Ok(())
     }
 
-    fn add_frame(&mut self, frame: daqcore::log_parse::parse::TimestampedFrame) {
+    fn add_frame(&mut self, frame: daqcore::ingest::RawFrame) {
         self.buffer.push(frame);
 
         //Flush every 1 second

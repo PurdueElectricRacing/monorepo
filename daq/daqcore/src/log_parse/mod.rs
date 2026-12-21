@@ -1,7 +1,6 @@
 use crate::superdbc;
 use std::collections::HashSet;
 
-pub mod consts;
 pub mod correlate;
 pub mod parse;
 pub mod table;
@@ -10,10 +9,9 @@ pub mod table;
 pub fn prepare_tables(
     parsed: Vec<parse::ParsedMessage>,
     database: &superdbc::database::Database,
-    reference_year: i32,
 ) -> (table::TableBuilder, Vec<correlate::CorrelationChunkResult>) {
     let chunked = parse::chunk_parsed(parsed);
-    let correlated = correlate::time_correlate_chunks(chunked, reference_year);
+    let correlated = correlate::time_correlate_chunks(chunked);
 
     let present_messages: HashSet<_> = correlated
         .iter()

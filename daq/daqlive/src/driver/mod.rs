@@ -79,27 +79,23 @@ pub fn io_read(error: io::Error) -> DriverError {
 }
 
 pub fn parse_daq_buffer(buf: &[u8]) -> DriverResult<Vec<daqcore::frame::CanFrame>> {
-    const TIMESTAMPED_FRAME_SIZE: usize =
-        mem::size_of::<daqcore::log_parse::parse::TimestampedFrame>();
+    const RAW_FRAME_SIZE: usize = mem::size_of::<daqcore::ingest::RawFrame>();
 
-    if buf.len() < TIMESTAMPED_FRAME_SIZE || !buf.len().is_multiple_of(TIMESTAMPED_FRAME_SIZE) {
+    if buf.len() < RAW_FRAME_SIZE || !buf.len().is_multiple_of(RAW_FRAME_SIZE) {
         return Err(DriverError::Read(
             "DAQ packet must contain complete frame records".into(),
         ));
     }
-    buf.as_chunks::<TIMESTAMPED_FRAME_SIZE>()
+    buf.as_chunks::<RAW_FRAME_SIZE>()
         .0
         .iter()
         .map(|bytes| {
-            let raw =
-                bytemuck::try_pod_read_unaligned::<daqcore::log_parse::parse::TimestampedFrame>(
-                    bytes,
-                )
+            let raw = bytemuck::try_pod_read_unaligned::<daqcore::ingest::RawFrame>(bytes)
                 .map_err(|error| DriverError::Read(error.to_string()))?;
             daqcore::frame::CanFrame::data(
                 Some(raw.bus_id()),
                 raw.can_identity(),
-                raw.data.to_vec(),
+                raw.payload.to_vec(),
             )
             .map_err(DriverError::Read)
         })

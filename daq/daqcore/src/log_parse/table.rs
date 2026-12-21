@@ -1,9 +1,10 @@
-use crate::{log_parse, superdbc};
+use crate::{ingest, log_parse, superdbc};
 use std::{
     collections::{HashMap, HashSet},
     io,
 };
 
+const BIN_WIDTH_MS: u32 = 1;
 const HEADER_ROW_COUNT: usize = 7;
 const HEADER_COLUMN_COUNT: usize = 3; // real time, daq timestamp, then per-row header label
 const HEADER_LABELS: [&str; HEADER_ROW_COUNT] = [
@@ -158,7 +159,7 @@ impl TableBuilder {
         database: &superdbc::database::Database,
         present_keys: &HashSet<superdbc::message::MessageKey>,
     ) {
-        for bus in (0..=log_parse::consts::MAX_BUS_ID).filter_map(|id| database.bus_by_id(id)) {
+        for bus in (0..=ingest::MAX_BUS_ID).filter_map(|id| database.bus_by_id(id)) {
             let mut messages: Vec<_> = bus
                 .messages()
                 .iter()
@@ -179,7 +180,7 @@ impl TableBuilder {
     ) -> String {
         let first_time = chunk.parsed_msgs.first().map(|m| m.timestamp).unwrap_or(0);
         let first_correlated_time: Option<String> = chunk.correlation_fn.as_ref().and_then(|cf| {
-            cf.correlate(first_time).map(|dt| {
+            cf.ticks_to_datetime(first_time).map(|dt| {
                 dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
                     .replace(':', "-")
             })
@@ -200,7 +201,7 @@ impl TableBuilder {
         let first_time = chunk.parsed_msgs.first().map(|m| m.timestamp).unwrap_or(0);
         let last_time = chunk.parsed_msgs.last().map(|m| m.timestamp).unwrap_or(0);
 
-        let bin_width = u64::from(log_parse::consts::BIN_WIDTH_MS);
+        let bin_width = u64::from(BIN_WIDTH_MS);
         let first_row_time = u64::from(first_time) / bin_width * bin_width;
         let last_row_time = u64::from(last_time).div_ceil(bin_width) * bin_width;
         let num_rows = last_row_time.saturating_sub(first_row_time) / bin_width + 1;
@@ -219,7 +220,7 @@ impl TableBuilder {
             if let Some(ct) = chunk.correlation_fn.as_ref().and_then(|cf| {
                 u32::try_from(row_time)
                     .ok()
-                    .and_then(|time| cf.correlate(time))
+                    .and_then(|time| cf.ticks_to_datetime(time))
             }) {
                 row[0] = ct.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
             }

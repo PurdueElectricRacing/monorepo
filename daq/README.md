@@ -4,11 +4,24 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
 
 ## Crates
 
-- `daqcore` - Portable CAN domain types, SuperDBC decoding/encoding and canonical lookups, `SignalSeries` wire DTOs, sparse `Asset` definitions, and recorded `.log` parsing
-- `daqlive` - Native hardware CAN runtime: drivers, CAN thread, local logger, bus load, bootloader, and HIL engine
-- `daqstore` - Native host storage, SuperDBC file loading, and recorded `.log` table conversion
-- `daqviewer` - Portable `egui` telemetry viewer UI shared by `daqapp` and `daqweb`
-- `daqapp` - Desktop application for live CAN monitoring, flashing, HIL testing, and log viewing
-- `daqweb` - Browser WASM shell hosting `daqviewer` via `eframe`
-- `daqcli` - Headless CLI for recorded `.log` parsing and export
-- `daqcloud` - Axum HTTP backend service over `daqstore`
+- `daqcore` - telemetry logic shared across native and web builds
+  - CAN frame/time representations, SuperDBC decoding/encoding/lookups
+  - Time-series transfer formats and asset definitions
+  - .log stitching/clock correlation
+  - .log to out.csv conversion
+- `daqlive` - Native hardware CAN runtime
+  - CAN drivers
+  - CAN thread
+  - Locally logging
+  - Bus load
+  - Bootloader
+  - HIL engine
+- `daqstore` - Native host storage and file I/O
+  - Local SQLite database
+  - SuperDBC file loading
+  - Recorded log directory parsing
+- `daqviewer` - Portable telemetry viewer UI shared by desktop and web
+- `daqapp` - Native desktop application for live CAN monitoring, flashing, HIL testing, and log viewing
+- `daqweb` - Browser web shell hosting the telemetry viewer
+- `daqcli` - Headless CLI for recorded log parsing and CSV export
+- `daqcloud` - HTTP backend service over local telemetry storage
