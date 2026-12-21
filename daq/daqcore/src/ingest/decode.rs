@@ -37,12 +37,29 @@ pub struct DecodedSignalColumn {
     pub samples: Vec<DecodedSample>,
 }
 
+/// Counts of raw frames skipped during partition decoding, grouped by failure cause.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct DecodeSkipCounts {
+    pub unknown_bus: u32,
+    pub unknown_message: u32,
+    pub invalid_payload_length: u32,
+}
+
+impl DecodeSkipCounts {
+    pub fn total(&self) -> u32 {
+        self.unknown_bus
+            .saturating_add(self.unknown_message)
+            .saturating_add(self.invalid_payload_length)
+    }
+}
+
 /// In-RAM decoded partition keyed by `msg.sig` names in lexicographical order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecodedPartition {
     pub start_utc_ms: i64,
     pub end_utc_ms: i64,
     pub frame_count: u32,
+    pub skipped_frames: DecodeSkipCounts,
     pub source_file_indices: Vec<usize>,
     pub columns: BTreeMap<String, DecodedSignalColumn>,
 }
@@ -57,6 +74,7 @@ pub fn slice_epoch_windows(
         return Vec::new();
     }
 
+    let max_span_u64 = max_span_ms as u64;
     let mut windows = Vec::new();
     let mut current_frames = Vec::new();
     let mut window_start_utc_ms: Option<i64> = None;
@@ -65,7 +83,7 @@ pub fn slice_epoch_windows(
         let utc_ms = clock.ticks_to_utc_ms(stitched.frame.ticks_ms);
         let anchor_start = *window_start_utc_ms.get_or_insert(utc_ms);
 
-        if utc_ms.saturating_sub(anchor_start) >= max_span_ms && !current_frames.is_empty() {
+        if utc_ms.abs_diff(anchor_start) >= max_span_u64 && !current_frames.is_empty() {
             windows.push(build_window(current_frames));
             current_frames = Vec::new();
             window_start_utc_ms = Some(utc_ms);
@@ -83,19 +101,32 @@ pub fn slice_epoch_windows(
 
 /// Decode a single partition window via SuperDBC into `(raw_signal, utc_ms, frame_idx)` order.
 ///
-/// Frames whose bus ID, CAN identity, or payload length do not match the database are skipped.
+/// Undecodable frames are counted in `skipped_frames` and summarized with a single warning per window.
 pub fn decode_window(
     window: &PartitionWindow,
     database: &superdbc::database::Database,
 ) -> DecodedPartition {
     let mut columns: BTreeMap<String, DecodedSignalColumn> = BTreeMap::new();
     let mut next_frame_idx = 0u32;
+    let mut skipped_frames = DecodeSkipCounts::default();
 
     for timed in &window.frames {
         let frame = timed.stitched.frame;
-        let Ok(decoded) = database.decode(frame.bus_id(), frame.can_identity(), &frame.payload)
-        else {
-            continue;
+        let decoded = match database.decode(frame.bus_id(), frame.can_identity(), &frame.payload) {
+            Ok(decoded) => decoded,
+            Err(superdbc::error::DecodeError::UnknownBus { .. }) => {
+                skipped_frames.unknown_bus = skipped_frames.unknown_bus.saturating_add(1);
+                continue;
+            }
+            Err(superdbc::error::DecodeError::UnknownMessage { .. }) => {
+                skipped_frames.unknown_message = skipped_frames.unknown_message.saturating_add(1);
+                continue;
+            }
+            Err(superdbc::error::DecodeError::InvalidPayloadLength { .. }) => {
+                skipped_frames.invalid_payload_length =
+                    skipped_frames.invalid_payload_length.saturating_add(1);
+                continue;
+            }
         };
 
         let frame_idx = next_frame_idx;
@@ -140,10 +171,23 @@ pub fn decode_window(
             .sort_by_key(|sample| (sample.utc_ms, sample.frame_idx));
     }
 
+    let total_skipped = skipped_frames.total();
+    if total_skipped > 0 {
+        log::warn!(
+            "Partition window [{}..{}] skipped {total_skipped} frames (unknown_bus={}, unknown_message={}, invalid_payload_length={})",
+            window.start_utc_ms,
+            window.end_utc_ms,
+            skipped_frames.unknown_bus,
+            skipped_frames.unknown_message,
+            skipped_frames.invalid_payload_length,
+        );
+    }
+
     DecodedPartition {
         start_utc_ms: window.start_utc_ms,
         end_utc_ms: window.end_utc_ms,
         frame_count: next_frame_idx,
+        skipped_frames,
         source_file_indices: window.source_file_indices.clone(),
         columns,
     }
