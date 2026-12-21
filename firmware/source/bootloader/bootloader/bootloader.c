@@ -21,6 +21,10 @@
  */
 #define BL_RX_QUEUE_LENGTH 16U
 
+// Timeouts for heartbeat LEDs
+#define BL_HEARTBEAT_PERIOD 100U
+#define BL_RX_RECENT_TIMEOUT 1000U
+
 /* SRAM bounds used to reject an application with an implausible initial MSP. */
 #define BL_RAM_START 0x20000000U
 #define BL_RAM_END   0x2001FFFFU
@@ -44,6 +48,8 @@ static bool bl_update_active;
 static volatile uint32_t bl_millis;
 static uint32_t bl_startup_start_ms;
 static uint32_t bl_last_activity_ms;
+static volatile uint32_t bl_last_rx_time_ms;
+static uint32_t bl_last_heartbeat_ms;
 static uint32_t bl_last_info_ms;
 static bool bl_info_sent;
 static uint32_t bl_firmware_size;
@@ -440,6 +446,20 @@ static void bl_process_queued_messages(void) {
     }
 }
 
+static void bl_heartbeat(void)
+{
+    if (bl_millis - bl_last_heartbeat_ms >= BL_HEARTBEAT_PERIOD) {
+        bl_last_heartbeat_ms = bl_millis;
+        PHAL_GPIO_toggle(bl_LED.heartbeat_port, bl_LED.heartbeat_pin);
+    }
+
+    bool recent_rx = (bl_millis - bl_last_rx_time_ms) < BL_RX_RECENT_TIMEOUT;
+    PHAL_GPIO_write(bl_LED.connection_port, bl_LED.connection_pin, recent_rx);
+    
+    bool error_state = current_state == BL_STATE_RECOVERY;
+    PHAL_GPIO_write(bl_LED.error_port, bl_LED.error_pin, error_state);
+}
+
 void BL_poll(void) {
     current_state = next_state;
     next_state    = current_state;
@@ -499,6 +519,8 @@ void BL_poll(void) {
         bl_last_info_ms = bl_millis;
         bl_info_sent    = true;
     }
+
+    bl_heartbeat();
 }
 
 static void bl_enable_irq(FDCAN_GlobalTypeDef *peripheral) {
@@ -549,6 +571,8 @@ void BL_init(void) {
     bl_millis                = 0U;
     bl_startup_start_ms      = bl_millis;
     bl_last_activity_ms      = bl_millis;
+    bl_last_rx_time_ms       = 0U;
+    bl_last_heartbeat_ms     = 0U;
     bl_last_info_ms          = 0U;
     bl_info_sent             = false;
     bl_boot_status_requested = false;
@@ -579,4 +603,5 @@ void PHAL_FDCAN_rxCallback(CanMsgTypeDef_t *message) {
 
     bl_rx_queue[bl_rx_head] = *message;
     bl_rx_head              = next_head;
+    bl_last_rx_time_ms      = bl_millis;
 }
