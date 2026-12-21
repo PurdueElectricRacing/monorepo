@@ -17,11 +17,19 @@ diesel::table! {
 }
 
 diesel::table! {
+    asset_params (asset_id, param_key) {
+        asset_id -> Text,
+        param_key -> Text,
+        value -> Double,
+        unit -> Text,
+    }
+}
+
+diesel::table! {
     assets (asset_id) {
         asset_id -> Text,
         name -> Text,
         description -> Text,
-        params_json -> Text,
         updated_at_ms -> BigInt,
         deleted -> Bool,
     }
@@ -87,6 +95,7 @@ diesel::table! {
 }
 
 diesel::joinable!(annotations -> track_days (day_id));
+diesel::joinable!(asset_params -> assets (asset_id));
 diesel::joinable!(partitions -> assets (asset_id));
 diesel::joinable!(partitions -> superdbc_blobs (superdbc_hash));
 diesel::joinable!(partitions -> track_days (day_id));
@@ -95,6 +104,7 @@ diesel::joinable!(track_days -> assets (default_asset_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
     annotations,
+    asset_params,
     assets,
     derived_signals,
     partitions,

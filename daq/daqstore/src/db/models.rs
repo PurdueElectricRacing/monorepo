@@ -118,7 +118,6 @@ pub(crate) struct NewAsset<'a> {
     pub asset_id: &'a str,
     pub name: &'a str,
     pub description: &'a str,
-    pub params_json: &'a str,
     pub updated_at_ms: i64,
     pub deleted: bool,
 }

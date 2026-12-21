@@ -132,7 +132,6 @@ impl Db {
             asset_id,
             name,
             description: "",
-            params_json: "{}",
             updated_at_ms,
             deleted: false,
         };

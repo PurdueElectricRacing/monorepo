@@ -2,9 +2,16 @@ CREATE TABLE assets (
     asset_id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
-    params_json TEXT NOT NULL DEFAULT '{}',
     updated_at_ms BIGINT NOT NULL,
     deleted BOOLEAN NOT NULL DEFAULT 0
+);
+
+CREATE TABLE asset_params (
+    asset_id TEXT NOT NULL REFERENCES assets(asset_id) ON DELETE CASCADE,
+    param_key TEXT NOT NULL,
+    value DOUBLE NOT NULL,
+    unit TEXT NOT NULL,
+    PRIMARY KEY (asset_id, param_key)
 );
 
 CREATE TABLE track_days (

@@ -8,4 +8,5 @@ DROP INDEX idx_partitions_day_time;
 DROP TABLE partitions;
 DROP TABLE superdbc_blobs;
 DROP TABLE track_days;
+DROP TABLE asset_params;
 DROP TABLE assets;
