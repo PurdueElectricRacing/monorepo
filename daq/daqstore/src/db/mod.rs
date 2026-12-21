@@ -64,11 +64,9 @@ impl Db {
             .connection_customizer(Box::new(SqliteConnectionCustomizer))
             .build(manager)?;
 
-        {
-            let mut conn = pool.get()?;
-            conn.run_pending_migrations(MIGRATIONS)
-                .map_err(|err| DbError::Migration(err.to_string()))?;
-        }
+        pool.get()?
+            .run_pending_migrations(MIGRATIONS)
+            .map_err(|err| DbError::Migration(err.to_string()))?;
 
         Ok(Self { pool })
     }
@@ -82,85 +80,48 @@ impl Db {
         Ok(self.pool.get()?)
     }
 
-    /// Ensure an asset row exists so foreign keys from track days and partitions succeed.
-    pub fn ensure_asset(
-        &self,
-        asset_id: &str,
-        name: &str,
-        updated_at_ms: i64,
-    ) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
-        let row = db::models::NewAsset {
-            asset_id,
-            name,
-            description: "",
-            updated_at_ms,
-            deleted: false,
-        };
-        diesel::insert_into(db::schema::assets::table)
-            .values(&row)
-            .on_conflict(db::schema::assets::asset_id)
-            .do_nothing()
-            .execute(&mut conn)?;
-        Ok(())
-    }
-
     pub fn upsert_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
         diesel::insert_into(db::schema::track_days::table)
             .values(track_day)
             .on_conflict(db::schema::track_days::day_id)
             .do_update()
             .set(track_day)
-            .execute(&mut conn)?;
+            .execute(&mut self.conn()?)?;
         Ok(())
     }
 
     pub fn get_track_day(&self, day_id: &str) -> Result<Option<db::models::TrackDay>, DbError> {
-        let mut conn = self.conn()?;
-        let row = db::schema::track_days::table
+        Ok(db::schema::track_days::table
             .find(day_id)
             .select(db::models::TrackDay::as_select())
-            .first(&mut conn)
-            .optional()?;
-        Ok(row)
+            .first(&mut self.conn()?)
+            .optional()?)
     }
 
     pub fn list_track_days(&self) -> Result<Vec<db::models::TrackDay>, DbError> {
-        let mut conn = self.conn()?;
-        let rows = db::schema::track_days::table
+        Ok(db::schema::track_days::table
             .order((
                 db::schema::track_days::date_iso.desc(),
                 db::schema::track_days::day_id.asc(),
             ))
             .select(db::models::TrackDay::as_select())
-            .load(&mut conn)?;
-        Ok(rows)
+            .load(&mut self.conn()?)?)
     }
 
     pub fn delete_track_day(&self, day_id: &str) -> Result<usize, DbError> {
-        let mut conn = self.conn()?;
-        let deleted =
-            diesel::delete(db::schema::track_days::table.find(day_id)).execute(&mut conn)?;
-        Ok(deleted)
-    }
-
-    pub fn insert_partition(&self, partition: &db::models::Partition) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
-        diesel::insert_into(db::schema::partitions::table)
-            .values(partition)
-            .execute(&mut conn)?;
-        Ok(())
+        Ok(
+            diesel::delete(db::schema::track_days::table.find(day_id))
+                .execute(&mut self.conn()?)?,
+        )
     }
 
     pub fn upsert_partition(&self, partition: &db::models::Partition) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
         diesel::insert_into(db::schema::partitions::table)
             .values(partition)
             .on_conflict(db::schema::partitions::partition_id)
             .do_update()
             .set(partition)
-            .execute(&mut conn)?;
+            .execute(&mut self.conn()?)?;
         Ok(())
     }
 
@@ -168,58 +129,41 @@ impl Db {
         &self,
         partition_id: &str,
     ) -> Result<Option<db::models::Partition>, DbError> {
-        let mut conn = self.conn()?;
-        let row = db::schema::partitions::table
+        Ok(db::schema::partitions::table
             .find(partition_id)
             .select(db::models::Partition::as_select())
-            .first(&mut conn)
-            .optional()?;
-        Ok(row)
+            .first(&mut self.conn()?)
+            .optional()?)
     }
 
     pub fn list_partitions_for_day(
         &self,
         day_id: &str,
     ) -> Result<Vec<db::models::Partition>, DbError> {
-        let mut conn = self.conn()?;
-        let rows = db::schema::partitions::table
+        Ok(db::schema::partitions::table
             .filter(db::schema::partitions::day_id.eq(day_id))
             .order((
                 db::schema::partitions::start_utc_ms.asc(),
                 db::schema::partitions::partition_id.asc(),
             ))
             .select(db::models::Partition::as_select())
-            .load(&mut conn)?;
-        Ok(rows)
-    }
-
-    pub fn list_partitions(&self) -> Result<Vec<db::models::Partition>, DbError> {
-        let mut conn = self.conn()?;
-        let rows = db::schema::partitions::table
-            .order((
-                db::schema::partitions::start_utc_ms.asc(),
-                db::schema::partitions::partition_id.asc(),
-            ))
-            .select(db::models::Partition::as_select())
-            .load(&mut conn)?;
-        Ok(rows)
+            .load(&mut self.conn()?)?)
     }
 
     pub fn delete_partition(&self, partition_id: &str) -> Result<usize, DbError> {
-        let mut conn = self.conn()?;
-        let deleted =
-            diesel::delete(db::schema::partitions::table.find(partition_id)).execute(&mut conn)?;
-        Ok(deleted)
+        Ok(
+            diesel::delete(db::schema::partitions::table.find(partition_id))
+                .execute(&mut self.conn()?)?,
+        )
     }
 
     pub fn upsert_superdbc_blob(&self, blob: &db::models::SuperDbcBlob) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
         diesel::insert_into(db::schema::superdbc_blobs::table)
             .values(blob)
             .on_conflict(db::schema::superdbc_blobs::sha256)
             .do_update()
             .set(blob)
-            .execute(&mut conn)?;
+            .execute(&mut self.conn()?)?;
         Ok(())
     }
 
@@ -227,73 +171,52 @@ impl Db {
         &self,
         sha256: &str,
     ) -> Result<Option<db::models::SuperDbcBlob>, DbError> {
-        let mut conn = self.conn()?;
-        let row = db::schema::superdbc_blobs::table
+        Ok(db::schema::superdbc_blobs::table
             .find(sha256)
             .select(db::models::SuperDbcBlob::as_select())
-            .first(&mut conn)
-            .optional()?;
-        Ok(row)
+            .first(&mut self.conn()?)
+            .optional()?)
     }
 
     pub fn list_superdbc_blobs(&self) -> Result<Vec<db::models::SuperDbcBlob>, DbError> {
-        let mut conn = self.conn()?;
-        let rows = db::schema::superdbc_blobs::table
+        Ok(db::schema::superdbc_blobs::table
             .order((
                 db::schema::superdbc_blobs::created_at_ms.asc(),
                 db::schema::superdbc_blobs::sha256.asc(),
             ))
             .select(db::models::SuperDbcBlob::as_select())
-            .load(&mut conn)?;
-        Ok(rows)
-    }
-
-    pub fn insert_raw_asset(&self, raw_asset: &db::models::RawAsset) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
-        diesel::insert_into(db::schema::raw_assets::table)
-            .values(raw_asset)
-            .execute(&mut conn)?;
-        Ok(())
+            .load(&mut self.conn()?)?)
     }
 
     pub fn upsert_raw_asset(&self, raw_asset: &db::models::RawAsset) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
         diesel::insert_into(db::schema::raw_assets::table)
             .values(raw_asset)
             .on_conflict(db::schema::raw_assets::raw_hash)
             .do_update()
             .set(raw_asset)
-            .execute(&mut conn)?;
+            .execute(&mut self.conn()?)?;
         Ok(())
     }
 
     pub fn get_raw_asset(&self, raw_hash: &str) -> Result<Option<db::models::RawAsset>, DbError> {
-        let mut conn = self.conn()?;
-        let row = db::schema::raw_assets::table
+        Ok(db::schema::raw_assets::table
             .find(raw_hash)
             .select(db::models::RawAsset::as_select())
-            .first(&mut conn)
-            .optional()?;
-        Ok(row)
-    }
-
-    pub fn has_raw_asset(&self, raw_hash: &str) -> Result<bool, DbError> {
-        Ok(self.get_raw_asset(raw_hash)?.is_some())
+            .first(&mut self.conn()?)
+            .optional()?)
     }
 
     pub fn list_raw_assets_for_partition(
         &self,
         partition_id: &str,
     ) -> Result<Vec<db::models::RawAsset>, DbError> {
-        let mut conn = self.conn()?;
-        let rows = db::schema::raw_assets::table
+        Ok(db::schema::raw_assets::table
             .filter(db::schema::raw_assets::partition_id.eq(partition_id))
             .order((
                 db::schema::raw_assets::filename.asc(),
                 db::schema::raw_assets::raw_hash.asc(),
             ))
             .select(db::models::RawAsset::as_select())
-            .load(&mut conn)?;
-        Ok(rows)
+            .load(&mut self.conn()?)?)
     }
 }

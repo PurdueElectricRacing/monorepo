@@ -1,21 +1,18 @@
 use crate::db;
 
-pub const CLOCK_CONFIDENCE_GPS_SYNCED: &str = "GpsSynced";
-pub const CLOCK_CONFIDENCE_MANUAL: &str = "Manual";
-
 pub fn clock_confidence_as_str(
     confidence: daqcore::ingest::clock::ClockConfidence,
 ) -> &'static str {
     match confidence {
-        daqcore::ingest::clock::ClockConfidence::GpsSynced => CLOCK_CONFIDENCE_GPS_SYNCED,
-        daqcore::ingest::clock::ClockConfidence::Manual => CLOCK_CONFIDENCE_MANUAL,
+        daqcore::ingest::clock::ClockConfidence::GpsSynced => "GpsSynced",
+        daqcore::ingest::clock::ClockConfidence::Manual => "Manual",
     }
 }
 
 pub fn clock_confidence_from_str(value: &str) -> Option<daqcore::ingest::clock::ClockConfidence> {
     match value {
-        CLOCK_CONFIDENCE_GPS_SYNCED => Some(daqcore::ingest::clock::ClockConfidence::GpsSynced),
-        CLOCK_CONFIDENCE_MANUAL => Some(daqcore::ingest::clock::ClockConfidence::Manual),
+        "GpsSynced" => Some(daqcore::ingest::clock::ClockConfidence::GpsSynced),
+        "Manual" => Some(daqcore::ingest::clock::ClockConfidence::Manual),
         _ => None,
     }
 }
@@ -109,15 +106,4 @@ pub struct RawAsset {
     pub filename: String,
     pub kind: String,
     pub byte_size: i64,
-}
-
-#[derive(Debug, diesel::Insertable)]
-#[diesel(table_name = db::schema::assets)]
-#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
-pub struct NewAsset<'a> {
-    pub asset_id: &'a str,
-    pub name: &'a str,
-    pub description: &'a str,
-    pub updated_at_ms: i64,
-    pub deleted: bool,
 }
