@@ -43,7 +43,7 @@ pub enum ParquetError {
     InvalidColumn(&'static str),
 }
 
-pub(crate) fn validate_partition_id(partition_id: &str) -> Result<(), ParquetError> {
+pub fn validate_partition_id(partition_id: &str) -> Result<(), ParquetError> {
     if partition_id.is_empty()
         || partition_id.starts_with('.')
         || partition_id.contains('/')
@@ -67,7 +67,7 @@ fn dict_utf8_field(name: &str) -> arrow::datatypes::Field {
     )
 }
 
-pub(crate) fn full_res_schema() -> sync::Arc<arrow::datatypes::Schema> {
+pub fn full_res_schema() -> sync::Arc<arrow::datatypes::Schema> {
     sync::Arc::new(arrow::datatypes::Schema::new(vec![
         dict_utf8_field("raw_signal"),
         arrow::datatypes::Field::new("frame_idx", arrow::datatypes::DataType::UInt32, false),
@@ -77,7 +77,7 @@ pub(crate) fn full_res_schema() -> sync::Arc<arrow::datatypes::Schema> {
     ]))
 }
 
-pub(crate) fn overview_schema() -> sync::Arc<arrow::datatypes::Schema> {
+pub fn overview_schema() -> sync::Arc<arrow::datatypes::Schema> {
     sync::Arc::new(arrow::datatypes::Schema::new(vec![
         dict_utf8_field("raw_signal"),
         arrow::datatypes::Field::new("bucket_utc_ms", arrow::datatypes::DataType::Int64, false),
@@ -88,7 +88,7 @@ pub(crate) fn overview_schema() -> sync::Arc<arrow::datatypes::Schema> {
     ]))
 }
 
-pub(crate) fn states_schema() -> sync::Arc<arrow::datatypes::Schema> {
+pub fn states_schema() -> sync::Arc<arrow::datatypes::Schema> {
     sync::Arc::new(arrow::datatypes::Schema::new(vec![
         dict_utf8_field("raw_signal"),
         arrow::datatypes::Field::new("start_utc_ms", arrow::datatypes::DataType::Int64, false),
