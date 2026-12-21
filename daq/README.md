@@ -19,6 +19,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
 - `daqstore` - Native host storage and file I/O
   - Local SQLite database
   - SuperDBC archive
+  - 4-file Zstd Parquet partition writer and row-group pruning reader
   - SuperDBC file loading
   - Recorded log directory parsing
 - `daqviewer` - Portable telemetry viewer UI shared by desktop and web
