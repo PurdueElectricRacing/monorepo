@@ -1,4 +1,4 @@
-use crate::parquet;
+use crate::partition;
 use std::collections::BTreeMap;
 use std::{fs, io, path, process, sync};
 
@@ -13,15 +13,15 @@ pub struct PartitionWriter {
 impl PartitionWriter {
     pub fn new(store_dir: &path::Path) -> Self {
         Self {
-            partitions_dir: store_dir.join(parquet::PARTITIONS_DIR_NAME),
+            partitions_dir: store_dir.join(partition::PARTITIONS_DIR_NAME),
         }
     }
 
     pub fn partition_dir(
         &self,
         partition_id: &str,
-    ) -> Result<path::PathBuf, parquet::ParquetError> {
-        parquet::validate_partition_id(partition_id)?;
+    ) -> Result<path::PathBuf, partition::PartitionError> {
+        partition::validate_partition_id(partition_id)?;
         Ok(self.partitions_dir.join(partition_id))
     }
 
@@ -32,13 +32,13 @@ impl PartitionWriter {
         &self,
         partition_id: &str,
         partition: &daqcore::ingest::decode::DecodedPartition,
-    ) -> Result<path::PathBuf, parquet::ParquetError> {
+    ) -> Result<path::PathBuf, partition::PartitionError> {
         let dest_dir = self.partition_dir(partition_id)?;
 
         if partition.end_utc_ms >= partition.start_utc_ms {
             let span_ms = partition.end_utc_ms.saturating_sub(partition.start_utc_ms);
             if span_ms > daqcore::ingest::MAX_PARTITION_SPAN_MS {
-                return Err(parquet::ParquetError::SpanTooLarge {
+                return Err(partition::PartitionError::SpanTooLarge {
                     span_ms,
                     max_span_ms: daqcore::ingest::MAX_PARTITION_SPAN_MS,
                 });
@@ -51,7 +51,7 @@ impl PartitionWriter {
             if is_complete_partition_dir(&dest_dir) {
                 return Ok(dest_dir);
             }
-            return Err(parquet::ParquetError::Io(io::Error::new(
+            return Err(partition::PartitionError::Io(io::Error::new(
                 io::ErrorKind::AlreadyExists,
                 format!(
                     "destination exists but is not a complete partition: {}",
@@ -62,20 +62,20 @@ impl PartitionWriter {
 
         // Stage inside partitions/ so the final rename stays atomic on the same filesystem.
         let temp_dir = self.create_temp_dir(partition_id);
-        let write_result = (|| -> Result<(), parquet::ParquetError> {
+        let write_result = (|| -> Result<(), partition::PartitionError> {
             fs::create_dir(&temp_dir)?;
-            self.write_full_res(&temp_dir.join(parquet::FULL_RES_FILE), partition)?;
+            self.write_full_res(&temp_dir.join(partition::FULL_RES_FILE), partition)?;
 
             let buckets_10hz =
                 daqcore::ingest::lod::bucket_partition(partition, daqcore::ingest::BUCKET_10HZ_MS);
-            self.write_overview(&temp_dir.join(parquet::OVERVIEW_10HZ_FILE), &buckets_10hz)?;
+            self.write_overview(&temp_dir.join(partition::OVERVIEW_10HZ_FILE), &buckets_10hz)?;
 
             let buckets_1hz =
                 daqcore::ingest::lod::bucket_partition(partition, daqcore::ingest::BUCKET_1HZ_MS);
-            self.write_overview(&temp_dir.join(parquet::OVERVIEW_1HZ_FILE), &buckets_1hz)?;
+            self.write_overview(&temp_dir.join(partition::OVERVIEW_1HZ_FILE), &buckets_1hz)?;
 
             let states = daqcore::ingest::states::extract_partition_states(partition);
-            self.write_states(&temp_dir.join(parquet::STATES_FILE), &states)?;
+            self.write_states(&temp_dir.join(partition::STATES_FILE), &states)?;
 
             fs::rename(&temp_dir, &dest_dir)?;
             Ok(())
@@ -93,8 +93,8 @@ impl PartitionWriter {
         &self,
         target_path: &path::Path,
         partition: &daqcore::ingest::decode::DecodedPartition,
-    ) -> Result<(), parquet::ParquetError> {
-        let schema = parquet::full_res_schema();
+    ) -> Result<(), partition::PartitionError> {
+        let schema = partition::full_res_schema();
         let total_rows: usize = partition
             .columns
             .values()
@@ -133,9 +133,9 @@ impl PartitionWriter {
         )?;
 
         let props = writer_properties(vec![
-            ::parquet::format::SortingColumn::new(0, false, false),
-            ::parquet::format::SortingColumn::new(2, false, false),
-            ::parquet::format::SortingColumn::new(1, false, false),
+            parquet::format::SortingColumn::new(0, false, false),
+            parquet::format::SortingColumn::new(2, false, false),
+            parquet::format::SortingColumn::new(1, false, false),
         ]);
         write_record_batch(target_path, schema, &batch, props)
     }
@@ -144,8 +144,8 @@ impl PartitionWriter {
         &self,
         target_path: &path::Path,
         buckets_by_signal: &BTreeMap<String, Vec<daqcore::ingest::lod::LodBucket>>,
-    ) -> Result<(), parquet::ParquetError> {
-        let schema = parquet::overview_schema();
+    ) -> Result<(), partition::PartitionError> {
+        let schema = partition::overview_schema();
         let total_rows: usize = buckets_by_signal.values().map(Vec::len).sum();
 
         let mut raw_signal_builder = arrow::array::StringDictionaryBuilder::<
@@ -183,8 +183,8 @@ impl PartitionWriter {
         )?;
 
         let props = writer_properties(vec![
-            ::parquet::format::SortingColumn::new(0, false, false),
-            ::parquet::format::SortingColumn::new(1, false, false),
+            parquet::format::SortingColumn::new(0, false, false),
+            parquet::format::SortingColumn::new(1, false, false),
         ]);
         write_record_batch(target_path, schema, &batch, props)
     }
@@ -193,8 +193,8 @@ impl PartitionWriter {
         &self,
         target_path: &path::Path,
         states_by_signal: &BTreeMap<String, Vec<daqcore::ingest::states::StateInterval>>,
-    ) -> Result<(), parquet::ParquetError> {
-        let schema = parquet::states_schema();
+    ) -> Result<(), partition::PartitionError> {
+        let schema = partition::states_schema();
         let total_rows: usize = states_by_signal.values().map(Vec::len).sum();
 
         let mut raw_signal_builder = arrow::array::StringDictionaryBuilder::<
@@ -232,8 +232,8 @@ impl PartitionWriter {
         )?;
 
         let props = writer_properties(vec![
-            ::parquet::format::SortingColumn::new(0, false, false),
-            ::parquet::format::SortingColumn::new(1, false, false),
+            parquet::format::SortingColumn::new(0, false, false),
+            parquet::format::SortingColumn::new(1, false, false),
         ]);
         write_record_batch(target_path, schema, &batch, props)
     }
@@ -247,21 +247,21 @@ impl PartitionWriter {
 }
 
 fn writer_properties(
-    sorting_columns: Vec<::parquet::format::SortingColumn>,
-) -> ::parquet::file::properties::WriterProperties {
-    ::parquet::file::properties::WriterProperties::builder()
-        .set_compression(::parquet::basic::Compression::ZSTD(
-            ::parquet::basic::ZstdLevel::default(),
+    sorting_columns: Vec<parquet::format::SortingColumn>,
+) -> parquet::file::properties::WriterProperties {
+    parquet::file::properties::WriterProperties::builder()
+        .set_compression(parquet::basic::Compression::ZSTD(
+            parquet::basic::ZstdLevel::default(),
         ))
-        .set_statistics_enabled(::parquet::file::properties::EnabledStatistics::Page)
+        .set_statistics_enabled(parquet::file::properties::EnabledStatistics::Page)
         .set_sorting_columns(Some(sorting_columns))
-        .set_max_row_group_size(parquet::DEFAULT_MAX_ROW_GROUP_SIZE)
+        .set_max_row_group_size(partition::DEFAULT_MAX_ROW_GROUP_SIZE)
         .build()
 }
 
 fn is_complete_partition_dir(dir: &path::Path) -> bool {
     dir.is_dir()
-        && parquet::PARTITION_FILES
+        && partition::PARTITION_FILES
             .iter()
             .all(|file_name| dir.join(file_name).is_file())
 }
@@ -270,10 +270,10 @@ fn write_record_batch(
     target_path: &path::Path,
     schema: sync::Arc<arrow::datatypes::Schema>,
     batch: &arrow::record_batch::RecordBatch,
-    props: ::parquet::file::properties::WriterProperties,
-) -> Result<(), parquet::ParquetError> {
+    props: parquet::file::properties::WriterProperties,
+) -> Result<(), partition::PartitionError> {
     let file = fs::File::create(target_path)?;
-    let mut writer = ::parquet::arrow::ArrowWriter::try_new(file, schema, Some(props))?;
+    let mut writer = parquet::arrow::ArrowWriter::try_new(file, schema, Some(props))?;
     writer.write(batch)?;
     writer.close()?;
     Ok(())

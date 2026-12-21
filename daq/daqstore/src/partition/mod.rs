@@ -26,7 +26,7 @@ pub struct TimeRange {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum ParquetError {
+pub enum PartitionError {
     #[error("parquet filesystem error: {0}")]
     Io(#[from] io::Error),
     #[error("arrow error: {0}")]
@@ -43,7 +43,7 @@ pub enum ParquetError {
     InvalidColumn(&'static str),
 }
 
-pub fn validate_partition_id(partition_id: &str) -> Result<(), ParquetError> {
+pub fn validate_partition_id(partition_id: &str) -> Result<(), PartitionError> {
     if partition_id.is_empty()
         || partition_id.starts_with('.')
         || partition_id.contains('/')
@@ -51,7 +51,7 @@ pub fn validate_partition_id(partition_id: &str) -> Result<(), ParquetError> {
         || partition_id.contains("..")
         || partition_id.bytes().any(|byte| byte.is_ascii_control())
     {
-        return Err(ParquetError::InvalidPartitionId(partition_id.to_owned()));
+        return Err(PartitionError::InvalidPartitionId(partition_id.to_owned()));
     }
     Ok(())
 }

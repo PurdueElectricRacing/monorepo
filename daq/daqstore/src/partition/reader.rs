@@ -1,4 +1,4 @@
-use crate::parquet;
+use crate::partition;
 use arrow::array::Array as _;
 use std::collections::BTreeSet;
 use std::{fs, path};
@@ -12,15 +12,15 @@ pub struct PartitionReader {
 
 impl PartitionReader {
     /// Open a partition directory, verify all four Parquet files exist, and cache its active signal set.
-    pub fn open(partition_dir: &path::Path) -> Result<Self, parquet::ParquetError> {
-        for file_name in parquet::PARTITION_FILES {
+    pub fn open(partition_dir: &path::Path) -> Result<Self, partition::PartitionError> {
+        for file_name in partition::PARTITION_FILES {
             let file_path = partition_dir.join(file_name);
             if !file_path.is_file() {
-                return Err(parquet::ParquetError::MissingFile(file_path));
+                return Err(partition::PartitionError::MissingFile(file_path));
             }
         }
 
-        let active_signals = load_active_signals(&partition_dir.join(parquet::FULL_RES_FILE))?;
+        let active_signals = load_active_signals(&partition_dir.join(partition::FULL_RES_FILE))?;
         Ok(Self {
             partition_dir: partition_dir.to_path_buf(),
             active_signals,
@@ -40,8 +40,8 @@ impl PartitionReader {
         &self,
         raw_signal: &str,
         tier: daqcore::series::LodTier,
-        time_range: Option<parquet::TimeRange>,
-    ) -> Result<daqcore::series::SignalSeries, parquet::ParquetError> {
+        time_range: Option<partition::TimeRange>,
+    ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
         if !self.active_signals.contains(raw_signal)
             || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
         {
@@ -51,10 +51,10 @@ impl PartitionReader {
         match tier {
             daqcore::series::LodTier::FullRes => self.read_full_res(raw_signal, time_range),
             daqcore::series::LodTier::Overview10Hz => {
-                self.read_overview(parquet::OVERVIEW_10HZ_FILE, raw_signal, time_range)
+                self.read_overview(partition::OVERVIEW_10HZ_FILE, raw_signal, time_range)
             }
             daqcore::series::LodTier::Overview1Hz => {
-                self.read_overview(parquet::OVERVIEW_1HZ_FILE, raw_signal, time_range)
+                self.read_overview(partition::OVERVIEW_1HZ_FILE, raw_signal, time_range)
             }
         }
     }
@@ -63,8 +63,8 @@ impl PartitionReader {
     pub fn read_states(
         &self,
         raw_signal: &str,
-        time_range: Option<parquet::TimeRange>,
-    ) -> Result<daqcore::series::SignalSeries, parquet::ParquetError> {
+        time_range: Option<partition::TimeRange>,
+    ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
         if !self.active_signals.contains(raw_signal)
             || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
         {
@@ -76,9 +76,8 @@ impl PartitionReader {
             });
         }
 
-        let file = fs::File::open(self.partition_dir.join(parquet::STATES_FILE))?;
-        let builder =
-            ::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
+        let file = fs::File::open(self.partition_dir.join(partition::STATES_FILE))?;
+        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
         let row_groups = prune_row_groups(
             builder.metadata(),
             raw_signal,
@@ -93,8 +92,7 @@ impl PartitionReader {
             });
         }
 
-        let mask =
-            ::parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 1, 2, 3, 4]);
+        let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 1, 2, 3, 4]);
         let reader = builder
             .with_row_groups(row_groups)
             .with_projection(mask)
@@ -153,12 +151,12 @@ impl PartitionReader {
                         continue;
                     }
                     let label_idx = usize::try_from(label_keys[row]).map_err(|_| {
-                        parquet::ParquetError::InvalidColumn(
+                        partition::PartitionError::InvalidColumn(
                             "negative dictionary key in states label column",
                         )
                     })?;
                     if label_idx >= label_values.len() {
-                        return Err(parquet::ParquetError::InvalidColumn(
+                        return Err(partition::PartitionError::InvalidColumn(
                             "out-of-bounds dictionary key in states label column",
                         ));
                     }
@@ -186,11 +184,10 @@ impl PartitionReader {
     fn read_full_res(
         &self,
         raw_signal: &str,
-        time_range: Option<parquet::TimeRange>,
-    ) -> Result<daqcore::series::SignalSeries, parquet::ParquetError> {
-        let file = fs::File::open(self.partition_dir.join(parquet::FULL_RES_FILE))?;
-        let builder =
-            ::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
+        time_range: Option<partition::TimeRange>,
+    ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
+        let file = fs::File::open(self.partition_dir.join(partition::FULL_RES_FILE))?;
+        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
         let row_groups = prune_row_groups(
             builder.metadata(),
             raw_signal,
@@ -204,7 +201,7 @@ impl PartitionReader {
         }
 
         // Project only raw_signal, utc_ms, and value; skip frame_idx and ticks_ms.
-        let mask = ::parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 2, 4]);
+        let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 2, 4]);
         let reader = builder
             .with_row_groups(row_groups)
             .with_projection(mask)
@@ -271,11 +268,10 @@ impl PartitionReader {
         &self,
         file_name: &str,
         raw_signal: &str,
-        time_range: Option<parquet::TimeRange>,
-    ) -> Result<daqcore::series::SignalSeries, parquet::ParquetError> {
+        time_range: Option<partition::TimeRange>,
+    ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
         let file = fs::File::open(self.partition_dir.join(file_name))?;
-        let builder =
-            ::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
+        let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
         let row_groups = prune_row_groups(
             builder.metadata(),
             raw_signal,
@@ -291,8 +287,7 @@ impl PartitionReader {
         }
 
         // Project raw_signal, bucket_utc_ms, min_val, max_val, mean_val; skip count.
-        let mask =
-            ::parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 1, 2, 3, 4]);
+        let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0, 1, 2, 3, 4]);
         let reader = builder
             .with_row_groups(row_groups)
             .with_projection(mask)
@@ -389,10 +384,10 @@ fn empty_series_for_tier(tier: daqcore::series::LodTier) -> daqcore::series::Sig
 
 fn load_active_signals(
     full_res_path: &path::Path,
-) -> Result<BTreeSet<String>, parquet::ParquetError> {
+) -> Result<BTreeSet<String>, partition::PartitionError> {
     let file = fs::File::open(full_res_path)?;
-    let builder = ::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
-    let mask = ::parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0]);
+    let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file)?;
+    let mask = parquet::arrow::ProjectionMask::roots(builder.parquet_schema(), [0]);
     let reader = builder.with_projection(mask).build()?;
 
     let mut signals = BTreeSet::new();
@@ -417,9 +412,9 @@ fn load_active_signals(
 }
 
 fn prune_row_groups(
-    metadata: &::parquet::file::metadata::ParquetMetaData,
+    metadata: &parquet::file::metadata::ParquetMetaData,
     target_signal: &str,
-    time_filter: Option<(usize, usize, parquet::TimeRange)>,
+    time_filter: Option<(usize, usize, partition::TimeRange)>,
 ) -> Vec<usize> {
     let target_bytes = target_signal.as_bytes();
     let row_groups = metadata.row_groups();
@@ -431,7 +426,7 @@ fn prune_row_groups(
             continue;
         }
 
-        if let Some(::parquet::file::statistics::Statistics::ByteArray(stats)) =
+        if let Some(parquet::file::statistics::Statistics::ByteArray(stats)) =
             rg.column(0).statistics()
             && let (Some(min_ba), Some(max_ba)) = (stats.min_opt(), stats.max_opt())
             && (target_bytes < min_ba.data() || target_bytes > max_ba.data())
@@ -441,7 +436,7 @@ fn prune_row_groups(
 
         if let Some((start_col, end_col, range)) = time_filter {
             if let Some(col_meta) = rg.columns().get(start_col)
-                && let Some(::parquet::file::statistics::Statistics::Int64(stats)) =
+                && let Some(parquet::file::statistics::Statistics::Int64(stats)) =
                     col_meta.statistics()
                 && let Some(&min_start) = stats.min_opt()
                 && min_start > range.end_utc_ms
@@ -449,7 +444,7 @@ fn prune_row_groups(
                 continue;
             }
             if let Some(col_meta) = rg.columns().get(end_col)
-                && let Some(::parquet::file::statistics::Statistics::Int64(stats)) =
+                && let Some(parquet::file::statistics::Statistics::Int64(stats)) =
                     col_meta.statistics()
                 && let Some(&max_end) = stats.max_opt()
                 && max_end < range.start_utc_ms
@@ -467,7 +462,7 @@ fn prune_row_groups(
 fn find_dictionary_key(
     dict_col: &arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
     target_signal: &str,
-) -> Result<Option<i32>, parquet::ParquetError> {
+) -> Result<Option<i32>, partition::PartitionError> {
     let values = dict_string_values(dict_col, "raw_signal dictionary values must be Utf8")?;
     for idx in 0..values.len() {
         if !values.is_null(idx) && values.value(idx) == target_signal {
@@ -507,37 +502,38 @@ fn batch_passed_sorted_signal(
 fn downcast_dict_col<'a>(
     col: &'a dyn arrow::array::Array,
     err_msg: &'static str,
-) -> Result<&'a arrow::array::DictionaryArray<arrow::datatypes::Int32Type>, parquet::ParquetError> {
+) -> Result<&'a arrow::array::DictionaryArray<arrow::datatypes::Int32Type>, partition::PartitionError>
+{
     col.as_any()
         .downcast_ref::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>()
-        .ok_or(parquet::ParquetError::InvalidColumn(err_msg))
+        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
 }
 
 fn dict_string_values<'a>(
     dict_col: &'a arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
     err_msg: &'static str,
-) -> Result<&'a arrow::array::StringArray, parquet::ParquetError> {
+) -> Result<&'a arrow::array::StringArray, partition::PartitionError> {
     dict_col
         .values()
         .as_any()
         .downcast_ref::<arrow::array::StringArray>()
-        .ok_or(parquet::ParquetError::InvalidColumn(err_msg))
+        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
 }
 
 fn downcast_i64_col<'a>(
     col: &'a dyn arrow::array::Array,
     err_msg: &'static str,
-) -> Result<&'a arrow::array::Int64Array, parquet::ParquetError> {
+) -> Result<&'a arrow::array::Int64Array, partition::PartitionError> {
     col.as_any()
         .downcast_ref::<arrow::array::Int64Array>()
-        .ok_or(parquet::ParquetError::InvalidColumn(err_msg))
+        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
 }
 
 fn downcast_f64_col<'a>(
     col: &'a dyn arrow::array::Array,
     err_msg: &'static str,
-) -> Result<&'a arrow::array::Float64Array, parquet::ParquetError> {
+) -> Result<&'a arrow::array::Float64Array, partition::PartitionError> {
     col.as_any()
         .downcast_ref::<arrow::array::Float64Array>()
-        .ok_or(parquet::ParquetError::InvalidColumn(err_msg))
+        .ok_or(partition::PartitionError::InvalidColumn(err_msg))
 }
