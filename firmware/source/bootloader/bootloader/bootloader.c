@@ -541,7 +541,13 @@ void BL_init(void) {
     bl_rx_head = 0U;
     bl_rx_tail = 0U;
 
-    PHAL_GPIO_InitConfig_t can_gpio[] = {bl_transport.rx_gpio, bl_transport.tx_gpio};
+    PHAL_GPIO_InitConfig_t can_gpio[] = {
+        bl_transport.rx_gpio, 
+        bl_transport.tx_gpio, 
+        PHAL_GPIO_INIT_OUTPUT(bl_LED.heartbeat_port, bl_LED.heartbeat_pin, GPIO_OUTPUT_LOW_SPEED),
+        PHAL_GPIO_INIT_OUTPUT(bl_LED.connection_port, bl_LED.connection_pin, GPIO_OUTPUT_LOW_SPEED),
+        PHAL_GPIO_INIT_OUTPUT(bl_LED.error_port, bl_LED.error_pin, GPIO_OUTPUT_LOW_SPEED)
+    };
     (void)PHAL_GPIO_init(can_gpio, sizeof(can_gpio) / sizeof(can_gpio[0]));
 
     PHAL_FDCAN_init(bl_transport.peripheral, bl_transport.baud_rate);
