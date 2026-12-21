@@ -1,4 +1,7 @@
 pub mod clock;
+pub mod decode;
+pub mod lod;
+pub mod states;
 pub mod stitcher;
 
 use crate::frame;
@@ -18,6 +21,12 @@ pub const MAX_PLAUSIBLE_MCU_TICKS_MS: u32 = 3 * 86_400_000;
 pub const MAX_JUMP_MS: u32 = 300_000;
 /// Maximum tick delta when chaining rotated `.log` files into the same boot epoch.
 pub const CONTINUATION_MAX_GAP_MS: u32 = 5_000;
+/// Bounds partition size
+pub const MAX_PARTITION_SPAN_MS: i64 = 15 * 60 * 1_000;
+/// Medium-zoom overview resolution
+pub const BUCKET_10HZ_MS: i64 = 100;
+/// Day-wide scrubbing overview resolution
+pub const BUCKET_1HZ_MS: i64 = 1_000;
 
 /// Layout matches `timestamped_frame_t` in firmware.
 #[repr(C)]
