@@ -1,18 +1,21 @@
 use crate::db;
 
+pub const CLOCK_CONFIDENCE_GPS_SYNCED: &str = "GpsSynced";
+pub const CLOCK_CONFIDENCE_MANUAL: &str = "Manual";
+
 pub fn clock_confidence_as_str(
     confidence: daqcore::ingest::clock::ClockConfidence,
 ) -> &'static str {
     match confidence {
-        daqcore::ingest::clock::ClockConfidence::GpsSynced => "GpsSynced",
-        daqcore::ingest::clock::ClockConfidence::Manual => "Manual",
+        daqcore::ingest::clock::ClockConfidence::GpsSynced => CLOCK_CONFIDENCE_GPS_SYNCED,
+        daqcore::ingest::clock::ClockConfidence::Manual => CLOCK_CONFIDENCE_MANUAL,
     }
 }
 
 pub fn clock_confidence_from_str(value: &str) -> Option<daqcore::ingest::clock::ClockConfidence> {
     match value {
-        "GpsSynced" => Some(daqcore::ingest::clock::ClockConfidence::GpsSynced),
-        "Manual" => Some(daqcore::ingest::clock::ClockConfidence::Manual),
+        CLOCK_CONFIDENCE_GPS_SYNCED => Some(daqcore::ingest::clock::ClockConfidence::GpsSynced),
+        CLOCK_CONFIDENCE_MANUAL => Some(daqcore::ingest::clock::ClockConfidence::Manual),
         _ => None,
     }
 }
