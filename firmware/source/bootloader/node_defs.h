@@ -82,7 +82,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOC, \
         .connection_port = GPIOC, \
-        .error_pin = GPIOC, \
+        .error_port = GPIOC, \
         .heartbeat_pin = 7, \
         .connection_pin = 8, \
         .error_pin = 9, \
@@ -111,7 +111,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOC, \
         .connection_port = GPIOC, \
-        .error_pin = GPIOC, \
+        .error_port = GPIOC, \
         .heartbeat_pin = 7, \
         .connection_pin = 9, \
         .error_pin = 8, \
@@ -140,7 +140,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOC, \
         .connection_port = GPIOC, \
-        .error_pin = GPIOC, \
+        .error_port = GPIOC, \
         .heartbeat_pin = 9, \
         .connection_pin = 7, \
         .error_pin = 8, \
@@ -169,7 +169,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOB, \
         .connection_port = GPIOB, \
-        .error_pin = GPIOA, \
+        .error_port = GPIOA, \
         .heartbeat_pin = 4, \
         .connection_pin = 3, \
         .error_pin = 15, \
@@ -198,7 +198,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOA, \
         .connection_port = GPIOB, \
-        .error_pin = GPIOB, \
+        .error_port = GPIOB, \
         .heartbeat_pin = 15, \
         .connection_pin = 3, \
         .error_pin = 4, \
@@ -227,7 +227,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOA, \
         .connection_port = GPIOB, \
-        .error_pin = GPIOB, \
+        .error_port = GPIOB, \
         .heartbeat_pin = 15, \
         .connection_pin = 3, \
         .error_pin = 4, \
@@ -256,7 +256,7 @@ typedef struct {
     { \
         .heartbeat_port = GPIOC, \
         .connection_port = GPIOC, \
-        .error_pin = GPIOC, \
+        .error_port = GPIOC, \
         .heartbeat_pin = 15, \
         .connection_pin = 14, \
         .error_pin = 13, \
@@ -266,5 +266,6 @@ typedef struct {
 #endif
 
 static const BLTransportConfig_t bl_transport = BL_TRANSPORT_CONFIG;
+static const BLLEDConfig_t bl_LED = BL_LED_CONFIG;
 
 #endif
