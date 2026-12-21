@@ -10,39 +10,14 @@ pub struct StateInterval {
     pub label: String,
 }
 
-/// Identify fault-flag signals by message and signal naming conventions.
-///
-/// Event-stream messages (`*_fault_event`) and multiplexed fault tables (`fault_sync_*`)
-/// are excluded because they are decoded separately from boolean fault flags.
-pub fn is_fault_flag_signal(msg_name: &str, sig_name: &str) -> bool {
-    let msg_lower = msg_name.to_ascii_lowercase();
-    let sig_lower = sig_name.to_ascii_lowercase();
-
-    if msg_lower.ends_with("_fault_event")
-        || msg_lower.starts_with("fault_sync_")
-        || matches!(sig_lower.as_str(), "idx" | "latched" | "val" | "state")
-        || sig_lower.contains("errorreset")
-        || sig_lower.contains("error_reset")
-    {
-        return false;
-    }
-
-    if msg_lower.ends_with("_fault_sync")
-        || msg_lower.contains("fault")
-        || msg_lower.contains("_err")
-    {
-        return true;
-    }
-
-    sig_lower.contains("fault")
-        || sig_lower.contains("error")
-        || sig_lower == "berror"
-        || sig_lower.ends_with("_pec")
+/// Match faultlib sync messages (`<node>_fault_sync`), whose signals are per-fault flags.
+pub fn is_fault_flag_signal(msg_name: &str) -> bool {
+    msg_name.ends_with("_fault_sync")
 }
 
 /// Determine whether a signal should be emitted into the RLE state table.
 pub fn is_discrete_signal(msg_name: &str, sig_def: &superdbc::message::SignalDefinition) -> bool {
-    is_fault_flag_signal(msg_name, sig_def.name())
+    is_fault_flag_signal(msg_name)
         || sig_def.choices().next().is_some()
         || (sig_def.bit_length() == 1
             && (sig_def.scale() - 1.0).abs() < 1e-9

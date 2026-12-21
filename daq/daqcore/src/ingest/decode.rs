@@ -106,7 +106,7 @@ pub fn decode_window(
         for (sig_name, sig_value) in decoded.iter() {
             let raw_signal = format!("{msg_name}.{sig_name}");
             let column = columns.entry(raw_signal).or_insert_with(|| {
-                let is_fault_flag = ingest::states::is_fault_flag_signal(msg_name, sig_name);
+                let is_fault_flag = ingest::states::is_fault_flag_signal(msg_name);
                 let is_discrete = is_fault_flag
                     || sig_value.enum_label().is_some()
                     || msg_def
