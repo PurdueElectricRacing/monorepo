@@ -35,11 +35,9 @@ impl diesel::r2d2::CustomizeConnection<diesel::SqliteConnection, diesel::r2d2::E
     for SqliteConnectionCustomizer
 {
     fn on_acquire(&self, conn: &mut diesel::SqliteConnection) -> Result<(), diesel::r2d2::Error> {
-        // Set busy_timeout before WAL so concurrent openers wait instead of failing immediately.
         conn.batch_execute(
             "PRAGMA busy_timeout = 5000;
-             PRAGMA foreign_keys = ON;
-             PRAGMA journal_mode = WAL;",
+             PRAGMA foreign_keys = ON;",
         )
         .map_err(diesel::r2d2::Error::QueryError)
     }
@@ -64,9 +62,13 @@ impl Db {
             .connection_customizer(Box::new(SqliteConnectionCustomizer))
             .build(manager)?;
 
-        pool.get()?
-            .run_pending_migrations(MIGRATIONS)
-            .map_err(|err| DbError::Migration(err.to_string()))?;
+        {
+            let mut conn = pool.get()?;
+            // WAL is persistent in the database header, so set it once rather than per connection.
+            conn.batch_execute("PRAGMA journal_mode = WAL;")?;
+            conn.run_pending_migrations(MIGRATIONS)
+                .map_err(|err| DbError::Migration(err.to_string()))?;
+        }
 
         Ok(Self { pool })
     }
