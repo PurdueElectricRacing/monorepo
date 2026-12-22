@@ -1,25 +1,5 @@
 use crate::db;
 
-pub const CLOCK_CONFIDENCE_GPS_SYNCED: &str = "GpsSynced";
-pub const CLOCK_CONFIDENCE_MANUAL: &str = "Manual";
-
-pub fn clock_confidence_as_str(
-    confidence: daqcore::ingest::clock::ClockConfidence,
-) -> &'static str {
-    match confidence {
-        daqcore::ingest::clock::ClockConfidence::GpsSynced => CLOCK_CONFIDENCE_GPS_SYNCED,
-        daqcore::ingest::clock::ClockConfidence::Manual => CLOCK_CONFIDENCE_MANUAL,
-    }
-}
-
-pub fn clock_confidence_from_str(value: &str) -> Option<daqcore::ingest::clock::ClockConfidence> {
-    match value {
-        CLOCK_CONFIDENCE_GPS_SYNCED => Some(daqcore::ingest::clock::ClockConfidence::GpsSynced),
-        CLOCK_CONFIDENCE_MANUAL => Some(daqcore::ingest::clock::ClockConfidence::Manual),
-        _ => None,
-    }
-}
-
 #[derive(
     Debug,
     Clone,
@@ -89,7 +69,7 @@ pub struct Partition {
 
 impl Partition {
     pub fn parsed_clock_confidence(&self) -> Option<daqcore::ingest::clock::ClockConfidence> {
-        clock_confidence_from_str(&self.clock_confidence)
+        daqcore::ingest::clock::ClockConfidence::parse(&self.clock_confidence)
     }
 }
 

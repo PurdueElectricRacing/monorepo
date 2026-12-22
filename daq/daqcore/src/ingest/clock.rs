@@ -18,6 +18,23 @@ pub enum ClockConfidence {
     Manual,
 }
 
+impl ClockConfidence {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::GpsSynced => "GpsSynced",
+            Self::Manual => "Manual",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "GpsSynced" => Some(Self::GpsSynced),
+            "Manual" => Some(Self::Manual),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ClockCorrelation {
     pub clock_slope: f64,

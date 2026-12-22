@@ -188,7 +188,7 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
             end_utc_ms: decoded.end_utc_ms,
             clock_slope: clock.clock_slope,
             clock_intercept_ms: clock.clock_intercept_ms,
-            clock_confidence: db::models::clock_confidence_as_str(clock.confidence).to_owned(),
+            clock_confidence: clock.confidence.as_str().to_owned(),
             clock_rms_ms: clock.clock_rms_ms,
         })?;
 
