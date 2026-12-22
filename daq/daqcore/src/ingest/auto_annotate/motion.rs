@@ -68,21 +68,28 @@ fn detect_motion_stints(
         }
         let speed_abs = speed_mps.abs();
         match active.as_mut() {
+            Some(stint) if utc_ms.saturating_sub(stint.last_moving_ms) > STOP_DEBOUNCE_MS => {
+                if let Some(done) = active.take() {
+                    finish_stint(done);
+                }
+                if speed_abs > SPEED_THRESHOLD_MPS {
+                    active = Some(ActiveStint {
+                        start_ms: utc_ms,
+                        last_moving_ms: utc_ms,
+                        peak_mps: speed_abs,
+                    });
+                }
+            }
+            Some(stint) if speed_abs > SPEED_THRESHOLD_MPS => {
+                stint.last_moving_ms = utc_ms;
+                stint.peak_mps = stint.peak_mps.max(speed_abs);
+            }
             None if speed_abs > SPEED_THRESHOLD_MPS => {
                 active = Some(ActiveStint {
                     start_ms: utc_ms,
                     last_moving_ms: utc_ms,
                     peak_mps: speed_abs,
                 });
-            }
-            Some(stint) if speed_abs > SPEED_THRESHOLD_MPS => {
-                stint.last_moving_ms = utc_ms;
-                stint.peak_mps = stint.peak_mps.max(speed_abs);
-            }
-            Some(stint) if utc_ms.saturating_sub(stint.last_moving_ms) > STOP_DEBOUNCE_MS => {
-                if let Some(done) = active.take() {
-                    finish_stint(done);
-                }
             }
             _ => {}
         }
