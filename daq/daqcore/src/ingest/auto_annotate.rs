@@ -123,7 +123,7 @@ impl FaultSeverity {
             _ => {}
         }
 
-        if !msg_name.is_empty() && is_fault_flag_signal(msg_name, sig_name) {
+        if !msg_name.is_empty() && ingest::states::is_fault_flag_signal(msg_name) {
             return Some(Self::Error);
         }
 
@@ -161,34 +161,6 @@ impl Annotation {
     }
 }
 
-/// Match fault or error flag channels while excluding multiplexed event/sync wrapper fields.
-pub fn is_fault_flag_signal(msg_name: &str, sig_name: &str) -> bool {
-    let msg_lower = msg_name.to_ascii_lowercase();
-    let sig_lower = sig_name.to_ascii_lowercase();
-
-    // `*_fault_event` and legacy multiplexed `fault_sync_*` carry fault indices instead of flags.
-    if msg_lower.ends_with("_fault_event")
-        || msg_lower.starts_with("fault_sync_")
-        || matches!(sig_lower.as_str(), "idx" | "latched" | "val" | "state")
-        || sig_lower.contains("errorreset")
-        || sig_lower.contains("error_reset")
-    {
-        return false;
-    }
-
-    if msg_lower.ends_with("_fault_sync")
-        || msg_lower.contains("fault")
-        || msg_lower.contains("_err")
-    {
-        return true;
-    }
-
-    sig_lower.contains("fault")
-        || sig_lower.contains("error")
-        || sig_lower == "berror"
-        || sig_lower.ends_with("_pec")
-}
-
 /// Generate all deterministic `source = "auto"` driving-stint and fault annotations for a partition.
 pub fn auto_annotate_partition(
     partition: &ingest::decode::DecodedPartition,
@@ -201,10 +173,7 @@ pub fn auto_annotate_partition(
     let mut annotations = detect_motion_stints(&speed_samples, partition_id, day_id, updated_at_ms);
 
     for (raw_signal, column) in &partition.columns {
-        let Some((msg_name, sig_name)) = raw_signal.split_once('.') else {
-            continue;
-        };
-        if !(column.is_fault_flag || is_fault_flag_signal(msg_name, sig_name)) {
+        if !column.is_fault_flag {
             continue;
         }
         let description = database
