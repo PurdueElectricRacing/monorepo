@@ -4,7 +4,7 @@ use std::{fs, io, path, process, sync};
 
 static NEXT_TEMP_ID: sync::atomic::AtomicU64 = sync::atomic::AtomicU64::new(0);
 
-/// Writes immutable 4-file Zstd Parquet partition directories without a manifest.json.
+/// Writes immutable 4-file Zstd Parquet partition directories.
 #[derive(Debug, Clone)]
 pub struct PartitionWriter {
     partitions_dir: path::PathBuf,
