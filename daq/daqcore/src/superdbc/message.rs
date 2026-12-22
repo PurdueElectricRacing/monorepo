@@ -68,6 +68,36 @@ pub enum DisplayFormat {
     Decimal(u8),
 }
 
+/// Fault severity tier exported by faultgen for `<node>_fault_sync` signals.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum FaultPriority {
+    Warning,
+    Error,
+    Fatal,
+}
+
+impl FaultPriority {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Warning => "warning",
+            Self::Error => "error",
+            Self::Fatal => "fatal",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "warning" | "warn" => Some(Self::Warning),
+            "error" => Some(Self::Error),
+            "fatal" => Some(Self::Fatal),
+            _ => None,
+        }
+    }
+}
+
 /// Message metadata and compiled signal codecs, validated during loading.
 #[derive(Debug, Clone)]
 pub struct Message {
@@ -277,6 +307,7 @@ pub struct SignalDefinition {
     limits: Option<SignalLimits>,
     unit: String,
     canonical: Option<String>,
+    fault_priority: Option<FaultPriority>,
     display_format: Option<DisplayFormat>,
     choices: BTreeMap<i128, String>,
     /// Compiled layout used for extraction, insertion, and integer range checks.
@@ -382,6 +413,12 @@ impl SignalDefinition {
             }
         };
 
+        let fault_priority = model.fault_priority.map(|priority| match priority {
+            superdbc::model::SignalExportFaultPriority::Warning => FaultPriority::Warning,
+            superdbc::model::SignalExportFaultPriority::Error => FaultPriority::Error,
+            superdbc::model::SignalExportFaultPriority::Fatal => FaultPriority::Fatal,
+        });
+
         Ok(Self {
             name: model.signal_name.into(),
             description: model.description,
@@ -395,6 +432,7 @@ impl SignalDefinition {
             limits,
             unit: model.unit,
             canonical: model.canonical,
+            fault_priority,
             display_format,
             choices,
             codec,
@@ -467,6 +505,11 @@ impl SignalDefinition {
     /// Return the optional vehicle-wide canonical signal ID used by shared formulas and presets.
     pub fn canonical(&self) -> Option<&str> {
         self.canonical.as_deref()
+    }
+
+    /// Return the optional fault severity tier exported by faultgen for fault sync signals.
+    pub fn fault_priority(&self) -> Option<FaultPriority> {
+        self.fault_priority
     }
 
     /// Return the optional presentation hint, including decimal precisions 0 through 7.

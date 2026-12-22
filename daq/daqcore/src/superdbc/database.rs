@@ -6,7 +6,7 @@ use std::collections::HashMap;
 /// An owned, validated SuperDBC database containing all of its buses.
 ///
 /// Load a replacement database when switching artifacts at runtime. Only schema
-/// version 1.2 is supported; decoded results own their data and remain usable
+/// version 1.3 is supported; decoded results own their data and remain usable
 /// after the database that produced them is dropped.
 #[derive(Debug, Clone)]
 pub struct Database {
@@ -45,7 +45,7 @@ impl Database {
     /// `ParseError::UnsupportedSchemaVersion` for a different schema version,
     /// or `ParseError::InvalidDefinition` for invalid metadata or wire layouts.
     pub fn from_json_bytes(bytes: &[u8]) -> Result<Self, superdbc::error::ParseError> {
-        // Probe the version before interpreting fields under the 1.2 schema.
+        // Probe the version before interpreting fields under the 1.3 schema.
         // Deserialize from the original bytes to retain bus order.
         let probe: superdbc::model::VersionProbe = serde_json::from_slice(bytes)?;
 
@@ -183,7 +183,7 @@ impl Database {
         &self.version_hash
     }
 
-    /// Return the format version used to interpret this artifact (currently `"1.2"`).
+    /// Return the format version used to interpret this artifact (currently `"1.3"`).
     pub fn schema_version(&self) -> &str {
         &self.schema_version
     }
