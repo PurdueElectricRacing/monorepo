@@ -250,7 +250,7 @@ fn build_fault_annotation(
 ) -> annotation::Annotation {
     let desc_trimmed = description.trim();
     let notes = if !desc_trimmed.is_empty() && desc_trimmed != display_label {
-        format!("{desc_trimmed} — Auto-detected fault transition on {display_label}")
+        format!("{desc_trimmed} - Auto-detected fault transition on {display_label}")
     } else {
         format!("Auto-detected fault transition on {display_label}")
     };
