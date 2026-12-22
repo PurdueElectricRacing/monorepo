@@ -35,6 +35,8 @@ pub enum PartitionError {
     Parquet(#[from] parquet::errors::ParquetError),
     #[error("invalid partition id: {0:?}")]
     InvalidPartitionId(String),
+    #[error("invalid partition time range: start {start_utc_ms} ms > end {end_utc_ms} ms")]
+    InvalidTimeRange { start_utc_ms: i64, end_utc_ms: i64 },
     #[error("partition span {span_ms} ms exceeds maximum {max_span_ms} ms")]
     SpanTooLarge { span_ms: i64, max_span_ms: i64 },
     #[error("partition directory missing required file: {}", .0.display())]

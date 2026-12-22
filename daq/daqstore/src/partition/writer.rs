@@ -35,14 +35,18 @@ impl PartitionWriter {
     ) -> Result<path::PathBuf, partition::PartitionError> {
         let dest_dir = self.partition_dir(partition_id)?;
 
-        if partition.end_utc_ms >= partition.start_utc_ms {
-            let span_ms = partition.end_utc_ms.saturating_sub(partition.start_utc_ms);
-            if span_ms > daqcore::ingest::MAX_PARTITION_SPAN_MS {
-                return Err(partition::PartitionError::SpanTooLarge {
-                    span_ms,
-                    max_span_ms: daqcore::ingest::MAX_PARTITION_SPAN_MS,
-                });
-            }
+        if partition.end_utc_ms < partition.start_utc_ms {
+            return Err(partition::PartitionError::InvalidTimeRange {
+                start_utc_ms: partition.start_utc_ms,
+                end_utc_ms: partition.end_utc_ms,
+            });
+        }
+        let span_ms = partition.end_utc_ms.saturating_sub(partition.start_utc_ms);
+        if span_ms > daqcore::ingest::MAX_PARTITION_SPAN_MS {
+            return Err(partition::PartitionError::SpanTooLarge {
+                span_ms,
+                max_span_ms: daqcore::ingest::MAX_PARTITION_SPAN_MS,
+            });
         }
 
         fs::create_dir_all(&self.partitions_dir)?;

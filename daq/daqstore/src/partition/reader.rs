@@ -1,7 +1,7 @@
 use crate::partition;
 use arrow::array::Array as _;
 use std::collections::BTreeSet;
-use std::{fs, ops, path};
+use std::{fs, path};
 
 /// Reads slices from an immutable 4-file Parquet partition using row-group statistics pruning.
 #[derive(Debug, Clone)]
@@ -70,7 +70,7 @@ impl PartitionReader {
             time_range,
             (1, 2),
             &[0, 1, 2, 3, 4],
-            |batch, sig_keys, target_key, rows| {
+            |batch, sig_keys, target_keys| {
                 let start_col = downcast_col::<arrow::array::Int64Array>(
                     batch.column(1).as_ref(),
                     "start_utc_ms must be Int64",
@@ -98,8 +98,8 @@ impl PartitionReader {
                 let raws = raw_col.values();
                 let label_keys = label_col.keys().values();
 
-                for row in rows {
-                    if sig_keys[row] != target_key {
+                for (row, key) in sig_keys.iter().enumerate() {
+                    if !target_keys.contains(key) {
                         continue;
                     }
                     let start = starts[row];
@@ -151,7 +151,7 @@ impl PartitionReader {
             time_range,
             (2, 2),
             &[0, 2, 4],
-            |batch, sig_keys, target_key, rows| {
+            |batch, sig_keys, target_keys| {
                 let utc_col = downcast_col::<arrow::array::Int64Array>(
                     batch.column(1).as_ref(),
                     "utc_ms must be Int64",
@@ -164,18 +164,15 @@ impl PartitionReader {
                 let timestamps = utc_col.values();
                 let vals = val_col.values();
 
-                for row in rows {
-                    if sig_keys[row] != target_key {
+                for (row, key) in sig_keys.iter().enumerate() {
+                    if !target_keys.contains(key) {
                         continue;
                     }
                     let ts = timestamps[row];
-                    if let Some(range) = time_range {
-                        if ts < range.start_utc_ms {
-                            continue;
-                        }
-                        if ts > range.end_utc_ms {
-                            break;
-                        }
+                    if let Some(range) = time_range
+                        && (ts < range.start_utc_ms || ts > range.end_utc_ms)
+                    {
+                        continue;
                     }
                     utc_ms.push(ts);
                     values.push(vals[row]);
@@ -205,7 +202,7 @@ impl PartitionReader {
             time_range,
             (1, 1),
             &[0, 1, 2, 3, 4],
-            |batch, sig_keys, target_key, rows| {
+            |batch, sig_keys, target_keys| {
                 let bucket_col = downcast_col::<arrow::array::Int64Array>(
                     batch.column(1).as_ref(),
                     "bucket_utc_ms must be Int64",
@@ -228,18 +225,15 @@ impl PartitionReader {
                 let maxs = max_col.values();
                 let means = mean_col.values();
 
-                for row in rows {
-                    if sig_keys[row] != target_key {
+                for (row, key) in sig_keys.iter().enumerate() {
+                    if !target_keys.contains(key) {
                         continue;
                     }
                     let ts = buckets[row];
-                    if let Some(range) = time_range {
-                        if ts < range.start_utc_ms {
-                            continue;
-                        }
-                        if ts > range.end_utc_ms {
-                            break;
-                        }
+                    if let Some(range) = time_range
+                        && (ts < range.start_utc_ms || ts > range.end_utc_ms)
+                    {
+                        continue;
                     }
                     bucket_utc_ms.push(ts);
                     min.push(mins[row]);
@@ -268,8 +262,7 @@ impl PartitionReader {
         mut on_batch: impl FnMut(
             &arrow::record_batch::RecordBatch,
             &[i32],
-            i32,
-            ops::RangeInclusive<usize>,
+            &[i32],
         ) -> Result<(), partition::PartitionError>,
     ) -> Result<(), partition::PartitionError> {
         if !self.active_signals.contains(raw_signal)
@@ -298,34 +291,18 @@ impl PartitionReader {
             .with_projection(mask)
             .build()?;
 
-        let mut found_any = false;
         for batch_result in reader {
             let batch = batch_result?;
             let sig_col = downcast_col::<arrow::array::DictionaryArray<arrow::datatypes::Int32Type>>(
                 batch.column(0).as_ref(),
                 "col 0 must be Dictionary<Int32, Utf8>",
             )?;
-            let Some(target_key) = find_dictionary_key(sig_col, raw_signal)? else {
-                if found_any {
-                    break;
-                }
+            let target_keys = find_dictionary_keys(sig_col, raw_signal)?;
+            if target_keys.is_empty() {
                 continue;
-            };
-
-            let sig_keys = sig_col.keys().values();
-            if let Some(first_idx) = sig_keys.iter().position(|&k| k == target_key) {
-                found_any = true;
-                let last_idx = sig_keys
-                    .iter()
-                    .rposition(|&k| k == target_key)
-                    .unwrap_or(first_idx);
-                on_batch(&batch, sig_keys, target_key, first_idx..=last_idx)?;
-                if last_idx + 1 < batch.num_rows() {
-                    break;
-                }
-            } else if found_any {
-                break;
             }
+
+            on_batch(&batch, sig_col.keys().values(), &target_keys)?;
         }
 
         Ok(())
@@ -412,20 +389,24 @@ fn prune_row_groups(
     matching
 }
 
-fn find_dictionary_key(
+fn find_dictionary_keys(
     dict_col: &arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
     target_signal: &str,
-) -> Result<Option<i32>, partition::PartitionError> {
+) -> Result<Vec<i32>, partition::PartitionError> {
     let values = downcast_col::<arrow::array::StringArray>(
         dict_col.values().as_ref(),
         "raw_signal dictionary values must be Utf8",
     )?;
+    let mut keys = Vec::new();
     for idx in 0..values.len() {
         if !values.is_null(idx) && values.value(idx) == target_signal {
-            return Ok(Some(idx as i32));
+            let key = i32::try_from(idx).map_err(|_| {
+                partition::PartitionError::InvalidColumn("dictionary index exceeds i32")
+            })?;
+            keys.push(key);
         }
     }
-    Ok(None)
+    Ok(keys)
 }
 
 fn downcast_col<'a, T: 'static>(
