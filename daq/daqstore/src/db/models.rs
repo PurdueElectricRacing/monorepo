@@ -145,7 +145,7 @@ pub struct RawAsset {
 #[diesel(table_name = db::schema::annotations)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 #[diesel(treat_none_as_null = true)]
-pub struct Annotation {
+pub(crate) struct AnnotationRow {
     pub annotation_id: String,
     pub day_id: String,
     pub start_utc_ms: i64,
@@ -159,8 +159,8 @@ pub struct Annotation {
     pub deleted: bool,
 }
 
-impl Annotation {
-    pub fn from_core(annotation: &daqcore::annotation::Annotation) -> Self {
+impl AnnotationRow {
+    pub(crate) fn from_core(annotation: &daqcore::annotation::Annotation) -> Self {
         Self {
             annotation_id: annotation.annotation_id.clone(),
             day_id: annotation.day_id.clone(),
@@ -176,5 +176,41 @@ impl Annotation {
             updated_at_ms: annotation.updated_at_ms,
             deleted: annotation.deleted,
         }
+    }
+
+    pub(crate) fn into_core(self) -> Result<daqcore::annotation::Annotation, db::DbError> {
+        let source =
+            daqcore::annotation::AnnotationSource::parse(&self.source).ok_or_else(|| {
+                db::DbError::InvalidData(format!("annotation source {:?}", self.source))
+            })?;
+        let severity =
+            match self.severity {
+                Some(raw) => Some(parse_fault_priority(&raw).ok_or_else(|| {
+                    db::DbError::InvalidData(format!("annotation severity {raw:?}"))
+                })?),
+                None => None,
+            };
+        Ok(daqcore::annotation::Annotation {
+            annotation_id: self.annotation_id,
+            day_id: self.day_id,
+            start_utc_ms: self.start_utc_ms,
+            end_utc_ms: self.end_utc_ms,
+            source,
+            category: self.category,
+            severity,
+            label: self.label,
+            notes: self.notes,
+            updated_at_ms: self.updated_at_ms,
+            deleted: self.deleted,
+        })
+    }
+}
+
+fn parse_fault_priority(value: &str) -> Option<daqcore::superdbc::message::FaultPriority> {
+    match value {
+        "warning" => Some(daqcore::superdbc::message::FaultPriority::Warning),
+        "error" => Some(daqcore::superdbc::message::FaultPriority::Error),
+        "fatal" => Some(daqcore::superdbc::message::FaultPriority::Fatal),
+        _ => None,
     }
 }

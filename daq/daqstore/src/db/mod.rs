@@ -26,6 +26,8 @@ pub enum DbError {
     Migration(String),
     #[error("database path is not valid UTF-8: {}", .0.display())]
     InvalidPath(path::PathBuf),
+    #[error("invalid database value: {0}")]
+    InvalidData(String),
 }
 
 #[derive(Debug)]
@@ -249,12 +251,16 @@ impl Db {
             .load(&mut self.conn()?)?)
     }
 
-    pub fn upsert_annotation(&self, annotation: &db::models::Annotation) -> Result<(), DbError> {
+    pub fn upsert_annotation(
+        &self,
+        annotation: &daqcore::annotation::Annotation,
+    ) -> Result<(), DbError> {
+        let row = db::models::AnnotationRow::from_core(annotation);
         diesel::insert_into(db::schema::annotations::table)
-            .values(annotation)
+            .values(&row)
             .on_conflict(db::schema::annotations::annotation_id)
             .do_update()
-            .set(annotation)
+            .set(&row)
             .execute(&mut self.conn()?)?;
         Ok(())
     }
@@ -267,7 +273,7 @@ impl Db {
         if annotation.source != daqcore::annotation::AnnotationSource::Auto {
             return Ok(false);
         }
-        let row = db::models::Annotation::from_core(annotation);
+        let row = db::models::AnnotationRow::from_core(annotation);
         let stmt = diesel::insert_into(db::schema::annotations::table)
             .values(&row)
             .on_conflict(db::schema::annotations::annotation_id)
@@ -285,14 +291,17 @@ impl Db {
     pub fn list_annotations_for_day(
         &self,
         day_id: &str,
-    ) -> Result<Vec<db::models::Annotation>, DbError> {
-        Ok(db::schema::annotations::table
+    ) -> Result<Vec<daqcore::annotation::Annotation>, DbError> {
+        let rows = db::schema::annotations::table
             .filter(db::schema::annotations::day_id.eq(day_id))
             .order((
                 db::schema::annotations::start_utc_ms.asc(),
                 db::schema::annotations::annotation_id.asc(),
             ))
-            .select(db::models::Annotation::as_select())
-            .load(&mut self.conn()?)?)
+            .select(db::models::AnnotationRow::as_select())
+            .load(&mut self.conn()?)?;
+        rows.into_iter()
+            .map(db::models::AnnotationRow::into_core)
+            .collect()
     }
 }
