@@ -6,7 +6,7 @@ const MIN_STINT_DURATION_MS: i64 = 5_000;
 const STOP_DEBOUNCE_MS: i64 = 10_000;
 
 /// Motor RPM per m/s for RPM fallback: `(60 * gear_ratio) / (2 * pi * wheel_radius_m)`.
-/// Uses PER27 nominal 12.51:1 final drive and 8 in (0.2032 m) loaded wheel radius (~587.9).
+/// Uses 12.51:1 and 8 in (= 0.2032 m) wheel radius.
 const MOTOR_RPM_PER_MPS: f64 = (60.0 * 12.51) / (2.0 * f64::consts::PI * 0.2032);
 
 struct ActiveStint {
@@ -26,8 +26,8 @@ pub fn detect_partition_stints(
     detect_motion_stints(&speed_samples, partition_id, day_id, updated_at_ms)
 }
 
-/// Hysteresis (`STOP_DEBOUNCE_MS`) prevents brief stops from splitting a continuous run,
-/// and stints shorter than `MIN_STINT_DURATION_MS` are discarded as noise.
+/// Hysteresis to prevent brief stops from splitting a continuous run,
+/// and really short stints are discarded (likely noise).
 fn detect_motion_stints(
     speed_samples: &[(i64, f64)],
     partition_id: &str,
@@ -95,8 +95,9 @@ fn detect_motion_stints(
     annotations
 }
 
-/// Prefer canonical `gps.speed`, falling back to canonical inverter `*.actual_speed` RPM
-/// when GPS speed is absent or never exceeds the motion threshold.
+/// Prefer (in order):
+/// - canonical `gps.speed`
+/// - canonical inverter `*.actual_speed` RPM
 fn extract_speed_samples(
     partition: &ingest::decode::DecodedPartition,
     database: &superdbc::database::Database,
