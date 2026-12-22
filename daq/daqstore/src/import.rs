@@ -131,13 +131,7 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
 
     let mut planned = Vec::new();
     for (epoch, clock) in stitched.epochs.iter().zip(clocks.iter()) {
-        let windows = daqcore::ingest::decode::slice_epoch_windows(
-            epoch,
-            clock,
-            daqcore::ingest::MAX_PARTITION_SPAN_MS,
-        );
-        for window in windows {
-            let decoded = daqcore::ingest::decode::decode_window(&window, &superdbc);
+        for decoded in daqcore::ingest::decode::decode_boot_epoch(epoch, clock, &superdbc) {
             planned.push((epoch.boot_epoch, *clock, decoded));
         }
     }
