@@ -59,6 +59,23 @@ struct DiscoveredLogFile {
     bytes: Vec<u8>,
 }
 
+struct PlannedPartition {
+    boot_epoch: u32,
+    clock: daqcore::ingest::clock::ClockCorrelation,
+    decoded: daqcore::ingest::decode::DecodedPartition,
+}
+
+struct PartitionPersistContext<'a> {
+    database_store: &'a db::Db,
+    writer: &'a partition::writer::PartitionWriter,
+    request: &'a ImportRequest<'a>,
+    superdbc: &'a daqcore::superdbc::database::Database,
+    superdbc_sha256: &'a str,
+    stitched_files: &'a [daqcore::ingest::SourceFileMeta],
+    files_by_name: &'a BTreeMap<&'a str, &'a DiscoveredLogFile>,
+    now_ms: i64,
+}
+
 /// Idempotently import a directory of SD `.log` files into a store directory.
 pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, ImportError> {
     let now_ms = chrono::Utc::now().timestamp_millis();
@@ -68,34 +85,14 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         return Err(ImportError::UnknownAsset(request.asset_id.to_owned()));
     }
 
-    let superdbc_bytes = fs::read(request.superdbc_path)?;
-    let archive = superdbc_archive::SuperDbcArchive::new(request.store_dir);
-    let (archived, superdbc) = archive.archive_bytes(&superdbc_bytes)?;
-    database_store.upsert_superdbc_blob(&db::models::SuperDbcBlob {
-        sha256: archived.sha256.clone(),
-        schema_version: archived.schema_version.clone(),
-        created_at_ms: now_ms,
-        byte_size: archived.byte_size,
-    })?;
-
-    let discovered = discover_log_files(request.logs_dir)?;
-    let log_files_found = discovered.len();
-
+    let (archived, superdbc) = archive_and_register_superdbc(&database_store, request, now_ms)?;
     let writer = partition::writer::PartitionWriter::new(request.store_dir);
-    let mut pending_files = Vec::with_capacity(discovered.len());
-    let mut skipped_existing = 0usize;
-
-    for file in discovered {
-        if is_raw_file_already_ingested(&database_store, &writer, &file.raw_hash)? {
-            skipped_existing += 1;
-        } else {
-            pending_files.push(file);
-        }
-    }
+    let (pending_files, skipped_existing) =
+        collect_pending_log_files(&database_store, &writer, request.logs_dir)?;
 
     let mut summary = ImportSummary {
         superdbc_sha256: archived.sha256.clone(),
-        log_files_found,
+        log_files_found: pending_files.len() + skipped_existing,
         log_files_skipped_existing: skipped_existing,
         log_files_ingested: pending_files.len(),
         boot_epochs_detected: 0,
@@ -109,6 +106,83 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         return Ok(summary);
     }
 
+    let stitched = stitch_pending_files(&pending_files);
+    summary.boot_epochs_detected = stitched.epochs.len();
+
+    let planned_partitions =
+        decode_stitched_epochs(&stitched.epochs, &superdbc, request.manual_start_utc_ms)?;
+    if planned_partitions.is_empty() {
+        return Ok(summary);
+    }
+
+    ensure_day_for_partitions(&database_store, request, &planned_partitions, now_ms)?;
+
+    let files_by_name: BTreeMap<&str, &DiscoveredLogFile> = pending_files
+        .iter()
+        .map(|file| (file.file_name.as_str(), file))
+        .collect();
+    let persist_ctx = PartitionPersistContext {
+        database_store: &database_store,
+        writer: &writer,
+        request,
+        superdbc: &superdbc,
+        superdbc_sha256: &archived.sha256,
+        stitched_files: &stitched.files,
+        files_by_name: &files_by_name,
+        now_ms,
+    };
+
+    for planned in planned_partitions {
+        persist_partition(&persist_ctx, planned, &mut summary)?;
+    }
+
+    Ok(summary)
+}
+
+fn archive_and_register_superdbc(
+    database_store: &db::Db,
+    request: &ImportRequest<'_>,
+    now_ms: i64,
+) -> Result<
+    (
+        superdbc_archive::ArchivedSuperDbc,
+        daqcore::superdbc::database::Database,
+    ),
+    ImportError,
+> {
+    let superdbc_bytes = fs::read(request.superdbc_path)?;
+    let archive = superdbc_archive::SuperDbcArchive::new(request.store_dir);
+    let (archived, superdbc) = archive.archive_bytes(&superdbc_bytes)?;
+    database_store.upsert_superdbc_blob(&db::models::SuperDbcBlob {
+        sha256: archived.sha256.clone(),
+        schema_version: archived.schema_version.clone(),
+        created_at_ms: now_ms,
+        byte_size: archived.byte_size,
+    })?;
+    Ok((archived, superdbc))
+}
+
+fn collect_pending_log_files(
+    database_store: &db::Db,
+    writer: &partition::writer::PartitionWriter,
+    logs_dir: &path::Path,
+) -> Result<(Vec<DiscoveredLogFile>, usize), ImportError> {
+    let discovered = discover_log_files(logs_dir)?;
+    let mut pending_files = Vec::with_capacity(discovered.len());
+    let mut skipped_existing = 0usize;
+
+    for file in discovered {
+        if is_raw_file_already_ingested(database_store, writer, &file.raw_hash)? {
+            skipped_existing += 1;
+        } else {
+            pending_files.push(file);
+        }
+    }
+
+    Ok((pending_files, skipped_existing))
+}
+
+fn stitch_pending_files(pending_files: &[DiscoveredLogFile]) -> daqcore::ingest::StitchedLogs {
     let inputs: Vec<daqcore::ingest::LogFileInput<'_>> = pending_files
         .iter()
         .map(|file| daqcore::ingest::LogFileInput {
@@ -116,30 +190,37 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
             bytes: &file.bytes,
         })
         .collect();
-    let stitched = daqcore::ingest::stitcher::stitch_logs(&inputs);
-    summary.boot_epochs_detected = stitched.epochs.len();
+    daqcore::ingest::stitcher::stitch_logs(&inputs)
+}
 
-    let clocks = resolve_epoch_clocks(&stitched.epochs, &superdbc, request.manual_start_utc_ms)?;
-
-    let files_by_name: BTreeMap<&str, &DiscoveredLogFile> = pending_files
-        .iter()
-        .map(|file| (file.file_name.as_str(), file))
-        .collect();
-
+fn decode_stitched_epochs(
+    epochs: &[daqcore::ingest::BootEpoch],
+    superdbc: &daqcore::superdbc::database::Database,
+    manual_start_utc_ms: Option<i64>,
+) -> Result<Vec<PlannedPartition>, ImportError> {
+    let clocks = resolve_epoch_clocks(epochs, superdbc, manual_start_utc_ms)?;
     let mut planned = Vec::new();
-    for (epoch, clock) in stitched.epochs.iter().zip(clocks.iter()) {
-        for decoded in daqcore::ingest::decode::decode_boot_epoch(epoch, clock, &superdbc) {
-            planned.push((epoch.boot_epoch, *clock, decoded));
+    for (epoch, clock) in epochs.iter().zip(clocks) {
+        for decoded in daqcore::ingest::decode::decode_boot_epoch(epoch, &clock, superdbc) {
+            planned.push(PlannedPartition {
+                boot_epoch: epoch.boot_epoch,
+                clock,
+                decoded,
+            });
         }
     }
+    Ok(planned)
+}
 
-    if planned.is_empty() {
-        return Ok(summary);
-    }
-
+fn ensure_day_for_partitions(
+    database_store: &db::Db,
+    request: &ImportRequest<'_>,
+    planned: &[PlannedPartition],
+    now_ms: i64,
+) -> Result<(), ImportError> {
     let earliest_utc_ms = planned
         .iter()
-        .map(|(_, _, decoded)| decoded.start_utc_ms)
+        .map(|part| part.decoded.start_utc_ms)
         .min()
         .unwrap_or(now_ms);
     let date_iso = format_utc_date(earliest_utc_ms);
@@ -152,73 +233,80 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         notes: String::new(),
         updated_at_ms: now_ms,
     })?;
+    Ok(())
+}
 
-    for (boot_epoch, clock, decoded) in planned {
-        let contributing_files: Vec<&DiscoveredLogFile> = decoded
-            .source_file_indices
-            .iter()
-            .filter_map(|&idx| stitched.files.get(idx))
-            .filter_map(|meta| files_by_name.get(meta.file_name.as_str()).copied())
-            .collect();
+fn persist_partition(
+    ctx: &PartitionPersistContext<'_>,
+    planned: PlannedPartition,
+    summary: &mut ImportSummary,
+) -> Result<(), ImportError> {
+    let contributing_files: Vec<&DiscoveredLogFile> = planned
+        .decoded
+        .source_file_indices
+        .iter()
+        .filter_map(|&idx| ctx.stitched_files.get(idx))
+        .filter_map(|meta| ctx.files_by_name.get(meta.file_name.as_str()).copied())
+        .collect();
 
-        let partition_id = compute_partition_id(
-            &archived.sha256,
-            request.day_id,
-            request.asset_id,
-            boot_epoch,
-            &decoded,
-            &contributing_files,
-        );
+    let partition_id = compute_partition_id(
+        ctx.superdbc_sha256,
+        ctx.request.day_id,
+        ctx.request.asset_id,
+        planned.boot_epoch,
+        &planned.decoded,
+        &contributing_files,
+    );
 
-        let existed_before = writer.partition_dir(&partition_id)?.exists();
-        writer.write_partition(&partition_id, &decoded)?;
-        if existed_before {
-            summary.partitions_skipped_existing += 1;
-        } else {
-            summary.partitions_written += 1;
-        }
-
-        database_store.upsert_partition(&db::models::Partition {
-            partition_id: partition_id.clone(),
-            day_id: request.day_id.to_owned(),
-            asset_id: request.asset_id.to_owned(),
-            superdbc_hash: archived.sha256.clone(),
-            boot_epoch: i64::from(boot_epoch),
-            start_utc_ms: decoded.start_utc_ms,
-            end_utc_ms: decoded.end_utc_ms,
-            clock_slope: clock.clock_slope,
-            clock_intercept_ms: clock.clock_intercept_ms,
-            clock_confidence: clock.confidence.as_str().to_owned(),
-            clock_rms_ms: clock.clock_rms_ms,
-        })?;
-
-        for file in contributing_files {
-            database_store.upsert_raw_asset(&db::models::RawAsset {
-                raw_hash: file.raw_hash.clone(),
-                partition_id: partition_id.clone(),
-                filename: file.file_name.clone(),
-                kind: RAW_ASSET_KIND_SD_LOG.to_owned(),
-                byte_size: file.bytes.len() as i64,
-            })?;
-        }
-
-        let auto_annotations = daqcore::ingest::auto_annotate::auto_annotate_partition(
-            &decoded,
-            &superdbc,
-            &partition_id,
-            request.day_id,
-            now_ms,
-        );
-        for annotation in auto_annotations {
-            if database_store.upsert_auto_annotation(&annotation)? {
-                summary.auto_annotations_upserted += 1;
-            }
-        }
-
-        summary.partition_ids.push(partition_id);
+    let existed_before = ctx.writer.partition_dir(&partition_id)?.exists();
+    ctx.writer
+        .write_partition(&partition_id, &planned.decoded)?;
+    if existed_before {
+        summary.partitions_skipped_existing += 1;
+    } else {
+        summary.partitions_written += 1;
     }
 
-    Ok(summary)
+    ctx.database_store
+        .upsert_partition(&db::models::Partition {
+            partition_id: partition_id.clone(),
+            day_id: ctx.request.day_id.to_owned(),
+            asset_id: ctx.request.asset_id.to_owned(),
+            superdbc_hash: ctx.superdbc_sha256.to_owned(),
+            boot_epoch: i64::from(planned.boot_epoch),
+            start_utc_ms: planned.decoded.start_utc_ms,
+            end_utc_ms: planned.decoded.end_utc_ms,
+            clock_slope: planned.clock.clock_slope,
+            clock_intercept_ms: planned.clock.clock_intercept_ms,
+            clock_confidence: planned.clock.confidence.as_str().to_owned(),
+            clock_rms_ms: planned.clock.clock_rms_ms,
+        })?;
+
+    for file in contributing_files {
+        ctx.database_store.upsert_raw_asset(&db::models::RawAsset {
+            raw_hash: file.raw_hash.clone(),
+            partition_id: partition_id.clone(),
+            filename: file.file_name.clone(),
+            kind: RAW_ASSET_KIND_SD_LOG.to_owned(),
+            byte_size: file.bytes.len() as i64,
+        })?;
+    }
+
+    let auto_annotations = daqcore::ingest::auto_annotate::auto_annotate_partition(
+        &planned.decoded,
+        ctx.superdbc,
+        &partition_id,
+        ctx.request.day_id,
+        ctx.now_ms,
+    );
+    for annotation in auto_annotations {
+        if ctx.database_store.upsert_auto_annotation(&annotation)? {
+            summary.auto_annotations_upserted += 1;
+        }
+    }
+
+    summary.partition_ids.push(partition_id);
+    Ok(())
 }
 
 fn discover_log_files(logs_dir: &path::Path) -> Result<Vec<DiscoveredLogFile>, ImportError> {
