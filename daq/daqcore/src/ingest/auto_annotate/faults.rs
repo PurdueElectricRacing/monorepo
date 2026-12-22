@@ -3,6 +3,7 @@ use crate::{annotation, ingest, superdbc};
 pub fn detect_partition_faults(
     partition: &ingest::decode::DecodedPartition,
     database: &superdbc::database::Database,
+    partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
 ) -> Vec<annotation::Annotation> {
@@ -19,6 +20,7 @@ pub fn detect_partition_faults(
         annotations.extend(detect_fault_transitions(
             raw_signal,
             &column.samples,
+            partition_id,
             day_id,
             updated_at_ms,
             description,
@@ -32,6 +34,7 @@ fn build_fault_annotation(
     signal_id: &str,
     start_utc_ms: i64,
     end_utc_ms: i64,
+    partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
     description: &str,
@@ -44,13 +47,13 @@ fn build_fault_annotation(
     };
 
     annotation::Annotation {
-        annotation_id: format!("auto_fault_{signal_id}_{start_utc_ms}"),
+        annotation_id: format!("auto_fault_{partition_id}_{signal_id}_{start_utc_ms}"),
         day_id: day_id.to_owned(),
         start_utc_ms,
         end_utc_ms: Some(end_utc_ms),
         source: annotation::AnnotationSource::Auto,
         category: annotation::CATEGORY_FAULT.to_owned(),
-        // TODO: populate severity from SuperDBC once it exists there
+        // TODO: populate severity from SuperDBC once faultgen exports fault priority
         severity: None,
         label: format!("Fault: {signal_id}"),
         notes,
@@ -62,6 +65,7 @@ fn build_fault_annotation(
 fn detect_fault_transitions(
     signal_id: &str,
     samples: &[ingest::decode::DecodedSample],
+    partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
     description: &str,
@@ -82,6 +86,7 @@ fn detect_fault_transitions(
                     signal_id,
                     start_ms,
                     sample.utc_ms,
+                    partition_id,
                     day_id,
                     updated_at_ms,
                     description,
@@ -98,6 +103,7 @@ fn detect_fault_transitions(
             signal_id,
             start_ms,
             last_ts_ms.max(start_ms),
+            partition_id,
             day_id,
             updated_at_ms,
             description,

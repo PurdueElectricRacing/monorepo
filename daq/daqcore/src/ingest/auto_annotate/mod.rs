@@ -17,6 +17,7 @@ pub fn auto_annotate_partition(
     annotations.extend(faults::detect_partition_faults(
         partition,
         database,
+        partition_id,
         day_id,
         updated_at_ms,
     ));
