@@ -64,7 +64,7 @@ fn build_fault_annotation(
         end_utc_ms: Some(end_utc_ms),
         source: annotation::AnnotationSource::Auto,
         category: annotation::CATEGORY_FAULT.to_owned(),
-        severity: Some(fault.priority),
+        priority: Some(fault.priority),
         label: format!("Fault: {}", fault.id),
         notes,
         updated_at_ms,

@@ -68,7 +68,7 @@ pub enum DisplayFormat {
     Decimal(u8),
 }
 
-/// Fault severity tier from faultgen.
+/// Fault priority tier from faultgen.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
 )]
@@ -507,7 +507,7 @@ impl SignalDefinition {
         self.canonical.as_deref()
     }
 
-    /// Return the optional fault severity tier for fault sync signals.
+    /// Return the optional fault priority tier for fault sync signals.
     pub fn fault_priority(&self) -> Option<FaultPriority> {
         self.fault_priority
     }

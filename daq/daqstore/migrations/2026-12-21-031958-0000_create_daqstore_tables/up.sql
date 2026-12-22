@@ -74,7 +74,7 @@ CREATE TABLE annotations (
     end_utc_ms BIGINT,
     source TEXT NOT NULL CHECK (source IN ('auto', 'manual')),
     category TEXT NOT NULL,
-    severity TEXT,
+    priority TEXT,
     label TEXT NOT NULL,
     notes TEXT NOT NULL DEFAULT '',
     updated_at_ms BIGINT NOT NULL,

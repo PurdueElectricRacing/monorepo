@@ -152,7 +152,7 @@ pub struct AnnotationRow {
     pub end_utc_ms: Option<i64>,
     pub source: String,
     pub category: String,
-    pub severity: Option<String>,
+    pub priority: Option<String>,
     pub label: String,
     pub notes: String,
     pub updated_at_ms: i64,
@@ -168,8 +168,8 @@ impl AnnotationRow {
             end_utc_ms: annotation.end_utc_ms,
             source: annotation.source.as_str().to_owned(),
             category: annotation.category.clone(),
-            severity: annotation
-                .severity
+            priority: annotation
+                .priority
                 .map(|priority| priority.as_str().to_owned()),
             label: annotation.label.clone(),
             notes: annotation.notes.clone(),
@@ -183,10 +183,10 @@ impl AnnotationRow {
             daqcore::annotation::AnnotationSource::parse(&self.source).ok_or_else(|| {
                 db::DbError::InvalidData(format!("annotation source {:?}", self.source))
             })?;
-        let severity = match self.severity {
+        let priority = match self.priority {
             Some(raw) => Some(
                 daqcore::superdbc::message::FaultPriority::parse(&raw).ok_or_else(|| {
-                    db::DbError::InvalidData(format!("annotation severity {raw:?}"))
+                    db::DbError::InvalidData(format!("annotation priority {raw:?}"))
                 })?,
             ),
             None => None,
@@ -198,7 +198,7 @@ impl AnnotationRow {
             end_utc_ms: self.end_utc_ms,
             source,
             category: self.category,
-            severity,
+            priority,
             label: self.label,
             notes: self.notes,
             updated_at_ms: self.updated_at_ms,

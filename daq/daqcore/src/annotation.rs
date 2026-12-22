@@ -36,7 +36,7 @@ pub struct Annotation {
     pub end_utc_ms: Option<i64>,
     pub source: AnnotationSource,
     pub category: String,
-    pub severity: Option<superdbc::message::FaultPriority>,
+    pub priority: Option<superdbc::message::FaultPriority>,
     pub label: String,
     pub notes: String,
     pub updated_at_ms: i64,
