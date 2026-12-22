@@ -16,7 +16,7 @@ pub struct ImportRequest<'a> {
     pub manual_start_utc_ms: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ImportSummary {
     pub superdbc_sha256: String,
     pub log_files_found: usize,
@@ -56,7 +56,6 @@ pub enum ImportError {
 struct DiscoveredLogFile {
     file_name: String,
     raw_hash: String,
-    byte_size: i64,
     bytes: Vec<u8>,
 }
 
@@ -99,11 +98,7 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         log_files_found,
         log_files_skipped_existing: skipped_existing,
         log_files_ingested: pending_files.len(),
-        boot_epochs_detected: 0,
-        partitions_written: 0,
-        partitions_skipped_existing: 0,
-        auto_annotations_upserted: 0,
-        partition_ids: Vec::new(),
+        ..Default::default()
     };
 
     if pending_files.is_empty() {
@@ -199,7 +194,7 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
                 partition_id: partition_id.clone(),
                 filename: file.file_name.clone(),
                 kind: RAW_ASSET_KIND_SD_LOG.to_owned(),
-                byte_size: file.byte_size,
+                byte_size: file.bytes.len() as i64,
             })?;
         }
 
@@ -250,17 +245,10 @@ fn discover_log_files(logs_dir: &path::Path) -> Result<Vec<DiscoveredLogFile>, I
             })?
             .to_owned();
         let bytes = fs::read(&file_path)?;
-        let byte_size = i64::try_from(bytes.len()).map_err(|_| {
-            io::Error::new(
-                io::ErrorKind::InvalidInput,
-                format!("log file exceeds i64 byte length: {}", file_path.display()),
-            )
-        })?;
         let raw_hash = superdbc_archive::sha256_hex(&bytes);
         discovered.push(DiscoveredLogFile {
             file_name,
             raw_hash,
-            byte_size,
             bytes,
         });
     }
@@ -276,12 +264,6 @@ fn is_raw_file_already_ingested(
     let Some(raw_asset) = database_store.get_raw_asset(raw_hash)? else {
         return Ok(false);
     };
-    if database_store
-        .get_partition(&raw_asset.partition_id)?
-        .is_none()
-    {
-        return Ok(false);
-    }
     let dir = writer.partition_dir(&raw_asset.partition_id)?;
     Ok(partition::is_complete_partition_dir(&dir))
 }
@@ -292,18 +274,23 @@ fn resolve_epoch_clocks(
     manual_start_utc_ms: Option<i64>,
 ) -> Result<Vec<daqcore::ingest::clock::ClockCorrelation>, ImportError> {
     let gps_clocks = daqcore::ingest::clock::ClockCorrelator::correlate_epochs(epochs, superdbc);
-    let uncorrelated: Vec<u32> = epochs
-        .iter()
-        .zip(gps_clocks.iter())
-        .filter_map(|(epoch, clock)| clock.is_none().then_some(epoch.boot_epoch))
-        .collect();
 
-    if !uncorrelated.is_empty() && manual_start_utc_ms.is_none() {
-        return Err(ImportError::MissingManualStartTimestamp {
-            first_uncorrelated_boot_epoch: uncorrelated[0],
-            uncorrelated_epochs: uncorrelated.len(),
-            total_epochs: epochs.len(),
-        });
+    if manual_start_utc_ms.is_none() {
+        let mut uncorrelated_epochs = 0usize;
+        let mut first_uncorrelated = None;
+        for (epoch, clock) in epochs.iter().zip(gps_clocks.iter()) {
+            if clock.is_none() {
+                first_uncorrelated.get_or_insert(epoch.boot_epoch);
+                uncorrelated_epochs += 1;
+            }
+        }
+        if let Some(first_uncorrelated_boot_epoch) = first_uncorrelated {
+            return Err(ImportError::MissingManualStartTimestamp {
+                first_uncorrelated_boot_epoch,
+                uncorrelated_epochs,
+                total_epochs: epochs.len(),
+            });
+        }
     }
 
     let mut next_manual_utc_ms = manual_start_utc_ms.unwrap_or(0);
