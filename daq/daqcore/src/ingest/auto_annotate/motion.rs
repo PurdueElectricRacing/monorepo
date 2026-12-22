@@ -1,5 +1,5 @@
 use crate::{annotation, ingest, superdbc};
-use std::{collections::BTreeMap, f64};
+use std::f64;
 
 const SPEED_THRESHOLD_MPS: f64 = 1.0;
 const MIN_STINT_DURATION_MS: i64 = 5_000;
@@ -136,8 +136,7 @@ fn extract_speed_samples(
         }
     }
 
-    // Average across all inverters in 100 ms buckets so unsynchronized frames don't interleave.
-    let mut motor_buckets: BTreeMap<i64, (f64, usize)> = BTreeMap::new();
+    let mut motor_samples = Vec::new();
     for (canonical, raw_name) in database.canonical_signals() {
         if !canonical.ends_with(".actual_speed") {
             continue;
@@ -146,21 +145,13 @@ fn extract_speed_samples(
             continue;
         };
         for sample in &column.samples {
-            if !sample.value.is_finite() {
-                continue;
+            if sample.value.is_finite() {
+                motor_samples.push((sample.utc_ms, sample.value.abs() / MOTOR_RPM_PER_MPS));
             }
-            let bucket_ms =
-                sample.utc_ms.div_euclid(ingest::BUCKET_10HZ_MS) * ingest::BUCKET_10HZ_MS;
-            let entry = motor_buckets.entry(bucket_ms).or_insert((0.0, 0));
-            entry.0 += sample.value.abs() / MOTOR_RPM_PER_MPS;
-            entry.1 += 1;
         }
     }
-
-    motor_buckets
-        .into_iter()
-        .map(|(bucket_ms, (sum_mps, count))| (bucket_ms, sum_mps / (count as f64)))
-        .collect()
+    motor_samples.sort_by_key(|&(utc_ms, _)| utc_ms);
+    motor_samples
 }
 
 fn speed_unit_to_mps_factor(unit: &str) -> Option<f64> {
