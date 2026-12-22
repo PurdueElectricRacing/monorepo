@@ -1,6 +1,6 @@
 use crate::{db, partition, superdbc_archive};
 use sha2::Digest as _;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::{fmt, fs, io, path};
 
 pub const RAW_ASSET_KIND_SD_LOG: &str = "sd_log";
@@ -94,7 +94,7 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         superdbc_sha256: archived.sha256.clone(),
         log_files_found: pending_files.len() + skipped_existing,
         log_files_skipped_existing: skipped_existing,
-        log_files_ingested: pending_files.len(),
+        log_files_ingested: 0,
         boot_epochs_detected: 0,
         partitions_written: 0,
         partitions_skipped_existing: 0,
@@ -132,9 +132,12 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         now_ms,
     };
 
+    let mut ingested_file_indices = BTreeSet::new();
     for planned in planned_partitions {
+        ingested_file_indices.extend(planned.decoded.source_file_indices.iter().copied());
         persist_partition(&persist_ctx, planned, &mut summary)?;
     }
+    summary.log_files_ingested = ingested_file_indices.len();
 
     Ok(summary)
 }
