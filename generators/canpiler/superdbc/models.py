@@ -4,9 +4,9 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.declarations import DisplayFormat
+from core.declarations import DisplayFormat, FaultPriority
 
-SchemaVersion = Literal["1.2"]
+SchemaVersion = Literal["1.3"]
 SCHEMA_VERSION = get_args(SchemaVersion)[0]
 
 Name = Annotated[str, Field(min_length=1)]
@@ -37,6 +37,7 @@ class SignalExport(ExportModel):
     choices: dict[int, str] | None
     display_format: DisplayFormat | None
     canonical: str | None
+    fault_priority: FaultPriority | None
 
 
 class MessageExport(ExportModel):

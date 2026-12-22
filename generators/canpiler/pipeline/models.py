@@ -14,8 +14,9 @@ from core.declarations import (
     BusDeclaration,
     ByteOrder,
     CustomTypeDeclaration,
-    EnumChoiceDeclaration,
     DisplayFormat,
+    EnumChoiceDeclaration,
+    FaultPriority,
 )
 from core.contributions import RxDeclaration, TxDeclaration
 
@@ -69,6 +70,7 @@ class CompiledSignal:
     mask: int
     display_format: DisplayFormat | None = None
     canonical: str | None = None
+    fault_priority: FaultPriority | None = None
 
     @property
     def macro_name(self) -> str:
