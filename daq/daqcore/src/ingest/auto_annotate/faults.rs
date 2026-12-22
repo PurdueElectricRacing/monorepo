@@ -50,7 +50,7 @@ fn build_fault_annotation(
         end_utc_ms: Some(end_utc_ms),
         source: annotation::AnnotationSource::Auto,
         category: annotation::CATEGORY_FAULT.to_owned(),
-        // TODO: populate severity from SuperDBC once faultgen exports fault priority
+        // TODO: populate severity from SuperDBC once it exists there
         severity: None,
         label: format!("Fault: {signal_id}"),
         notes,
