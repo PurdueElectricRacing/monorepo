@@ -507,7 +507,7 @@ impl SignalDefinition {
         self.canonical.as_deref()
     }
 
-    /// Return the optional fault severity tier exported by faultgen for fault sync signals.
+    /// Return the optional fault severity tier for fault sync signals.
     pub fn fault_priority(&self) -> Option<FaultPriority> {
         self.fault_priority
     }
