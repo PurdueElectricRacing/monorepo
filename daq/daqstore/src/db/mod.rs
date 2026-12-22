@@ -11,16 +11,6 @@ use std::{fs, io, path};
 
 pub const DB_FILENAME: &str = "daqstore.db";
 
-pub const STARTER_ASSETS: [(&str, &str, &str); 3] = [
-    ("per27", "PER27", "PER27 competition vehicle"),
-    (
-        "thermals_bench",
-        "Thermals Testbench",
-        "Benchtop thermal testing rig",
-    ),
-    ("hitl_rack", "HITL Rack", "Hardware-in-the-loop test rack"),
-];
-
 const MIGRATIONS: diesel_migrations::EmbeddedMigrations =
     diesel_migrations::embed_migrations!("migrations");
 
@@ -90,25 +80,6 @@ impl Db {
         DbError,
     > {
         Ok(self.pool.get()?)
-    }
-
-    pub fn ensure_starter_assets(&self, updated_at_ms: i64) -> Result<(), DbError> {
-        let mut conn = self.conn()?;
-        for (asset_id, name, description) in STARTER_ASSETS {
-            let asset = db::models::Asset {
-                asset_id: asset_id.to_owned(),
-                name: name.to_owned(),
-                description: description.to_owned(),
-                updated_at_ms,
-                deleted: false,
-            };
-            diesel::insert_into(db::schema::assets::table)
-                .values(&asset)
-                .on_conflict(db::schema::assets::asset_id)
-                .do_nothing()
-                .execute(&mut conn)?;
-        }
-        Ok(())
     }
 
     pub fn upsert_asset(&self, asset: &db::models::Asset) -> Result<(), DbError> {

@@ -64,7 +64,6 @@ struct DiscoveredLogFile {
 pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, ImportError> {
     let now_ms = chrono::Utc::now().timestamp_millis();
     let database_store = db::Db::open(request.store_dir)?;
-    database_store.ensure_starter_assets(now_ms)?;
 
     if database_store.get_asset(request.asset_id)?.is_none() {
         return Err(ImportError::UnknownAsset(request.asset_id.to_owned()));
