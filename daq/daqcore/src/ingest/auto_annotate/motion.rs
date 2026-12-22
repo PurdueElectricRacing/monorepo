@@ -104,54 +104,54 @@ fn detect_motion_stints(
 
 /// Prefer (in order):
 /// - canonical `gps.speed`
-/// - canonical inverter `*.actual_speed` RPM
+/// - canonical inverter `*.actual_speed`
 fn extract_speed_samples(
     partition: &ingest::decode::DecodedPartition,
     database: &superdbc::database::Database,
 ) -> Vec<(i64, f64)> {
-    if let Some(raw_name) = database.resolve_canonical("gps.speed")
-        && let Some(column) = partition.columns.get(raw_name)
-    {
-        let unit = database
-            .signal_by_raw_name(raw_name)
-            .map(superdbc::message::SignalDefinition::unit)
-            .unwrap_or("");
-        if let Some(scale) = speed_unit_to_mps_factor(unit) {
-            let gps_samples: Vec<(i64, f64)> = column
-                .samples
-                .iter()
-                .filter(|sample| sample.value.is_finite())
-                .map(|sample| (sample.utc_ms, sample.value * scale))
-                .collect();
-            if gps_samples
-                .iter()
-                .any(|&(_, speed)| speed.abs() > SPEED_THRESHOLD_MPS)
-            {
-                return gps_samples;
-            }
-        } else {
-            log::warn!(
-                "Skipping canonical gps.speed signal {raw_name} with unrecognized unit {unit:?}"
-            );
+    if let Some(raw_name) = database.resolve_canonical("gps.speed") {
+        let mut gps_samples = Vec::new();
+        append_speed_samples(partition, database, raw_name, &mut gps_samples);
+        if gps_samples
+            .iter()
+            .any(|&(_, speed)| speed.abs() > SPEED_THRESHOLD_MPS)
+        {
+            return gps_samples;
         }
     }
 
     let mut motor_samples = Vec::new();
     for (canonical, raw_name) in database.canonical_signals() {
-        if !canonical.ends_with(".actual_speed") {
-            continue;
-        }
-        let Some(column) = partition.columns.get(raw_name) else {
-            continue;
-        };
-        for sample in &column.samples {
-            if sample.value.is_finite() {
-                motor_samples.push((sample.utc_ms, sample.value.abs() / MOTOR_RPM_PER_MPS));
-            }
+        if canonical.ends_with(".actual_speed") {
+            append_speed_samples(partition, database, raw_name, &mut motor_samples);
         }
     }
     motor_samples.sort_by_key(|&(utc_ms, _)| utc_ms);
     motor_samples
+}
+
+fn append_speed_samples(
+    partition: &ingest::decode::DecodedPartition,
+    database: &superdbc::database::Database,
+    raw_name: &str,
+    out: &mut Vec<(i64, f64)>,
+) {
+    let Some(column) = partition.columns.get(raw_name) else {
+        return;
+    };
+    let unit = database
+        .signal_by_raw_name(raw_name)
+        .map(superdbc::message::SignalDefinition::unit)
+        .unwrap_or("");
+    let Some(scale) = speed_unit_to_mps_factor(unit) else {
+        log::warn!("Skipping speed signal {raw_name} with unrecognized unit {unit:?}");
+        return;
+    };
+    for sample in &column.samples {
+        if sample.value.is_finite() {
+            out.push((sample.utc_ms, sample.value * scale));
+        }
+    }
 }
 
 fn speed_unit_to_mps_factor(unit: &str) -> Option<f64> {
