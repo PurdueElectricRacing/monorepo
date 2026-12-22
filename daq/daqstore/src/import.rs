@@ -285,11 +285,7 @@ fn is_raw_file_already_ingested(
         return Ok(false);
     }
     let dir = writer.partition_dir(&raw_asset.partition_id)?;
-    let on_disk = dir.is_dir()
-        && partition::PARTITION_FILES
-            .iter()
-            .all(|file_name| dir.join(file_name).is_file());
-    Ok(on_disk)
+    Ok(partition::is_complete_partition_dir(&dir))
 }
 
 fn resolve_epoch_clocks(

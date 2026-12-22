@@ -52,7 +52,7 @@ impl PartitionWriter {
         fs::create_dir_all(&self.partitions_dir)?;
 
         if dest_dir.exists() {
-            if is_complete_partition_dir(&dest_dir) {
+            if partition::is_complete_partition_dir(&dest_dir) {
                 return Ok(dest_dir);
             }
             return Err(partition::PartitionError::Io(io::Error::new(
@@ -257,13 +257,6 @@ fn writer_properties(sorted_column_indices: &[i32]) -> parquet::file::properties
         .set_sorting_columns(Some(sorting_columns))
         .set_max_row_group_row_count(Some(partition::DEFAULT_MAX_ROW_GROUP_SIZE))
         .build()
-}
-
-fn is_complete_partition_dir(dir: &path::Path) -> bool {
-    dir.is_dir()
-        && partition::PARTITION_FILES
-            .iter()
-            .all(|file_name| dir.join(file_name).is_file())
 }
 
 fn write_record_batch(
