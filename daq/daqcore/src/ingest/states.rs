@@ -10,14 +10,9 @@ pub struct StateInterval {
     pub label: String,
 }
 
-/// Match faultlib sync messages (`<node>_fault_sync`), whose signals are per-fault flags.
-pub fn is_fault_flag_signal(msg_name: &str) -> bool {
-    msg_name.ends_with("_fault_sync")
-}
-
 /// Determine whether a signal should be emitted into the RLE state table.
-pub fn is_discrete_signal(msg_name: &str, sig_def: &superdbc::message::SignalDefinition) -> bool {
-    is_fault_flag_signal(msg_name)
+pub fn is_discrete_signal(sig_def: &superdbc::message::SignalDefinition) -> bool {
+    sig_def.fault_priority().is_some()
         || sig_def.choices().next().is_some()
         || (sig_def.bit_length() == 1
             && (sig_def.scale() - 1.0).abs() < 1e-9
