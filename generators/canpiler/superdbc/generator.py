@@ -60,6 +60,7 @@ def _signal(signal: CompiledSignal) -> SignalExport:
         choices=choices or None,
         display_format=signal.display_format,
         canonical=signal.canonical,
+        fault_priority=signal.fault_priority,
     )
 
 

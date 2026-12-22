@@ -536,6 +536,7 @@ def _compile_signal(
             else infer_display_format(base_type, bool(choices), signal.scale, signal.offset)
         ),
         canonical=signal.canonical,
+        fault_priority=signal.fault_priority,
     )
 
 
