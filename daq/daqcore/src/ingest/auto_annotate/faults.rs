@@ -1,5 +1,11 @@
 use crate::{annotation, ingest, superdbc};
 
+struct FaultSignal<'a> {
+    id: &'a str,
+    priority: superdbc::message::FaultPriority,
+    description: &'a str,
+}
+
 pub fn detect_partition_faults(
     partition: &ingest::decode::DecodedPartition,
     database: &superdbc::database::Database,
@@ -10,17 +16,23 @@ pub fn detect_partition_faults(
     let mut annotations = Vec::new();
 
     for (raw_signal, column) in &partition.columns {
-        if !column.is_fault_flag {
+        let Some(sig_def) = database.signal_by_raw_name(raw_signal) else {
             continue;
-        }
-        let sig_def = database.signal_by_raw_name(raw_signal);
+        };
+        let Some(priority) = sig_def.fault_priority() else {
+            continue;
+        };
+        let fault = FaultSignal {
+            id: raw_signal,
+            priority,
+            description: sig_def.description(),
+        };
         annotations.extend(detect_fault_transitions(
-            raw_signal,
+            &fault,
             &column.samples,
             partition_id,
             day_id,
             updated_at_ms,
-            sig_def,
         ));
     }
 
@@ -28,34 +40,32 @@ pub fn detect_partition_faults(
 }
 
 fn build_fault_annotation(
-    signal_id: &str,
+    fault: &FaultSignal<'_>,
     start_utc_ms: i64,
     end_utc_ms: i64,
     partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
-    sig_def: Option<&superdbc::message::SignalDefinition>,
 ) -> annotation::Annotation {
-    let description = sig_def
-        .map(superdbc::message::SignalDefinition::description)
-        .unwrap_or("");
-    let severity = sig_def.and_then(superdbc::message::SignalDefinition::fault_priority);
-    let desc_trimmed = description.trim();
-    let notes = if !desc_trimmed.is_empty() && desc_trimmed != signal_id {
-        format!("{desc_trimmed} - Auto-detected fault transition on {signal_id}")
+    let desc_trimmed = fault.description.trim();
+    let notes = if !desc_trimmed.is_empty() && desc_trimmed != fault.id {
+        format!(
+            "{desc_trimmed} - Auto-detected fault transition on {}",
+            fault.id
+        )
     } else {
-        format!("Auto-detected fault transition on {signal_id}")
+        format!("Auto-detected fault transition on {}", fault.id)
     };
 
     annotation::Annotation {
-        annotation_id: format!("auto_fault_{partition_id}_{signal_id}_{start_utc_ms}"),
+        annotation_id: format!("auto_fault_{partition_id}_{}_{start_utc_ms}", fault.id),
         day_id: day_id.to_owned(),
         start_utc_ms,
         end_utc_ms: Some(end_utc_ms),
         source: annotation::AnnotationSource::Auto,
         category: annotation::CATEGORY_FAULT.to_owned(),
-        severity,
-        label: format!("Fault: {signal_id}"),
+        severity: Some(fault.priority),
+        label: format!("Fault: {}", fault.id),
         notes,
         updated_at_ms,
         deleted: false,
@@ -63,12 +73,11 @@ fn build_fault_annotation(
 }
 
 fn detect_fault_transitions(
-    signal_id: &str,
+    fault: &FaultSignal<'_>,
     samples: &[ingest::decode::DecodedSample],
     partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
-    sig_def: Option<&superdbc::message::SignalDefinition>,
 ) -> Vec<annotation::Annotation> {
     let mut annotations = Vec::new();
     let mut prev_val = 0i64;
@@ -83,13 +92,12 @@ fn detect_fault_transitions(
             }
             (_, Some(start_ms)) if sample.raw_int == 0 => {
                 annotations.push(build_fault_annotation(
-                    signal_id,
+                    fault,
                     start_ms,
                     sample.utc_ms,
                     partition_id,
                     day_id,
                     updated_at_ms,
-                    sig_def,
                 ));
                 active_start_ms = None;
             }
@@ -100,13 +108,12 @@ fn detect_fault_transitions(
 
     if let Some(start_ms) = active_start_ms {
         annotations.push(build_fault_annotation(
-            signal_id,
+            fault,
             start_ms,
             last_ts_ms.max(start_ms),
             partition_id,
             day_id,
             updated_at_ms,
-            sig_def,
         ));
     }
 
