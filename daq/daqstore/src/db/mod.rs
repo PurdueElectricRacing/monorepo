@@ -11,6 +11,16 @@ use std::{fs, io, path};
 
 pub const DB_FILENAME: &str = "daqstore.db";
 
+pub const STARTER_ASSETS: [(&str, &str, &str); 3] = [
+    ("per27", "PER27", "PER27 competition vehicle"),
+    (
+        "thermals_bench",
+        "Thermals Testbench",
+        "Benchtop thermal testing rig",
+    ),
+    ("hitl_rack", "HITL Rack", "Hardware-in-the-loop test rack"),
+];
+
 const MIGRATIONS: diesel_migrations::EmbeddedMigrations =
     diesel_migrations::embed_migrations!("migrations");
 
@@ -80,6 +90,52 @@ impl Db {
         DbError,
     > {
         Ok(self.pool.get()?)
+    }
+
+    pub fn ensure_starter_assets(&self, updated_at_ms: i64) -> Result<(), DbError> {
+        let mut conn = self.conn()?;
+        for (asset_id, name, description) in STARTER_ASSETS {
+            let asset = db::models::Asset {
+                asset_id: asset_id.to_owned(),
+                name: name.to_owned(),
+                description: description.to_owned(),
+                updated_at_ms,
+                deleted: false,
+            };
+            diesel::insert_into(db::schema::assets::table)
+                .values(&asset)
+                .on_conflict(db::schema::assets::asset_id)
+                .do_nothing()
+                .execute(&mut conn)?;
+        }
+        Ok(())
+    }
+
+    pub fn upsert_asset(&self, asset: &db::models::Asset) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::assets::table)
+            .values(asset)
+            .on_conflict(db::schema::assets::asset_id)
+            .do_update()
+            .set(asset)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn get_asset(&self, asset_id: &str) -> Result<Option<db::models::Asset>, DbError> {
+        Ok(db::schema::assets::table
+            .find(asset_id)
+            .select(db::models::Asset::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn ensure_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::track_days::table)
+            .values(track_day)
+            .on_conflict(db::schema::track_days::day_id)
+            .do_nothing()
+            .execute(&mut self.conn()?)?;
+        Ok(())
     }
 
     pub fn upsert_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
@@ -219,6 +275,53 @@ impl Db {
                 db::schema::raw_assets::raw_hash.asc(),
             ))
             .select(db::models::RawAsset::as_select())
+            .load(&mut self.conn()?)?)
+    }
+
+    pub fn upsert_annotation(&self, annotation: &db::models::Annotation) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::annotations::table)
+            .values(annotation)
+            .on_conflict(db::schema::annotations::annotation_id)
+            .do_update()
+            .set(annotation)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    /// Insert or update an auto-generated annotation without ever overwriting a manual row.
+    pub fn upsert_auto_annotation(
+        &self,
+        annotation: &daqcore::annotation::Annotation,
+    ) -> Result<bool, DbError> {
+        if annotation.source != daqcore::annotation::AnnotationSource::Auto {
+            return Ok(false);
+        }
+        let row = db::models::Annotation::from_core(annotation);
+        let stmt = diesel::insert_into(db::schema::annotations::table)
+            .values(&row)
+            .on_conflict(db::schema::annotations::annotation_id)
+            .do_update()
+            .set(&row);
+        let affected = diesel::query_dsl::methods::FilterDsl::filter(
+            stmt,
+            db::schema::annotations::source
+                .eq(daqcore::annotation::AnnotationSource::Auto.as_str()),
+        )
+        .execute(&mut self.conn()?)?;
+        Ok(affected > 0)
+    }
+
+    pub fn list_annotations_for_day(
+        &self,
+        day_id: &str,
+    ) -> Result<Vec<db::models::Annotation>, DbError> {
+        Ok(db::schema::annotations::table
+            .filter(db::schema::annotations::day_id.eq(day_id))
+            .order((
+                db::schema::annotations::start_utc_ms.asc(),
+                db::schema::annotations::annotation_id.asc(),
+            ))
+            .select(db::models::Annotation::as_select())
             .load(&mut self.conn()?)?)
     }
 }

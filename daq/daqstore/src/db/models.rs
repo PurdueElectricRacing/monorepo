@@ -20,6 +20,35 @@ pub fn clock_confidence_from_str(value: &str) -> Option<daqcore::ingest::clock::
     }
 }
 
+pub fn fault_priority_from_str(value: &str) -> Option<daqcore::superdbc::message::FaultPriority> {
+    match value {
+        "warning" => Some(daqcore::superdbc::message::FaultPriority::Warning),
+        "error" => Some(daqcore::superdbc::message::FaultPriority::Error),
+        "fatal" => Some(daqcore::superdbc::message::FaultPriority::Fatal),
+        _ => None,
+    }
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    diesel::Queryable,
+    diesel::Selectable,
+    diesel::Insertable,
+    diesel::AsChangeset,
+)]
+#[diesel(table_name = db::schema::assets)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct Asset {
+    pub asset_id: String,
+    pub name: String,
+    pub description: String,
+    pub updated_at_ms: i64,
+    pub deleted: bool,
+}
+
 #[derive(
     Debug,
     Clone,
@@ -110,4 +139,72 @@ pub struct RawAsset {
     pub filename: String,
     pub kind: String,
     pub byte_size: i64,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    diesel::Queryable,
+    diesel::Selectable,
+    diesel::Insertable,
+    diesel::AsChangeset,
+)]
+#[diesel(table_name = db::schema::annotations)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+#[diesel(treat_none_as_null = true)]
+pub struct Annotation {
+    pub annotation_id: String,
+    pub day_id: String,
+    pub start_utc_ms: i64,
+    pub end_utc_ms: Option<i64>,
+    pub source: String,
+    pub category: String,
+    pub severity: Option<String>,
+    pub label: String,
+    pub notes: String,
+    pub updated_at_ms: i64,
+    pub deleted: bool,
+}
+
+impl Annotation {
+    pub fn from_core(annotation: &daqcore::annotation::Annotation) -> Self {
+        Self {
+            annotation_id: annotation.annotation_id.clone(),
+            day_id: annotation.day_id.clone(),
+            start_utc_ms: annotation.start_utc_ms,
+            end_utc_ms: annotation.end_utc_ms,
+            source: annotation.source.as_str().to_owned(),
+            category: annotation.category.clone(),
+            severity: annotation
+                .severity
+                .map(|priority| priority.as_str().to_owned()),
+            label: annotation.label.clone(),
+            notes: annotation.notes.clone(),
+            updated_at_ms: annotation.updated_at_ms,
+            deleted: annotation.deleted,
+        }
+    }
+
+    pub fn to_core(&self) -> Option<daqcore::annotation::Annotation> {
+        let source = daqcore::annotation::AnnotationSource::parse(&self.source)?;
+        let severity = match &self.severity {
+            Some(raw) => Some(fault_priority_from_str(raw)?),
+            None => None,
+        };
+        Some(daqcore::annotation::Annotation {
+            annotation_id: self.annotation_id.clone(),
+            day_id: self.day_id.clone(),
+            start_utc_ms: self.start_utc_ms,
+            end_utc_ms: self.end_utc_ms,
+            source,
+            category: self.category.clone(),
+            severity,
+            label: self.label.clone(),
+            notes: self.notes.clone(),
+            updated_at_ms: self.updated_at_ms,
+            deleted: self.deleted,
+        })
+    }
 }
