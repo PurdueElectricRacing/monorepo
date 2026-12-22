@@ -1,3 +1,4 @@
+pub mod auto_annotate;
 pub mod clock;
 pub mod decode;
 pub mod lod;
