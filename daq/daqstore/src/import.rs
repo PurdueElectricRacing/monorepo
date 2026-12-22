@@ -71,15 +71,13 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
 
     let superdbc_bytes = fs::read(request.superdbc_path)?;
     let archive = superdbc_archive::SuperDbcArchive::new(request.store_dir);
-    let archived = archive.archive_bytes(&superdbc_bytes)?;
+    let (archived, superdbc) = archive.archive_bytes(&superdbc_bytes)?;
     database_store.upsert_superdbc_blob(&db::models::SuperDbcBlob {
         sha256: archived.sha256.clone(),
         schema_version: archived.schema_version.clone(),
         created_at_ms: now_ms,
         byte_size: archived.byte_size,
     })?;
-    let superdbc = daqcore::superdbc::database::Database::from_json_bytes(&superdbc_bytes)
-        .map_err(superdbc_archive::ArchiveError::Parse)?;
 
     let discovered = discover_log_files(request.logs_dir)?;
     let log_files_found = discovered.len();
