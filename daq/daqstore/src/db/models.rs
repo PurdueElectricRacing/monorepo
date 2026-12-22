@@ -20,15 +20,6 @@ pub fn clock_confidence_from_str(value: &str) -> Option<daqcore::ingest::clock::
     }
 }
 
-pub fn fault_priority_from_str(value: &str) -> Option<daqcore::superdbc::message::FaultPriority> {
-    match value {
-        "warning" => Some(daqcore::superdbc::message::FaultPriority::Warning),
-        "error" => Some(daqcore::superdbc::message::FaultPriority::Error),
-        "fatal" => Some(daqcore::superdbc::message::FaultPriority::Fatal),
-        _ => None,
-    }
-}
-
 #[derive(
     Debug,
     Clone,
@@ -185,26 +176,5 @@ impl Annotation {
             updated_at_ms: annotation.updated_at_ms,
             deleted: annotation.deleted,
         }
-    }
-
-    pub fn to_core(&self) -> Option<daqcore::annotation::Annotation> {
-        let source = daqcore::annotation::AnnotationSource::parse(&self.source)?;
-        let severity = match &self.severity {
-            Some(raw) => Some(fault_priority_from_str(raw)?),
-            None => None,
-        };
-        Some(daqcore::annotation::Annotation {
-            annotation_id: self.annotation_id.clone(),
-            day_id: self.day_id.clone(),
-            start_utc_ms: self.start_utc_ms,
-            end_utc_ms: self.end_utc_ms,
-            source,
-            category: self.category.clone(),
-            severity,
-            label: self.label.clone(),
-            notes: self.notes.clone(),
-            updated_at_ms: self.updated_at_ms,
-            deleted: self.deleted,
-        })
     }
 }
