@@ -12,7 +12,7 @@ pub struct StateInterval {
 
 /// Determine whether a signal should be emitted into the RLE state table.
 pub fn is_discrete_signal(sig_def: &superdbc::message::SignalDefinition) -> bool {
-    sig_def.fault_priority().is_some()
+    sig_def.fault_priority().is_some() // All faults from faultlib must have a fault priority
         || sig_def.choices().next().is_some()
         || (sig_def.bit_length() == 1
             && (sig_def.scale() - 1.0).abs() < 1e-9
