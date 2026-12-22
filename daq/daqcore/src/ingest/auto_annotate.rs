@@ -262,6 +262,7 @@ fn build_fault_annotation(
         end_utc_ms,
         source: annotation::AnnotationSource::Auto,
         category: annotation::CATEGORY_FAULT.to_owned(),
+        // TODO: populate severity from SuperDBC once faultgen exports fault priority
         severity: None,
         label: format!("Fault: {display_label}"),
         notes,
