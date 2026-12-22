@@ -54,7 +54,7 @@ impl FaultSeverity {
     }
 }
 
-/// Point (`end_utc_ms == None`) or interval annotation shared across ingest, storage, and viewer.
+/// Point (`end_utc_ms == None`) or interval annotation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Annotation {
     pub annotation_id: String,

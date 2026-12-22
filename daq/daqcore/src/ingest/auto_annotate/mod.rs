@@ -3,7 +3,8 @@ mod motion;
 
 use crate::{annotation, ingest, superdbc};
 
-/// Generate all deterministic `source = "auto"` driving-stint and fault annotations for a partition.
+/// Generate all deterministic `source = "auto"` annotations for a partition.
+/// Results sorted by start time
 pub fn auto_annotate_partition(
     partition: &ingest::decode::DecodedPartition,
     database: &superdbc::database::Database,
