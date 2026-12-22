@@ -87,6 +87,15 @@ impl FaultPriority {
             Self::Fatal => "fatal",
         }
     }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "warning" => Some(Self::Warning),
+            "error" => Some(Self::Error),
+            "fatal" => Some(Self::Fatal),
+            _ => None,
+        }
+    }
 }
 
 /// Message metadata and compiled signal codecs, validated during loading.

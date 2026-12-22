@@ -183,13 +183,14 @@ impl AnnotationRow {
             daqcore::annotation::AnnotationSource::parse(&self.source).ok_or_else(|| {
                 db::DbError::InvalidData(format!("annotation source {:?}", self.source))
             })?;
-        let severity =
-            match self.severity {
-                Some(raw) => Some(parse_fault_priority(&raw).ok_or_else(|| {
+        let severity = match self.severity {
+            Some(raw) => Some(
+                daqcore::superdbc::message::FaultPriority::parse(&raw).ok_or_else(|| {
                     db::DbError::InvalidData(format!("annotation severity {raw:?}"))
-                })?),
-                None => None,
-            };
+                })?,
+            ),
+            None => None,
+        };
         Ok(daqcore::annotation::Annotation {
             annotation_id: self.annotation_id,
             day_id: self.day_id,
@@ -203,14 +204,5 @@ impl AnnotationRow {
             updated_at_ms: self.updated_at_ms,
             deleted: self.deleted,
         })
-    }
-}
-
-fn parse_fault_priority(value: &str) -> Option<daqcore::superdbc::message::FaultPriority> {
-    match value {
-        "warning" => Some(daqcore::superdbc::message::FaultPriority::Warning),
-        "error" => Some(daqcore::superdbc::message::FaultPriority::Error),
-        "fatal" => Some(daqcore::superdbc::message::FaultPriority::Fatal),
-        _ => None,
     }
 }
