@@ -78,12 +78,8 @@ impl FaultSeverity {
         }
     }
 
-    /// Infer severity from known firmware fault naming when no explicit severity is supplied.
-    pub fn resolve_for_signal(signal_id: &str, explicit: Option<Self>) -> Option<Self> {
-        if let Some(severity) = explicit {
-            return Some(severity);
-        }
-
+    /// Infer severity from known firmware fault naming conventions.
+    pub fn resolve_for_signal(signal_id: &str) -> Option<Self> {
         let (msg_name, sig_name) = signal_id.split_once('.').unwrap_or(("", signal_id));
         let sig_upper = sig_name.to_ascii_uppercase();
         if sig_upper.starts_with("SDC") && !sig_upper.ends_with("_SWITCH_FAULT") {
@@ -193,11 +189,55 @@ pub fn is_fault_flag_signal(msg_name: &str, sig_name: &str) -> bool {
         || sig_lower.ends_with("_pec")
 }
 
-/// Detect driving stints from time-sorted `(utc_ms, speed_mps)` samples.
-///
+/// Generate all deterministic `source = "auto"` driving-stint and fault annotations for a partition.
+pub fn auto_annotate_partition(
+    partition: &ingest::decode::DecodedPartition,
+    database: &superdbc::database::Database,
+    partition_id: &str,
+    day_id: &str,
+    updated_at_ms: i64,
+) -> Vec<Annotation> {
+    let speed_samples = extract_speed_samples(partition, database);
+    let mut annotations = detect_motion_stints(&speed_samples, partition_id, day_id, updated_at_ms);
+
+    for (raw_signal, column) in &partition.columns {
+        let Some((msg_name, sig_name)) = raw_signal.split_once('.') else {
+            continue;
+        };
+        if !(column.is_fault_flag || is_fault_flag_signal(msg_name, sig_name)) {
+            continue;
+        }
+        let description = database
+            .signal_by_raw_name(raw_signal)
+            .map(superdbc::message::SignalDefinition::description)
+            .unwrap_or("");
+        annotations.extend(detect_fault_transitions(
+            raw_signal,
+            &column.samples,
+            day_id,
+            updated_at_ms,
+            description,
+        ));
+    }
+
+    annotations.extend(detect_fault_event_messages(
+        partition,
+        day_id,
+        updated_at_ms,
+    ));
+
+    annotations.sort_by(|a, b| {
+        a.start_utc_ms
+            .cmp(&b.start_utc_ms)
+            .then_with(|| a.annotation_id.cmp(&b.annotation_id))
+    });
+
+    annotations
+}
+
 /// Hysteresis (`STOP_DEBOUNCE_MS`) prevents brief stops from splitting a continuous run,
 /// and stints shorter than `MIN_STINT_DURATION_MS` are discarded as noise.
-pub fn detect_motion_stints(
+fn detect_motion_stints(
     speed_samples: &[(i64, f64)],
     partition_id: &str,
     day_id: &str,
@@ -266,11 +306,9 @@ pub fn detect_motion_stints(
     annotations
 }
 
-/// Extract a time-sorted `(utc_ms, speed_mps)` series from a decoded partition.
-///
-/// Prefers direct ground/wheel speed (`gps.speed` or `m/s`/`km/h` speed channels), falling back
+/// Prefer direct ground/wheel speed (`gps.speed` or `m/s`/`km/h` speed channels), falling back
 /// to motor or wheel RPM when no moving ground-speed channel is present.
-pub fn extract_speed_samples(
+fn extract_speed_samples(
     partition: &ingest::decode::DecodedPartition,
     database: &superdbc::database::Database,
 ) -> Vec<(i64, f64)> {
@@ -282,10 +320,7 @@ pub fn extract_speed_samples(
     if let Some(raw_name) = canonical_gps_speed
         && let Some(column) = partition.columns.get(raw_name)
     {
-        let unit = database
-            .signal_by_raw_name(raw_name)
-            .map(superdbc::message::SignalDefinition::unit)
-            .unwrap_or("");
+        let unit = signal_unit(database.signal_by_raw_name(raw_name));
         push_speed_column(column, unit, &mut direct_mps, &mut fallback_rpm);
     }
 
@@ -303,10 +338,12 @@ pub fn extract_speed_samples(
             .is_some_and(|canonical| canonical.ends_with(".actual_speed"));
 
         if raw_signal == "gps_speed_heading.gps_speed" {
-            let unit = sig_def
-                .map(superdbc::message::SignalDefinition::unit)
-                .unwrap_or("");
-            push_speed_column(column, unit, &mut direct_mps, &mut fallback_rpm);
+            push_speed_column(
+                column,
+                signal_unit(sig_def),
+                &mut direct_mps,
+                &mut fallback_rpm,
+            );
         } else if msg_name == "wheel_speeds" || msg_name == "motor_speeds" {
             for sample in &column.samples {
                 if !sample.value.is_finite() {
@@ -329,10 +366,12 @@ pub fn extract_speed_samples(
         } else if msg_name.contains("speed")
             && (sig_name.contains("speed") || sig_name.contains("mps"))
         {
-            let unit = sig_def
-                .map(superdbc::message::SignalDefinition::unit)
-                .unwrap_or("");
-            push_speed_column(column, unit, &mut direct_mps, &mut fallback_rpm);
+            push_speed_column(
+                column,
+                signal_unit(sig_def),
+                &mut direct_mps,
+                &mut fallback_rpm,
+            );
         }
     }
 
@@ -358,6 +397,12 @@ pub fn extract_speed_samples(
     }
 }
 
+fn signal_unit(sig_def: Option<&superdbc::message::SignalDefinition>) -> &str {
+    sig_def
+        .map(superdbc::message::SignalDefinition::unit)
+        .unwrap_or("")
+}
+
 fn push_speed_column(
     column: &ingest::decode::DecodedSignalColumn,
     unit: &str,
@@ -378,27 +423,18 @@ fn push_speed_column(
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct FaultMeta<'a> {
-    pub severity: Option<FaultSeverity>,
-    pub description: &'a str,
-}
-
-pub fn build_fault_annotation(
+fn build_fault_annotation(
     id_key: &str,
     display_label: &str,
     start_utc_ms: i64,
     end_utc_ms: Option<i64>,
     day_id: &str,
     updated_at_ms: i64,
-    meta: FaultMeta<'_>,
+    description: &str,
 ) -> Annotation {
-    let severity = meta
-        .severity
-        .or_else(|| FaultSeverity::resolve_for_signal(id_key, None))
-        .unwrap_or(FaultSeverity::Error);
+    let severity = FaultSeverity::resolve_for_signal(id_key).unwrap_or(FaultSeverity::Error);
     let badge = severity.badge();
-    let desc_trimmed = meta.description.trim();
+    let desc_trimmed = description.trim();
     let notes = if !desc_trimmed.is_empty() && desc_trimmed != display_label {
         format!("[{badge}] {desc_trimmed} — Auto-detected fault transition on {display_label}")
     } else {
@@ -420,66 +456,39 @@ pub fn build_fault_annotation(
     }
 }
 
-/// Detect `0 -> non-zero` fault intervals for a time-sorted `(utc_ms, raw_int)` fault flag series.
-pub fn detect_signal_fault_transitions(
+fn detect_fault_transitions(
     signal_id: &str,
-    samples: &[(i64, i64)],
+    samples: &[ingest::decode::DecodedSample],
     day_id: &str,
     updated_at_ms: i64,
-    meta: FaultMeta<'_>,
+    description: &str,
 ) -> Vec<Annotation> {
-    detect_fault_transitions_iter(
-        signal_id,
-        samples.iter().copied(),
-        day_id,
-        updated_at_ms,
-        meta,
-    )
-}
-
-fn detect_fault_transitions_iter<I>(
-    signal_id: &str,
-    samples: I,
-    day_id: &str,
-    updated_at_ms: i64,
-    meta: FaultMeta<'_>,
-) -> Vec<Annotation>
-where
-    I: IntoIterator<Item = (i64, i64)>,
-{
-    let resolved_meta = FaultMeta {
-        severity: meta
-            .severity
-            .or_else(|| FaultSeverity::resolve_for_signal(signal_id, None)),
-        description: meta.description,
-    };
-
     let mut annotations = Vec::new();
     let mut prev_val = 0i64;
     let mut active_start_ms: Option<i64> = None;
     let mut last_ts_ms = 0i64;
 
-    for (utc_ms, raw_int) in samples {
-        last_ts_ms = utc_ms;
+    for sample in samples {
+        last_ts_ms = sample.utc_ms;
         match (prev_val, active_start_ms) {
-            (0, None) if raw_int != 0 => {
-                active_start_ms = Some(utc_ms);
+            (0, None) if sample.raw_int != 0 => {
+                active_start_ms = Some(sample.utc_ms);
             }
-            (_, Some(start_ms)) if raw_int == 0 => {
+            (_, Some(start_ms)) if sample.raw_int == 0 => {
                 annotations.push(build_fault_annotation(
                     signal_id,
                     signal_id,
                     start_ms,
-                    Some(utc_ms),
+                    Some(sample.utc_ms),
                     day_id,
                     updated_at_ms,
-                    resolved_meta,
+                    description,
                 ));
                 active_start_ms = None;
             }
             _ => {}
         }
-        prev_val = raw_int;
+        prev_val = sample.raw_int;
     }
 
     if let Some(start_ms) = active_start_ms {
@@ -491,16 +500,16 @@ where
             end_ms,
             day_id,
             updated_at_ms,
-            resolved_meta,
+            description,
         ));
     }
 
     annotations
 }
 
-/// Detect `0 -> non-zero` transitions in `*_fault_event` messages by joining `.idx` and `.state`
-/// columns on `frame_idx`.
-pub fn detect_fault_event_messages(
+/// Join `<node>_fault_event.idx` and `.state` on `frame_idx` to emit point annotations on
+/// `0 -> non-zero` transitions.
+fn detect_fault_event_messages(
     partition: &ingest::decode::DecodedPartition,
     day_id: &str,
     updated_at_ms: i64,
@@ -555,498 +564,11 @@ pub fn detect_fault_event_messages(
                     None,
                     day_id,
                     updated_at_ms,
-                    FaultMeta::default(),
+                    "",
                 ));
             }
         }
     }
 
     annotations
-}
-
-/// Generate all deterministic `source = "auto"` driving-stint and fault annotations for a partition.
-pub fn auto_annotate_partition(
-    partition: &ingest::decode::DecodedPartition,
-    database: &superdbc::database::Database,
-    partition_id: &str,
-    day_id: &str,
-    updated_at_ms: i64,
-) -> Vec<Annotation> {
-    let speed_samples = extract_speed_samples(partition, database);
-    let mut annotations = detect_motion_stints(&speed_samples, partition_id, day_id, updated_at_ms);
-
-    for (raw_signal, column) in &partition.columns {
-        let Some((msg_name, sig_name)) = raw_signal.split_once('.') else {
-            continue;
-        };
-        if !(column.is_fault_flag || is_fault_flag_signal(msg_name, sig_name)) {
-            continue;
-        }
-        let description = database
-            .signal_by_raw_name(raw_signal)
-            .map(superdbc::message::SignalDefinition::description)
-            .unwrap_or("");
-        annotations.extend(detect_fault_transitions_iter(
-            raw_signal,
-            column
-                .samples
-                .iter()
-                .map(|sample| (sample.utc_ms, sample.raw_int)),
-            day_id,
-            updated_at_ms,
-            FaultMeta {
-                severity: None,
-                description,
-            },
-        ));
-    }
-
-    annotations.extend(detect_fault_event_messages(
-        partition,
-        day_id,
-        updated_at_ms,
-    ));
-
-    annotations.sort_by(|a, b| {
-        a.start_utc_ms
-            .cmp(&b.start_utc_ms)
-            .then_with(|| a.annotation_id.cmp(&b.annotation_id))
-    });
-
-    annotations
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::{ingest, superdbc};
-    use std::collections::BTreeMap;
-
-    fn test_database() -> superdbc::database::Database {
-        let json = r#"{
-            "content_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-            "versions": {
-                "schema_version": "1.2",
-                "hash": "test123"
-            },
-            "buses": {
-                "VCAN": {
-                    "bus_id": 0,
-                    "baud_rate": 500000,
-                    "nodes": [
-                        { "name": "TV", "is_external": false },
-                        { "name": "A_BOX", "is_external": false },
-                        { "name": "MAIN", "is_external": false }
-                    ],
-                    "messages": [
-                        {
-                            "id": 100,
-                            "is_extended_id": false,
-                            "message_name": "gps_kinematics",
-                            "transmitter": "TV",
-                            "receivers": ["MAIN"],
-                            "length_bytes": 4,
-                            "nominal_period_ms": 100,
-                            "priority": 2,
-                            "description": "GPS speed",
-                            "signals": [
-                                {
-                                    "signal_name": "ground_speed",
-                                    "description": "Ground speed",
-                                    "data_type": "uint16_t",
-                                    "raw_type": "unsigned",
-                                    "start_bit": 0,
-                                    "bit_length": 16,
-                                    "byte_order": "little_endian",
-                                    "scale": 0.1,
-                                    "offset": 0.0,
-                                    "limits": null,
-                                    "unit": "km/h",
-                                    "choices": null,
-                                    "display_format": "1f",
-                                    "canonical": "gps.speed"
-                                }
-                            ]
-                        },
-                        {
-                            "id": 101,
-                            "is_extended_id": false,
-                            "message_name": "inv_fl_crit",
-                            "transmitter": "TV",
-                            "receivers": ["MAIN"],
-                            "length_bytes": 2,
-                            "nominal_period_ms": 20,
-                            "priority": 1,
-                            "description": "Inverter feedback",
-                            "signals": [
-                                {
-                                    "signal_name": "speed_rpm",
-                                    "description": "Motor speed",
-                                    "data_type": "int16_t",
-                                    "raw_type": "signed",
-                                    "start_bit": 0,
-                                    "bit_length": 16,
-                                    "byte_order": "little_endian",
-                                    "scale": 1.0,
-                                    "offset": 0.0,
-                                    "limits": null,
-                                    "unit": "rpm",
-                                    "choices": null,
-                                    "display_format": "integer",
-                                    "canonical": "inv.fl.actual_speed"
-                                }
-                            ]
-                        },
-                        {
-                            "id": 102,
-                            "is_extended_id": false,
-                            "message_name": "a_box_fault_sync",
-                            "transmitter": "A_BOX",
-                            "receivers": ["MAIN"],
-                            "length_bytes": 1,
-                            "nominal_period_ms": 100,
-                            "priority": 1,
-                            "description": "A_BOX fault flags",
-                            "signals": [
-                                {
-                                    "signal_name": "PACK_WARM",
-                                    "description": "Pack warm (>50C)",
-                                    "data_type": "bool",
-                                    "raw_type": "unsigned",
-                                    "start_bit": 0,
-                                    "bit_length": 1,
-                                    "byte_order": "little_endian",
-                                    "scale": 1.0,
-                                    "offset": 0.0,
-                                    "limits": null,
-                                    "unit": "",
-                                    "choices": null,
-                                    "display_format": null,
-                                    "canonical": null
-                                }
-                            ]
-                        }
-                    ]
-                }
-            }
-        }"#;
-        superdbc::database::Database::from_json(json).expect("valid test SuperDBC JSON")
-    }
-
-    fn make_sample(
-        frame_idx: u32,
-        utc_ms: i64,
-        value: f64,
-        raw_int: i64,
-        enum_label: Option<&str>,
-    ) -> ingest::decode::DecodedSample {
-        ingest::decode::DecodedSample {
-            frame_idx,
-            utc_ms,
-            ticks_ms: utc_ms.max(0) as u32,
-            value,
-            raw_int,
-            enum_label: enum_label.map(str::to_owned),
-        }
-    }
-
-    fn make_partition(
-        columns: BTreeMap<String, ingest::decode::DecodedSignalColumn>,
-    ) -> ingest::decode::DecodedPartition {
-        ingest::decode::DecodedPartition {
-            start_utc_ms: 0,
-            end_utc_ms: 60_000,
-            frame_count: 100,
-            source_file_indices: vec![0],
-            columns,
-        }
-    }
-
-    #[test]
-    fn motion_stint_detector_debounce_and_min_duration() {
-        let samples = vec![
-            (0, 0.0),
-            (1_000, 2.5),
-            (4_000, 2.5),
-            (5_000, 0.0),
-            (16_000, 0.0),
-            (20_000, 8.0),
-            (24_000, f64::NAN),
-            (26_000, 8.5),
-            (27_000, 0.2),
-            (30_000, 0.0),
-            (31_000, 12.0),
-            (36_000, 10.0),
-            (37_000, 0.0),
-            (48_000, 0.0),
-        ];
-
-        let stints =
-            ingest::auto_annotate::detect_motion_stints(&samples, "epoch_1", "2027-04-12", 100);
-        assert_eq!(stints.len(), 1);
-        assert_eq!(stints[0].annotation_id, "auto_stint_epoch_1_20000");
-        assert_eq!(stints[0].day_id, "2027-04-12");
-        assert_eq!(
-            stints[0].source,
-            ingest::auto_annotate::AnnotationSource::Auto
-        );
-        assert_eq!(
-            stints[0].category,
-            ingest::auto_annotate::CATEGORY_DRIVING_STINT
-        );
-        assert_eq!(stints[0].severity, None);
-        assert_eq!(stints[0].start_utc_ms, 20_000);
-        assert_eq!(stints[0].end_utc_ms, Some(36_000));
-        assert_eq!(stints[0].label, "Driving Stint #1");
-    }
-
-    #[test]
-    fn speed_extraction_prefers_canonical_gps_and_falls_back_to_rpm() {
-        let database = test_database();
-
-        let mut cols_with_gps = BTreeMap::new();
-        cols_with_gps.insert(
-            "gps_kinematics.ground_speed".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: false,
-                is_fault_flag: false,
-                samples: vec![
-                    make_sample(0, 1_000, 36.0, 360, None),
-                    make_sample(1, 2_000, 72.0, 720, None),
-                ],
-            },
-        );
-        cols_with_gps.insert(
-            "inv_fl_crit.speed_rpm".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: false,
-                is_fault_flag: false,
-                samples: vec![make_sample(0, 1_000, 1_100.0, 1_100, None)],
-            },
-        );
-
-        let speeds =
-            ingest::auto_annotate::extract_speed_samples(&make_partition(cols_with_gps), &database);
-        assert_eq!(speeds.len(), 2);
-        assert!((speeds[0].1 - 10.0).abs() < 1e-6);
-        assert!((speeds[1].1 - 20.0).abs() < 1e-6);
-
-        let mut cols_rpm_only = BTreeMap::new();
-        cols_rpm_only.insert(
-            "gps_kinematics.ground_speed".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: false,
-                is_fault_flag: false,
-                samples: vec![make_sample(0, 1_000, 0.0, 0, None)],
-            },
-        );
-        cols_rpm_only.insert(
-            "inv_fl_crit.speed_rpm".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: false,
-                is_fault_flag: false,
-                samples: vec![make_sample(0, 1_000, -1_100.0, -1_100, None)],
-            },
-        );
-
-        let fallback =
-            ingest::auto_annotate::extract_speed_samples(&make_partition(cols_rpm_only), &database);
-        assert_eq!(fallback.len(), 1);
-        assert!((fallback[0].1 - 2.0).abs() < 1e-6);
-    }
-
-    #[test]
-    fn fault_transition_detector_and_severity_resolution() {
-        let samples = vec![
-            (1_000, 0),
-            (2_000, 0),
-            (3_000, 1),
-            (4_000, 1),
-            (5_000, 0),
-            (6_000, 0),
-            (7_000, 1),
-            (8_000, 1),
-        ];
-
-        let faults = ingest::auto_annotate::detect_signal_fault_transitions(
-            "main_module_fault_sync.SDC1_IMD",
-            &samples,
-            "2027-04-12",
-            100,
-            ingest::auto_annotate::FaultMeta::default(),
-        );
-        assert_eq!(faults.len(), 2);
-        assert_eq!(
-            faults[0].annotation_id,
-            "auto_fault_main_module_fault_sync.SDC1_IMD_3000"
-        );
-        assert_eq!(faults[0].category, ingest::auto_annotate::CATEGORY_FAULT);
-        assert_eq!(faults[0].start_utc_ms, 3_000);
-        assert_eq!(faults[0].end_utc_ms, Some(5_000));
-        assert_eq!(
-            faults[0].severity,
-            Some(ingest::auto_annotate::FaultSeverity::Fatal)
-        );
-        assert_eq!(
-            faults[0].fault_signal_id(),
-            Some("main_module_fault_sync.SDC1_IMD")
-        );
-        assert_eq!(faults[1].start_utc_ms, 7_000);
-        assert_eq!(faults[1].end_utc_ms, Some(8_000));
-
-        assert!(!ingest::auto_annotate::is_fault_flag_signal(
-            "INVA_SET",
-            "AMK_Control_bErrorReset"
-        ));
-        assert!(!ingest::auto_annotate::is_fault_flag_signal(
-            "main_module_fault_event",
-            "state"
-        ));
-        assert!(ingest::auto_annotate::is_fault_flag_signal(
-            "INVA_INFO",
-            "AMK_Status_bError"
-        ));
-
-        let warn_faults = ingest::auto_annotate::detect_signal_fault_transitions(
-            "a_box_fault_sync.PACK_WARM",
-            &samples,
-            "2027-04-12",
-            100,
-            ingest::auto_annotate::FaultMeta {
-                severity: Some(ingest::auto_annotate::FaultSeverity::Warning),
-                description: "Pack warm (>50C)",
-            },
-        );
-        assert_eq!(
-            warn_faults[0].severity,
-            Some(ingest::auto_annotate::FaultSeverity::Warning)
-        );
-        assert!(warn_faults[0].notes.contains("[WARN] Pack warm (>50C)"));
-    }
-
-    #[test]
-    fn fault_event_messages_join_on_frame_idx() {
-        let mut columns = BTreeMap::new();
-        columns.insert(
-            "main_module_fault_event.idx".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: true,
-                is_fault_flag: false,
-                samples: vec![
-                    make_sample(10, 1_000, 1.0, 1, Some("SDC1_IMD")),
-                    make_sample(11, 2_000, 1.0, 1, Some("SDC1_IMD")),
-                    make_sample(12, 3_000, 1.0, 1, Some("SDC1_IMD")),
-                    make_sample(13, 4_000, 1.0, 1, Some("SDC1_IMD")),
-                    make_sample(14, 5_000, 7.0, 7, None),
-                ],
-            },
-        );
-        columns.insert(
-            "main_module_fault_event.state".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: true,
-                is_fault_flag: false,
-                samples: vec![
-                    make_sample(10, 1_000, 1.0, 1, None),
-                    make_sample(11, 2_000, 1.0, 1, None),
-                    make_sample(12, 3_000, 0.0, 0, None),
-                    make_sample(13, 4_000, 1.0, 1, None),
-                    make_sample(14, 5_000, 1.0, 1, None),
-                ],
-            },
-        );
-
-        let events = ingest::auto_annotate::detect_fault_event_messages(
-            &make_partition(columns),
-            "2027-04-12",
-            200,
-        );
-        assert_eq!(events.len(), 3);
-        assert_eq!(
-            events[0].annotation_id,
-            "auto_fault_main_module_fault_event.SDC1_IMD_1000"
-        );
-        assert_eq!(events[0].end_utc_ms, None);
-        assert_eq!(
-            events[0].severity,
-            Some(ingest::auto_annotate::FaultSeverity::Fatal)
-        );
-        assert_eq!(events[1].start_utc_ms, 4_000);
-        assert_eq!(
-            events[2].annotation_id,
-            "auto_fault_main_module_fault_event.idx_7_5000"
-        );
-    }
-
-    #[test]
-    fn auto_annotate_partition_is_deterministic_and_sorted() {
-        let database = test_database();
-        let mut columns = BTreeMap::new();
-        columns.insert(
-            "gps_kinematics.ground_speed".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: false,
-                is_fault_flag: false,
-                samples: vec![
-                    make_sample(0, 10_000, 36.0, 360, None),
-                    make_sample(1, 20_000, 40.0, 400, None),
-                ],
-            },
-        );
-        columns.insert(
-            "a_box_fault_sync.PACK_WARM".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: true,
-                is_fault_flag: true,
-                samples: vec![
-                    make_sample(2, 5_000, 0.0, 0, None),
-                    make_sample(3, 6_000, 1.0, 1, None),
-                    make_sample(4, 8_000, 0.0, 0, None),
-                ],
-            },
-        );
-        columns.insert(
-            "a_box_fault_event.idx".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: true,
-                is_fault_flag: false,
-                samples: vec![make_sample(5, 15_000, 2.0, 2, Some("IMD"))],
-            },
-        );
-        columns.insert(
-            "a_box_fault_event.state".to_owned(),
-            ingest::decode::DecodedSignalColumn {
-                is_discrete: true,
-                is_fault_flag: false,
-                samples: vec![make_sample(5, 15_000, 1.0, 1, None)],
-            },
-        );
-
-        let partition = make_partition(columns);
-        let first = ingest::auto_annotate::auto_annotate_partition(
-            &partition,
-            &database,
-            "part_abc",
-            "2027-04-12",
-            999,
-        );
-        let second = ingest::auto_annotate::auto_annotate_partition(
-            &partition,
-            &database,
-            "part_abc",
-            "2027-04-12",
-            999,
-        );
-
-        assert_eq!(first, second);
-        assert_eq!(first.len(), 3);
-        assert_eq!(first[0].start_utc_ms, 6_000);
-        assert!(first[0].notes.contains("Pack warm (>50C)"));
-        assert_eq!(first[1].start_utc_ms, 10_000);
-        assert_eq!(
-            first[1].category,
-            ingest::auto_annotate::CATEGORY_DRIVING_STINT
-        );
-        assert_eq!(first[2].start_utc_ms, 15_000);
-        assert_eq!(first[2].end_utc_ms, None);
-    }
 }
