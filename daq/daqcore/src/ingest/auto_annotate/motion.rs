@@ -159,7 +159,6 @@ fn speed_unit_to_mps_factor(unit: &str) -> Option<f64> {
         "m/s" | "mps" => Some(1.0),
         "km/h" | "kph" => Some(1.0 / 3.6),
         "mph" => Some(0.44704),
-        "kn" | "kt" | "kts" | "knots" => Some(0.514444),
         "rpm" => Some(1.0 / MOTOR_RPM_PER_MPS),
         _ => None,
     }
