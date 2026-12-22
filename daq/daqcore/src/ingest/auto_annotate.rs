@@ -615,3 +615,438 @@ pub fn auto_annotate_partition(
 
     annotations
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{ingest, superdbc};
+    use std::collections::BTreeMap;
+
+    fn test_database() -> superdbc::database::Database {
+        let json = r#"{
+            "content_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "versions": {
+                "schema_version": "1.2",
+                "hash": "test123"
+            },
+            "buses": {
+                "VCAN": {
+                    "bus_id": 0,
+                    "baud_rate": 500000,
+                    "nodes": [
+                        { "name": "TV", "is_external": false },
+                        { "name": "A_BOX", "is_external": false },
+                        { "name": "MAIN", "is_external": false }
+                    ],
+                    "messages": [
+                        {
+                            "id": 100,
+                            "is_extended_id": false,
+                            "message_name": "gps_kinematics",
+                            "transmitter": "TV",
+                            "receivers": ["MAIN"],
+                            "length_bytes": 4,
+                            "nominal_period_ms": 100,
+                            "priority": 2,
+                            "description": "GPS speed",
+                            "signals": [
+                                {
+                                    "signal_name": "ground_speed",
+                                    "description": "Ground speed",
+                                    "data_type": "uint16_t",
+                                    "raw_type": "unsigned",
+                                    "start_bit": 0,
+                                    "bit_length": 16,
+                                    "byte_order": "little_endian",
+                                    "scale": 0.1,
+                                    "offset": 0.0,
+                                    "limits": null,
+                                    "unit": "km/h",
+                                    "choices": null,
+                                    "display_format": "1f",
+                                    "canonical": "gps.speed"
+                                }
+                            ]
+                        },
+                        {
+                            "id": 101,
+                            "is_extended_id": false,
+                            "message_name": "inv_fl_crit",
+                            "transmitter": "TV",
+                            "receivers": ["MAIN"],
+                            "length_bytes": 2,
+                            "nominal_period_ms": 20,
+                            "priority": 1,
+                            "description": "Inverter feedback",
+                            "signals": [
+                                {
+                                    "signal_name": "speed_rpm",
+                                    "description": "Motor speed",
+                                    "data_type": "int16_t",
+                                    "raw_type": "signed",
+                                    "start_bit": 0,
+                                    "bit_length": 16,
+                                    "byte_order": "little_endian",
+                                    "scale": 1.0,
+                                    "offset": 0.0,
+                                    "limits": null,
+                                    "unit": "rpm",
+                                    "choices": null,
+                                    "display_format": "integer",
+                                    "canonical": "inv.fl.actual_speed"
+                                }
+                            ]
+                        },
+                        {
+                            "id": 102,
+                            "is_extended_id": false,
+                            "message_name": "a_box_fault_sync",
+                            "transmitter": "A_BOX",
+                            "receivers": ["MAIN"],
+                            "length_bytes": 1,
+                            "nominal_period_ms": 100,
+                            "priority": 1,
+                            "description": "A_BOX fault flags",
+                            "signals": [
+                                {
+                                    "signal_name": "PACK_WARM",
+                                    "description": "Pack warm (>50C)",
+                                    "data_type": "bool",
+                                    "raw_type": "unsigned",
+                                    "start_bit": 0,
+                                    "bit_length": 1,
+                                    "byte_order": "little_endian",
+                                    "scale": 1.0,
+                                    "offset": 0.0,
+                                    "limits": null,
+                                    "unit": "",
+                                    "choices": null,
+                                    "display_format": null,
+                                    "canonical": null
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }"#;
+        superdbc::database::Database::from_json(json).expect("valid test SuperDBC JSON")
+    }
+
+    fn make_sample(
+        frame_idx: u32,
+        utc_ms: i64,
+        value: f64,
+        raw_int: i64,
+        enum_label: Option<&str>,
+    ) -> ingest::decode::DecodedSample {
+        ingest::decode::DecodedSample {
+            frame_idx,
+            utc_ms,
+            ticks_ms: utc_ms.max(0) as u32,
+            value,
+            raw_int,
+            enum_label: enum_label.map(str::to_owned),
+        }
+    }
+
+    fn make_partition(
+        columns: BTreeMap<String, ingest::decode::DecodedSignalColumn>,
+    ) -> ingest::decode::DecodedPartition {
+        ingest::decode::DecodedPartition {
+            start_utc_ms: 0,
+            end_utc_ms: 60_000,
+            frame_count: 100,
+            source_file_indices: vec![0],
+            columns,
+        }
+    }
+
+    #[test]
+    fn motion_stint_detector_debounce_and_min_duration() {
+        let samples = vec![
+            (0, 0.0),
+            (1_000, 2.5),
+            (4_000, 2.5),
+            (5_000, 0.0),
+            (16_000, 0.0),
+            (20_000, 8.0),
+            (24_000, f64::NAN),
+            (26_000, 8.5),
+            (27_000, 0.2),
+            (30_000, 0.0),
+            (31_000, 12.0),
+            (36_000, 10.0),
+            (37_000, 0.0),
+            (48_000, 0.0),
+        ];
+
+        let stints =
+            ingest::auto_annotate::detect_motion_stints(&samples, "epoch_1", "2027-04-12", 100);
+        assert_eq!(stints.len(), 1);
+        assert_eq!(stints[0].annotation_id, "auto_stint_epoch_1_20000");
+        assert_eq!(stints[0].day_id, "2027-04-12");
+        assert_eq!(
+            stints[0].source,
+            ingest::auto_annotate::AnnotationSource::Auto
+        );
+        assert_eq!(
+            stints[0].category,
+            ingest::auto_annotate::CATEGORY_DRIVING_STINT
+        );
+        assert_eq!(stints[0].severity, None);
+        assert_eq!(stints[0].start_utc_ms, 20_000);
+        assert_eq!(stints[0].end_utc_ms, Some(36_000));
+        assert_eq!(stints[0].label, "Driving Stint #1");
+    }
+
+    #[test]
+    fn speed_extraction_prefers_canonical_gps_and_falls_back_to_rpm() {
+        let database = test_database();
+
+        let mut cols_with_gps = BTreeMap::new();
+        cols_with_gps.insert(
+            "gps_kinematics.ground_speed".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: false,
+                is_fault_flag: false,
+                samples: vec![
+                    make_sample(0, 1_000, 36.0, 360, None),
+                    make_sample(1, 2_000, 72.0, 720, None),
+                ],
+            },
+        );
+        cols_with_gps.insert(
+            "inv_fl_crit.speed_rpm".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: false,
+                is_fault_flag: false,
+                samples: vec![make_sample(0, 1_000, 1_100.0, 1_100, None)],
+            },
+        );
+
+        let speeds =
+            ingest::auto_annotate::extract_speed_samples(&make_partition(cols_with_gps), &database);
+        assert_eq!(speeds.len(), 2);
+        assert!((speeds[0].1 - 10.0).abs() < 1e-6);
+        assert!((speeds[1].1 - 20.0).abs() < 1e-6);
+
+        let mut cols_rpm_only = BTreeMap::new();
+        cols_rpm_only.insert(
+            "gps_kinematics.ground_speed".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: false,
+                is_fault_flag: false,
+                samples: vec![make_sample(0, 1_000, 0.0, 0, None)],
+            },
+        );
+        cols_rpm_only.insert(
+            "inv_fl_crit.speed_rpm".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: false,
+                is_fault_flag: false,
+                samples: vec![make_sample(0, 1_000, -1_100.0, -1_100, None)],
+            },
+        );
+
+        let fallback =
+            ingest::auto_annotate::extract_speed_samples(&make_partition(cols_rpm_only), &database);
+        assert_eq!(fallback.len(), 1);
+        assert!((fallback[0].1 - 2.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn fault_transition_detector_and_severity_resolution() {
+        let samples = vec![
+            (1_000, 0),
+            (2_000, 0),
+            (3_000, 1),
+            (4_000, 1),
+            (5_000, 0),
+            (6_000, 0),
+            (7_000, 1),
+            (8_000, 1),
+        ];
+
+        let faults = ingest::auto_annotate::detect_signal_fault_transitions(
+            "main_module_fault_sync.SDC1_IMD",
+            &samples,
+            "2027-04-12",
+            100,
+            ingest::auto_annotate::FaultMeta::default(),
+        );
+        assert_eq!(faults.len(), 2);
+        assert_eq!(
+            faults[0].annotation_id,
+            "auto_fault_main_module_fault_sync.SDC1_IMD_3000"
+        );
+        assert_eq!(faults[0].category, ingest::auto_annotate::CATEGORY_FAULT);
+        assert_eq!(faults[0].start_utc_ms, 3_000);
+        assert_eq!(faults[0].end_utc_ms, Some(5_000));
+        assert_eq!(
+            faults[0].severity,
+            Some(ingest::auto_annotate::FaultSeverity::Fatal)
+        );
+        assert_eq!(
+            faults[0].fault_signal_id(),
+            Some("main_module_fault_sync.SDC1_IMD")
+        );
+        assert_eq!(faults[1].start_utc_ms, 7_000);
+        assert_eq!(faults[1].end_utc_ms, Some(8_000));
+
+        assert!(!ingest::auto_annotate::is_fault_flag_signal(
+            "INVA_SET",
+            "AMK_Control_bErrorReset"
+        ));
+        assert!(!ingest::auto_annotate::is_fault_flag_signal(
+            "main_module_fault_event",
+            "state"
+        ));
+        assert!(ingest::auto_annotate::is_fault_flag_signal(
+            "INVA_INFO",
+            "AMK_Status_bError"
+        ));
+
+        let warn_faults = ingest::auto_annotate::detect_signal_fault_transitions(
+            "a_box_fault_sync.PACK_WARM",
+            &samples,
+            "2027-04-12",
+            100,
+            ingest::auto_annotate::FaultMeta {
+                severity: Some(ingest::auto_annotate::FaultSeverity::Warning),
+                description: "Pack warm (>50C)",
+            },
+        );
+        assert_eq!(
+            warn_faults[0].severity,
+            Some(ingest::auto_annotate::FaultSeverity::Warning)
+        );
+        assert!(warn_faults[0].notes.contains("[WARN] Pack warm (>50C)"));
+    }
+
+    #[test]
+    fn fault_event_messages_join_on_frame_idx() {
+        let mut columns = BTreeMap::new();
+        columns.insert(
+            "main_module_fault_event.idx".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: true,
+                is_fault_flag: false,
+                samples: vec![
+                    make_sample(10, 1_000, 1.0, 1, Some("SDC1_IMD")),
+                    make_sample(11, 2_000, 1.0, 1, Some("SDC1_IMD")),
+                    make_sample(12, 3_000, 1.0, 1, Some("SDC1_IMD")),
+                    make_sample(13, 4_000, 1.0, 1, Some("SDC1_IMD")),
+                    make_sample(14, 5_000, 7.0, 7, None),
+                ],
+            },
+        );
+        columns.insert(
+            "main_module_fault_event.state".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: true,
+                is_fault_flag: false,
+                samples: vec![
+                    make_sample(10, 1_000, 1.0, 1, None),
+                    make_sample(11, 2_000, 1.0, 1, None),
+                    make_sample(12, 3_000, 0.0, 0, None),
+                    make_sample(13, 4_000, 1.0, 1, None),
+                    make_sample(14, 5_000, 1.0, 1, None),
+                ],
+            },
+        );
+
+        let events = ingest::auto_annotate::detect_fault_event_messages(
+            &make_partition(columns),
+            "2027-04-12",
+            200,
+        );
+        assert_eq!(events.len(), 3);
+        assert_eq!(
+            events[0].annotation_id,
+            "auto_fault_main_module_fault_event.SDC1_IMD_1000"
+        );
+        assert_eq!(events[0].end_utc_ms, None);
+        assert_eq!(
+            events[0].severity,
+            Some(ingest::auto_annotate::FaultSeverity::Fatal)
+        );
+        assert_eq!(events[1].start_utc_ms, 4_000);
+        assert_eq!(
+            events[2].annotation_id,
+            "auto_fault_main_module_fault_event.idx_7_5000"
+        );
+    }
+
+    #[test]
+    fn auto_annotate_partition_is_deterministic_and_sorted() {
+        let database = test_database();
+        let mut columns = BTreeMap::new();
+        columns.insert(
+            "gps_kinematics.ground_speed".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: false,
+                is_fault_flag: false,
+                samples: vec![
+                    make_sample(0, 10_000, 36.0, 360, None),
+                    make_sample(1, 20_000, 40.0, 400, None),
+                ],
+            },
+        );
+        columns.insert(
+            "a_box_fault_sync.PACK_WARM".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: true,
+                is_fault_flag: true,
+                samples: vec![
+                    make_sample(2, 5_000, 0.0, 0, None),
+                    make_sample(3, 6_000, 1.0, 1, None),
+                    make_sample(4, 8_000, 0.0, 0, None),
+                ],
+            },
+        );
+        columns.insert(
+            "a_box_fault_event.idx".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: true,
+                is_fault_flag: false,
+                samples: vec![make_sample(5, 15_000, 2.0, 2, Some("IMD"))],
+            },
+        );
+        columns.insert(
+            "a_box_fault_event.state".to_owned(),
+            ingest::decode::DecodedSignalColumn {
+                is_discrete: true,
+                is_fault_flag: false,
+                samples: vec![make_sample(5, 15_000, 1.0, 1, None)],
+            },
+        );
+
+        let partition = make_partition(columns);
+        let first = ingest::auto_annotate::auto_annotate_partition(
+            &partition,
+            &database,
+            "part_abc",
+            "2027-04-12",
+            999,
+        );
+        let second = ingest::auto_annotate::auto_annotate_partition(
+            &partition,
+            &database,
+            "part_abc",
+            "2027-04-12",
+            999,
+        );
+
+        assert_eq!(first, second);
+        assert_eq!(first.len(), 3);
+        assert_eq!(first[0].start_utc_ms, 6_000);
+        assert!(first[0].notes.contains("Pack warm (>50C)"));
+        assert_eq!(first[1].start_utc_ms, 10_000);
+        assert_eq!(
+            first[1].category,
+            ingest::auto_annotate::CATEGORY_DRIVING_STINT
+        );
+        assert_eq!(first[2].start_utc_ms, 15_000);
+        assert_eq!(first[2].end_utc_ms, None);
+    }
+}
