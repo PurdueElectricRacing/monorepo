@@ -68,7 +68,7 @@ pub enum DisplayFormat {
     Decimal(u8),
 }
 
-/// Fault severity tier exported by faultgen for `<node>_fault_sync` signals.
+/// Fault severity tier from faultgen.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
 )]
