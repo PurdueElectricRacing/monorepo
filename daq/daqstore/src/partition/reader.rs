@@ -70,7 +70,7 @@ impl PartitionReader {
             time_range,
             (1, 2),
             &[0, 1, 2, 3, 4],
-            |batch, sig_keys, target_keys| {
+            |batch, sig_col, target_keys| {
                 let start_col = downcast_col::<arrow::array::Int64Array>(
                     batch.column(1).as_ref(),
                     "start_utc_ms must be Int64",
@@ -93,13 +93,14 @@ impl PartitionReader {
                     "states label values must be Utf8",
                 )?;
 
+                let sig_keys = sig_col.keys().values();
                 let starts = start_col.values();
                 let ends = end_col.values();
                 let raws = raw_col.values();
                 let label_keys = label_col.keys().values();
 
                 for (row, key) in sig_keys.iter().enumerate() {
-                    if !target_keys.contains(key) {
+                    if sig_col.is_null(row) || !target_keys.contains(key) {
                         continue;
                     }
                     let start = starts[row];
@@ -151,7 +152,7 @@ impl PartitionReader {
             time_range,
             (2, 2),
             &[0, 2, 4],
-            |batch, sig_keys, target_keys| {
+            |batch, sig_col, target_keys| {
                 let utc_col = downcast_col::<arrow::array::Int64Array>(
                     batch.column(1).as_ref(),
                     "utc_ms must be Int64",
@@ -161,11 +162,12 @@ impl PartitionReader {
                     "value must be Float64",
                 )?;
 
+                let sig_keys = sig_col.keys().values();
                 let timestamps = utc_col.values();
                 let vals = val_col.values();
 
                 for (row, key) in sig_keys.iter().enumerate() {
-                    if !target_keys.contains(key) {
+                    if sig_col.is_null(row) || !target_keys.contains(key) {
                         continue;
                     }
                     let ts = timestamps[row];
@@ -202,7 +204,7 @@ impl PartitionReader {
             time_range,
             (1, 1),
             &[0, 1, 2, 3, 4],
-            |batch, sig_keys, target_keys| {
+            |batch, sig_col, target_keys| {
                 let bucket_col = downcast_col::<arrow::array::Int64Array>(
                     batch.column(1).as_ref(),
                     "bucket_utc_ms must be Int64",
@@ -220,13 +222,14 @@ impl PartitionReader {
                     "mean_val must be Float64",
                 )?;
 
+                let sig_keys = sig_col.keys().values();
                 let buckets = bucket_col.values();
                 let mins = min_col.values();
                 let maxs = max_col.values();
                 let means = mean_col.values();
 
                 for (row, key) in sig_keys.iter().enumerate() {
-                    if !target_keys.contains(key) {
+                    if sig_col.is_null(row) || !target_keys.contains(key) {
                         continue;
                     }
                     let ts = buckets[row];
@@ -261,7 +264,7 @@ impl PartitionReader {
         projection: &[usize],
         mut on_batch: impl FnMut(
             &arrow::record_batch::RecordBatch,
-            &[i32],
+            &arrow::array::DictionaryArray<arrow::datatypes::Int32Type>,
             &[i32],
         ) -> Result<(), partition::PartitionError>,
     ) -> Result<(), partition::PartitionError> {
@@ -302,7 +305,7 @@ impl PartitionReader {
                 continue;
             }
 
-            on_batch(&batch, sig_col.keys().values(), &target_keys)?;
+            on_batch(&batch, sig_col, &target_keys)?;
         }
 
         Ok(())
