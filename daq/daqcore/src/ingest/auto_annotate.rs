@@ -1,97 +1,12 @@
-use crate::{ingest, superdbc};
+use crate::{annotation, ingest, superdbc};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub const SPEED_THRESHOLD_MPS: f64 = 1.0;
 pub const MIN_STINT_DURATION_MS: i64 = 5_000;
 pub const STOP_DEBOUNCE_MS: i64 = 10_000;
-pub const CATEGORY_DRIVING_STINT: &str = "driving_stint";
-pub const CATEGORY_FAULT: &str = "fault";
 
 /// Approximate motor-shaft RPM per m/s used when only motor or wheel RPM is available.
 const MOTOR_RPM_PER_MPS: f64 = 550.0;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AnnotationSource {
-    Auto,
-    Manual,
-}
-
-impl AnnotationSource {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Auto => "auto",
-            Self::Manual => "manual",
-        }
-    }
-
-    pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "auto" => Some(Self::Auto),
-            "manual" => Some(Self::Manual),
-            _ => None,
-        }
-    }
-}
-
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum FaultSeverity {
-    Warning,
-    Error,
-    Fatal,
-}
-
-impl FaultSeverity {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Warning => "warning",
-            Self::Error => "error",
-            Self::Fatal => "fatal",
-        }
-    }
-
-    pub fn parse(value: &str) -> Option<Self> {
-        match value.trim().to_ascii_lowercase().as_str() {
-            "warning" | "warn" => Some(Self::Warning),
-            "error" => Some(Self::Error),
-            "fatal" => Some(Self::Fatal),
-            _ => None,
-        }
-    }
-}
-
-/// Point (`end_utc_ms == None`) or interval annotation aligned with the `annotations` table.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Annotation {
-    pub annotation_id: String,
-    pub day_id: String,
-    pub start_utc_ms: i64,
-    pub end_utc_ms: Option<i64>,
-    pub source: AnnotationSource,
-    pub category: String,
-    pub severity: Option<FaultSeverity>,
-    pub label: String,
-    pub notes: String,
-    pub updated_at_ms: i64,
-    pub deleted: bool,
-}
-
-impl Annotation {
-    pub fn fault_signal_id(&self) -> Option<&str> {
-        if self.category != CATEGORY_FAULT {
-            return None;
-        }
-        Some(
-            self.label
-                .strip_prefix("Fault: ")
-                .unwrap_or(self.label.as_str())
-                .trim(),
-        )
-    }
-}
 
 /// Generate all deterministic `source = "auto"` driving-stint and fault annotations for a partition.
 pub fn auto_annotate_partition(
@@ -100,7 +15,7 @@ pub fn auto_annotate_partition(
     partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
-) -> Vec<Annotation> {
+) -> Vec<annotation::Annotation> {
     let speed_samples = extract_speed_samples(partition, database);
     let mut annotations = detect_motion_stints(&speed_samples, partition_id, day_id, updated_at_ms);
 
@@ -143,7 +58,7 @@ fn detect_motion_stints(
     partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
-) -> Vec<Annotation> {
+) -> Vec<annotation::Annotation> {
     let mut annotations = Vec::new();
     let mut candidate_start_ms: Option<i64> = None;
     let mut last_moving_ms = 0i64;
@@ -155,13 +70,13 @@ fn detect_motion_stints(
             return;
         }
         let stint_idx = annotations.len() + 1;
-        annotations.push(Annotation {
+        annotations.push(annotation::Annotation {
             annotation_id: format!("auto_stint_{partition_id}_{start_ms}"),
             day_id: day_id.to_owned(),
             start_utc_ms: start_ms,
             end_utc_ms: Some(end_ms),
-            source: AnnotationSource::Auto,
-            category: CATEGORY_DRIVING_STINT.to_owned(),
+            source: annotation::AnnotationSource::Auto,
+            category: annotation::CATEGORY_DRIVING_STINT.to_owned(),
             severity: None,
             label: format!("Driving Stint #{stint_idx}"),
             notes: format!(
@@ -332,7 +247,7 @@ fn build_fault_annotation(
     day_id: &str,
     updated_at_ms: i64,
     description: &str,
-) -> Annotation {
+) -> annotation::Annotation {
     let desc_trimmed = description.trim();
     let notes = if !desc_trimmed.is_empty() && desc_trimmed != display_label {
         format!("{desc_trimmed} — Auto-detected fault transition on {display_label}")
@@ -340,13 +255,13 @@ fn build_fault_annotation(
         format!("Auto-detected fault transition on {display_label}")
     };
 
-    Annotation {
+    annotation::Annotation {
         annotation_id: format!("auto_fault_{id_key}_{start_utc_ms}"),
         day_id: day_id.to_owned(),
         start_utc_ms,
         end_utc_ms,
-        source: AnnotationSource::Auto,
-        category: CATEGORY_FAULT.to_owned(),
+        source: annotation::AnnotationSource::Auto,
+        category: annotation::CATEGORY_FAULT.to_owned(),
         severity: None,
         label: format!("Fault: {display_label}"),
         notes,
@@ -361,7 +276,7 @@ fn detect_fault_transitions(
     day_id: &str,
     updated_at_ms: i64,
     description: &str,
-) -> Vec<Annotation> {
+) -> Vec<annotation::Annotation> {
     let mut annotations = Vec::new();
     let mut prev_val = 0i64;
     let mut active_start_ms: Option<i64> = None;
@@ -412,7 +327,7 @@ fn detect_fault_event_messages(
     partition: &ingest::decode::DecodedPartition,
     day_id: &str,
     updated_at_ms: i64,
-) -> Vec<Annotation> {
+) -> Vec<annotation::Annotation> {
     let mut event_messages = BTreeSet::new();
     for raw_signal in partition.columns.keys() {
         let Some((msg_name, _)) = raw_signal.split_once('.') else {
