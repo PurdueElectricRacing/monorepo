@@ -62,22 +62,6 @@ impl FaultSeverity {
         }
     }
 
-    pub fn badge(self) -> &'static str {
-        match self {
-            Self::Warning => "WARN",
-            Self::Error => "ERROR",
-            Self::Fatal => "FATAL",
-        }
-    }
-
-    pub fn display_name(self) -> &'static str {
-        match self {
-            Self::Warning => "Warning",
-            Self::Error => "Error",
-            Self::Fatal => "Fatal",
-        }
-    }
-
     /// Infer severity from known firmware fault naming conventions.
     pub fn resolve_for_signal(signal_id: &str) -> Option<Self> {
         let (msg_name, sig_name) = signal_id.split_once('.').unwrap_or(("", signal_id));
@@ -402,12 +386,12 @@ fn build_fault_annotation(
     description: &str,
 ) -> Annotation {
     let severity = FaultSeverity::resolve_for_signal(id_key).unwrap_or(FaultSeverity::Error);
-    let badge = severity.badge();
+    let sev_label = severity.as_str();
     let desc_trimmed = description.trim();
     let notes = if !desc_trimmed.is_empty() && desc_trimmed != display_label {
-        format!("[{badge}] {desc_trimmed} — Auto-detected fault transition on {display_label}")
+        format!("[{sev_label}] {desc_trimmed} — Auto-detected fault transition on {display_label}")
     } else {
-        format!("[{badge}] Auto-detected fault transition on {display_label}")
+        format!("[{sev_label}] Auto-detected fault transition on {display_label}")
     };
 
     Annotation {
