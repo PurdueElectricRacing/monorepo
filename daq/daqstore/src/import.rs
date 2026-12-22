@@ -289,12 +289,18 @@ fn persist_partition(
         })?;
 
     for file in contributing_files {
+        let byte_size = i64::try_from(file.bytes.len()).map_err(|_| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "log file exceeds i64 byte length",
+            )
+        })?;
         ctx.database_store.upsert_raw_asset(&db::models::RawAsset {
             raw_hash: file.raw_hash.clone(),
             partition_id: partition_id.clone(),
             filename: file.file_name.clone(),
             kind: RAW_ASSET_KIND_SD_LOG.to_owned(),
-            byte_size: file.bytes.len() as i64,
+            byte_size,
         })?;
     }
 
