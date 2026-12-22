@@ -20,7 +20,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
   - Local SQLite database
   - SuperDBC archive
   - Parquet partition writer & reader
-  - Idempotent SD `.log` import pipeline
+  - Idempotent .log import pipeline
   - SuperDBC file loading
   - Recorded log directory parsing
 - `daqviewer` - Portable telemetry viewer UI shared by desktop and web
