@@ -43,6 +43,8 @@ pub enum ImportError {
     NoLogFiles(path::PathBuf),
     #[error("unknown asset_id: {0:?}")]
     UnknownAsset(String),
+    #[error("invalid UTC millisecond timestamp: {0}")]
+    InvalidTimestamp(i64),
     #[error(
         "boot epoch {first_uncorrelated_boot_epoch} ({uncorrelated_epochs} of {total_epochs} epochs) has no valid GPS time; supply a manual start timestamp"
     )]
@@ -226,7 +228,7 @@ fn ensure_day_for_partitions(
         .map(|part| part.decoded.start_utc_ms)
         .min()
         .unwrap_or(now_ms);
-    let date_iso = format_utc_date(earliest_utc_ms);
+    let date_iso = format_utc_date(earliest_utc_ms)?;
 
     database_store.ensure_track_day(&db::models::TrackDay {
         day_id: request.day_id.to_owned(),
@@ -449,9 +451,8 @@ fn compute_partition_id(
     id
 }
 
-fn format_utc_date(utc_ms: i64) -> String {
-    chrono::DateTime::from_timestamp_millis(utc_ms)
-        .unwrap_or_else(chrono::Utc::now)
-        .format("%Y-%m-%d")
-        .to_string()
+fn format_utc_date(utc_ms: i64) -> Result<String, ImportError> {
+    let dt = chrono::DateTime::from_timestamp_millis(utc_ms)
+        .ok_or(ImportError::InvalidTimestamp(utc_ms))?;
+    Ok(dt.format("%Y-%m-%d").to_string())
 }
