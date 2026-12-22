@@ -16,7 +16,7 @@ pub struct ImportRequest<'a> {
     pub manual_start_utc_ms: Option<i64>,
 }
 
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportSummary {
     pub superdbc_sha256: String,
     pub log_files_found: usize,
@@ -98,7 +98,11 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
         log_files_found,
         log_files_skipped_existing: skipped_existing,
         log_files_ingested: pending_files.len(),
-        ..Default::default()
+        boot_epochs_detected: 0,
+        partitions_written: 0,
+        partitions_skipped_existing: 0,
+        auto_annotations_upserted: 0,
+        partition_ids: Vec::new(),
     };
 
     if pending_files.is_empty() {
