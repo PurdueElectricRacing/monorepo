@@ -263,7 +263,8 @@ fn persist_partition(
         &contributing_files,
     );
 
-    let existed_before = ctx.writer.partition_dir(&partition_id)?.exists();
+    let partition_dir = ctx.writer.partition_dir(&partition_id)?;
+    let existed_before = partition::is_complete_partition_dir(&partition_dir);
     ctx.writer
         .write_partition(&partition_id, &planned.decoded)?;
     if existed_before {
