@@ -78,6 +78,7 @@ class SignalDeclaration(DeclarationModel):
     min: FiniteNumber | None = None
     max: FiniteNumber | None = None
     canonical: CanonicalId | None = None
+    fault_priority: FaultPriority | None = None
 
     @field_validator("choices")
     @classmethod
