@@ -13,17 +13,14 @@ pub fn detect_partition_faults(
         if !column.is_fault_flag {
             continue;
         }
-        let description = database
-            .signal_by_raw_name(raw_signal)
-            .map(superdbc::message::SignalDefinition::description)
-            .unwrap_or("");
+        let sig_def = database.signal_by_raw_name(raw_signal);
         annotations.extend(detect_fault_transitions(
             raw_signal,
             &column.samples,
             partition_id,
             day_id,
             updated_at_ms,
-            description,
+            sig_def,
         ));
     }
 
@@ -37,8 +34,12 @@ fn build_fault_annotation(
     partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
-    description: &str,
+    sig_def: Option<&superdbc::message::SignalDefinition>,
 ) -> annotation::Annotation {
+    let description = sig_def
+        .map(superdbc::message::SignalDefinition::description)
+        .unwrap_or("");
+    let severity = sig_def.and_then(superdbc::message::SignalDefinition::fault_priority);
     let desc_trimmed = description.trim();
     let notes = if !desc_trimmed.is_empty() && desc_trimmed != signal_id {
         format!("{desc_trimmed} - Auto-detected fault transition on {signal_id}")
@@ -53,8 +54,7 @@ fn build_fault_annotation(
         end_utc_ms: Some(end_utc_ms),
         source: annotation::AnnotationSource::Auto,
         category: annotation::CATEGORY_FAULT.to_owned(),
-        // TODO: populate severity from SuperDBC once faultgen exports fault priority
-        severity: None,
+        severity,
         label: format!("Fault: {signal_id}"),
         notes,
         updated_at_ms,
@@ -68,7 +68,7 @@ fn detect_fault_transitions(
     partition_id: &str,
     day_id: &str,
     updated_at_ms: i64,
-    description: &str,
+    sig_def: Option<&superdbc::message::SignalDefinition>,
 ) -> Vec<annotation::Annotation> {
     let mut annotations = Vec::new();
     let mut prev_val = 0i64;
@@ -89,7 +89,7 @@ fn detect_fault_transitions(
                     partition_id,
                     day_id,
                     updated_at_ms,
-                    description,
+                    sig_def,
                 ));
                 active_start_ms = None;
             }
@@ -106,7 +106,7 @@ fn detect_fault_transitions(
             partition_id,
             day_id,
             updated_at_ms,
-            description,
+            sig_def,
         ));
     }
 
