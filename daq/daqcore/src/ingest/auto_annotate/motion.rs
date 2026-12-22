@@ -1,11 +1,13 @@
 use crate::{annotation, ingest, superdbc};
+use std::f64;
 
 const SPEED_THRESHOLD_MPS: f64 = 1.0;
 const MIN_STINT_DURATION_MS: i64 = 5_000;
 const STOP_DEBOUNCE_MS: i64 = 10_000;
 
-/// Approximate motor-shaft RPM per m/s used when falling back to inverter speed.
-const MOTOR_RPM_PER_MPS: f64 = 550.0;
+/// Motor RPM per m/s for RPM fallback: `(60 * gear_ratio) / (2 * pi * wheel_radius_m)`.
+/// Uses PER27 nominal 12.51:1 final drive and 8 in (0.2032 m) loaded wheel radius (~587.9).
+const MOTOR_RPM_PER_MPS: f64 = (60.0 * 12.51) / (2.0 * f64::consts::PI * 0.2032);
 
 struct ActiveStint {
     start_ms: i64,
