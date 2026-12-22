@@ -61,58 +61,6 @@ impl FaultSeverity {
             _ => None,
         }
     }
-
-    /// Infer severity from known firmware fault naming conventions.
-    pub fn resolve_for_signal(signal_id: &str) -> Option<Self> {
-        let (msg_name, sig_name) = signal_id.split_once('.').unwrap_or(("", signal_id));
-        let sig_upper = sig_name.to_ascii_uppercase();
-        if sig_upper.starts_with("SDC") && !sig_upper.ends_with("_SWITCH_FAULT") {
-            return Some(Self::Fatal);
-        }
-
-        match sig_name {
-            "PACK_WARM"
-            | "PACK_FULL"
-            | "PACK_EMPTY"
-            | "APPS_BRAKE"
-            | "v_noncrit"
-            | "front_driveline_rail"
-            | "rear_driveline_rail"
-            | "bullet_rail"
-            | "lv_critical_low"
-            | "lv_getting_low"
-            | "lv_batt_fifty"
-            | "GPS_INVALID_FIX"
-            | "GPS_WEAK_FIX"
-            | "GPS_INVALID_UTC"
-            | "No_GPS_Fix"
-            | "Yes_GPS_Fix" => return Some(Self::Warning),
-            "PACK_OVERTEMP"
-            | "PACK_COLD"
-            | "IMD"
-            | "BMS_DISCONNECTED"
-            | "CELL_UNDERVOLTAGE"
-            | "CELL_OVERVOLTAGE"
-            | "APPS_wiring_t1"
-            | "APPS_wiring_t2"
-            | "APPS_IMPLAUSIBLE"
-            | "BSE"
-            | "bspd"
-            | "PRECHARGE_INCOMPLETE"
-            | "dash_rail"
-            | "abox_rail"
-            | "main_rail"
-            | "v_crit" => return Some(Self::Error),
-            _ if sig_upper.ends_with("_SWITCH_FAULT") => return Some(Self::Error),
-            _ => {}
-        }
-
-        if !msg_name.is_empty() && ingest::states::is_fault_flag_signal(msg_name) {
-            return Some(Self::Error);
-        }
-
-        None
-    }
 }
 
 /// Point (`end_utc_ms == None`) or interval annotation aligned with the `annotations` table.
@@ -385,13 +333,11 @@ fn build_fault_annotation(
     updated_at_ms: i64,
     description: &str,
 ) -> Annotation {
-    let severity = FaultSeverity::resolve_for_signal(id_key).unwrap_or(FaultSeverity::Error);
-    let sev_label = severity.as_str();
     let desc_trimmed = description.trim();
     let notes = if !desc_trimmed.is_empty() && desc_trimmed != display_label {
-        format!("[{sev_label}] {desc_trimmed} — Auto-detected fault transition on {display_label}")
+        format!("{desc_trimmed} — Auto-detected fault transition on {display_label}")
     } else {
-        format!("[{sev_label}] Auto-detected fault transition on {display_label}")
+        format!("Auto-detected fault transition on {display_label}")
     };
 
     Annotation {
@@ -401,7 +347,7 @@ fn build_fault_annotation(
         end_utc_ms,
         source: AnnotationSource::Auto,
         category: CATEGORY_FAULT.to_owned(),
-        severity: Some(severity),
+        severity: None,
         label: format!("Fault: {display_label}"),
         notes,
         updated_at_ms,
