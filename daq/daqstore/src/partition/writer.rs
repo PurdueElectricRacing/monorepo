@@ -144,11 +144,7 @@ fn write_full_res(
         ],
     )?;
 
-    let props = writer_properties(vec![
-        parquet::format::SortingColumn::new(0, false, false),
-        parquet::format::SortingColumn::new(2, false, false),
-        parquet::format::SortingColumn::new(1, false, false),
-    ]);
+    let props = writer_properties(&[0, 2, 1]);
     write_record_batch(target_path, schema, &batch, props)
 }
 
@@ -194,10 +190,7 @@ fn write_overview(
         ],
     )?;
 
-    let props = writer_properties(vec![
-        parquet::format::SortingColumn::new(0, false, false),
-        parquet::format::SortingColumn::new(1, false, false),
-    ]);
+    let props = writer_properties(&[0, 1]);
     write_record_batch(target_path, schema, &batch, props)
 }
 
@@ -243,23 +236,26 @@ fn write_states(
         ],
     )?;
 
-    let props = writer_properties(vec![
-        parquet::format::SortingColumn::new(0, false, false),
-        parquet::format::SortingColumn::new(1, false, false),
-    ]);
+    let props = writer_properties(&[0, 1]);
     write_record_batch(target_path, schema, &batch, props)
 }
 
-fn writer_properties(
-    sorting_columns: Vec<parquet::format::SortingColumn>,
-) -> parquet::file::properties::WriterProperties {
+fn writer_properties(sorted_column_indices: &[i32]) -> parquet::file::properties::WriterProperties {
+    let sorting_columns = sorted_column_indices
+        .iter()
+        .map(|&column_idx| parquet::file::metadata::SortingColumn {
+            column_idx,
+            descending: false,
+            nulls_first: false,
+        })
+        .collect();
     parquet::file::properties::WriterProperties::builder()
         .set_compression(parquet::basic::Compression::ZSTD(
             parquet::basic::ZstdLevel::default(),
         ))
         .set_statistics_enabled(parquet::file::properties::EnabledStatistics::Page)
         .set_sorting_columns(Some(sorting_columns))
-        .set_max_row_group_size(partition::DEFAULT_MAX_ROW_GROUP_SIZE)
+        .set_max_row_group_row_count(Some(partition::DEFAULT_MAX_ROW_GROUP_SIZE))
         .build()
 }
 
