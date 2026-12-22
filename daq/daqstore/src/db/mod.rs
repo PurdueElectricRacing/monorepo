@@ -255,7 +255,7 @@ impl Db {
         &self,
         annotation: &daqcore::annotation::Annotation,
     ) -> Result<(), DbError> {
-        let row = AnnotationRow::from_core(annotation);
+        let row = db::models::AnnotationRow::from_core(annotation);
         diesel::insert_into(db::schema::annotations::table)
             .values(&row)
             .on_conflict(db::schema::annotations::annotation_id)
@@ -273,7 +273,7 @@ impl Db {
         if annotation.source != daqcore::annotation::AnnotationSource::Auto {
             return Ok(false);
         }
-        let row = AnnotationRow::from_core(annotation);
+        let row = db::models::AnnotationRow::from_core(annotation);
         let stmt = diesel::insert_into(db::schema::annotations::table)
             .values(&row)
             .on_conflict(db::schema::annotations::annotation_id)
@@ -298,89 +298,10 @@ impl Db {
                 db::schema::annotations::start_utc_ms.asc(),
                 db::schema::annotations::annotation_id.asc(),
             ))
-            .select(AnnotationRow::as_select())
+            .select(db::models::AnnotationRow::as_select())
             .load(&mut self.conn()?)?;
-        rows.into_iter().map(AnnotationRow::into_core).collect()
-    }
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    diesel::Queryable,
-    diesel::Selectable,
-    diesel::Insertable,
-    diesel::AsChangeset,
-)]
-#[diesel(table_name = db::schema::annotations)]
-#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
-#[diesel(treat_none_as_null = true)]
-struct AnnotationRow {
-    annotation_id: String,
-    day_id: String,
-    start_utc_ms: i64,
-    end_utc_ms: Option<i64>,
-    source: String,
-    category: String,
-    severity: Option<String>,
-    label: String,
-    notes: String,
-    updated_at_ms: i64,
-    deleted: bool,
-}
-
-impl AnnotationRow {
-    fn from_core(annotation: &daqcore::annotation::Annotation) -> Self {
-        Self {
-            annotation_id: annotation.annotation_id.clone(),
-            day_id: annotation.day_id.clone(),
-            start_utc_ms: annotation.start_utc_ms,
-            end_utc_ms: annotation.end_utc_ms,
-            source: annotation.source.as_str().to_owned(),
-            category: annotation.category.clone(),
-            severity: annotation
-                .severity
-                .map(|priority| priority.as_str().to_owned()),
-            label: annotation.label.clone(),
-            notes: annotation.notes.clone(),
-            updated_at_ms: annotation.updated_at_ms,
-            deleted: annotation.deleted,
-        }
-    }
-
-    fn into_core(self) -> Result<daqcore::annotation::Annotation, DbError> {
-        let source = daqcore::annotation::AnnotationSource::parse(&self.source)
-            .ok_or_else(|| DbError::InvalidData(format!("annotation source {:?}", self.source)))?;
-        let severity = match self.severity {
-            Some(raw) => Some(
-                parse_fault_priority(&raw)
-                    .ok_or_else(|| DbError::InvalidData(format!("annotation severity {raw:?}")))?,
-            ),
-            None => None,
-        };
-        Ok(daqcore::annotation::Annotation {
-            annotation_id: self.annotation_id,
-            day_id: self.day_id,
-            start_utc_ms: self.start_utc_ms,
-            end_utc_ms: self.end_utc_ms,
-            source,
-            category: self.category,
-            severity,
-            label: self.label,
-            notes: self.notes,
-            updated_at_ms: self.updated_at_ms,
-            deleted: self.deleted,
-        })
-    }
-}
-
-fn parse_fault_priority(value: &str) -> Option<daqcore::superdbc::message::FaultPriority> {
-    match value {
-        "warning" => Some(daqcore::superdbc::message::FaultPriority::Warning),
-        "error" => Some(daqcore::superdbc::message::FaultPriority::Error),
-        "fatal" => Some(daqcore::superdbc::message::FaultPriority::Fatal),
-        _ => None,
+        rows.into_iter()
+            .map(db::models::AnnotationRow::into_core)
+            .collect()
     }
 }
