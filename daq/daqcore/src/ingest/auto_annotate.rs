@@ -1,5 +1,5 @@
 use crate::{ingest, superdbc};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub const SPEED_THRESHOLD_MPS: f64 = 1.0;
 pub const MIN_STINT_DURATION_MS: i64 = 5_000;
@@ -376,4 +376,242 @@ fn push_speed_column(
             direct_mps.push((sample.utc_ms, sample.value));
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct FaultMeta<'a> {
+    pub severity: Option<FaultSeverity>,
+    pub description: &'a str,
+}
+
+pub fn build_fault_annotation(
+    id_key: &str,
+    display_label: &str,
+    start_utc_ms: i64,
+    end_utc_ms: Option<i64>,
+    day_id: &str,
+    updated_at_ms: i64,
+    meta: FaultMeta<'_>,
+) -> Annotation {
+    let severity = meta
+        .severity
+        .or_else(|| FaultSeverity::resolve_for_signal(id_key, None))
+        .unwrap_or(FaultSeverity::Error);
+    let badge = severity.badge();
+    let desc_trimmed = meta.description.trim();
+    let notes = if !desc_trimmed.is_empty() && desc_trimmed != display_label {
+        format!("[{badge}] {desc_trimmed} — Auto-detected fault transition on {display_label}")
+    } else {
+        format!("[{badge}] Auto-detected fault transition on {display_label}")
+    };
+
+    Annotation {
+        annotation_id: format!("auto_fault_{id_key}_{start_utc_ms}"),
+        day_id: day_id.to_owned(),
+        start_utc_ms,
+        end_utc_ms,
+        source: AnnotationSource::Auto,
+        category: CATEGORY_FAULT.to_owned(),
+        severity: Some(severity),
+        label: format!("Fault: {display_label}"),
+        notes,
+        updated_at_ms,
+        deleted: false,
+    }
+}
+
+/// Detect `0 -> non-zero` fault intervals for a time-sorted `(utc_ms, raw_int)` fault flag series.
+pub fn detect_signal_fault_transitions(
+    signal_id: &str,
+    samples: &[(i64, i64)],
+    day_id: &str,
+    updated_at_ms: i64,
+    meta: FaultMeta<'_>,
+) -> Vec<Annotation> {
+    detect_fault_transitions_iter(
+        signal_id,
+        samples.iter().copied(),
+        day_id,
+        updated_at_ms,
+        meta,
+    )
+}
+
+fn detect_fault_transitions_iter<I>(
+    signal_id: &str,
+    samples: I,
+    day_id: &str,
+    updated_at_ms: i64,
+    meta: FaultMeta<'_>,
+) -> Vec<Annotation>
+where
+    I: IntoIterator<Item = (i64, i64)>,
+{
+    let resolved_meta = FaultMeta {
+        severity: meta
+            .severity
+            .or_else(|| FaultSeverity::resolve_for_signal(signal_id, None)),
+        description: meta.description,
+    };
+
+    let mut annotations = Vec::new();
+    let mut prev_val = 0i64;
+    let mut active_start_ms: Option<i64> = None;
+    let mut last_ts_ms = 0i64;
+
+    for (utc_ms, raw_int) in samples {
+        last_ts_ms = utc_ms;
+        match (prev_val, active_start_ms) {
+            (0, None) if raw_int != 0 => {
+                active_start_ms = Some(utc_ms);
+            }
+            (_, Some(start_ms)) if raw_int == 0 => {
+                annotations.push(build_fault_annotation(
+                    signal_id,
+                    signal_id,
+                    start_ms,
+                    Some(utc_ms),
+                    day_id,
+                    updated_at_ms,
+                    resolved_meta,
+                ));
+                active_start_ms = None;
+            }
+            _ => {}
+        }
+        prev_val = raw_int;
+    }
+
+    if let Some(start_ms) = active_start_ms {
+        let end_ms = Some(last_ts_ms.max(start_ms));
+        annotations.push(build_fault_annotation(
+            signal_id,
+            signal_id,
+            start_ms,
+            end_ms,
+            day_id,
+            updated_at_ms,
+            resolved_meta,
+        ));
+    }
+
+    annotations
+}
+
+/// Detect `0 -> non-zero` transitions in `*_fault_event` messages by joining `.idx` and `.state`
+/// columns on `frame_idx`.
+pub fn detect_fault_event_messages(
+    partition: &ingest::decode::DecodedPartition,
+    day_id: &str,
+    updated_at_ms: i64,
+) -> Vec<Annotation> {
+    let mut event_messages = BTreeSet::new();
+    for raw_signal in partition.columns.keys() {
+        let Some((msg_name, _)) = raw_signal.split_once('.') else {
+            continue;
+        };
+        if msg_name.to_ascii_lowercase().ends_with("_fault_event") {
+            event_messages.insert(msg_name);
+        }
+    }
+
+    let mut annotations = Vec::new();
+    let mut prev_state_by_fault: HashMap<String, i64> = HashMap::new();
+
+    for msg_name in event_messages {
+        let idx_key = format!("{msg_name}.idx");
+        let state_key = format!("{msg_name}.state");
+        let (Some(idx_col), Some(state_col)) = (
+            partition.columns.get(&idx_key),
+            partition.columns.get(&state_key),
+        ) else {
+            continue;
+        };
+
+        let state_by_frame: HashMap<u32, i64> = state_col
+            .samples
+            .iter()
+            .map(|sample| (sample.frame_idx, sample.raw_int))
+            .collect();
+
+        for idx_sample in &idx_col.samples {
+            let Some(&state) = state_by_frame.get(&idx_sample.frame_idx) else {
+                continue;
+            };
+            let fault_label = idx_sample
+                .enum_label
+                .clone()
+                .unwrap_or_else(|| format!("idx_{}", idx_sample.raw_int));
+            let id_key = format!("{msg_name}.{fault_label}");
+            let prev = prev_state_by_fault
+                .insert(id_key.clone(), state)
+                .unwrap_or(0);
+
+            if prev == 0 && state != 0 {
+                annotations.push(build_fault_annotation(
+                    &id_key,
+                    &fault_label,
+                    idx_sample.utc_ms,
+                    None,
+                    day_id,
+                    updated_at_ms,
+                    FaultMeta::default(),
+                ));
+            }
+        }
+    }
+
+    annotations
+}
+
+/// Generate all deterministic `source = "auto"` driving-stint and fault annotations for a partition.
+pub fn auto_annotate_partition(
+    partition: &ingest::decode::DecodedPartition,
+    database: &superdbc::database::Database,
+    partition_id: &str,
+    day_id: &str,
+    updated_at_ms: i64,
+) -> Vec<Annotation> {
+    let speed_samples = extract_speed_samples(partition, database);
+    let mut annotations = detect_motion_stints(&speed_samples, partition_id, day_id, updated_at_ms);
+
+    for (raw_signal, column) in &partition.columns {
+        let Some((msg_name, sig_name)) = raw_signal.split_once('.') else {
+            continue;
+        };
+        if !(column.is_fault_flag || is_fault_flag_signal(msg_name, sig_name)) {
+            continue;
+        }
+        let description = database
+            .signal_by_raw_name(raw_signal)
+            .map(superdbc::message::SignalDefinition::description)
+            .unwrap_or("");
+        annotations.extend(detect_fault_transitions_iter(
+            raw_signal,
+            column
+                .samples
+                .iter()
+                .map(|sample| (sample.utc_ms, sample.raw_int)),
+            day_id,
+            updated_at_ms,
+            FaultMeta {
+                severity: None,
+                description,
+            },
+        ));
+    }
+
+    annotations.extend(detect_fault_event_messages(
+        partition,
+        day_id,
+        updated_at_ms,
+    ));
+
+    annotations.sort_by(|a, b| {
+        a.start_utc_ms
+            .cmp(&b.start_utc_ms)
+            .then_with(|| a.annotation_id.cmp(&b.annotation_id))
+    });
+
+    annotations
 }
