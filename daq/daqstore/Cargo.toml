@@ -7,6 +7,8 @@ edition.workspace = true
 daqcore.workspace = true
 chrono.workspace = true
 log.workspace = true
+arrow.workspace = true
+parquet.workspace = true
 
 diesel = { version = "2.3.14", default-features = false, features = ["sqlite", "r2d2"] }
 diesel_migrations = { version = "2.3.2", features = ["sqlite"] }
