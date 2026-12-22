@@ -116,17 +116,23 @@ fn extract_speed_samples(
             .signal_by_raw_name(raw_name)
             .map(superdbc::message::SignalDefinition::unit)
             .unwrap_or("");
-        let gps_samples: Vec<(i64, f64)> = column
-            .samples
-            .iter()
-            .filter(|sample| sample.value.is_finite())
-            .map(|sample| (sample.utc_ms, to_mps(sample.value, unit)))
-            .collect();
-        if gps_samples
-            .iter()
-            .any(|&(_, speed)| speed.abs() > SPEED_THRESHOLD_MPS)
-        {
-            return gps_samples;
+        if let Some(scale) = speed_unit_to_mps_factor(unit) {
+            let gps_samples: Vec<(i64, f64)> = column
+                .samples
+                .iter()
+                .filter(|sample| sample.value.is_finite())
+                .map(|sample| (sample.utc_ms, sample.value * scale))
+                .collect();
+            if gps_samples
+                .iter()
+                .any(|&(_, speed)| speed.abs() > SPEED_THRESHOLD_MPS)
+            {
+                return gps_samples;
+            }
+        } else {
+            log::warn!(
+                "Skipping canonical gps.speed signal {raw_name} with unrecognized unit {unit:?}"
+            );
         }
     }
 
@@ -157,12 +163,13 @@ fn extract_speed_samples(
         .collect()
 }
 
-fn to_mps(value: f64, unit: &str) -> f64 {
-    if unit.eq_ignore_ascii_case("km/h") || unit.eq_ignore_ascii_case("kph") {
-        value / 3.6
-    } else if unit.eq_ignore_ascii_case("rpm") {
-        value.abs() / MOTOR_RPM_PER_MPS
-    } else {
-        value
+fn speed_unit_to_mps_factor(unit: &str) -> Option<f64> {
+    match unit.trim().to_ascii_lowercase().as_str() {
+        "m/s" | "mps" => Some(1.0),
+        "km/h" | "kph" => Some(1.0 / 3.6),
+        "mph" => Some(0.44704),
+        "kn" | "kt" | "kts" | "knots" => Some(0.514444),
+        "rpm" => Some(1.0 / MOTOR_RPM_PER_MPS),
+        _ => None,
     }
 }
