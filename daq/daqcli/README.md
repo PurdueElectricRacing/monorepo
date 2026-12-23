@@ -28,17 +28,17 @@ cargo run -p daqcli -- import \
 
 ## Manage assets in a daqstore
 
-Use `daqcli asset` to create, inspect, list, soft-delete, or configure sparse parameters on assets in a `daqstore` directory (required before importing into a fresh store):
+Use `daqcli asset` to create, inspect, list, (soft-)delete, or configure parameters on assets in a `daqstore` directory:
 
 ```bash
 # Create or update an asset
-cargo run -p daqcli -- asset set --store <store directory> --id per27 --name PER27 --description "PER27 race car"
+cargo run -p daqcli -- asset set --store <store directory> --id per27 --name PER27 --description "PER27 standard configuration"
 
-# Set or remove sparse parameters
-cargo run -p daqcli -- asset set-param --store <store directory> --id per27 --key mass_kg --value 230 --unit kg
+# Set/update or remove parameters
+cargo run -p daqcli -- asset set-param --store <store directory> --id per27 --key mass_kg --value 200 --unit kg
 cargo run -p daqcli -- asset rm-param --store <store directory> --id per27 --key mass_kg
 
-# Inspect, list, or soft-delete
+# Inspect, list, or (soft-)delete
 cargo run -p daqcli -- asset get --store <store directory> --id per27
 cargo run -p daqcli -- asset list --store <store directory> [--include-deleted]
 cargo run -p daqcli -- asset delete --store <store directory> --id per27
