@@ -1,3 +1,4 @@
+mod asset;
 mod import;
 mod out_csv;
 
@@ -32,6 +33,8 @@ struct Cli {
 enum Command {
     /// Import recorded .log files into a partitioned daqstore directory
     Import(import::ImportArgs),
+    /// Manage assets and sparse parameters in a daqstore directory
+    Asset(asset::AssetArgs),
 }
 
 fn main() -> process::ExitCode {
@@ -42,6 +45,7 @@ fn main() -> process::ExitCode {
     if let Some(command) = cli.command {
         return match command {
             Command::Import(args) => import::run(&args),
+            Command::Asset(args) => asset::run(&args),
         };
     }
 
