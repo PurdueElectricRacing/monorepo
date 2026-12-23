@@ -9,20 +9,6 @@ pub struct TileKey {
     pub lod: series::LodTier,
 }
 
-impl TileKey {
-    pub fn new(
-        partition_id: impl Into<String>,
-        signal_key: impl Into<String>,
-        lod: series::LodTier,
-    ) -> Self {
-        Self {
-            partition_id: partition_id.into(),
-            signal_key: signal_key.into(),
-            lod,
-        }
-    }
-}
-
 /// Bounded in-RAM LRU cache of decoded telemetry tiles.
 #[derive(Debug)]
 pub struct TileCache {
