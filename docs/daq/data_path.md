@@ -19,3 +19,15 @@ A `daqstore` directory is self-contained and organized into three parts:
         └── states.parquet          # RLE intervals for discrete / enum / fault signals
 ```
 
+### SQLite (`daqstore.db`)
+
+| Table | Primary Key | Purpose |
+| --- | --- | --- |
+| `assets` | `asset_id` | Registered vehicles / test benches (`name`, `description`, `updated_at_ms`, `deleted`). |
+| `asset_params` | `(asset_id, param_key)` | Key-value numeric asset parameters with units. |
+| `track_days` | `day_id` | Track day metadata (`date_iso`, `title`, `default_asset_id`, `notes`, `updated_at_ms`). |
+| `superdbc_blobs` | `sha256` | Catalog of archived SuperDBC files (`schema_version`, `created_at_ms`, `byte_size`). |
+| `partitions` | `partition_id` | Time-bounded partition metadata (`day_id`, `asset_id`, `superdbc_hash`, `boot_epoch`, `start_utc_ms`, `end_utc_ms`, `clock_slope`, `clock_intercept_ms`, `clock_confidence` in `('GpsSynced', 'Manual')`, `clock_rms_ms`). Indexed on `(day_id, start_utc_ms)`. |
+| `raw_assets` | `raw_hash` | Provenance and deduplication index mapping SHA-256 of each ingested raw `.log` file to its `partition_id`, `filename`, `kind` (`"sd_log"`), and `byte_size`. Indexed on `(partition_id)`. |
+| `derived_signals` | `formula_id` | Stored derived-signal definitions (`display_name`, `category`, `expression`, `unit`, `description`, `updated_at_ms`, `deleted`). |
+| `annotations` | `annotation_id` | Point (`end_utc_ms IS NULL`) or interval markers (`day_id`, `start_utc_ms`, `end_utc_ms`, `source` in `('auto', 'manual')`, `category`, `priority`, `label`, `notes`, `updated_at_ms`, `deleted`). Indexed on `(day_id, start_utc_ms)`. |
