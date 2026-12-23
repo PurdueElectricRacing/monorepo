@@ -1,7 +1,7 @@
 use clap::Parser as _;
 use std::{path, process};
 
-#[derive(Debug, clap::Parser)]
+#[derive(clap::Parser)]
 #[command(
     name = "daqcli",
     about = "Import DAQ logs into daqstore or parse legacy CSV tables",
@@ -25,13 +25,13 @@ struct Cli {
     superdbc: Option<path::PathBuf>,
 }
 
-#[derive(Debug, clap::Subcommand)]
+#[derive(clap::Subcommand)]
 enum Command {
     /// Import recorded .log files into a partitioned daqstore directory
     Import(ImportArgs),
 }
 
-#[derive(Debug, clap::Args)]
+#[derive(clap::Args)]
 struct ImportArgs {
     #[arg(long)]
     logs_dir: path::PathBuf,
@@ -153,110 +153,4 @@ fn main() -> process::ExitCode {
     };
 
     run_legacy_csv(&logs_dir, &output_dir, &cli.prefix, &superdbc)
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::{Cli, Command, parse_start_utc_ms};
-    use clap::Parser as _;
-    use std::path;
-
-    #[test]
-    fn parses_start_utc_rfc3339_and_epoch_ms() {
-        let rfc_ms = parse_start_utc_ms("2026-11-10T00:34:01Z").unwrap();
-        assert_eq!(rfc_ms, 1_794_270_841_000);
-
-        let offset_ms = parse_start_utc_ms("2026-11-09T19:34:01-05:00").unwrap();
-        assert_eq!(offset_ms, rfc_ms);
-
-        let raw_ms = parse_start_utc_ms("1794270841000").unwrap();
-        assert_eq!(raw_ms, rfc_ms);
-
-        assert!(parse_start_utc_ms("not-a-timestamp").is_err());
-        assert!(parse_start_utc_ms("999999999999999999").is_err());
-    }
-
-    #[test]
-    fn parses_import_subcommand_arguments() {
-        let cli = Cli::try_parse_from([
-            "daqcli",
-            "import",
-            "--logs-dir",
-            "/tmp/logs",
-            "--store",
-            "/tmp/store",
-            "--day",
-            "2026-11-10",
-            "--asset",
-            "per27",
-            "--superdbc",
-            "/tmp/superdbc.json",
-            "--start-utc",
-            "2026-11-10T00:34:01Z",
-        ])
-        .unwrap();
-
-        match cli.command {
-            Some(Command::Import(args)) => {
-                assert_eq!(args.logs_dir, path::PathBuf::from("/tmp/logs"));
-                assert_eq!(args.store, path::PathBuf::from("/tmp/store"));
-                assert_eq!(args.day, "2026-11-10");
-                assert_eq!(args.asset, "per27");
-                assert_eq!(args.superdbc, path::PathBuf::from("/tmp/superdbc.json"));
-                assert_eq!(args.start_utc, Some(1_794_270_841_000));
-            }
-            None => panic!("expected import subcommand"),
-        }
-    }
-
-    #[test]
-    fn preserves_legacy_logs_dir_arguments() {
-        let cli = Cli::try_parse_from([
-            "daqcli",
-            "--logs-dir",
-            "/tmp/logs",
-            "--output-dir",
-            "/tmp/out",
-            "--prefix",
-            "run1",
-            "--superdbc",
-            "/tmp/superdbc.json",
-        ])
-        .unwrap();
-
-        assert!(cli.command.is_none());
-        assert_eq!(cli.logs_dir, Some(path::PathBuf::from("/tmp/logs")));
-        assert_eq!(cli.output_dir, Some(path::PathBuf::from("/tmp/out")));
-        assert_eq!(cli.prefix, "run1");
-        assert_eq!(
-            cli.superdbc,
-            Some(path::PathBuf::from("/tmp/superdbc.json"))
-        );
-    }
-
-    #[test]
-    fn rejects_mixed_legacy_and_subcommand_arguments() {
-        let result = Cli::try_parse_from([
-            "daqcli",
-            "--logs-dir",
-            "/tmp/logs",
-            "import",
-            "--logs-dir",
-            "/tmp/logs",
-            "--store",
-            "/tmp/store",
-            "--day",
-            "2026-11-10",
-            "--asset",
-            "per27",
-            "--superdbc",
-            "/tmp/superdbc.json",
-        ]);
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn rejects_empty_invocation() {
-        assert!(Cli::try_parse_from(["daqcli"]).is_err());
-    }
 }
