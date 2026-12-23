@@ -26,6 +26,24 @@ cargo run -p daqcli -- import \
 - `--superdbc` (required) - SuperDBC JSON artifact containing the bus definitions
 - `--start-utc` (optional) - manual UTC start timestamp for GPS-less captures, formatted as RFC 3339 (for example `2026-11-10T00:34:01Z`) or Unix epoch milliseconds
 
+## Manage assets in a daqstore
+
+Use `daqcli asset` to create, inspect, list, (soft-)delete, or configure parameters on assets in a `daqstore` directory:
+
+```bash
+# Create or update an asset
+cargo run -p daqcli -- asset set --store <store directory> --id per27 --name PER27 --description "PER27 standard configuration"
+
+# Set/update or remove parameters
+cargo run -p daqcli -- asset set-param --store <store directory> --id per27 --key mass_kg --value 200 --unit kg
+cargo run -p daqcli -- asset rm-param --store <store directory> --id per27 --key mass_kg
+
+# Inspect, list, or (soft-)delete
+cargo run -p daqcli -- asset get --store <store directory> --id per27
+cargo run -p daqcli -- asset list --store <store directory> [--include-deleted]
+cargo run -p daqcli -- asset delete --store <store directory> --id per27
+```
+
 ## Parse to out CSV
 
 Top-level flags continue to run the legacy `daqcore::log_parse` CSV table pipeline:

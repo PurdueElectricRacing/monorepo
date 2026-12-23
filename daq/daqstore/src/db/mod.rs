@@ -102,6 +102,75 @@ impl Db {
             .optional()?)
     }
 
+    pub fn get_active_asset(&self, asset_id: &str) -> Result<Option<db::models::Asset>, DbError> {
+        Ok(db::schema::assets::table
+            .find(asset_id)
+            .filter(db::schema::assets::deleted.eq(false))
+            .select(db::models::Asset::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn list_assets(&self, include_deleted: bool) -> Result<Vec<db::models::Asset>, DbError> {
+        let mut conn = self.conn()?;
+        let query = db::schema::assets::table.order(db::schema::assets::asset_id.asc());
+        let rows = if include_deleted {
+            query
+                .select(db::models::Asset::as_select())
+                .load(&mut conn)?
+        } else {
+            query
+                .filter(db::schema::assets::deleted.eq(false))
+                .select(db::models::Asset::as_select())
+                .load(&mut conn)?
+        };
+        Ok(rows)
+    }
+
+    pub fn soft_delete_asset(&self, asset_id: &str, updated_at_ms: i64) -> Result<bool, DbError> {
+        let affected = diesel::update(
+            db::schema::assets::table
+                .find(asset_id)
+                .filter(db::schema::assets::deleted.eq(false)),
+        )
+        .set((
+            db::schema::assets::deleted.eq(true),
+            db::schema::assets::updated_at_ms.eq(updated_at_ms),
+        ))
+        .execute(&mut self.conn()?)?;
+        Ok(affected > 0)
+    }
+
+    pub fn upsert_asset_param(&self, param: &db::models::AssetParam) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::asset_params::table)
+            .values(param)
+            .on_conflict((
+                db::schema::asset_params::asset_id,
+                db::schema::asset_params::param_key,
+            ))
+            .do_update()
+            .set(param)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn delete_asset_param(&self, asset_id: &str, param_key: &str) -> Result<bool, DbError> {
+        let affected = diesel::delete(db::schema::asset_params::table.find((asset_id, param_key)))
+            .execute(&mut self.conn()?)?;
+        Ok(affected > 0)
+    }
+
+    pub fn list_asset_params(
+        &self,
+        asset_id: &str,
+    ) -> Result<Vec<db::models::AssetParam>, DbError> {
+        Ok(db::schema::asset_params::table
+            .filter(db::schema::asset_params::asset_id.eq(asset_id))
+            .order(db::schema::asset_params::param_key.asc())
+            .select(db::models::AssetParam::as_select())
+            .load(&mut self.conn()?)?)
+    }
+
     pub fn ensure_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
         diesel::insert_into(db::schema::track_days::table)
             .values(track_day)
