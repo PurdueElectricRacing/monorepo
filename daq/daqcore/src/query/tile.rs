@@ -1,13 +1,35 @@
-use crate::{query, series};
+use crate::series;
 use std::{num, sync};
 
 pub const DEFAULT_MAX_ENTRIES: usize = 1_024;
+
+/// Identifies one cached tile by partition, resolved `"msg.sig"` wire key, and LOD tier.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub struct TileKey {
+    pub partition_id: String,
+    pub signal_key: String,
+    pub lod: series::LodTier,
+}
+
+impl TileKey {
+    pub fn new(
+        partition_id: impl Into<String>,
+        signal_key: impl Into<String>,
+        lod: series::LodTier,
+    ) -> Self {
+        Self {
+            partition_id: partition_id.into(),
+            signal_key: signal_key.into(),
+            lod,
+        }
+    }
+}
 
 /// Bounded in-RAM LRU cache of decoded telemetry tiles.
 #[derive(Debug)]
 pub struct TileCache {
     // None represents a disabled zero-capacity cache because lru::LruCache requires NonZeroUsize.
-    inner: Option<lru::LruCache<query::TileKey, sync::Arc<series::SignalSeries>>>,
+    inner: Option<lru::LruCache<TileKey, sync::Arc<series::SignalSeries>>>,
 }
 
 impl Default for TileCache {
@@ -35,28 +57,28 @@ impl TileCache {
         self.len() == 0
     }
 
-    pub fn contains(&self, key: &query::TileKey) -> bool {
+    pub fn contains(&self, key: &TileKey) -> bool {
         self.inner.as_ref().is_some_and(|cache| cache.contains(key))
     }
 
     /// Look up a cached tile without updating its recency.
-    pub fn peek(&self, key: &query::TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+    pub fn peek(&self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
         self.inner.as_ref()?.peek(key).map(sync::Arc::clone)
     }
 
     /// Look up a cached tile and mark it as most recently used.
-    pub fn get(&mut self, key: &query::TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+    pub fn get(&mut self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
         self.inner.as_mut()?.get(key).map(sync::Arc::clone)
     }
 
     /// Insert or replace a cached tile, evicting the least recently used entry when full.
-    pub fn insert(&mut self, key: query::TileKey, value: sync::Arc<series::SignalSeries>) {
+    pub fn insert(&mut self, key: TileKey, value: sync::Arc<series::SignalSeries>) {
         if let Some(cache) = self.inner.as_mut() {
             cache.put(key, value);
         }
     }
 
-    pub fn remove(&mut self, key: &query::TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+    pub fn remove(&mut self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
         self.inner.as_mut()?.pop(key)
     }
 
@@ -64,7 +86,7 @@ impl TileCache {
         let Some(cache) = self.inner.as_mut() else {
             return;
         };
-        let keys: Vec<query::TileKey> = cache
+        let keys: Vec<TileKey> = cache
             .iter()
             .filter(|(key, _)| key.partition_id == partition_id)
             .map(|(key, _)| key.clone())
