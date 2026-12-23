@@ -44,9 +44,9 @@ impl QueryEngine {
         request: &query::QueryRequest<'_>,
     ) -> query::QueryResult {
         let lod = match request.lod {
-            query::LodSelection::Auto => {
-                query::select_lod_tier(request.end_utc_ms.saturating_sub(request.start_utc_ms))
-            }
+            query::LodSelection::Auto => series::LodTier::for_span_ms(
+                request.end_utc_ms.saturating_sub(request.start_utc_ms),
+            ),
             query::LodSelection::Forced(tier) => tier,
         };
 

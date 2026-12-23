@@ -3,20 +3,6 @@ pub mod tile;
 
 use crate::series;
 
-pub const OVERVIEW_10HZ_MIN_SPAN_MS: i64 = 60_000;
-pub const OVERVIEW_1HZ_MIN_SPAN_MS: i64 = 20 * 60_000;
-
-/// Select the default LOD tier for a viewport span in milliseconds.
-pub fn select_lod_tier(span_ms: i64) -> series::LodTier {
-    if span_ms > OVERVIEW_1HZ_MIN_SPAN_MS {
-        series::LodTier::Overview1Hz
-    } else if span_ms >= OVERVIEW_10HZ_MIN_SPAN_MS {
-        series::LodTier::Overview10Hz
-    } else {
-        series::LodTier::FullRes
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum SignalRef {
     Raw(String),

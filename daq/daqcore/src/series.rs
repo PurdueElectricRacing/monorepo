@@ -1,5 +1,8 @@
 //! Decoded telemetry time-series and level-of-detail wire DTOs.
 
+pub const OVERVIEW_10HZ_MIN_SPAN_MS: i64 = 60_000;
+pub const OVERVIEW_1HZ_MIN_SPAN_MS: i64 = 20 * 60_000;
+
 /// Resolution tier selected for a telemetry query or tile cache entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum LodTier {
@@ -9,6 +12,19 @@ pub enum LodTier {
     Overview10Hz,
     /// Native CAN sample rate.
     FullRes,
+}
+
+impl LodTier {
+    /// Select the default LOD tier for a viewport span in milliseconds.
+    pub fn for_span_ms(span_ms: i64) -> Self {
+        if span_ms > OVERVIEW_1HZ_MIN_SPAN_MS {
+            Self::Overview1Hz
+        } else if span_ms >= OVERVIEW_10HZ_MIN_SPAN_MS {
+            Self::Overview10Hz
+        } else {
+            Self::FullRes
+        }
+    }
 }
 
 /// Decoded time-series payload shared across local queries, live buffers, and HTTP tiles.
