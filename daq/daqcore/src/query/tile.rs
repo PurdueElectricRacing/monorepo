@@ -1,5 +1,5 @@
 use crate::series;
-use std::{num, sync};
+use std::num;
 
 /// Identifies one cached tile by partition, resolved `"msg.sig"` wire key, and LOD tier.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -12,7 +12,7 @@ pub struct TileKey {
 /// Bounded in-RAM LRU cache of decoded telemetry tiles.
 #[derive(Debug)]
 pub struct TileCache {
-    inner: lru::LruCache<TileKey, sync::Arc<series::SignalSeries>>,
+    inner: lru::LruCache<TileKey, series::SignalSeries>,
 }
 
 impl TileCache {
@@ -39,21 +39,21 @@ impl TileCache {
     }
 
     /// Look up a cached tile without updating its recency.
-    pub fn peek(&self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
-        self.inner.peek(key).map(sync::Arc::clone)
+    pub fn peek(&self, key: &TileKey) -> Option<&series::SignalSeries> {
+        self.inner.peek(key)
     }
 
     /// Look up a cached tile and mark it as most recently used.
-    pub fn get(&mut self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
-        self.inner.get(key).map(sync::Arc::clone)
+    pub fn get(&mut self, key: &TileKey) -> Option<&series::SignalSeries> {
+        self.inner.get(key)
     }
 
     /// Insert or replace a cached tile, evicting the least recently used entry when full.
-    pub fn insert(&mut self, key: TileKey, value: sync::Arc<series::SignalSeries>) {
+    pub fn insert(&mut self, key: TileKey, value: series::SignalSeries) {
         self.inner.put(key, value);
     }
 
-    pub fn remove(&mut self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+    pub fn remove(&mut self, key: &TileKey) -> Option<series::SignalSeries> {
         self.inner.pop(key)
     }
 
