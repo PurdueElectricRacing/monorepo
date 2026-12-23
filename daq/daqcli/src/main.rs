@@ -4,7 +4,7 @@ use std::{path, process};
 #[derive(clap::Parser)]
 #[command(
     name = "daqcli",
-    about = "Import DAQ logs into daqstore or parse legacy CSV tables",
+    about = "Import DAQ logs into daqstore or out CSVs",
     args_conflicts_with_subcommands = true,
     arg_required_else_help = true
 )]
@@ -108,7 +108,7 @@ fn run_import(args: &ImportArgs) -> process::ExitCode {
     }
 }
 
-fn run_legacy_csv(
+fn run_out_csv(
     logs_dir: &path::Path,
     output_dir: &path::Path,
     prefix: &str,
@@ -152,5 +152,5 @@ fn main() -> process::ExitCode {
         return process::ExitCode::FAILURE;
     };
 
-    run_legacy_csv(&logs_dir, &output_dir, &cli.prefix, &superdbc)
+    run_out_csv(&logs_dir, &output_dir, &cli.prefix, &superdbc)
 }
