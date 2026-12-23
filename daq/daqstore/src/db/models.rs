@@ -24,6 +24,24 @@ pub struct Asset {
     Debug,
     Clone,
     PartialEq,
+    diesel::Queryable,
+    diesel::Selectable,
+    diesel::Insertable,
+    diesel::AsChangeset,
+)]
+#[diesel(table_name = db::schema::asset_params)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct AssetParam {
+    pub asset_id: String,
+    pub param_key: String,
+    pub value: f64,
+    pub unit: String,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
     Eq,
     diesel::Queryable,
     diesel::Selectable,

@@ -83,7 +83,10 @@ pub fn import_log_dir(request: &ImportRequest<'_>) -> Result<ImportSummary, Impo
     let now_ms = chrono::Utc::now().timestamp_millis();
     let database_store = db::Db::open(request.store_dir)?;
 
-    if database_store.get_asset(request.asset_id)?.is_none() {
+    if database_store
+        .get_asset(request.asset_id)?
+        .is_none_or(|asset| asset.deleted)
+    {
         return Err(ImportError::UnknownAsset(request.asset_id.to_owned()));
     }
 
