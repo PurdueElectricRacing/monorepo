@@ -12,71 +12,64 @@ pub struct TileKey {
 /// Bounded in-RAM LRU cache of decoded telemetry tiles.
 #[derive(Debug)]
 pub struct TileCache {
-    // None represents a disabled zero-capacity cache because lru::LruCache requires NonZeroUsize.
-    inner: Option<lru::LruCache<TileKey, sync::Arc<series::SignalSeries>>>,
+    inner: lru::LruCache<TileKey, sync::Arc<series::SignalSeries>>,
 }
 
 impl TileCache {
-    pub fn new(max_entries: usize) -> Self {
+    pub fn new(max_entries: num::NonZeroUsize) -> Self {
         Self {
-            inner: num::NonZeroUsize::new(max_entries).map(lru::LruCache::new),
+            inner: lru::LruCache::new(max_entries),
         }
     }
 
     pub fn len(&self) -> usize {
-        self.inner.as_ref().map_or(0, lru::LruCache::len)
+        self.inner.len()
     }
 
     pub fn capacity(&self) -> usize {
-        self.inner.as_ref().map_or(0, |cache| cache.cap().get())
+        self.inner.cap().get()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.len() == 0
+        self.inner.is_empty()
     }
 
     pub fn contains(&self, key: &TileKey) -> bool {
-        self.inner.as_ref().is_some_and(|cache| cache.contains(key))
+        self.inner.contains(key)
     }
 
     /// Look up a cached tile without updating its recency.
     pub fn peek(&self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
-        self.inner.as_ref()?.peek(key).map(sync::Arc::clone)
+        self.inner.peek(key).map(sync::Arc::clone)
     }
 
     /// Look up a cached tile and mark it as most recently used.
     pub fn get(&mut self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
-        self.inner.as_mut()?.get(key).map(sync::Arc::clone)
+        self.inner.get(key).map(sync::Arc::clone)
     }
 
     /// Insert or replace a cached tile, evicting the least recently used entry when full.
     pub fn insert(&mut self, key: TileKey, value: sync::Arc<series::SignalSeries>) {
-        if let Some(cache) = self.inner.as_mut() {
-            cache.put(key, value);
-        }
+        self.inner.put(key, value);
     }
 
     pub fn remove(&mut self, key: &TileKey) -> Option<sync::Arc<series::SignalSeries>> {
-        self.inner.as_mut()?.pop(key)
+        self.inner.pop(key)
     }
 
     pub fn invalidate_partition(&mut self, partition_id: &str) {
-        let Some(cache) = self.inner.as_mut() else {
-            return;
-        };
-        let keys: Vec<TileKey> = cache
+        let keys: Vec<TileKey> = self
+            .inner
             .iter()
             .filter(|(key, _)| key.partition_id == partition_id)
             .map(|(key, _)| key.clone())
             .collect();
         for key in keys {
-            cache.pop(&key);
+            self.inner.pop(&key);
         }
     }
 
     pub fn clear(&mut self) {
-        if let Some(cache) = self.inner.as_mut() {
-            cache.clear();
-        }
+        self.inner.clear();
     }
 }
