@@ -458,7 +458,7 @@ static void bl_heartbeat(void)
         PHAL_GPIO_toggle(bl_LED.heartbeat_port, bl_LED.heartbeat_pin);
     }
 
-    bool recent_rx = ((current_time - last_rx) < BL_RX_RECENT_TIMEOUT) && has_recieved;
+    bool recent_rx = has_recieved && ((uint32_t)(current_time - last_rx) < BL_RX_RECENT_TIMEOUT);
     PHAL_GPIO_write(bl_LED.connection_port, bl_LED.connection_pin, recent_rx);
     
     bool error_state = current_state == BL_STATE_RECOVERY;
