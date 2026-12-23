@@ -3,7 +3,7 @@ use std::{path, process};
 #[derive(clap::Args)]
 pub struct AssetArgs {
     #[arg(long, global = true)]
-    pub store: path::PathBuf,
+    pub store: Option<path::PathBuf>,
 
     #[command(subcommand)]
     pub command: AssetCommand,
@@ -56,10 +56,15 @@ pub enum AssetCommand {
 }
 
 pub fn run(args: &AssetArgs) -> process::ExitCode {
-    let database = match daqstore::db::Db::open(&args.store) {
+    let Some(store_dir) = &args.store else {
+        log::error!("missing required argument --store <STORE>");
+        return process::ExitCode::FAILURE;
+    };
+
+    let database = match daqstore::db::Db::open(store_dir) {
         Ok(database) => database,
         Err(err) => {
-            log::error!("failed to open store ({}): {err}", args.store.display());
+            log::error!("failed to open store ({}): {err}", store_dir.display());
             return process::ExitCode::FAILURE;
         }
     };
