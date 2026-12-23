@@ -25,7 +25,7 @@ cargo run -p daqcli -- import \
 - `--logs-dir` (required) - directory containing the raw `.log` files
 - `--store` (required) - target `daqstore` directory
 - `--day` (required) - track day identifier (for example `2026-11-10`)
-- `--asset` (required) - asset identifier (starter assets: `per27`, `thermals_bench`, `hitl_rack`)
+- `--asset` (required) - registered asset identifier in `daqstore` (for example `per27`)
 - `--superdbc` (required) - SuperDBC JSON artifact containing the bus definitions
 - `--start-utc` (optional) - manual UTC start timestamp for GPS-less captures, formatted as RFC 3339 (for example `2026-11-10T00:34:01Z`) or Unix epoch milliseconds
 

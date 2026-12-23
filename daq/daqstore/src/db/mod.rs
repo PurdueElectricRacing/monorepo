@@ -94,39 +94,6 @@ impl Db {
         Ok(())
     }
 
-    pub fn ensure_asset(&self, asset: &db::models::Asset) -> Result<(), DbError> {
-        diesel::insert_into(db::schema::assets::table)
-            .values(asset)
-            .on_conflict(db::schema::assets::asset_id)
-            .do_nothing()
-            .execute(&mut self.conn()?)?;
-        Ok(())
-    }
-
-    /// Seed the default PER assets without overwriting any existing rows.
-    pub fn ensure_starter_assets(&self, now_ms: i64) -> Result<(), DbError> {
-        const STARTER_ASSETS: [(&str, &str, &str); 3] = [
-            ("per27", "PER27", "PER27 formula electric race car"),
-            (
-                "thermals_bench",
-                "Thermals Testbench",
-                "Powertrain and cooling benchtop test rig",
-            ),
-            ("hitl_rack", "HITL Rack", "Hardware-in-the-loop test rack"),
-        ];
-
-        for (asset_id, name, description) in STARTER_ASSETS {
-            self.ensure_asset(&db::models::Asset {
-                asset_id: asset_id.to_owned(),
-                name: name.to_owned(),
-                description: description.to_owned(),
-                updated_at_ms: now_ms,
-                deleted: false,
-            })?;
-        }
-        Ok(())
-    }
-
     pub fn get_asset(&self, asset_id: &str) -> Result<Option<db::models::Asset>, DbError> {
         Ok(db::schema::assets::table
             .find(asset_id)
