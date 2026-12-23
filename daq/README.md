@@ -16,7 +16,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
   - Bus load
   - Bootloader
   - HIL engine
-- `daqstore` - Native host storage and file I/O
+- [`daqstore`](daqstore/README.md) - Native host storage and file I/O
   - Local SQLite database
   - SuperDBC archive
   - Parquet partition writer & reader
