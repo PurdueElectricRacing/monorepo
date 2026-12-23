@@ -13,6 +13,7 @@ serde_json.workspace = true
 postcard.workspace = true
 globset = { version = "0.4.18" }
 indexmap.workspace = true
+lru.workspace = true
 regress = "0.12"
 
 [build-dependencies]

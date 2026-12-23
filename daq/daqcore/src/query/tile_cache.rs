@@ -1,0 +1,82 @@
+use crate::{query, series};
+use std::{num, sync};
+
+pub const DEFAULT_MAX_ENTRIES: usize = 1_024;
+
+/// Bounded in-RAM LRU cache of decoded telemetry tiles.
+#[derive(Debug)]
+pub struct TileCache {
+    // None represents a disabled zero-capacity cache because lru::LruCache requires NonZeroUsize.
+    inner: Option<lru::LruCache<query::TileKey, sync::Arc<series::SignalSeries>>>,
+}
+
+impl Default for TileCache {
+    fn default() -> Self {
+        Self::new(DEFAULT_MAX_ENTRIES)
+    }
+}
+
+impl TileCache {
+    pub fn new(max_entries: usize) -> Self {
+        Self {
+            inner: num::NonZeroUsize::new(max_entries).map(lru::LruCache::new),
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.inner.as_ref().map_or(0, lru::LruCache::len)
+    }
+
+    pub fn capacity(&self) -> usize {
+        self.inner.as_ref().map_or(0, |cache| cache.cap().get())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    pub fn contains(&self, key: &query::TileKey) -> bool {
+        self.inner.as_ref().is_some_and(|cache| cache.contains(key))
+    }
+
+    /// Look up a cached tile without updating its recency.
+    pub fn peek(&self, key: &query::TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+        self.inner.as_ref()?.peek(key).map(sync::Arc::clone)
+    }
+
+    /// Look up a cached tile and mark it as most recently used.
+    pub fn get(&mut self, key: &query::TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+        self.inner.as_mut()?.get(key).map(sync::Arc::clone)
+    }
+
+    /// Insert or replace a cached tile, evicting the least recently used entry when full.
+    pub fn insert(&mut self, key: query::TileKey, value: sync::Arc<series::SignalSeries>) {
+        if let Some(cache) = self.inner.as_mut() {
+            cache.put(key, value);
+        }
+    }
+
+    pub fn remove(&mut self, key: &query::TileKey) -> Option<sync::Arc<series::SignalSeries>> {
+        self.inner.as_mut()?.pop(key)
+    }
+
+    pub fn invalidate_partition(&mut self, partition_id: &str) {
+        let Some(cache) = self.inner.as_mut() else {
+            return;
+        };
+        let keys: Vec<query::TileKey> = cache
+            .iter()
+            .filter(|(key, _)| key.partition_id == partition_id)
+            .map(|(key, _)| key.clone())
+            .collect();
+        for key in keys {
+            cache.pop(&key);
+        }
+    }
+
+    pub fn clear(&mut self) {
+        if let Some(cache) = self.inner.as_mut() {
+            cache.clear();
+        }
+    }
+}
