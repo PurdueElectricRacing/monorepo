@@ -49,6 +49,7 @@ static volatile uint32_t bl_millis;
 static uint32_t bl_startup_start_ms;
 static uint32_t bl_last_activity_ms;
 static volatile uint32_t bl_last_rx_time_ms;
+static bool bl_has_recieved;
 static uint32_t bl_last_heartbeat_ms;
 static uint32_t bl_last_info_ms;
 static bool bl_info_sent;
@@ -453,7 +454,7 @@ static void bl_heartbeat(void)
         PHAL_GPIO_toggle(bl_LED.heartbeat_port, bl_LED.heartbeat_pin);
     }
 
-    bool recent_rx = (bl_millis - bl_last_rx_time_ms) < BL_RX_RECENT_TIMEOUT;
+    bool recent_rx = ((bl_millis - bl_last_rx_time_ms) < BL_RX_RECENT_TIMEOUT) & bl_has_recieved;
     PHAL_GPIO_write(bl_LED.connection_port, bl_LED.connection_pin, recent_rx);
     
     bool error_state = current_state == BL_STATE_RECOVERY;
@@ -580,6 +581,7 @@ void BL_init(void) {
     bl_last_rx_time_ms       = 0U;
     bl_last_heartbeat_ms     = 0U;
     bl_last_info_ms          = 0U;
+    bl_has_recieved          = false;
     bl_info_sent             = false;
     bl_boot_status_requested = false;
     bl_update_active         = false;
@@ -610,4 +612,5 @@ void PHAL_FDCAN_rxCallback(CanMsgTypeDef_t *message) {
     bl_rx_queue[bl_rx_head] = *message;
     bl_rx_head              = next_head;
     bl_last_rx_time_ms      = bl_millis;
+    bl_has_recieved         = true;
 }
