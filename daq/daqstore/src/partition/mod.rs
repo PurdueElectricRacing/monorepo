@@ -58,6 +58,13 @@ pub fn validate_partition_id(partition_id: &str) -> Result<(), PartitionError> {
     Ok(())
 }
 
+pub fn is_complete_partition_dir(dir: &path::Path) -> bool {
+    dir.is_dir()
+        && PARTITION_FILES
+            .iter()
+            .all(|file_name| dir.join(file_name).is_file())
+}
+
 fn dict_utf8_field(name: &str) -> arrow::datatypes::Field {
     arrow::datatypes::Field::new(
         name,

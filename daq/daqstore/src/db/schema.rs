@@ -8,7 +8,7 @@ diesel::table! {
         end_utc_ms -> Nullable<BigInt>,
         source -> Text,
         category -> Text,
-        severity -> Nullable<Text>,
+        priority -> Nullable<Text>,
         label -> Text,
         notes -> Text,
         updated_at_ms -> BigInt,

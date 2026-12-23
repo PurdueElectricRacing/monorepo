@@ -72,7 +72,10 @@ impl SuperDbcArchive {
     /// Validate and atomically archive SuperDBC JSON bytes under their SHA-256 content address.
     ///
     /// Re-archiving identical bytes is idempotent and verifies the existing blob on disk.
-    pub fn archive_bytes(&self, json_bytes: &[u8]) -> Result<ArchivedSuperDbc, ArchiveError> {
+    pub fn archive_bytes(
+        &self,
+        json_bytes: &[u8],
+    ) -> Result<(ArchivedSuperDbc, daqcore::superdbc::database::Database), ArchiveError> {
         let database = daqcore::superdbc::database::Database::from_json_bytes(json_bytes)?;
         let schema_version = database.schema_version().to_string();
         let sha256 = sha256_hex(json_bytes);
@@ -116,12 +119,15 @@ impl SuperDbcArchive {
             }
         }
 
-        Ok(ArchivedSuperDbc {
-            sha256,
-            schema_version,
-            byte_size,
-            path: dest,
-        })
+        Ok((
+            ArchivedSuperDbc {
+                sha256,
+                schema_version,
+                byte_size,
+                path: dest,
+            },
+            database,
+        ))
     }
 
     /// Read raw archived SuperDBC bytes after verifying their SHA-256 digest matches the key.

@@ -50,7 +50,7 @@ fn detect_motion_stints(
             end_utc_ms: Some(stint.last_moving_ms),
             source: annotation::AnnotationSource::Auto,
             category: annotation::CATEGORY_DRIVING_STINT.to_owned(),
-            severity: None,
+            priority: None,
             label: format!("Driving Stint #{stint_idx}"),
             notes: format!(
                 "Auto-detected motion stint ({:.1}s, peak {:.1} m/s)",

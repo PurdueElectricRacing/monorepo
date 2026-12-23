@@ -26,6 +26,8 @@ pub enum DbError {
     Migration(String),
     #[error("database path is not valid UTF-8: {}", .0.display())]
     InvalidPath(path::PathBuf),
+    #[error("invalid database value: {0}")]
+    InvalidData(String),
 }
 
 #[derive(Debug)]
@@ -80,6 +82,33 @@ impl Db {
         DbError,
     > {
         Ok(self.pool.get()?)
+    }
+
+    pub fn upsert_asset(&self, asset: &db::models::Asset) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::assets::table)
+            .values(asset)
+            .on_conflict(db::schema::assets::asset_id)
+            .do_update()
+            .set(asset)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn get_asset(&self, asset_id: &str) -> Result<Option<db::models::Asset>, DbError> {
+        Ok(db::schema::assets::table
+            .find(asset_id)
+            .select(db::models::Asset::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
+    pub fn ensure_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
+        diesel::insert_into(db::schema::track_days::table)
+            .values(track_day)
+            .on_conflict(db::schema::track_days::day_id)
+            .do_nothing()
+            .execute(&mut self.conn()?)?;
+        Ok(())
     }
 
     pub fn upsert_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
@@ -220,5 +249,59 @@ impl Db {
             ))
             .select(db::models::RawAsset::as_select())
             .load(&mut self.conn()?)?)
+    }
+
+    pub fn upsert_annotation(
+        &self,
+        annotation: &daqcore::annotation::Annotation,
+    ) -> Result<(), DbError> {
+        let row = db::models::AnnotationRow::from_core(annotation);
+        diesel::insert_into(db::schema::annotations::table)
+            .values(&row)
+            .on_conflict(db::schema::annotations::annotation_id)
+            .do_update()
+            .set(&row)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    /// Insert or update an auto-generated annotation without ever overwriting a manual row.
+    pub fn upsert_auto_annotation(
+        &self,
+        annotation: &daqcore::annotation::Annotation,
+    ) -> Result<bool, DbError> {
+        if annotation.source != daqcore::annotation::AnnotationSource::Auto {
+            return Ok(false);
+        }
+        let row = db::models::AnnotationRow::from_core(annotation);
+        let stmt = diesel::insert_into(db::schema::annotations::table)
+            .values(&row)
+            .on_conflict(db::schema::annotations::annotation_id)
+            .do_update()
+            .set(&row);
+        let affected = diesel::query_dsl::methods::FilterDsl::filter(
+            stmt,
+            db::schema::annotations::source
+                .eq(daqcore::annotation::AnnotationSource::Auto.as_str()),
+        )
+        .execute(&mut self.conn()?)?;
+        Ok(affected > 0)
+    }
+
+    pub fn list_annotations_for_day(
+        &self,
+        day_id: &str,
+    ) -> Result<Vec<daqcore::annotation::Annotation>, DbError> {
+        let rows = db::schema::annotations::table
+            .filter(db::schema::annotations::day_id.eq(day_id))
+            .order((
+                db::schema::annotations::start_utc_ms.asc(),
+                db::schema::annotations::annotation_id.asc(),
+            ))
+            .select(db::models::AnnotationRow::as_select())
+            .load(&mut self.conn()?)?;
+        rows.into_iter()
+            .map(db::models::AnnotationRow::into_core)
+            .collect()
     }
 }
