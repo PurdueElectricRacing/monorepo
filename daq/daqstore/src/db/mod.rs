@@ -128,12 +128,16 @@ impl Db {
     }
 
     pub fn soft_delete_asset(&self, asset_id: &str, updated_at_ms: i64) -> Result<bool, DbError> {
-        let affected = diesel::update(db::schema::assets::table.find(asset_id))
-            .set((
-                db::schema::assets::deleted.eq(true),
-                db::schema::assets::updated_at_ms.eq(updated_at_ms),
-            ))
-            .execute(&mut self.conn()?)?;
+        let affected = diesel::update(
+            db::schema::assets::table
+                .find(asset_id)
+                .filter(db::schema::assets::deleted.eq(false)),
+        )
+        .set((
+            db::schema::assets::deleted.eq(true),
+            db::schema::assets::updated_at_ms.eq(updated_at_ms),
+        ))
+        .execute(&mut self.conn()?)?;
         Ok(affected > 0)
     }
 
