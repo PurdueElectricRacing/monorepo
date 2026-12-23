@@ -1,3 +1,4 @@
+use crate::parse_non_empty;
 use std::{path, process};
 
 #[derive(clap::Args)]
@@ -13,9 +14,9 @@ pub struct AssetArgs {
 pub enum AssetCommand {
     /// Create or update an asset (re-activates soft-deleted assets)
     Set {
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         id: String,
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         name: String,
         #[arg(long, default_value = "")]
         description: String,
@@ -25,34 +26,43 @@ pub enum AssetCommand {
         #[arg(long)]
         include_deleted: bool,
     },
-    /// Show an asset and its sparse parameters
+    /// Show an asset and its parameters
     Get {
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         id: String,
     },
-    /// Soft-delete an asset with a tombstone
+    /// Soft-delete an asset
     Delete {
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         id: String,
     },
-    /// Set or update a sparse parameter on an asset
+    /// Set or update a parameter on an asset
     SetParam {
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         id: String,
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         key: String,
-        #[arg(long, allow_hyphen_values = true)]
+        #[arg(long, allow_hyphen_values = true, value_parser = parse_finite_f64)]
         value: f64,
         #[arg(long, default_value = "")]
         unit: String,
     },
-    /// Remove a sparse parameter from an asset
+    /// Remove a parameter from an asset
     RmParam {
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         id: String,
-        #[arg(long)]
+        #[arg(long, value_parser = parse_non_empty)]
         key: String,
     },
+}
+
+fn parse_finite_f64(raw: &str) -> Result<f64, String> {
+    let value: f64 = raw.parse().map_err(|err| format!("{err}"))?;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(format!("must be finite, got {value}"))
+    }
 }
 
 pub fn run(args: &AssetArgs) -> process::ExitCode {
@@ -102,27 +112,18 @@ fn run_set(
     name: &str,
     description: &str,
 ) -> Result<(), String> {
-    let asset_id = id.trim();
-    let name = name.trim();
-    if asset_id.is_empty() {
-        return Err("asset --id must not be empty".to_owned());
-    }
-    if name.is_empty() {
-        return Err("asset --name must not be empty".to_owned());
-    }
-
     let now_ms = chrono::Utc::now().timestamp_millis();
     database
         .upsert_asset(&daqstore::db::models::Asset {
-            asset_id: asset_id.to_owned(),
+            asset_id: id.to_owned(),
             name: name.to_owned(),
             description: description.to_owned(),
             updated_at_ms: now_ms,
             deleted: false,
         })
-        .map_err(|err| format!("failed to save asset {asset_id:?}: {err}"))?;
+        .map_err(|err| format!("failed to save asset {id:?}: {err}"))?;
 
-    log::info!("Saved asset {asset_id:?} ({name})");
+    log::info!("Saved asset {id:?} ({name})");
     Ok(())
 }
 
@@ -196,14 +197,6 @@ fn run_set_param(
     value: f64,
     unit: &str,
 ) -> Result<(), String> {
-    let key = key.trim();
-    if key.is_empty() {
-        return Err("parameter --key must not be empty".to_owned());
-    }
-    if !value.is_finite() {
-        return Err(format!("parameter --value must be finite, got {value}"));
-    }
-
     let asset = database
         .get_asset(id)
         .map_err(|err| format!("failed to look up asset {id:?}: {err}"))?

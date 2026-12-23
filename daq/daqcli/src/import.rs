@@ -1,3 +1,4 @@
+use crate::parse_non_empty;
 use std::{path, process};
 
 #[derive(clap::Args)]
@@ -8,10 +9,10 @@ pub struct ImportArgs {
     #[arg(long)]
     pub store: path::PathBuf,
 
-    #[arg(long)]
+    #[arg(long, value_parser = parse_non_empty)]
     pub day: String,
 
-    #[arg(long)]
+    #[arg(long, value_parser = parse_non_empty)]
     pub asset: String,
 
     #[arg(long)]

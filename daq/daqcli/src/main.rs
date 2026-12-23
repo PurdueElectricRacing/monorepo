@@ -22,7 +22,7 @@ struct Cli {
     #[arg(long, requires_all = ["logs_dir", "superdbc"])]
     output_dir: Option<path::PathBuf>,
 
-    #[arg(long, default_value = "out")]
+    #[arg(long, default_value = "out", value_parser = parse_non_empty)]
     prefix: String,
 
     #[arg(long, requires_all = ["logs_dir", "output_dir"])]
@@ -33,8 +33,17 @@ struct Cli {
 enum Command {
     /// Import recorded .log files into a partitioned daqstore directory
     Import(import::ImportArgs),
-    /// Manage assets and sparse parameters in a daqstore directory
+    /// Manage assets and asset parameters in a daqstore directory
     Asset(asset::AssetArgs),
+}
+
+pub fn parse_non_empty(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        Err("must not be empty".to_owned())
+    } else {
+        Ok(trimmed.to_owned())
+    }
 }
 
 fn main() -> process::ExitCode {
