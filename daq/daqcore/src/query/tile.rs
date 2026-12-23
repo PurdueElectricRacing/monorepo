@@ -1,8 +1,6 @@
 use crate::series;
 use std::{num, sync};
 
-pub const DEFAULT_MAX_ENTRIES: usize = 1_024;
-
 /// Identifies one cached tile by partition, resolved `"msg.sig"` wire key, and LOD tier.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct TileKey {
@@ -30,12 +28,6 @@ impl TileKey {
 pub struct TileCache {
     // None represents a disabled zero-capacity cache because lru::LruCache requires NonZeroUsize.
     inner: Option<lru::LruCache<TileKey, sync::Arc<series::SignalSeries>>>,
-}
-
-impl Default for TileCache {
-    fn default() -> Self {
-        Self::new(DEFAULT_MAX_ENTRIES)
-    }
 }
 
 impl TileCache {
