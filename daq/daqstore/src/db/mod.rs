@@ -102,6 +102,15 @@ impl Db {
             .optional()?)
     }
 
+    pub fn get_active_asset(&self, asset_id: &str) -> Result<Option<db::models::Asset>, DbError> {
+        Ok(db::schema::assets::table
+            .find(asset_id)
+            .filter(db::schema::assets::deleted.eq(false))
+            .select(db::models::Asset::as_select())
+            .first(&mut self.conn()?)
+            .optional()?)
+    }
+
     pub fn list_assets(&self, include_deleted: bool) -> Result<Vec<db::models::Asset>, DbError> {
         let mut conn = self.conn()?;
         let query = db::schema::assets::table.order(db::schema::assets::asset_id.asc());
