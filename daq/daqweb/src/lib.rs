@@ -1,8 +1,23 @@
-#[derive(Debug, Default)]
+use std::num;
+
+const WEB_MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).unwrap();
+const WEB_MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).unwrap();
+
+#[derive(Debug)]
 pub struct WebApp {
     viewer: daqviewer::model::ViewerModel,
     custom_host: daqviewer::host::NoopPaneHost,
     effects: Vec<daqviewer::effect::Effect>,
+}
+
+impl Default for WebApp {
+    fn default() -> Self {
+        Self {
+            viewer: daqviewer::model::ViewerModel::new(WEB_MAX_TILE_ENTRIES, WEB_MAX_UNDO_DEPTH),
+            custom_host: daqviewer::host::NoopPaneHost,
+            effects: Vec::new(),
+        }
+    }
 }
 
 impl eframe::App for WebApp {

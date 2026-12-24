@@ -7,8 +7,6 @@ use std::{
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
-pub const DEFAULT_MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(1024).unwrap();
-pub const DEFAULT_MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).unwrap();
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -92,12 +90,6 @@ pub struct ViewerModel {
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     timeline_needs_fit: bool,
     needs_repaint: bool,
-}
-
-impl Default for ViewerModel {
-    fn default() -> Self {
-        Self::new(DEFAULT_MAX_TILE_ENTRIES, DEFAULT_MAX_UNDO_DEPTH)
-    }
 }
 
 impl ViewerModel {
