@@ -11,8 +11,8 @@
 #define MAIN_H
 
 #include <stdint.h>
-#include "common/phal_G4/adc/adc.h"
-#include "common/phal_G4/gpio/gpio.h"
+#include "phal_G4/adc/adc.h"
+#include "phal_G4/gpio/gpio.h"
 
 // On-board Status LEDs
 #define HEARTBEAT_LED_PORT  (GPIOC)
@@ -77,21 +77,15 @@
 #define TV1_MINUS_PIN     BUTTON_6_PIN
 
 // Throttle
-#define THROTTLE1_PORT        (GPIOC) // THROTTLE
-#define THROTTLE1_PIN         (2)
-#define THROTTLE2_PORT        (GPIOC) // THROTTLE_INV
+#define THROTTLE1_PORT        (GPIOC) // THRTL_MCU
+#define THROTTLE1_PIN         (0)
+#define THROTTLE2_PORT        (GPIOC) // THRTL_INV_MCU
 #define THROTTLE2_PIN         (1)
 
-// Brake
-#define REGEN1_PORT        (GPIOC)
-#define REGEN1_PIN         (3)
-#define REGEN2_PORT        (GPIOA)
-#define REGEN2_PIN         (0)
-
 // Brake Pressure
-#define BRAKE1_PRESSURE_PORT        (GPIOA)
-#define BRAKE1_PRESSURE_PIN         (1)
-#define BRAKE2_PRESSURE_PORT        (GPIOA)
-#define BRAKE2_PRESSURE_PIN         (2)
+#define BRAKE1_PRESSURE_PORT        (GPIOC) // BRAKE1_MCU
+#define BRAKE1_PRESSURE_PIN         (2)
+#define BRAKE2_PRESSURE_PORT        (GPIOC) // BRAKE2_MCU
+#define BRAKE2_PRESSURE_PIN         (3)
 
 #endif // MAIN_H

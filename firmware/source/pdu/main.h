@@ -86,5 +86,7 @@
 #define MUX2_CTRL_D_PORT (GPIOB)
 #define MUX2_CTRL_D_PIN  (5)
 
+static constexpr float ADC_VREF_V     = 3.3f;
+static constexpr float ADC_MAX_COUNTS = 4095.0f;
 
 #endif // MAIN_H
