@@ -1,5 +1,8 @@
 //! Decoded telemetry time-series and level-of-detail wire DTOs.
 
+pub const OVERVIEW_10HZ_MIN_SPAN_MS: i64 = 60_000;
+pub const OVERVIEW_1HZ_MIN_SPAN_MS: i64 = 20 * 60_000;
+
 /// Resolution tier selected for a telemetry query or tile cache entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum LodTier {
@@ -9,6 +12,19 @@ pub enum LodTier {
     Overview10Hz,
     /// Native CAN sample rate.
     FullRes,
+}
+
+impl LodTier {
+    /// Select the default LOD tier for a viewport span in milliseconds.
+    pub fn for_span_ms(span_ms: i64) -> Self {
+        if span_ms > OVERVIEW_1HZ_MIN_SPAN_MS {
+            Self::Overview1Hz
+        } else if span_ms >= OVERVIEW_10HZ_MIN_SPAN_MS {
+            Self::Overview10Hz
+        } else {
+            Self::FullRes
+        }
+    }
 }
 
 /// Decoded time-series payload shared across local queries, live buffers, and HTTP tiles.
@@ -48,6 +64,31 @@ impl SignalSeries {
     /// Whether this series contains zero entries.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+
+    /// Whether all parallel column vectors in this series have matching lengths.
+    pub fn has_valid_columns(&self) -> bool {
+        match self {
+            Self::Raw { utc_ms, values } => utc_ms.len() == values.len(),
+            Self::Envelope {
+                bucket_utc_ms,
+                min,
+                max,
+                mean,
+            } => {
+                let len = bucket_utc_ms.len();
+                min.len() == len && max.len() == len && mean.len() == len
+            }
+            Self::Discrete {
+                start_utc_ms,
+                end_utc_ms,
+                raw_int,
+                labels,
+            } => {
+                let len = start_utc_ms.len();
+                end_utc_ms.len() == len && raw_int.len() == len && labels.len() == len
+            }
+        }
     }
 
     /// Encode this series into compact binary wire bytes using postcard.
