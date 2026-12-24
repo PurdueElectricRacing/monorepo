@@ -22,8 +22,8 @@
 #define BL_RX_QUEUE_LENGTH 16U
 
 // Timeouts for heartbeat LEDs
-#define BL_HEARTBEAT_PERIOD 100U
-#define BL_RX_RECENT_TIMEOUT 1000U
+#define BL_HEARTBEAT_PERIOD_MS 100U
+#define BL_RX_RECENT_TIMEOUT_MS 1000U
 
 /* SRAM bounds used to reject an application with an implausible initial MSP. */
 #define BL_RAM_START 0x20000000U
@@ -447,18 +447,18 @@ static void bl_process_queued_messages(void) {
     }
 }
 
-static void bl_heartbeat(void)
+static void bl_update_LEDs(void)
 {
     bool has_recieved = bl_has_recieved;
     uint32_t last_rx = bl_last_rx_time_ms;
     uint32_t current_time = bl_millis;
 
-    if (current_time - bl_last_heartbeat_ms >= BL_HEARTBEAT_PERIOD) {
+    if (current_time - bl_last_heartbeat_ms >= BL_HEARTBEAT_PERIOD_MS) {
         bl_last_heartbeat_ms = current_time;
         PHAL_GPIO_toggle(bl_LED.heartbeat_port, bl_LED.heartbeat_pin);
     }
 
-    bool recent_rx = has_recieved && ((uint32_t)(current_time - last_rx) < BL_RX_RECENT_TIMEOUT);
+    bool recent_rx = has_recieved && ((uint32_t)(current_time - last_rx) < BL_RX_RECENT_TIMEOUT_MS);
     PHAL_GPIO_write(bl_LED.connection_port, bl_LED.connection_pin, recent_rx);
     
     bool error_state = current_state == BL_STATE_RECOVERY;
@@ -525,7 +525,7 @@ void BL_poll(void) {
         bl_info_sent    = true;
     }
 
-    bl_heartbeat();
+    bl_update_LEDs();
 }
 
 static void bl_enable_irq(FDCAN_GlobalTypeDef *peripheral) {
@@ -546,14 +546,14 @@ void BL_init(void) {
     bl_rx_head = 0U;
     bl_rx_tail = 0U;
 
-    PHAL_GPIO_InitConfig_t can_gpio[] = {
+    PHAL_GPIO_InitConfig_t gpio_config[] = {
         bl_transport.rx_gpio, 
         bl_transport.tx_gpio, 
         PHAL_GPIO_INIT_OUTPUT(bl_LED.heartbeat_port, bl_LED.heartbeat_pin, GPIO_OUTPUT_LOW_SPEED),
         PHAL_GPIO_INIT_OUTPUT(bl_LED.connection_port, bl_LED.connection_pin, GPIO_OUTPUT_LOW_SPEED),
         PHAL_GPIO_INIT_OUTPUT(bl_LED.error_port, bl_LED.error_pin, GPIO_OUTPUT_LOW_SPEED)
     };
-    (void)PHAL_GPIO_init(can_gpio, sizeof(can_gpio) / sizeof(can_gpio[0]));
+    (void)PHAL_GPIO_init(gpio_config, sizeof(gpio_config) / sizeof(gpio_config[0]));
 
     PHAL_FDCAN_init(bl_transport.peripheral, bl_transport.baud_rate);
     uint32_t filter_ids[] = {

@@ -43,10 +43,10 @@ typedef struct {
 */
 typedef struct {
     GPIO_TypeDef *heartbeat_port;
-    GPIO_TypeDef *connection_port;
-    GPIO_TypeDef *error_port;
     uint8_t heartbeat_pin;
+    GPIO_TypeDef *connection_port;
     uint8_t connection_pin;
+    GPIO_TypeDef *error_port;
     uint8_t error_pin;
 } BLLEDConfig_t;
 
@@ -81,10 +81,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOC, \
-        .connection_port = GPIOC, \
-        .error_port = GPIOC, \
         .heartbeat_pin = 7, \
+        .connection_port = GPIOC, \
         .connection_pin = 8, \
+        .error_port = GPIOC, \
         .error_pin = 9, \
     }
 #elif (APP_ID == APP_DASHBOARD)
@@ -110,10 +110,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOC, \
-        .connection_port = GPIOC, \
-        .error_port = GPIOC, \
         .heartbeat_pin = 7, \
+        .connection_port = GPIOC, \
         .connection_pin = 9, \
+        .error_port = GPIOC, \
         .error_pin = 8, \
     }
 #elif (APP_ID == APP_A_BOX)
@@ -139,10 +139,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOC, \
-        .connection_port = GPIOC, \
-        .error_port = GPIOC, \
         .heartbeat_pin = 9, \
+        .connection_port = GPIOC, \
         .connection_pin = 7, \
+        .error_port = GPIOC, \
         .error_pin = 8, \
     }
 #elif (APP_ID == APP_TORQUE_VECTOR)
@@ -168,10 +168,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOB, \
-        .connection_port = GPIOB, \
-        .error_port = GPIOA, \
         .heartbeat_pin = 4, \
+        .connection_port = GPIOB, \
         .connection_pin = 3, \
+        .error_port = GPIOA, \
         .error_pin = 15, \
     }
 #elif (APP_ID == APP_FRONT_DRIVELINE)
@@ -197,10 +197,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOA, \
-        .connection_port = GPIOB, \
-        .error_port = GPIOB, \
         .heartbeat_pin = 15, \
+        .connection_port = GPIOB, \
         .connection_pin = 3, \
+        .error_port = GPIOB, \
         .error_pin = 4, \
     }
 #elif (APP_ID == APP_REAR_DRIVELINE)
@@ -226,10 +226,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOA, \
-        .connection_port = GPIOB, \
-        .error_port = GPIOB, \
         .heartbeat_pin = 15, \
+        .connection_port = GPIOB, \
         .connection_pin = 3, \
+        .error_port = GPIOB, \
         .error_pin = 4, \
     }
 #elif (APP_ID == APP_PDU)
@@ -255,10 +255,10 @@ typedef struct {
 #define BL_LED_CONFIG \
     { \
         .heartbeat_port = GPIOC, \
-        .connection_port = GPIOC, \
-        .error_port = GPIOC, \
         .heartbeat_pin = 15, \
+        .connection_port = GPIOC, \
         .connection_pin = 14, \
+        .error_port = GPIOC, \
         .error_pin = 13, \
     }
 #else
