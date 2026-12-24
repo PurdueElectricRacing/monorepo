@@ -24,7 +24,6 @@ pub enum Pane {
 
 pub struct ViewerTileBehavior<'a> {
     pub custom_host: &'a mut dyn host::CustomPaneHost,
-    pub pending_actions: &'a mut Vec<action::Action>,
 }
 
 impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
@@ -69,24 +68,5 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
             all_panes_must_have_tabs: true,
             ..Default::default()
         }
-    }
-
-    fn is_tab_closable(
-        &self,
-        tiles: &egui_tiles::Tiles<Pane>,
-        tile_id: egui_tiles::TileId,
-    ) -> bool {
-        matches!(tiles.get(tile_id), Some(egui_tiles::Tile::Pane(_)))
-    }
-
-    fn on_tab_close(
-        &mut self,
-        _tiles: &mut egui_tiles::Tiles<Pane>,
-        tile_id: egui_tiles::TileId,
-    ) -> bool {
-        self.pending_actions
-            .push(action::Action::RemovePane(tile_id));
-        // Defer removal to ViewerModel::apply so closing a tab records an undo checkpoint.
-        false
     }
 }

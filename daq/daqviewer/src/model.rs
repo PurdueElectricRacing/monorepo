@@ -186,17 +186,6 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
-            action::Action::RemovePane(pane_id) => {
-                if !matches!(
-                    self.layout.tiles.get(pane_id),
-                    Some(egui_tiles::Tile::Pane(_))
-                ) {
-                    return;
-                }
-                self.record_undo();
-                self.layout.remove_recursively(pane_id);
-                self.needs_repaint = true;
-            }
             action::Action::SetTheme(theme) => {
                 self.theme = theme;
                 self.needs_repaint = true;
@@ -283,12 +272,11 @@ impl ViewerModel {
         &mut self,
         ctx: &egui::Context,
         custom_host: &mut dyn host::CustomPaneHost,
-        effects: &mut Vec<effect::Effect>,
+        _effects: &mut Vec<effect::Effect>,
     ) {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
 
-        let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
@@ -296,17 +284,10 @@ impl ViewerModel {
                     ui.label("No panes open yet.");
                 });
             } else {
-                let mut behavior = pane::ViewerTileBehavior {
-                    custom_host,
-                    pending_actions: &mut pending_actions,
-                };
+                let mut behavior = pane::ViewerTileBehavior { custom_host };
                 self.layout.ui(&mut behavior, ui);
             }
         });
-
-        for action in pending_actions {
-            self.apply(action, effects);
-        }
 
         if self.take_repaint_request() {
             ctx.request_repaint();
