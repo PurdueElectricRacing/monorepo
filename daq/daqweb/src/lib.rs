@@ -1,11 +1,16 @@
 #[derive(Debug, Default)]
 pub struct WebApp {
-    viewer: daqviewer::ViewerShell,
+    viewer: daqviewer::model::ViewerModel,
+    custom_host: daqviewer::host::NoopPaneHost,
+    effects: Vec<daqviewer::effect::Effect>,
 }
 
 impl eframe::App for WebApp {
     fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
-        self.viewer.show(ctx);
+        self.viewer
+            .show(ctx, &mut self.custom_host, &mut self.effects);
+        // HTTP effect execution and BrowserEnv wiring land in M2.10.
+        self.effects.clear();
     }
 }
 

@@ -1,4 +1,4 @@
-use crate::{action, effect, undo};
+use crate::{action, effect, host, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -7,6 +7,8 @@ use std::{
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
+pub const DEFAULT_MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(1024).unwrap();
+pub const DEFAULT_MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).unwrap();
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -90,6 +92,12 @@ pub struct ViewerModel {
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     timeline_needs_fit: bool,
     needs_repaint: bool,
+}
+
+impl Default for ViewerModel {
+    fn default() -> Self {
+        Self::new(DEFAULT_MAX_TILE_ENTRIES, DEFAULT_MAX_UNDO_DEPTH)
+    }
 }
 
 impl ViewerModel {
@@ -288,6 +296,33 @@ impl ViewerModel {
         result
     }
 
+    /// Render the viewer layout and trigger repaints only when domain state demands it.
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        custom_host: &mut dyn host::CustomPaneHost,
+        _effects: &mut Vec<effect::Effect>,
+    ) {
+        // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
+        ctx.set_zoom_factor(self.zoom_factor);
+
+        egui::CentralPanel::default().show(ctx, |ui| {
+            if self.layout.is_empty() {
+                ui.vertical_centered(|ui| {
+                    ui.heading("DAQ Viewer");
+                    ui.label("No panes open yet.");
+                });
+            } else {
+                let mut behavior = ViewerTileBehavior { custom_host };
+                self.layout.ui(&mut behavior, ui);
+            }
+        });
+
+        if self.take_repaint_request() {
+            ctx.request_repaint();
+        }
+    }
+
     fn snapshot(&self) -> UndoSnapshot {
         UndoSnapshot {
             active_day: self.active_day.clone(),
@@ -355,5 +390,182 @@ impl ViewerModel {
         for (id, asset) in &self.local_catalog.assets {
             self.query_engine.assets.insert(id.clone(), asset.clone());
         }
+    }
+}
+
+struct ViewerTileBehavior<'a> {
+    custom_host: &'a mut dyn host::CustomPaneHost,
+}
+
+impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
+    fn pane_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        _tile_id: egui_tiles::TileId,
+        pane: &mut Pane,
+    ) -> egui_tiles::UiResponse {
+        match pane {
+            Pane::YtPlot { traces } => {
+                ui.label(format!("Y-T Plot ({} traces)", traces.len()));
+            }
+            Pane::XyScatter { .. } => {
+                ui.label("X-Y Scatter");
+            }
+            Pane::GpsMap { .. } => {
+                ui.label("GPS Map");
+            }
+            Pane::StateLane { channels } => {
+                ui.label(format!("State Lane ({} channels)", channels.len()));
+            }
+            Pane::Custom { kind, id } => {
+                self.custom_host.show_custom_pane(ui, kind, id);
+            }
+        }
+        egui_tiles::UiResponse::None
+    }
+
+    fn tab_title_for_pane(&mut self, pane: &Pane) -> egui::WidgetText {
+        match pane {
+            Pane::YtPlot { .. } => "Y-T Plot".into(),
+            Pane::XyScatter { .. } => "X-Y Scatter".into(),
+            Pane::GpsMap { .. } => "GPS Map".into(),
+            Pane::StateLane { .. } => "State Lane".into(),
+            Pane::Custom { kind, .. } => kind.as_str().into(),
+        }
+    }
+
+    fn simplification_options(&self) -> egui_tiles::SimplificationOptions {
+        egui_tiles::SimplificationOptions {
+            all_panes_must_have_tabs: true,
+            ..Default::default()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{action, effect, host, model};
+
+    #[derive(Default)]
+    struct RecordingHost {
+        rendered: Vec<(String, String)>,
+    }
+
+    impl host::CustomPaneHost for RecordingHost {
+        fn show_custom_pane(&mut self, ui: &mut egui::Ui, kind: &str, id: &str) {
+            self.rendered.push((kind.to_owned(), id.to_owned()));
+            ui.label(kind);
+        }
+    }
+
+    fn run_frame(
+        ctx: &egui::Context,
+        viewer: &mut model::ViewerModel,
+        custom_host: &mut dyn host::CustomPaneHost,
+        effects: &mut Vec<effect::Effect>,
+    ) -> egui::FullOutput {
+        ctx.run(egui::RawInput::default(), |ctx| {
+            viewer.show(ctx, custom_host, effects);
+        })
+    }
+
+    #[test]
+    fn show_applies_zoom_factor_and_delegates_custom_panes() {
+        let mut viewer = model::ViewerModel::default();
+        let mut effects = Vec::new();
+        viewer.apply(action::Action::SetZoomFactor(1.5), &mut effects);
+
+        let mut tiles = egui_tiles::Tiles::default();
+        let pane_id = tiles.insert_pane(model::Pane::Custom {
+            kind: "Bootloader".to_owned(),
+            id: "boot-1".to_owned(),
+        });
+        viewer.layout = egui_tiles::Tree::new("test_layout", pane_id, tiles);
+
+        let ctx = egui::Context::default();
+        let mut custom_host = RecordingHost::default();
+        let _ = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        // egui applies set_zoom_factor on the following frame.
+        let _ = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+
+        assert_eq!(ctx.zoom_factor(), 1.5);
+        assert_eq!(
+            custom_host.rendered,
+            vec![
+                ("Bootloader".to_owned(), "boot-1".to_owned()),
+                ("Bootloader".to_owned(), "boot-1".to_owned()),
+            ]
+        );
+    }
+
+    #[test]
+    fn show_requests_repaint_only_on_demand() {
+        let mut viewer = model::ViewerModel::default();
+        let mut custom_host = host::NoopPaneHost;
+        let mut effects = Vec::new();
+        let ctx = egui::Context::default();
+
+        // Warm up initial egui frame, then verify an idle frame does not keep repainting.
+        let _ = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        let idle = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        let idle_delay = idle
+            .viewport_output
+            .get(&egui::ViewportId::ROOT)
+            .expect("root viewport output")
+            .repaint_delay;
+        assert!(
+            !idle_delay.is_zero(),
+            "idle frame should not request immediate repaint"
+        );
+
+        // A domain action should request a repaint on the next frame, then settle back to idle.
+        viewer.apply(
+            action::Action::SetTheme(action::ThemeKind::Dark),
+            &mut effects,
+        );
+        let dirty = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        let dirty_delay = dirty
+            .viewport_output
+            .get(&egui::ViewportId::ROOT)
+            .expect("root viewport output")
+            .repaint_delay;
+        assert!(
+            dirty_delay.is_zero(),
+            "dirty action should request immediate repaint"
+        );
+
+        // Run one more frame to let egui's internal repaint pass settle, then verify idle.
+        let _ = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        let settled = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        let settled_delay = settled
+            .viewport_output
+            .get(&egui::ViewportId::ROOT)
+            .expect("root viewport output")
+            .repaint_delay;
+        assert!(
+            !settled_delay.is_zero(),
+            "frames after dirty frame should settle to idle (got {settled_delay:?})"
+        );
+
+        // Active playback should keep requesting repaints across consecutive frames.
+        viewer.apply(action::Action::SetPlaying(true), &mut effects);
+        let playing_1 = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        let playing_2 = run_frame(&ctx, &mut viewer, &mut custom_host, &mut effects);
+        assert!(
+            playing_1
+                .viewport_output
+                .get(&egui::ViewportId::ROOT)
+                .expect("root viewport output")
+                .repaint_delay
+                .is_zero()
+        );
+        assert!(
+            playing_2
+                .viewport_output
+                .get(&egui::ViewportId::ROOT)
+                .expect("root viewport output")
+                .repaint_delay
+                .is_zero()
+        );
     }
 }
