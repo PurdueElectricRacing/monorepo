@@ -1,6 +1,7 @@
 pub mod annotation;
 pub mod asset;
 pub mod cache;
+pub mod catalog;
 pub mod formatter;
 pub mod frame;
 pub mod ingest;

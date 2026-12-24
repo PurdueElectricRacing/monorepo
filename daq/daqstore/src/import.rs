@@ -230,7 +230,7 @@ fn ensure_day_for_partitions(
         .unwrap_or(now_ms);
     let date_iso = format_utc_date(earliest_utc_ms)?;
 
-    database_store.ensure_track_day(&db::models::TrackDay {
+    database_store.ensure_track_day(&daqcore::catalog::TrackDay {
         day_id: request.day_id.to_owned(),
         date_iso,
         title: request.day_id.to_owned(),

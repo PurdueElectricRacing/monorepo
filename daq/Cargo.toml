@@ -41,7 +41,7 @@ parquet = { version = "60", default-features = false, features = ["arrow", "zstd
 eframe = "0.33.3"
 egui = "0.33.3"
 egui_plot = "0.34.1"
-egui_tiles = "0.14.1"
+egui_tiles = { version = "0.14.1", features = ["serde"] }
 
 # Hardware / CAN
 rusb = { version = "0.9.4", features = ["vendored"] }

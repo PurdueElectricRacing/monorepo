@@ -25,6 +25,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
   - SuperDBC file loading
   - Recorded log directory parsing
 - `daqviewer` - Portable telemetry viewer UI shared by desktop and web
+  - Pragmatic TEA domain core (ViewerModel, Action, Effect, HostEvent, bounded UndoHistory)
 - [`daqapp`](daqapp/README.md) - Native desktop application for live CAN monitoring, flashing, HIL testing, and log viewing
 - `daqweb` - Browser web shell hosting the telemetry viewer
 - [`daqcli`](daqcli/README.md) - Headless CLI for recorded log parsing and CSV export
