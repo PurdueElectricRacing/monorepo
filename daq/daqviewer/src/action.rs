@@ -8,7 +8,6 @@ pub enum ThemeKind {
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ChannelSpec {
     pub signal: daqcore::query::SignalRef,
-    pub label: Option<String>,
     pub dashed: bool,
 }
 
@@ -16,7 +15,6 @@ impl ChannelSpec {
     pub fn raw(name: impl Into<String>) -> Self {
         Self {
             signal: daqcore::query::SignalRef::Raw(name.into()),
-            label: None,
             dashed: false,
         }
     }
@@ -24,7 +22,6 @@ impl ChannelSpec {
     pub fn canonical(id: impl Into<String>) -> Self {
         Self {
             signal: daqcore::query::SignalRef::Canonical(id.into()),
-            label: None,
             dashed: false,
         }
     }
@@ -40,6 +37,7 @@ pub enum Action {
     },
     SetPlayhead(i64),
     SetPlaying(bool),
+    SetPlaybackRate(f32),
     AddTrace {
         pane_id: egui_tiles::TileId,
         channel: ChannelSpec,

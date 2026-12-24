@@ -165,6 +165,12 @@ impl ViewerModel {
                 self.timeline.playing = playing;
                 self.needs_repaint = true;
             }
+            action::Action::SetPlaybackRate(rate) => {
+                if rate.is_finite() && rate > 0.0 {
+                    self.timeline.playback_rate = rate;
+                    self.needs_repaint = true;
+                }
+            }
             action::Action::AddTrace { pane_id, channel } => {
                 if self.pane_traces(pane_id).is_none() {
                     return;
