@@ -299,7 +299,8 @@ impl ViewerModel {
         result
     }
 
-    /// Render the viewer layout and trigger repaints only when domain state demands it.
+    /// Render the viewer layout.
+    /// Trigger repaints only when requested demands.
     pub fn show(
         &mut self,
         ctx: &egui::Context,
