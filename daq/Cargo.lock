@@ -1392,7 +1392,6 @@ dependencies = [
  "egui_plot",
  "egui_tiles",
  "serde",
- "serde_json",
 ]
 
 [[package]]

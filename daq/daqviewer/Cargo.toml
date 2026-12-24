@@ -10,6 +10,3 @@ egui.workspace = true
 egui_plot.workspace = true
 egui_tiles.workspace = true
 serde.workspace = true
-
-[dev-dependencies]
-serde_json.workspace = true
