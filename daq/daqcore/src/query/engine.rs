@@ -136,6 +136,8 @@ fn append_clipped(
             {
                 dst_utc.extend_from_slice(&utc_ms[lo..hi]);
                 dst_vals.extend_from_slice(&values[lo..hi]);
+            } else {
+                return false;
             }
         }
         series::SignalSeries::Envelope {
@@ -163,6 +165,8 @@ fn append_clipped(
                 dst_min.extend_from_slice(&min[lo..hi]);
                 dst_max.extend_from_slice(&max[lo..hi]);
                 dst_mean.extend_from_slice(&mean[lo..hi]);
+            } else {
+                return false;
             }
         }
         series::SignalSeries::Discrete {
@@ -196,6 +200,8 @@ fn append_clipped(
                         dst_labels.push(labels[idx].clone());
                     }
                 }
+            } else {
+                return false;
             }
         }
     }
