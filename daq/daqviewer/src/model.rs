@@ -225,12 +225,6 @@ impl ViewerModel {
                 ));
                 self.needs_repaint = true;
             }
-            action::Action::UpsertFormula(formula) => {
-                effects.push(effect::Effect::SaveCatalogMutation(
-                    effect::CatalogMutation::UpsertFormula(formula),
-                ));
-                self.needs_repaint = true;
-            }
             action::Action::SetTheme(theme) => {
                 self.theme = theme;
                 self.needs_repaint = true;

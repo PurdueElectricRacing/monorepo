@@ -30,17 +30,6 @@ impl ChannelSpec {
     }
 }
 
-/// Lightweight formula definition carried in catalog snapshots until FormulaEngine lands.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct DerivedSignalDraft {
-    pub formula_id: String,
-    pub name: String,
-    pub expression: String,
-    pub unit: String,
-    pub updated_at_ms: i64,
-    pub deleted: bool,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ExportFormat {
     Csv,
@@ -97,7 +86,6 @@ pub enum Action {
     UpsertAnnotation(daqcore::annotation::Annotation),
     DeleteAnnotation(String),
     UpsertAsset(daqcore::asset::Asset),
-    UpsertFormula(DerivedSignalDraft),
     SetTheme(ThemeKind),
     SetZoomFactor(f32),
     OpenOverlay(OverlayModal),

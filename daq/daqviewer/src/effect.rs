@@ -30,7 +30,6 @@ pub struct CatalogSnapshot {
     pub partitions: Vec<PartitionSummary>,
     pub assets: BTreeMap<String, daqcore::asset::Asset>,
     pub annotations: Vec<daqcore::annotation::Annotation>,
-    pub formulas: Vec<action::DerivedSignalDraft>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -38,7 +37,6 @@ pub enum CatalogMutation {
     UpsertAnnotation(daqcore::annotation::Annotation),
     DeleteAnnotation { annotation_id: String },
     UpsertAsset(daqcore::asset::Asset),
-    UpsertFormula(action::DerivedSignalDraft),
 }
 
 /// Declarative side effects drained once per frame by the desktop or web host.
