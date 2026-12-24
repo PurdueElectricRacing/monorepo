@@ -13,12 +13,13 @@
 #include "utils/clamp.h"
 #include "lv_soc_params.h"
 #include "main.h"
+#include "phal_G4/adc/adc.h"
 #include "can_library/generated/PDU.h"
 
 soc_ukf_t lv_soc_ukf = {0};
 
 void lv_batt_init() {
-    float pack_voltage = lv_batt_adc_to_voltage(raw_adc1_values.lvbatt_vs);
+    float pack_voltage = lv_batt_adc_to_voltage(PHAL_ADC_read(LVBATT_VS_PORT, LVBATT_VS_PIN));
     float cell_voltage = pack_voltage / LV_BATT_PACK_SERIES;
     float initial_soc = lut_lookup(&LV_SOC_OCV_TO_SOC, cell_voltage);
 
@@ -40,8 +41,8 @@ static_assert(LV_BATT_TASK_PERIOD_MS == LV_SOC_PARAMS_PERIOD_MS);
 static_assert(LV_BATT_ANALOG_PERIOD_MS == LV_BATT_TASK_PERIOD_MS);
 static_assert(LV_SOC_PERIOD_MS == LV_BATT_TASK_PERIOD_MS);
 void lv_batt_periodic() {
-    float pack_voltage = lv_batt_adc_to_voltage(raw_adc1_values.lvbatt_vs);
-    float pack_current = lv_batt_adc_to_current(raw_adc3_values.lvbatt_cs);
+    float pack_voltage = lv_batt_adc_to_voltage(PHAL_ADC_read(LVBATT_VS_PORT, LVBATT_VS_PIN));
+    float pack_current = lv_batt_adc_to_current(PHAL_ADC_read(LVBATT_CS_PORT, LVBATT_CS_PIN));
 
     float cell_voltage = pack_voltage / LV_BATT_PACK_SERIES;
     float cell_current = pack_current / LV_BATT_PACK_PARALLEL;

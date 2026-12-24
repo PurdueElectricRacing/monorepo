@@ -8,8 +8,8 @@
 #include "current_sense.h"
 #include "main.h"
 #include "switch.h"
-#include "common/phal_G4/adc/adc.h"
-#include "common/rtos/rtos.h"
+#include "phal_G4/adc/adc.h"
+#include "rtos/rtos.h"
 #include "can_library/generated/PDU.h"
 #include "fault_library/faults_common.h"
 

@@ -62,6 +62,39 @@ SPI_InitConfig_t bms_spi_ccw_config = {
     .data_rate     = 500'000, // 500 kHz SPI clock for ADBMS6380
 };
 
+static PHAL_DMA_Handle_t spi2_rx_dma = {
+    .wiring = &SPI2_RX_DMA_WIRING,
+    .params = {
+        .priority  = DMA_PRIORITY_HIGH,
+        .mode      = DMA_MODE_NORMAL,
+        .mem_inc   = true,
+        .tx_isr_en = true,
+    },
+};
+
+static PHAL_DMA_Handle_t spi2_tx_dma = {
+    .wiring = &SPI2_TX_DMA_WIRING,
+    .params = {
+        .priority  = DMA_PRIORITY_HIGH,
+        .mode      = DMA_MODE_NORMAL,
+        .mem_inc   = true,
+        .tx_isr_en = true,
+    },
+};
+
+SPI_InitConfig_t bms_spi_cw_config = {
+    .data_len      = 8,
+    .nss_sw        = false, // BMS drive CS pin manually to ensure correct timing
+    .nss_gpio_port = SPI2_CS_PORT,
+    .nss_gpio_pin  = SPI2_CS_PIN,
+    .rx_dma        = &spi2_rx_dma,
+    .tx_dma        = &spi2_tx_dma,
+    .periph        = SPI2,
+    .cpol          = SPI_CPOL_IDLE_LOW,
+    .cpha          = SPI_CPHA_FIRST_EDGE,
+    .data_rate     = 500'000, // 500 kHz SPI clock for ADBMS6380
+};
+
 static const PHAL_ADC_InitConfig_t adc_config[] = {
     PHAL_ADC_INIT(ISENSE_GPIO_PORT, ISENSE_GPIO_PIN),
     PHAL_ADC_INIT(VBATT_GPIO_PORT, VBATT_GPIO_PIN),

@@ -6,9 +6,9 @@
 
 #include "phal_G4/adc/adc.h"
 
-#include "common/phal_G4/adc/adc_priv.h"
-#include "common/phal_G4/dma/dma.h"
-#include "common/phal_G4/gpio/gpio.h"
+#include "phal_G4/adc/adc_priv.h"
+#include "phal_G4/dma/dma.h"
+#include "phal_G4/gpio/gpio.h"
 
 static constexpr uint8_t ADC_NOT_WIRED = 0U;
 
