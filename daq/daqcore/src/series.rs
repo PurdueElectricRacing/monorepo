@@ -66,6 +66,31 @@ impl SignalSeries {
         self.len() == 0
     }
 
+    /// Whether all parallel column vectors in this series have matching lengths.
+    pub fn has_valid_columns(&self) -> bool {
+        match self {
+            Self::Raw { utc_ms, values } => utc_ms.len() == values.len(),
+            Self::Envelope {
+                bucket_utc_ms,
+                min,
+                max,
+                mean,
+            } => {
+                let len = bucket_utc_ms.len();
+                min.len() == len && max.len() == len && mean.len() == len
+            }
+            Self::Discrete {
+                start_utc_ms,
+                end_utc_ms,
+                raw_int,
+                labels,
+            } => {
+                let len = start_utc_ms.len();
+                end_utc_ms.len() == len && raw_int.len() == len && labels.len() == len
+            }
+        }
+    }
+
     /// Encode this series into compact binary wire bytes using postcard.
     pub fn to_postcard_bytes(&self) -> Result<Vec<u8>, postcard::Error> {
         postcard::to_allocvec(self)

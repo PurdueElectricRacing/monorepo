@@ -89,12 +89,14 @@ impl QueryEngine {
                 lod,
             };
             if let Some(tile) = self.tile_cache.get(&tile_key) {
-                append_clipped(
+                if !append_clipped(
                     &mut stitched,
                     tile,
                     request.start_utc_ms,
                     request.end_utc_ms,
-                );
+                ) {
+                    unresolved_partitions.push(part.partition_id.clone());
+                }
             } else if seen_missing.insert(tile_key.clone()) {
                 missing_tiles.push(tile_key);
             }
@@ -114,7 +116,11 @@ fn append_clipped(
     tile: &series::SignalSeries,
     start_utc_ms: i64,
     end_utc_ms: i64,
-) {
+) -> bool {
+    if !tile.has_valid_columns() {
+        return false;
+    }
+
     match tile {
         series::SignalSeries::Raw { utc_ms, values } => {
             let lo = utc_ms.partition_point(|&ts| ts < start_utc_ms);
@@ -193,4 +199,6 @@ fn append_clipped(
             }
         }
     }
+
+    true
 }
