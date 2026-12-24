@@ -1,4 +1,3 @@
-use crate::action;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -32,30 +31,13 @@ pub struct CatalogSnapshot {
     pub annotations: Vec<daqcore::annotation::Annotation>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum CatalogMutation {
-    UpsertAnnotation(daqcore::annotation::Annotation),
-    DeleteAnnotation { annotation_id: String },
-    UpsertAsset(daqcore::asset::Asset),
-}
-
 /// Declarative side effects drained once per frame by the desktop or web host.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
     FetchTile(daqcore::query::tile::TileKey),
-    SaveCatalogMutation(CatalogMutation),
-    RunFullResExport(action::ExportRequest),
-    RunCloudPush(action::PushSelection),
-    SaveOffline(String),
-    CopyOrDownload {
-        title: String,
-        filename: String,
-        mime: &'static str,
-        bytes: Vec<u8>,
-    },
 }
 
-/// Asynchronous completions and live telemetry batches delivered by the host.
+/// Asynchronous completions delivered by the host.
 #[derive(Debug)]
 pub enum HostEvent {
     TileLoaded {
@@ -73,12 +55,5 @@ pub enum HostEvent {
     SuperDbcLoaded {
         sha256: String,
         database: Box<daqcore::superdbc::database::Database>,
-    },
-    LiveSamplesArrived {
-        key: daqcore::query::tile::TileKey,
-        series: daqcore::series::SignalSeries,
-    },
-    ExportFinished {
-        result: Result<String, String>,
     },
 }

@@ -30,41 +30,6 @@ impl ChannelSpec {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum ExportFormat {
-    Csv,
-    Parquet,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct ExportRequest {
-    pub day_id: String,
-    pub start_utc_ms: i64,
-    pub end_utc_ms: i64,
-    pub channels: Vec<ChannelSpec>,
-    pub format: ExportFormat,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct PushSelection {
-    pub day_ids: Vec<String>,
-    pub include_catalog: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum OverlayModal {
-    FormulaEditor,
-    AssetManager,
-    Export,
-    AnnotationEditor,
-    CloudPush,
-    CopyFallback {
-        title: String,
-        filename: String,
-        text: String,
-    },
-}
-
 /// Domain transitions applied through ViewerModel::apply.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
@@ -83,22 +48,8 @@ pub enum Action {
         pane_id: egui_tiles::TileId,
         channel_idx: usize,
     },
-    UpsertAnnotation(daqcore::annotation::Annotation),
-    DeleteAnnotation(String),
-    UpsertAsset(daqcore::asset::Asset),
     SetTheme(ThemeKind),
     SetZoomFactor(f32),
-    OpenOverlay(OverlayModal),
-    CloseOverlay,
-    SubmitExport(ExportRequest),
-    ConfirmCloudPush(PushSelection),
-    SaveOffline(String),
-    CopyOrDownload {
-        title: String,
-        filename: String,
-        mime: &'static str,
-        bytes: Vec<u8>,
-    },
     Undo,
     Redo,
 }

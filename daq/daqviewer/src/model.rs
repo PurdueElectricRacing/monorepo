@@ -81,12 +81,10 @@ pub struct ViewerModel {
     pub remote_catalog: Option<effect::CatalogSnapshot>,
     pub timeline: TimelineViewport,
     pub layout: egui_tiles::Tree<Pane>,
-    pub overlay: Option<action::OverlayModal>,
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
     pub theme: action::ThemeKind,
-    pub last_export_result: Option<Result<String, String>>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     needs_repaint: bool,
 }
@@ -99,12 +97,10 @@ impl ViewerModel {
             remote_catalog: None,
             timeline: TimelineViewport::default(),
             layout: egui_tiles::Tree::empty("daqviewer_layout"),
-            overlay: None,
             query_engine: daqcore::query::engine::QueryEngine::new(max_tile_entries),
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
             theme: action::ThemeKind::Light,
-            last_export_result: None,
             in_flight_tiles: HashSet::new(),
             needs_repaint: false,
         }
@@ -145,7 +141,7 @@ impl ViewerModel {
     }
 
     /// Apply one domain action, recording undo checkpoints and queueing host side effects.
-    pub fn apply(&mut self, action: action::Action, effects: &mut Vec<effect::Effect>) {
+    pub fn apply(&mut self, action: action::Action, _effects: &mut Vec<effect::Effect>) {
         match action {
             action::Action::SelectDay(day_id) => {
                 if self.active_day.as_deref() == Some(day_id.as_str()) {
@@ -173,16 +169,12 @@ impl ViewerModel {
                 self.needs_repaint = true;
             }
             action::Action::AddTrace { pane_id, channel } => {
-                if !self.pane_supports_traces(pane_id) {
+                if self.pane_traces(pane_id).is_none() {
                     return;
                 }
                 self.record_undo();
-                if let Some(egui_tiles::Tile::Pane(pane)) = self.layout.tiles.get_mut(pane_id) {
-                    match pane {
-                        Pane::YtPlot { traces } => traces.push(channel),
-                        Pane::StateLane { channels } => channels.push(channel),
-                        Pane::XyScatter { .. } | Pane::GpsMap { .. } | Pane::Custom { .. } => {}
-                    }
+                if let Some(traces) = self.pane_traces_mut(pane_id) {
+                    traces.push(channel);
                 }
                 self.needs_repaint = true;
             }
@@ -190,39 +182,16 @@ impl ViewerModel {
                 pane_id,
                 channel_idx,
             } => {
-                if !self.pane_has_trace(pane_id, channel_idx) {
+                if !self
+                    .pane_traces(pane_id)
+                    .is_some_and(|traces| channel_idx < traces.len())
+                {
                     return;
                 }
                 self.record_undo();
-                if let Some(egui_tiles::Tile::Pane(pane)) = self.layout.tiles.get_mut(pane_id) {
-                    match pane {
-                        Pane::YtPlot { traces } => {
-                            traces.remove(channel_idx);
-                        }
-                        Pane::StateLane { channels } => {
-                            channels.remove(channel_idx);
-                        }
-                        Pane::XyScatter { .. } | Pane::GpsMap { .. } | Pane::Custom { .. } => {}
-                    }
+                if let Some(traces) = self.pane_traces_mut(pane_id) {
+                    traces.remove(channel_idx);
                 }
-                self.needs_repaint = true;
-            }
-            action::Action::UpsertAnnotation(annotation) => {
-                effects.push(effect::Effect::SaveCatalogMutation(
-                    effect::CatalogMutation::UpsertAnnotation(annotation),
-                ));
-                self.needs_repaint = true;
-            }
-            action::Action::DeleteAnnotation(annotation_id) => {
-                effects.push(effect::Effect::SaveCatalogMutation(
-                    effect::CatalogMutation::DeleteAnnotation { annotation_id },
-                ));
-                self.needs_repaint = true;
-            }
-            action::Action::UpsertAsset(asset) => {
-                effects.push(effect::Effect::SaveCatalogMutation(
-                    effect::CatalogMutation::UpsertAsset(asset),
-                ));
                 self.needs_repaint = true;
             }
             action::Action::SetTheme(theme) => {
@@ -234,40 +203,6 @@ impl ViewerModel {
                     self.zoom_factor = factor.clamp(MIN_ZOOM_FACTOR, MAX_ZOOM_FACTOR);
                     self.needs_repaint = true;
                 }
-            }
-            action::Action::OpenOverlay(modal) => {
-                self.overlay = Some(modal);
-                self.needs_repaint = true;
-            }
-            action::Action::CloseOverlay => {
-                self.overlay = None;
-                self.needs_repaint = true;
-            }
-            action::Action::SubmitExport(request) => {
-                effects.push(effect::Effect::RunFullResExport(request));
-                self.needs_repaint = true;
-            }
-            action::Action::ConfirmCloudPush(selection) => {
-                effects.push(effect::Effect::RunCloudPush(selection));
-                self.needs_repaint = true;
-            }
-            action::Action::SaveOffline(day_id) => {
-                effects.push(effect::Effect::SaveOffline(day_id));
-                self.needs_repaint = true;
-            }
-            action::Action::CopyOrDownload {
-                title,
-                filename,
-                mime,
-                bytes,
-            } => {
-                effects.push(effect::Effect::CopyOrDownload {
-                    title,
-                    filename,
-                    mime,
-                    bytes,
-                });
-                self.needs_repaint = true;
             }
             action::Action::Undo => {
                 let current = self.snapshot();
@@ -286,7 +221,7 @@ impl ViewerModel {
         }
     }
 
-    /// Ingest an asynchronous host completion or live telemetry update.
+    /// Ingest an asynchronous host completion.
     pub fn on_host_event(&mut self, event: effect::HostEvent) {
         match event {
             effect::HostEvent::TileLoaded { key, series } => {
@@ -305,12 +240,6 @@ impl ViewerModel {
             }
             effect::HostEvent::SuperDbcLoaded { sha256, database } => {
                 self.query_engine.superdbcs.insert(sha256, *database);
-            }
-            effect::HostEvent::LiveSamplesArrived { key, series } => {
-                self.query_engine.tile_cache.insert(key, series);
-            }
-            effect::HostEvent::ExportFinished { result } => {
-                self.last_export_result = Some(result);
             }
         }
         self.needs_repaint = true;
@@ -358,22 +287,22 @@ impl ViewerModel {
         self.undo.record(snapshot);
     }
 
-    fn pane_supports_traces(&self, pane_id: egui_tiles::TileId) -> bool {
-        matches!(
-            self.layout.tiles.get(pane_id),
-            Some(egui_tiles::Tile::Pane(
-                Pane::YtPlot { .. } | Pane::StateLane { .. }
-            ))
-        )
+    fn pane_traces(&self, pane_id: egui_tiles::TileId) -> Option<&[action::ChannelSpec]> {
+        match self.layout.tiles.get(pane_id)? {
+            egui_tiles::Tile::Pane(Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(Pane::StateLane { channels }) => Some(channels),
+            _ => None,
+        }
     }
 
-    fn pane_has_trace(&self, pane_id: egui_tiles::TileId, channel_idx: usize) -> bool {
-        match self.layout.tiles.get(pane_id) {
-            Some(egui_tiles::Tile::Pane(Pane::YtPlot { traces })) => channel_idx < traces.len(),
-            Some(egui_tiles::Tile::Pane(Pane::StateLane { channels })) => {
-                channel_idx < channels.len()
-            }
-            _ => false,
+    fn pane_traces_mut(
+        &mut self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&mut Vec<action::ChannelSpec>> {
+        match self.layout.tiles.get_mut(pane_id)? {
+            egui_tiles::Tile::Pane(Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(Pane::StateLane { channels }) => Some(channels),
+            _ => None,
         }
     }
 
