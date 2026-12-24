@@ -1,7 +1,7 @@
 use std::num;
 
-const WEB_MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).unwrap();
-const WEB_MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).unwrap();
+const MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).unwrap();
+const MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).unwrap();
 
 #[derive(Debug)]
 pub struct WebApp {
@@ -13,7 +13,7 @@ pub struct WebApp {
 impl Default for WebApp {
     fn default() -> Self {
         Self {
-            viewer: daqviewer::model::ViewerModel::new(WEB_MAX_TILE_ENTRIES, WEB_MAX_UNDO_DEPTH),
+            viewer: daqviewer::model::ViewerModel::new(MAX_TILE_ENTRIES, MAX_UNDO_DEPTH),
             custom_host: daqviewer::host::NoopPaneHost,
             effects: Vec::new(),
         }
@@ -24,7 +24,7 @@ impl eframe::App for WebApp {
     fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
         self.viewer
             .show(ctx, &mut self.custom_host, &mut self.effects);
-        // HTTP effect execution and BrowserEnv wiring land in M2.10.
+        // TODO: HTTP effect execution and BrowserEnv wiring land.
         self.effects.clear();
     }
 }
