@@ -118,6 +118,7 @@ static bool adc_pin_has_one_option(const adc_pin_t *pin) {
     return count == 1U;
 }
 
+// find adc with least load
 static adc_idx_t adc_least_loaded(const adc_pin_t *pin, const uint8_t load[]) {
     adc_idx_t best = ADC_NONE;
     for (adc_idx_t adc = ADC1_IDX; adc < ADC_COUNT; adc++) {
@@ -146,6 +147,7 @@ static bool adc_validate_pins(const PHAL_ADC_InitConfig_t config[], size_t confi
     return true;
 }
 
+// Assign only pins that must be assigned
 static bool adc_assign_fixed_pins(
     const PHAL_ADC_InitConfig_t config[],
     size_t config_len,
@@ -177,6 +179,8 @@ static bool adc_assign_fixed_pins(
     return true;
 }
 
+// Pins with multiple options go to least loaded pin,
+// with lowest pin number as the tie breaker
 static bool adc_assign_flexible_pins(
     const PHAL_ADC_InitConfig_t config[],
     size_t config_len,
@@ -228,6 +232,7 @@ static uint8_t adc_build_sequence(
     return channel_count;
 }
 
+// Configure ADC and DMA before starting them
 static bool adc_start(adc_idx_t adc, const uint8_t channels[], uint8_t channel_count) {
     ADC_TypeDef *instance = ADC_INSTANCES[adc];
     if (!ADC_PRIV_configure(instance, channels, channel_count)) {
@@ -269,6 +274,7 @@ static void adc_stop(adc_idx_t adc) {
     PHAL_DMA_deinit(&g_dma[adc]);
 }
 
+// Start all specified ADCs
 static bool adc_start_all(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
     bool started[ADC_COUNT] = {false};
 
