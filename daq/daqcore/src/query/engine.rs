@@ -125,19 +125,24 @@ fn append_clipped(
         series::SignalSeries::Raw { utc_ms, values } => {
             let lo = utc_ms.partition_point(|&ts| ts < start_utc_ms);
             let hi = utc_ms.partition_point(|&ts| ts <= end_utc_ms);
-            let dst = stitched.get_or_insert_with(|| series::SignalSeries::Raw {
-                utc_ms: Vec::new(),
-                values: Vec::new(),
-            });
-            if let series::SignalSeries::Raw {
-                utc_ms: dst_utc,
-                values: dst_vals,
-            } = dst
-            {
-                dst_utc.extend_from_slice(&utc_ms[lo..hi]);
-                dst_vals.extend_from_slice(&values[lo..hi]);
-            } else {
-                return false;
+            if lo >= hi {
+                return true;
+            }
+            match stitched {
+                None => {
+                    *stitched = Some(series::SignalSeries::Raw {
+                        utc_ms: utc_ms[lo..hi].to_vec(),
+                        values: values[lo..hi].to_vec(),
+                    });
+                }
+                Some(series::SignalSeries::Raw {
+                    utc_ms: dst_utc,
+                    values: dst_vals,
+                }) => {
+                    dst_utc.extend_from_slice(&utc_ms[lo..hi]);
+                    dst_vals.extend_from_slice(&values[lo..hi]);
+                }
+                Some(_) => return false,
             }
         }
         series::SignalSeries::Envelope {
@@ -148,25 +153,30 @@ fn append_clipped(
         } => {
             let lo = bucket_utc_ms.partition_point(|&ts| ts < start_utc_ms);
             let hi = bucket_utc_ms.partition_point(|&ts| ts <= end_utc_ms);
-            let dst = stitched.get_or_insert_with(|| series::SignalSeries::Envelope {
-                bucket_utc_ms: Vec::new(),
-                min: Vec::new(),
-                max: Vec::new(),
-                mean: Vec::new(),
-            });
-            if let series::SignalSeries::Envelope {
-                bucket_utc_ms: dst_ts,
-                min: dst_min,
-                max: dst_max,
-                mean: dst_mean,
-            } = dst
-            {
-                dst_ts.extend_from_slice(&bucket_utc_ms[lo..hi]);
-                dst_min.extend_from_slice(&min[lo..hi]);
-                dst_max.extend_from_slice(&max[lo..hi]);
-                dst_mean.extend_from_slice(&mean[lo..hi]);
-            } else {
-                return false;
+            if lo >= hi {
+                return true;
+            }
+            match stitched {
+                None => {
+                    *stitched = Some(series::SignalSeries::Envelope {
+                        bucket_utc_ms: bucket_utc_ms[lo..hi].to_vec(),
+                        min: min[lo..hi].to_vec(),
+                        max: max[lo..hi].to_vec(),
+                        mean: mean[lo..hi].to_vec(),
+                    });
+                }
+                Some(series::SignalSeries::Envelope {
+                    bucket_utc_ms: dst_ts,
+                    min: dst_min,
+                    max: dst_max,
+                    mean: dst_mean,
+                }) => {
+                    dst_ts.extend_from_slice(&bucket_utc_ms[lo..hi]);
+                    dst_min.extend_from_slice(&min[lo..hi]);
+                    dst_max.extend_from_slice(&max[lo..hi]);
+                    dst_mean.extend_from_slice(&mean[lo..hi]);
+                }
+                Some(_) => return false,
             }
         }
         series::SignalSeries::Discrete {
@@ -176,32 +186,37 @@ fn append_clipped(
             labels,
         } => {
             let first = ends.partition_point(|&end| end < start_utc_ms);
+            let has_overlap = (first..starts.len())
+                .take_while(|&idx| starts[idx] <= end_utc_ms)
+                .any(|idx| ends[idx] >= start_utc_ms);
+            if !has_overlap {
+                return true;
+            }
             let dst = stitched.get_or_insert_with(|| series::SignalSeries::Discrete {
                 start_utc_ms: Vec::new(),
                 end_utc_ms: Vec::new(),
                 raw_int: Vec::new(),
                 labels: Vec::new(),
             });
-            if let series::SignalSeries::Discrete {
+            let series::SignalSeries::Discrete {
                 start_utc_ms: dst_starts,
                 end_utc_ms: dst_ends,
                 raw_int: dst_raw,
                 labels: dst_labels,
             } = dst
-            {
-                for idx in first..starts.len() {
-                    if starts[idx] > end_utc_ms {
-                        break;
-                    }
-                    if ends[idx] >= start_utc_ms {
-                        dst_starts.push(starts[idx]);
-                        dst_ends.push(ends[idx]);
-                        dst_raw.push(raw_int[idx]);
-                        dst_labels.push(labels[idx].clone());
-                    }
-                }
-            } else {
+            else {
                 return false;
+            };
+            for idx in first..starts.len() {
+                if starts[idx] > end_utc_ms {
+                    break;
+                }
+                if ends[idx] >= start_utc_ms {
+                    dst_starts.push(starts[idx]);
+                    dst_ends.push(ends[idx]);
+                    dst_raw.push(raw_int[idx]);
+                    dst_labels.push(labels[idx].clone());
+                }
             }
         }
     }
