@@ -28,11 +28,8 @@ impl Default for TimelineViewport {
 
 impl TimelineViewport {
     pub fn set_range(&mut self, start_utc_ms: i64, end_utc_ms: i64) {
-        let (lo, hi) = if start_utc_ms <= end_utc_ms {
-            (start_utc_ms, end_utc_ms)
-        } else {
-            (end_utc_ms, start_utc_ms)
-        };
+        let lo = start_utc_ms.min(end_utc_ms);
+        let hi = start_utc_ms.max(end_utc_ms);
         self.start_utc_ms = lo;
         self.end_utc_ms = hi;
         self.playhead_utc_ms = self.playhead_utc_ms.clamp(lo, hi);
