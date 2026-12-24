@@ -450,15 +450,15 @@ static void bl_process_queued_messages(void) {
 static void bl_update_LEDs(void)
 {
     bool has_recieved = bl_has_recieved;
-    uint32_t last_rx = bl_last_rx_time_ms;
-    uint32_t current_time = bl_millis;
+    uint32_t last_rx_ms = bl_last_rx_time_ms;
+    uint32_t current_time_ms = bl_millis;
 
-    if (current_time - bl_last_heartbeat_ms >= BL_HEARTBEAT_PERIOD_MS) {
-        bl_last_heartbeat_ms = current_time;
+    if (current_time_ms - bl_last_heartbeat_ms >= BL_HEARTBEAT_PERIOD_MS) {
+        bl_last_heartbeat_ms = current_time_ms;
         PHAL_GPIO_toggle(bl_LED.heartbeat_port, bl_LED.heartbeat_pin);
     }
 
-    bool recent_rx = has_recieved && ((uint32_t)(current_time - last_rx) < BL_RX_RECENT_TIMEOUT_MS);
+    bool recent_rx = has_recieved && ((uint32_t)(current_time_ms - last_rx_ms) < BL_RX_RECENT_TIMEOUT_MS);
     PHAL_GPIO_write(bl_LED.connection_port, bl_LED.connection_pin, recent_rx);
     
     bool error_state = current_state == BL_STATE_RECOVERY;
