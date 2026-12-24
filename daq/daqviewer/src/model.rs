@@ -208,6 +208,17 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::RemovePane(pane_id) => {
+                if !matches!(
+                    self.layout.tiles.get(pane_id),
+                    Some(egui_tiles::Tile::Pane(_))
+                ) {
+                    return;
+                }
+                self.record_undo();
+                self.layout.remove_recursively(pane_id);
+                self.needs_repaint = true;
+            }
             action::Action::SetTheme(theme) => {
                 self.theme = theme;
                 self.needs_repaint = true;
@@ -293,11 +304,12 @@ impl ViewerModel {
         &mut self,
         ctx: &egui::Context,
         custom_host: &mut dyn host::CustomPaneHost,
-        _effects: &mut Vec<effect::Effect>,
+        effects: &mut Vec<effect::Effect>,
     ) {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
 
+        let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
@@ -305,10 +317,17 @@ impl ViewerModel {
                     ui.label("No panes open yet.");
                 });
             } else {
-                let mut behavior = ViewerTileBehavior { custom_host };
+                let mut behavior = ViewerTileBehavior {
+                    custom_host,
+                    pending_actions: &mut pending_actions,
+                };
                 self.layout.ui(&mut behavior, ui);
             }
         });
+
+        for action in pending_actions {
+            self.apply(action, effects);
+        }
 
         if self.take_repaint_request() {
             ctx.request_repaint();
@@ -387,6 +406,7 @@ impl ViewerModel {
 
 struct ViewerTileBehavior<'a> {
     custom_host: &'a mut dyn host::CustomPaneHost,
+    pending_actions: &'a mut Vec<action::Action>,
 }
 
 impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
@@ -431,5 +451,24 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
             all_panes_must_have_tabs: true,
             ..Default::default()
         }
+    }
+
+    fn is_tab_closable(
+        &self,
+        tiles: &egui_tiles::Tiles<Pane>,
+        tile_id: egui_tiles::TileId,
+    ) -> bool {
+        matches!(tiles.get(tile_id), Some(egui_tiles::Tile::Pane(_)))
+    }
+
+    fn on_tab_close(
+        &mut self,
+        _tiles: &mut egui_tiles::Tiles<Pane>,
+        tile_id: egui_tiles::TileId,
+    ) -> bool {
+        self.pending_actions
+            .push(action::Action::RemovePane(tile_id));
+        // Defer removal to ViewerModel::apply so closing a tab records an undo checkpoint.
+        false
     }
 }
