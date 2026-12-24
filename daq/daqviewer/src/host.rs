@@ -1,10 +1,10 @@
-/// Extension point for host-specific panes that cannot run in portable contexts,
-/// such as desktop hardware tools (bootloader, HIL, manual CAN TX).
+/// Extension point for host-specific panes that cannot run in portable contexts.
+/// (Example: daqapp bootloader/HIL/SendUI)
 pub trait CustomPaneHost {
     fn show_custom_pane(&mut self, ui: &mut egui::Ui, kind: &str, id: &str);
 }
 
-/// Fallback host for targets without custom panes (such as daqweb).
+/// Fallback for targets without custom panes (ex: daqweb).
 #[derive(Debug, Default)]
 pub struct NoopPaneHost;
 
