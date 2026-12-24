@@ -1339,6 +1339,7 @@ dependencies = [
  "globset",
  "indexmap",
  "log",
+ "lru",
  "postcard",
  "prettyplease",
  "regress",

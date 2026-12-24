@@ -7,6 +7,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
 - `daqcore` - telemetry logic shared across native and web builds
   - CAN frame/time representations, SuperDBC decoding/encoding/lookups
   - Time-series transfer formats and asset definitions
+  - Bounded-LRU tile cache
   - .log stitching/clock correlation
   - .log to out.csv conversion
 - `daqlive` - Native hardware CAN runtime
