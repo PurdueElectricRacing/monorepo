@@ -1,3 +1,5 @@
+pub mod undo;
+
 #[derive(Debug, Default)]
 pub struct ViewerShell;
 
