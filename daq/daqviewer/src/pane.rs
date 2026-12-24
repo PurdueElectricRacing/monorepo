@@ -22,9 +22,9 @@ pub enum Pane {
     },
 }
 
-pub(crate) struct ViewerTileBehavior<'a> {
-    pub(crate) custom_host: &'a mut dyn host::CustomPaneHost,
-    pub(crate) pending_actions: &'a mut Vec<action::Action>,
+pub struct ViewerTileBehavior<'a> {
+    pub custom_host: &'a mut dyn host::CustomPaneHost,
+    pub pending_actions: &'a mut Vec<action::Action>,
 }
 
 impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
