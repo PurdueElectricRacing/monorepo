@@ -1,7 +1,7 @@
 use std::num;
 
-const MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).unwrap();
-const MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).unwrap();
+const MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).expect("non-zero");
+const MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).expect("non-zero");
 
 #[derive(Debug)]
 pub struct WebApp {
