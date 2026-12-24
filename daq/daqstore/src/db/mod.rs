@@ -171,41 +171,51 @@ impl Db {
             .load(&mut self.conn()?)?)
     }
 
-    pub fn ensure_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
+    pub fn ensure_track_day(&self, track_day: &daqcore::catalog::TrackDay) -> Result<(), DbError> {
+        let row = db::models::TrackDayRow::from_core(track_day);
         diesel::insert_into(db::schema::track_days::table)
-            .values(track_day)
+            .values(&row)
             .on_conflict(db::schema::track_days::day_id)
             .do_nothing()
             .execute(&mut self.conn()?)?;
         Ok(())
     }
 
-    pub fn upsert_track_day(&self, track_day: &db::models::TrackDay) -> Result<(), DbError> {
+    pub fn upsert_track_day(&self, track_day: &daqcore::catalog::TrackDay) -> Result<(), DbError> {
+        let row = db::models::TrackDayRow::from_core(track_day);
         diesel::insert_into(db::schema::track_days::table)
-            .values(track_day)
+            .values(&row)
             .on_conflict(db::schema::track_days::day_id)
             .do_update()
-            .set(track_day)
+            .set(&row)
             .execute(&mut self.conn()?)?;
         Ok(())
     }
 
-    pub fn get_track_day(&self, day_id: &str) -> Result<Option<db::models::TrackDay>, DbError> {
-        Ok(db::schema::track_days::table
+    pub fn get_track_day(
+        &self,
+        day_id: &str,
+    ) -> Result<Option<daqcore::catalog::TrackDay>, DbError> {
+        let row = db::schema::track_days::table
             .find(day_id)
-            .select(db::models::TrackDay::as_select())
+            .select(db::models::TrackDayRow::as_select())
             .first(&mut self.conn()?)
-            .optional()?)
+            .optional()?;
+        Ok(row.map(db::models::TrackDayRow::into_core))
     }
 
-    pub fn list_track_days(&self) -> Result<Vec<db::models::TrackDay>, DbError> {
-        Ok(db::schema::track_days::table
+    pub fn list_track_days(&self) -> Result<Vec<daqcore::catalog::TrackDay>, DbError> {
+        let rows = db::schema::track_days::table
             .order((
                 db::schema::track_days::date_iso.desc(),
                 db::schema::track_days::day_id.asc(),
             ))
-            .select(db::models::TrackDay::as_select())
-            .load(&mut self.conn()?)?)
+            .select(db::models::TrackDayRow::as_select())
+            .load(&mut self.conn()?)?;
+        Ok(rows
+            .into_iter()
+            .map(db::models::TrackDayRow::into_core)
+            .collect())
     }
 
     pub fn delete_track_day(&self, day_id: &str) -> Result<usize, DbError> {

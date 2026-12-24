@@ -51,13 +51,37 @@ pub struct AssetParam {
 #[diesel(table_name = db::schema::track_days)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 #[diesel(treat_none_as_null = true)]
-pub struct TrackDay {
+pub struct TrackDayRow {
     pub day_id: String,
     pub date_iso: String,
     pub title: String,
     pub default_asset_id: Option<String>,
     pub notes: String,
     pub updated_at_ms: i64,
+}
+
+impl TrackDayRow {
+    pub fn from_core(day: &daqcore::catalog::TrackDay) -> Self {
+        Self {
+            day_id: day.day_id.clone(),
+            date_iso: day.date_iso.clone(),
+            title: day.title.clone(),
+            default_asset_id: day.default_asset_id.clone(),
+            notes: day.notes.clone(),
+            updated_at_ms: day.updated_at_ms,
+        }
+    }
+
+    pub fn into_core(self) -> daqcore::catalog::TrackDay {
+        daqcore::catalog::TrackDay {
+            day_id: self.day_id,
+            date_iso: self.date_iso,
+            title: self.title,
+            default_asset_id: self.default_asset_id,
+            notes: self.notes,
+            updated_at_ms: self.updated_at_ms,
+        }
+    }
 }
 
 #[derive(

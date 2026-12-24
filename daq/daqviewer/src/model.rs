@@ -74,8 +74,8 @@ pub struct UndoSnapshot {
 #[derive(Debug)]
 pub struct ViewerModel {
     pub active_day: Option<String>,
-    pub local_catalog: effect::CatalogSnapshot,
-    pub remote_catalog: Option<effect::CatalogSnapshot>,
+    pub local_catalog: daqcore::catalog::CatalogSnapshot,
+    pub remote_catalog: Option<daqcore::catalog::CatalogSnapshot>,
     pub timeline: TimelineViewport,
     pub layout: egui_tiles::Tree<Pane>,
     pub query_engine: daqcore::query::engine::QueryEngine,
@@ -90,7 +90,7 @@ impl ViewerModel {
     pub fn new(max_tile_entries: num::NonZeroUsize, max_undo_depth: num::NonZeroUsize) -> Self {
         Self {
             active_day: None,
-            local_catalog: effect::CatalogSnapshot::default(),
+            local_catalog: daqcore::catalog::CatalogSnapshot::default(),
             remote_catalog: None,
             timeline: TimelineViewport::default(),
             layout: egui_tiles::Tree::empty("daqviewer_layout"),
