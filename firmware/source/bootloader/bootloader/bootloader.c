@@ -21,6 +21,10 @@
  */
 #define BL_RX_QUEUE_LENGTH 16U
 
+// Timeouts for heartbeat LEDs
+#define BL_HEARTBEAT_PERIOD_MS 100U
+#define BL_RX_RECENT_TIMEOUT_MS 1000U
+
 /* SRAM bounds used to reject an application with an implausible initial MSP. */
 #define BL_RAM_START 0x20000000U
 #define BL_RAM_END   0x2001FFFFU
@@ -44,6 +48,9 @@ static bool bl_update_active;
 static volatile uint32_t bl_millis;
 static uint32_t bl_startup_start_ms;
 static uint32_t bl_last_activity_ms;
+static volatile uint32_t bl_last_rx_time_ms;
+static volatile bool bl_has_recieved;
+static uint32_t bl_last_heartbeat_ms;
 static uint32_t bl_last_info_ms;
 static bool bl_info_sent;
 static uint32_t bl_firmware_size;
@@ -440,6 +447,24 @@ static void bl_process_queued_messages(void) {
     }
 }
 
+static void bl_update_LEDs(void)
+{
+    bool has_recieved = bl_has_recieved;
+    uint32_t last_rx_ms = bl_last_rx_time_ms;
+    uint32_t current_time_ms = bl_millis;
+
+    if (current_time_ms - bl_last_heartbeat_ms >= BL_HEARTBEAT_PERIOD_MS) {
+        bl_last_heartbeat_ms = current_time_ms;
+        PHAL_GPIO_toggle(bl_LED.heartbeat_port, bl_LED.heartbeat_pin);
+    }
+
+    bool recent_rx = has_recieved && ((uint32_t)(current_time_ms - last_rx_ms) < BL_RX_RECENT_TIMEOUT_MS);
+    PHAL_GPIO_write(bl_LED.connection_port, bl_LED.connection_pin, recent_rx);
+    
+    bool error_state = current_state == BL_STATE_RECOVERY;
+    PHAL_GPIO_write(bl_LED.error_port, bl_LED.error_pin, error_state);
+}
+
 void BL_poll(void) {
     current_state = next_state;
     next_state    = current_state;
@@ -499,6 +524,8 @@ void BL_poll(void) {
         bl_last_info_ms = bl_millis;
         bl_info_sent    = true;
     }
+
+    bl_update_LEDs();
 }
 
 static void bl_enable_irq(FDCAN_GlobalTypeDef *peripheral) {
@@ -519,8 +546,14 @@ void BL_init(void) {
     bl_rx_head = 0U;
     bl_rx_tail = 0U;
 
-    PHAL_GPIO_InitConfig_t can_gpio[] = {bl_transport.rx_gpio, bl_transport.tx_gpio};
-    (void)PHAL_GPIO_init(can_gpio, sizeof(can_gpio) / sizeof(can_gpio[0]));
+    PHAL_GPIO_InitConfig_t gpio_config[] = {
+        bl_transport.rx_gpio, 
+        bl_transport.tx_gpio, 
+        PHAL_GPIO_INIT_OUTPUT(bl_LED.heartbeat_port, bl_LED.heartbeat_pin, GPIO_OUTPUT_LOW_SPEED),
+        PHAL_GPIO_INIT_OUTPUT(bl_LED.connection_port, bl_LED.connection_pin, GPIO_OUTPUT_LOW_SPEED),
+        PHAL_GPIO_INIT_OUTPUT(bl_LED.error_port, bl_LED.error_pin, GPIO_OUTPUT_LOW_SPEED)
+    };
+    (void)PHAL_GPIO_init(gpio_config, sizeof(gpio_config) / sizeof(gpio_config[0]));
 
     PHAL_FDCAN_init(bl_transport.peripheral, bl_transport.baud_rate);
     uint32_t filter_ids[] = {
@@ -549,7 +582,10 @@ void BL_init(void) {
     bl_millis                = 0U;
     bl_startup_start_ms      = bl_millis;
     bl_last_activity_ms      = bl_millis;
+    bl_last_rx_time_ms       = 0U;
+    bl_last_heartbeat_ms     = 0U;
     bl_last_info_ms          = 0U;
+    bl_has_recieved          = false;
     bl_info_sent             = false;
     bl_boot_status_requested = false;
     bl_update_active         = false;
@@ -579,4 +615,6 @@ void PHAL_FDCAN_rxCallback(CanMsgTypeDef_t *message) {
 
     bl_rx_queue[bl_rx_head] = *message;
     bl_rx_head              = next_head;
+    bl_last_rx_time_ms      = bl_millis;
+    bl_has_recieved         = true;
 }
