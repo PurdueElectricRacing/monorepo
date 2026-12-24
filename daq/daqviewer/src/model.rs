@@ -1,5 +1,8 @@
 use crate::{action, effect, undo};
-use std::{collections::HashSet, num};
+use std::{
+    collections::{HashMap, HashSet},
+    num,
+};
 
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
@@ -66,7 +69,8 @@ pub enum Pane {
 #[derive(Clone, Debug, PartialEq)]
 pub struct UndoSnapshot {
     pub active_day: Option<String>,
-    pub timeline: TimelineViewport,
+    pub start_utc_ms: i64,
+    pub end_utc_ms: i64,
     pub layout: egui_tiles::Tree<Pane>,
 }
 
@@ -82,7 +86,9 @@ pub struct ViewerModel {
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
     pub theme: action::ThemeKind,
+    pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    timeline_needs_fit: bool,
     needs_repaint: bool,
 }
 
@@ -98,7 +104,9 @@ impl ViewerModel {
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
             theme: action::ThemeKind::Light,
+            failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
+            timeline_needs_fit: false,
             needs_repaint: false,
         }
     }
@@ -146,6 +154,8 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.active_day = Some(day_id);
+                self.failed_tiles.clear();
+                self.timeline_needs_fit = true;
                 self.fit_timeline_to_active_day();
                 self.needs_repaint = true;
             }
@@ -155,6 +165,7 @@ impl ViewerModel {
             } => {
                 self.record_undo();
                 self.timeline.set_range(start_utc_ms, end_utc_ms);
+                self.timeline_needs_fit = false;
                 self.needs_repaint = true;
             }
             action::Action::SetPlayhead(utc_ms) => {
@@ -229,17 +240,23 @@ impl ViewerModel {
         match event {
             effect::HostEvent::TileLoaded { key, series } => {
                 self.in_flight_tiles.remove(&key);
+                self.failed_tiles.remove(&key);
                 self.query_engine.tile_cache.insert(key, series);
             }
-            effect::HostEvent::TileFailed { key, .. } => {
+            effect::HostEvent::TileFailed { key, error } => {
                 self.in_flight_tiles.remove(&key);
+                self.failed_tiles.insert(key, error);
             }
             effect::HostEvent::CatalogLoaded { source, snapshot } => {
                 match source {
                     effect::CatalogSource::Local => self.local_catalog = snapshot,
                     effect::CatalogSource::Remote => self.remote_catalog = Some(snapshot),
                 }
+                self.failed_tiles.clear();
                 self.sync_query_engine_assets();
+                if self.timeline_needs_fit {
+                    self.fit_timeline_to_active_day();
+                }
             }
             effect::HostEvent::SuperDbcLoaded { sha256, database } => {
                 self.query_engine.superdbcs.insert(sha256, *database);
@@ -264,7 +281,7 @@ impl ViewerModel {
         };
         let result = self.query_engine.query(&partitions, &request);
         for key in &result.missing_tiles {
-            if self.in_flight_tiles.insert(key.clone()) {
+            if !self.failed_tiles.contains_key(key) && self.in_flight_tiles.insert(key.clone()) {
                 effects.push(effect::Effect::FetchTile(key.clone()));
             }
         }
@@ -274,14 +291,17 @@ impl ViewerModel {
     fn snapshot(&self) -> UndoSnapshot {
         UndoSnapshot {
             active_day: self.active_day.clone(),
-            timeline: self.timeline.clone(),
+            start_utc_ms: self.timeline.start_utc_ms,
+            end_utc_ms: self.timeline.end_utc_ms,
             layout: self.layout.clone(),
         }
     }
 
     fn restore(&mut self, snapshot: UndoSnapshot) {
         self.active_day = snapshot.active_day;
-        self.timeline = snapshot.timeline;
+        self.timeline
+            .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
+        self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
     }
 
@@ -322,6 +342,7 @@ impl ViewerModel {
         }
         self.timeline.set_range(min_start, max_end);
         self.timeline.set_playhead(min_start);
+        self.timeline_needs_fit = false;
     }
 
     fn sync_query_engine_assets(&mut self) {
