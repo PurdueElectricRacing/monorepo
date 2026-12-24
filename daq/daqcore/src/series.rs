@@ -27,68 +27,54 @@ impl LodTier {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RawSample {
+    pub utc_ms: i64,
+    pub value: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct EnvelopeBucket {
+    pub bucket_utc_ms: i64,
+    pub min: f64,
+    pub max: f64,
+    pub mean: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct DiscreteInterval {
+    pub start_utc_ms: i64,
+    pub end_utc_ms: i64,
+    pub raw_int: i64,
+    pub label: String,
+}
+
 /// Decoded time-series payload shared across local queries, live buffers, and HTTP tiles.
 ///
-/// Parallel column vectors within each variant are expected to share the same length
-/// and be ordered by ascending timestamp.
+/// Entries within each variant are expected to be ordered by ascending timestamp.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum SignalSeries {
     /// Full-resolution numeric samples sorted by UTC millisecond timestamp.
-    Raw { utc_ms: Vec<i64>, values: Vec<f64> },
+    Raw(Vec<RawSample>),
     /// Pre-aggregated LOD buckets preserving true spike bounds alongside bucket means.
-    Envelope {
-        bucket_utc_ms: Vec<i64>,
-        min: Vec<f64>,
-        max: Vec<f64>,
-        mean: Vec<f64>,
-    },
+    Envelope(Vec<EnvelopeBucket>),
     /// Run-length encoded enum or fault state intervals.
-    Discrete {
-        start_utc_ms: Vec<i64>,
-        end_utc_ms: Vec<i64>,
-        raw_int: Vec<i64>,
-        labels: Vec<String>,
-    },
+    Discrete(Vec<DiscreteInterval>),
 }
 
 impl SignalSeries {
     /// Number of samples, buckets, or state intervals in this series.
     pub fn len(&self) -> usize {
         match self {
-            Self::Raw { utc_ms, .. } => utc_ms.len(),
-            Self::Envelope { bucket_utc_ms, .. } => bucket_utc_ms.len(),
-            Self::Discrete { start_utc_ms, .. } => start_utc_ms.len(),
+            Self::Raw(samples) => samples.len(),
+            Self::Envelope(buckets) => buckets.len(),
+            Self::Discrete(intervals) => intervals.len(),
         }
     }
 
     /// Whether this series contains zero entries.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
-    }
-
-    /// Whether all parallel column vectors in this series have matching lengths.
-    pub fn has_valid_columns(&self) -> bool {
-        match self {
-            Self::Raw { utc_ms, values } => utc_ms.len() == values.len(),
-            Self::Envelope {
-                bucket_utc_ms,
-                min,
-                max,
-                mean,
-            } => {
-                let len = bucket_utc_ms.len();
-                min.len() == len && max.len() == len && mean.len() == len
-            }
-            Self::Discrete {
-                start_utc_ms,
-                end_utc_ms,
-                raw_int,
-                labels,
-            } => {
-                let len = start_utc_ms.len();
-                end_utc_ms.len() == len && raw_int.len() == len && labels.len() == len
-            }
-        }
     }
 
     /// Encode this series into compact binary wire bytes using postcard.

@@ -59,10 +59,7 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        let mut start_utc_ms = Vec::new();
-        let mut end_utc_ms = Vec::new();
-        let mut raw_int = Vec::new();
-        let mut labels = Vec::new();
+        let mut intervals = Vec::new();
 
         self.scan_signal_batches(
             partition::STATES_FILE,
@@ -120,21 +117,18 @@ impl PartitionReader {
                             "out-of-bounds dictionary key in states label column",
                         ));
                     }
-                    start_utc_ms.push(start);
-                    end_utc_ms.push(end);
-                    raw_int.push(raws[row]);
-                    labels.push(label_values.value(label_idx).to_owned());
+                    intervals.push(daqcore::series::DiscreteInterval {
+                        start_utc_ms: start,
+                        end_utc_ms: end,
+                        raw_int: raws[row],
+                        label: label_values.value(label_idx).to_owned(),
+                    });
                 }
                 Ok(())
             },
         )?;
 
-        Ok(daqcore::series::SignalSeries::Discrete {
-            start_utc_ms,
-            end_utc_ms,
-            raw_int,
-            labels,
-        })
+        Ok(daqcore::series::SignalSeries::Discrete(intervals))
     }
 
     fn read_full_res(
@@ -142,8 +136,7 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        let mut utc_ms = Vec::new();
-        let mut values = Vec::new();
+        let mut samples = Vec::new();
 
         // Skip frame_idx and ticks_ms; SignalSeries::Raw only needs utc_ms and value.
         self.scan_signal_batches(
@@ -176,14 +169,16 @@ impl PartitionReader {
                     {
                         continue;
                     }
-                    utc_ms.push(ts);
-                    values.push(vals[row]);
+                    samples.push(daqcore::series::RawSample {
+                        utc_ms: ts,
+                        value: vals[row],
+                    });
                 }
                 Ok(())
             },
         )?;
 
-        Ok(daqcore::series::SignalSeries::Raw { utc_ms, values })
+        Ok(daqcore::series::SignalSeries::Raw(samples))
     }
 
     fn read_overview(
@@ -192,10 +187,7 @@ impl PartitionReader {
         raw_signal: &str,
         time_range: Option<partition::TimeRange>,
     ) -> Result<daqcore::series::SignalSeries, partition::PartitionError> {
-        let mut bucket_utc_ms = Vec::new();
-        let mut min = Vec::new();
-        let mut max = Vec::new();
-        let mut mean = Vec::new();
+        let mut buckets = Vec::new();
 
         // Skip count; SignalSeries::Envelope only needs bucket_utc_ms, min, max, and mean.
         self.scan_signal_batches(
@@ -223,7 +215,7 @@ impl PartitionReader {
                 )?;
 
                 let sig_keys = sig_col.keys().values();
-                let buckets = bucket_col.values();
+                let bucket_timestamps = bucket_col.values();
                 let mins = min_col.values();
                 let maxs = max_col.values();
                 let means = mean_col.values();
@@ -232,27 +224,24 @@ impl PartitionReader {
                     if sig_col.is_null(row) || !target_keys.contains(key) {
                         continue;
                     }
-                    let ts = buckets[row];
+                    let ts = bucket_timestamps[row];
                     if let Some(range) = time_range
                         && (ts < range.start_utc_ms || ts > range.end_utc_ms)
                     {
                         continue;
                     }
-                    bucket_utc_ms.push(ts);
-                    min.push(mins[row]);
-                    max.push(maxs[row]);
-                    mean.push(means[row]);
+                    buckets.push(daqcore::series::EnvelopeBucket {
+                        bucket_utc_ms: ts,
+                        min: mins[row],
+                        max: maxs[row],
+                        mean: means[row],
+                    });
                 }
                 Ok(())
             },
         )?;
 
-        Ok(daqcore::series::SignalSeries::Envelope {
-            bucket_utc_ms,
-            min,
-            max,
-            mean,
-        })
+        Ok(daqcore::series::SignalSeries::Envelope(buckets))
     }
 
     fn scan_signal_batches(
