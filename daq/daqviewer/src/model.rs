@@ -1,4 +1,4 @@
-use crate::{action, effect, undo};
+use crate::{action, effect, host, pane, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -43,35 +43,13 @@ impl TimelineViewport {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Pane {
-    YtPlot {
-        traces: Vec<action::ChannelSpec>,
-    },
-    XyScatter {
-        x: Option<action::ChannelSpec>,
-        y: Option<action::ChannelSpec>,
-        color: Option<action::ChannelSpec>,
-    },
-    GpsMap {
-        color: Option<action::ChannelSpec>,
-    },
-    StateLane {
-        channels: Vec<action::ChannelSpec>,
-    },
-    Custom {
-        kind: String,
-        id: String,
-    },
-}
-
 /// Undoable domain state captured only when applying user actions.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UndoSnapshot {
     pub active_day: Option<String>,
     pub start_utc_ms: i64,
     pub end_utc_ms: i64,
-    pub layout: egui_tiles::Tree<Pane>,
+    pub layout: egui_tiles::Tree<pane::Pane>,
 }
 
 /// Platform-agnostic viewer state driven by Actions, HostEvents, and an Effect outbox.
@@ -81,7 +59,7 @@ pub struct ViewerModel {
     pub local_catalog: daqcore::catalog::CatalogSnapshot,
     pub remote_catalog: Option<daqcore::catalog::CatalogSnapshot>,
     pub timeline: TimelineViewport,
-    pub layout: egui_tiles::Tree<Pane>,
+    pub layout: egui_tiles::Tree<pane::Pane>,
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
@@ -288,6 +266,34 @@ impl ViewerModel {
         result
     }
 
+    /// Render the viewer layout.
+    /// Trigger repaints only when requested demands.
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        custom_host: &mut dyn host::CustomPaneHost,
+        _effects: &mut Vec<effect::Effect>,
+    ) {
+        // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
+        ctx.set_zoom_factor(self.zoom_factor);
+
+        egui::CentralPanel::default().show(ctx, |ui| {
+            if self.layout.is_empty() {
+                ui.vertical_centered(|ui| {
+                    ui.heading("DAQ Viewer");
+                    ui.label("No panes open yet.");
+                });
+            } else {
+                let mut behavior = pane::ViewerTileBehavior { custom_host };
+                self.layout.ui(&mut behavior, ui);
+            }
+        });
+
+        if self.take_repaint_request() {
+            ctx.request_repaint();
+        }
+    }
+
     fn snapshot(&self) -> UndoSnapshot {
         UndoSnapshot {
             active_day: self.active_day.clone(),
@@ -312,8 +318,8 @@ impl ViewerModel {
 
     fn pane_traces(&self, pane_id: egui_tiles::TileId) -> Option<&[action::ChannelSpec]> {
         match self.layout.tiles.get(pane_id)? {
-            egui_tiles::Tile::Pane(Pane::YtPlot { traces }) => Some(traces),
-            egui_tiles::Tile::Pane(Pane::StateLane { channels }) => Some(channels),
+            egui_tiles::Tile::Pane(pane::Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
             _ => None,
         }
     }
@@ -323,8 +329,8 @@ impl ViewerModel {
         pane_id: egui_tiles::TileId,
     ) -> Option<&mut Vec<action::ChannelSpec>> {
         match self.layout.tiles.get_mut(pane_id)? {
-            egui_tiles::Tile::Pane(Pane::YtPlot { traces }) => Some(traces),
-            egui_tiles::Tile::Pane(Pane::StateLane { channels }) => Some(channels),
+            egui_tiles::Tile::Pane(pane::Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
             _ => None,
         }
     }

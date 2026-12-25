@@ -1,11 +1,31 @@
-#[derive(Debug, Default)]
+use std::num;
+
+const MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).expect("non-zero");
+const MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).expect("non-zero");
+
+#[derive(Debug)]
 pub struct WebApp {
-    viewer: daqviewer::ViewerShell,
+    viewer: daqviewer::model::ViewerModel,
+    custom_host: daqviewer::host::NoopPaneHost,
+    effects: Vec<daqviewer::effect::Effect>,
+}
+
+impl Default for WebApp {
+    fn default() -> Self {
+        Self {
+            viewer: daqviewer::model::ViewerModel::new(MAX_TILE_ENTRIES, MAX_UNDO_DEPTH),
+            custom_host: daqviewer::host::NoopPaneHost,
+            effects: Vec::new(),
+        }
+    }
 }
 
 impl eframe::App for WebApp {
     fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
-        self.viewer.show(ctx);
+        self.viewer
+            .show(ctx, &mut self.custom_host, &mut self.effects);
+        // TODO: HTTP effect execution and BrowserEnv wiring land.
+        self.effects.clear();
     }
 }
 
