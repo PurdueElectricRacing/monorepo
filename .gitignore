@@ -61,3 +61,5 @@ daq/daqstore/daqstore.db
 daq/daqstore/daqstore.db-shm
 daq/daqstore/daqstore.db-wal
 daq/daqstore/migrations/.diesel_lock
+
+torque_vectoring/build
