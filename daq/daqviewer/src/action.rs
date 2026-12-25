@@ -46,6 +46,7 @@ pub enum Action {
         pane_id: egui_tiles::TileId,
         channel_idx: usize,
     },
+    RemovePane(egui_tiles::TileId),
     SetTheme(ThemeKind),
     SetZoomFactor(f32),
     Undo,
