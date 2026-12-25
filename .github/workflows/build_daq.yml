@@ -73,6 +73,7 @@ jobs:
         with:
           workspaces: daq -> target
           key: ${{ hashFiles('Dockerfile') }}
+          save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Generate firmware artifacts and SuperDBC schema
         run: python3 generators/generate.py
@@ -112,6 +113,7 @@ jobs:
         with:
           workspaces: daq -> target
           key: ${{ hashFiles('Dockerfile') }}
+          save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Check Clippy
         working-directory: daq
