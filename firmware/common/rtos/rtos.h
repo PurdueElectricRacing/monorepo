@@ -45,6 +45,10 @@ typedef enum : UBaseType_t {
  *
  * @param ms Delay duration in milliseconds.
  */
+static_assert(
+    configTICK_RATE_HZ == 1000,
+    "are u sure u want to change this?"
+);
 [[gnu::always_inline]]
 static inline void RTOS_delay_ms(uint32_t ms) {
     vTaskDelay(pdMS_TO_TICKS(ms));
