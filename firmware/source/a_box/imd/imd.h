@@ -8,12 +8,10 @@
 #ifndef IMD_H
 #define IMD_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 static constexpr uint32_t IMD_PERIOD_MS = 1000;
-
-// Maximum count before overflow (655.36 ms at 100 kHz).
-static constexpr uint32_t IMD_TIMER_ARR = 0xFFFFU;
 
 static constexpr uint32_t IMD_CAPTURE_IRQ_PRIORITY = 6U;
 
@@ -40,7 +38,8 @@ static constexpr float IMD_RESISTANCE_AT_HALF_DUTY_KOHM = 1200.0;
 static constexpr float IMD_MAX_MEASURABLE_RESISTANCE_KOHM = 10000.0;
 
 // Set up TIM5 CH2 to measure PWM input (IMD LS) on PC12.
-void imd_init(void);
+// Returns false if the timer could not be configured.
+bool imd_init(void);
 
 // Report the newest completed cycle
 // The ISR continues acquiring at the input frequency
