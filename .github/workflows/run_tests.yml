@@ -1,46 +1,23 @@
 name: Tests
 
 on:
-  pull_request:
-    branches:
-      - master
-  push:
-    branches:
-      - master
-  merge_group:
-    types: [checks_requested]
-    branches:
-      - master
+  workflow_call:
+    inputs:
+      image:
+        required: true
+        type: string
 
 permissions:
   contents: read
-  packages: write
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  image:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    name: CI image
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      image: ${{ steps.built.outputs.image }}
-    steps:
-      - uses: actions/checkout@v7
-      - id: built
-        uses: ./.github/actions/docker_image
-
   fil_tests:
     name: FIL and PER integration tests
-    needs: [image]
-    if: ${{ !failure() && !cancelled() && github.event_name != 'push' }}
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}
+      image: ${{ inputs.image }}
 
     steps:
       - name: Checkout
@@ -68,11 +45,9 @@ jobs:
 
   unit_tests:
     name: Generator and firmware unit tests
-    needs: [image]
-    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     container:
-      image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}
+      image: ${{ inputs.image }}
 
     steps:
       - name: Checkout

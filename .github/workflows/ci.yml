@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  merge_group:
+    types: [checks_requested]
+    branches:
+      - master
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  image:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    name: CI image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.built.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: built
+        uses: ./.github/actions/docker_image
+
+  firmware:
+    name: Firmware
+    needs: [image]
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/build_firmware.yml
+    with:
+      image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}
+
+  tests:
+    name: Tests
+    needs: [image]
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/run_tests.yml
+    with:
+      image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}
+
+  daq:
+    name: DAQ
+    needs: [image]
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/build_daq.yml
+    with:
+      image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}
