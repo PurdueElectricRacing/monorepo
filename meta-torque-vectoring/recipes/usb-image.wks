@@ -1,0 +1,2 @@
+part /boot --source bootimg-partition --ondisk sda --fstype=vfat --label boot --active --align 4096 --size 100 --use-uuid
+part / --source rootfs --ondisk sda --fstype=ext4 --label root --align 4096
