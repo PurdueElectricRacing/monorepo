@@ -63,10 +63,10 @@ pub struct ViewerModel {
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
-    pub theme: action::ThemeKind,
+    pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
-    applied_theme: Option<action::ThemeKind>,
+    applied_theme: Option<ui::theme::Theme>,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -82,17 +82,13 @@ impl ViewerModel {
             query_engine: daqcore::query::engine::QueryEngine::new(max_tile_entries),
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
-            theme: action::ThemeKind::Light,
+            theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             applied_theme: None,
             timeline_needs_fit: false,
             needs_repaint: false,
         }
-    }
-
-    pub const fn palette(&self) -> ui::theme::ThemePalette {
-        ui::theme::ThemePalette::for_theme(self.theme)
     }
 
     /// Collect partitions for the active day across local storage and any remote overlay.
@@ -295,7 +291,7 @@ impl ViewerModel {
         ctx.set_zoom_factor(self.zoom_factor);
 
         if self.applied_theme != Some(self.theme) {
-            ui::theme::apply_theme(ctx, self.theme);
+            self.theme.apply(ctx);
             self.applied_theme = Some(self.theme);
         }
 

@@ -1,9 +1,4 @@
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum ThemeKind {
-    #[default]
-    Light,
-    Dark,
-}
+use crate::ui;
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ChannelSpec {
@@ -47,7 +42,7 @@ pub enum Action {
         channel_idx: usize,
     },
     RemovePane(egui_tiles::TileId),
-    SetTheme(ThemeKind),
+    SetTheme(ui::theme::Theme),
     SetZoomFactor(f32),
     Undo,
     Redo,
