@@ -1,4 +1,4 @@
-use crate::{action, effect, host, pane, undo};
+use crate::{action, effect, host, pane, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -66,6 +66,7 @@ pub struct ViewerModel {
     pub theme: action::ThemeKind,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    applied_theme: Option<action::ThemeKind>,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -84,9 +85,14 @@ impl ViewerModel {
             theme: action::ThemeKind::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
+            applied_theme: None,
             timeline_needs_fit: false,
             needs_repaint: false,
         }
+    }
+
+    pub const fn palette(&self) -> ui::theme::ThemePalette {
+        ui::theme::ThemePalette::for_theme(self.theme)
     }
 
     /// Collect partitions for the active day across local storage and any remote overlay.
@@ -287,6 +293,11 @@ impl ViewerModel {
     ) {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
+
+        if self.applied_theme != Some(self.theme) {
+            ui::theme::apply_theme(ctx, self.theme);
+            self.applied_theme = Some(self.theme);
+        }
 
         let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
