@@ -19,15 +19,8 @@ pub struct DialogConfig<'a> {
 pub struct OverlayShell;
 
 impl OverlayShell {
-    pub fn safe_rect(ctx: &egui::Context) -> egui::Rect {
-        let content = ctx.content_rect();
-        let margin_x = SAFE_MARGIN.min((content.width() - 1.0).max(0.0) * 0.5);
-        let margin_y = SAFE_MARGIN.min((content.height() - 1.0).max(0.0) * 0.5);
-        content.shrink2(egui::vec2(margin_x, margin_y))
-    }
-
     /// Record whether a modal is open on this pass before panes render so input blocking has no 1-frame lag.
-    pub fn set_active(ctx: &egui::Context, active: bool) {
+    pub(crate) fn set_active(ctx: &egui::Context, active: bool) {
         let pass = ctx.cumulative_pass_nr();
         ctx.data_mut(|data| {
             if active {
@@ -55,7 +48,7 @@ impl OverlayShell {
     ) -> bool {
         Self::set_active(ctx, true);
 
-        let safe = Self::safe_rect(ctx);
+        let safe = safe_rect(ctx);
         // Reserve window frame and title bar overhead so the outer rect stays within safe_rect.
         let max_inner = (safe.size() - CHROME_OVERHEAD).max(MIN_INNER_SIZE);
         let default_size = config.default_size.min(max_inner);
@@ -114,6 +107,13 @@ impl OverlayShell {
 
 fn active_pass_id() -> egui::Id {
     egui::Id::new("daqviewer_overlay_active_pass")
+}
+
+fn safe_rect(ctx: &egui::Context) -> egui::Rect {
+    let content = ctx.content_rect();
+    let margin_x = SAFE_MARGIN.min((content.width() - 1.0).max(0.0) * 0.5);
+    let margin_y = SAFE_MARGIN.min((content.height() - 1.0).max(0.0) * 0.5);
+    content.shrink2(egui::vec2(margin_x, margin_y))
 }
 
 fn clamp_pos(cached: egui::Rect, safe: egui::Rect) -> egui::Pos2 {
