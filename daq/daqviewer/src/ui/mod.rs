@@ -1,2 +1,2 @@
-pub mod overlay_shell;
+pub mod overlay;
 pub mod theme;

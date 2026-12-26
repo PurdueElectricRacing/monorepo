@@ -60,7 +60,7 @@ pub struct ViewerModel {
     pub remote_catalog: Option<daqcore::catalog::CatalogSnapshot>,
     pub timeline: TimelineViewport,
     pub layout: egui_tiles::Tree<pane::Pane>,
-    pub overlay: Option<ui::overlay_shell::OverlayModal>,
+    pub overlay: Option<ui::overlay::Modal>,
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
@@ -299,7 +299,7 @@ impl ViewerModel {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(ctx);
-        ui::overlay_shell::OverlayShell::set_active(ctx, self.overlay.is_some());
+        ui::overlay::set_active(ctx, self.overlay.is_some());
 
         let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
