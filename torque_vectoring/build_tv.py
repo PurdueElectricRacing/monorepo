@@ -16,7 +16,7 @@ def main() -> None:
         ],
         check=True,
     )
-    subprocess.run(["cmake", "--build", str(build_dir)], check=True)
+    subprocess.run(["cmake", "--build", str(build_dir), "--clean-first"], check=True)
     print(build_dir / "app")
 
 
