@@ -54,7 +54,16 @@
             hash = "sha256-R1Tas33Ursy8kqsxguAkG0ZhNed2n5uFTAhw1l2qlLY=";
           };
         };
+        tvCompiler = pkgs.pkgsCross.aarch64-multiplatform.stdenv.cc;
       in {
+        devShells.tv = pkgs.mkShell {
+          packages = [ pkgs.cmake pkgs.python3 ]
+            ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux tvCompiler;
+          shellHook = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+            export TV_CXX="${tvCompiler}/bin/${tvCompiler.targetPrefix}g++"
+          '';
+        };
+
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             cmake
