@@ -20,7 +20,7 @@ pub struct OverlayShell;
 
 impl OverlayShell {
     /// Record whether a modal is open on this pass before panes render so input blocking has no 1-frame lag.
-    pub(crate) fn set_active(ctx: &egui::Context, active: bool) {
+    pub fn set_active(ctx: &egui::Context, active: bool) {
         let pass = ctx.cumulative_pass_nr();
         ctx.data_mut(|data| {
             if active {
