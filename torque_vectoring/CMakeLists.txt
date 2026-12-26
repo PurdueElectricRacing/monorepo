@@ -3,7 +3,10 @@ project(torque_vectoring LANGUAGES CXX)
 
 add_executable(torque-vectoring main.cpp)
 target_compile_features(torque-vectoring PRIVATE cxx_std_20)
-set_target_properties(torque-vectoring PROPERTIES CXX_EXTENSIONS OFF)
+set_target_properties(torque-vectoring PROPERTIES
+    CXX_EXTENSIONS OFF
+    OUTPUT_NAME app
+)
 
 if(CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
     AND CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")

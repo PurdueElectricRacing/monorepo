@@ -4,7 +4,7 @@ import subprocess
 
 def main() -> None:
     project_dir = Path(__file__).resolve().parent
-    output = project_dir / "build" / "torque-vectoring"
+    output = project_dir / "build" / "app"
     output.parent.mkdir(exist_ok=True)
 
     subprocess.run(
