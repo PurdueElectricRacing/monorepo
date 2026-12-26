@@ -59,3 +59,11 @@ jobs:
     uses: ./.github/workflows/build_daq.yml
     with:
       image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}
+
+  torque_vectoring:
+    name: Torque Vectoring
+    needs: [image]
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/build_tv.yml
+    with:
+      image: ${{ needs.image.outputs.image || 'ghcr.io/purdueelectricracing/monorepo/per-firmware:latest' }}

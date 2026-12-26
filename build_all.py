@@ -24,6 +24,11 @@ def build() -> None:
         ROOT / "firmware",
     )
     build_project(
+        "torque_vectoring",
+        [sys.executable, "build_tv.py"],
+        ROOT / "torque_vectoring",
+    )
+    build_project(
         "DAQ workspace",
         ["cargo", "build", "--workspace", "--all-targets", "--locked"],
         ROOT / "daq",

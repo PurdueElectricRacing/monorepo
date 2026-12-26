@@ -54,6 +54,14 @@
             hash = "sha256-R1Tas33Ursy8kqsxguAkG0ZhNed2n5uFTAhw1l2qlLY=";
           };
         };
+        # Cross-compiler for torque_vectoring (aarch64 Linux, static linking).
+        aarch64Gcc = let
+          aarch64 = pkgs.pkgsCross.aarch64-multiplatform;
+        in aarch64.buildPackages.gcc.override {
+          extraBuildCommands = ''
+            echo "-L${aarch64.glibc.static}/lib" >> $out/nix-support/cc-ldflags
+          '';
+        };
       in {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
@@ -71,8 +79,10 @@
             cppcheck
 
             gcc-arm-embedded
+            aarch64Gcc
             openocd
             stlink-tool
+            openssh
 
             (rust-bin.stable.latest.default.override {
               extensions = [
@@ -125,6 +135,7 @@
             echo "  GCC:        $($CC --version | head -n1)"
             echo "  G++:        $($CXX --version | head -n1)"
             echo "  ARM GCC:    $(arm-none-eabi-gcc --version | head -n1)"
+            echo "  AArch64:    $(aarch64-unknown-linux-gnu-g++ --version | head -n1)"
             echo "  OpenOCD:    $(openocd --version 2>&1 | head -n1)"
             echo "  Python:     $(python --version)"
             echo "  Rust:       $(rustc --version)"

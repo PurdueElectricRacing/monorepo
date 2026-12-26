@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     cppcheck \
     curl \
     g++ \
+    g++-aarch64-linux-gnu \
     gcc \
     gcc-arm-none-eabi \
     git \
