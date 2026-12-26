@@ -20,9 +20,7 @@ impl Modal {
                         title,
                         default_size: egui::vec2(420.0, 260.0),
                     },
-                    |ui| {
-                        ui.strong(title);
-                    },
+                    |_| {},
                     |ui| {
                         ui.label(body);
                     },
@@ -105,8 +103,11 @@ pub fn show_dialog(
         .unwrap_or(DEFAULT_FOOTER_HEIGHT);
 
     window.show(ctx, |ui| {
+        let header_top = ui.cursor().top();
         header_ui(ui);
-        ui.separator();
+        if ui.cursor().top() > header_top {
+            ui.separator();
+        }
 
         let body_height = (ui.available_height() - reserved_footer).max(0.0);
         egui::ScrollArea::vertical()
