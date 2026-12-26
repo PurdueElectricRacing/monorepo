@@ -18,8 +18,8 @@ var searchData=
   ['err_5fregb_5fmismatch_15',['err_regb_mismatch',['../structadbms6380__chip__t.html#a5f018433556a03c50ed1a579bbd76301',1,'adbms6380_chip_t']]],
   ['err_5fregb_5fpec_16',['err_regb_pec',['../structadbms6380__t.html#a89d29b74e0d359f80488358aa5af2b26',1,'adbms6380_t']]],
   ['error_17',['error',['../structAMK__objects__t.html#a67ddf3c916a589c1402a221612088b39',1,'AMK_objects_t']]],
-  ['error_5fpin_18',['error_pin',['../structstatus__leds__t.html#a238032a6d020cb33b2d2152306336498',1,'status_leds_t']]],
-  ['error_5fport_19',['error_port',['../structstatus__leds__t.html#a7ff9a556d30478d37f75254365fee7f7',1,'status_leds_t']]],
+  ['error_5fpin_18',['error_pin',['../structBLLEDConfig__t.html#a948bb762941e9c1460b171b59b2c4892',1,'BLLEDConfig_t::error_pin'],['../structstatus__leds__t.html#a238032a6d020cb33b2d2152306336498',1,'status_leds_t::error_pin']]],
+  ['error_5fport_19',['error_port',['../structBLLEDConfig__t.html#a8e88049c602f8f999f726603371b3b05',1,'BLLEDConfig_t::error_port'],['../structstatus__leds__t.html#a7ff9a556d30478d37f75254365fee7f7',1,'status_leds_t::error_port']]],
   ['eth_5fspi_5fconfig_20',['eth_spi_config',['../w5500__callbacks_8c.html#a9a42a1a6599015412816e4954c32f1bb',1,'eth_spi_config:&#160;main.c'],['../daq_2main_8c.html#a9a42a1a6599015412816e4954c32f1bb',1,'eth_spi_config:&#160;main.c']]],
   ['extid_21',['ExtId',['../structCanMsgTypeDef__t.html#a184c6e876770b9bc3a766986921cc35c',1,'CanMsgTypeDef_t']]]
 ];

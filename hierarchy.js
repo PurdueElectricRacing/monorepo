@@ -17,6 +17,7 @@ var hierarchy =
     [ "amp_t", "structamp__t.html", null ],
     [ "bangbang_t", "structbangbang__t.html", null ],
     [ "bar_t", "structbar__t.html", null ],
+    [ "BLLEDConfig_t", "structBLLEDConfig__t.html", null ],
     [ "BLTransportConfig_t", "structBLTransportConfig__t.html", null ],
     [ "can_bus_t", "structcan__bus__t.html", null ],
     [ "can_stats_t", "structcan__stats__t.html", null ],

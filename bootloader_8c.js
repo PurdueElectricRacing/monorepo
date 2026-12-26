@@ -1,8 +1,10 @@
 var bootloader_8c =
 [
+    [ "BL_HEARTBEAT_PERIOD_MS", "bootloader_8c.html#ac6d9576050a8946bebd17677f5e8313b", null ],
     [ "BL_RAM_END", "bootloader_8c.html#a89166104819449a8e502cf78fd18ad94", null ],
     [ "BL_RAM_START", "bootloader_8c.html#a7f32fca79051162271c3098cde9141a4", null ],
     [ "BL_RX_QUEUE_LENGTH", "bootloader_8c.html#a6eb34067e167ec60b605ac66ad7450fa", null ],
+    [ "BL_RX_RECENT_TIMEOUT_MS", "bootloader_8c.html#aacb7709e14f4dfa580a3e10215bed26f", null ],
     [ "BLState_t", "bootloader_8c.html#a1c664d29dea4c558d14de397725dcf6c", [
       [ "BL_STATE_STARTUP", "bootloader_8c.html#a1c664d29dea4c558d14de397725dcf6cad7829372b364210407cc2b792b762aba", null ],
       [ "BL_STATE_READY", "bootloader_8c.html#a1c664d29dea4c558d14de397725dcf6ca48b1584c16fc8110d86a640a76271621", null ],
@@ -29,6 +31,7 @@ var bootloader_8c =
     [ "bl_send_status", "bootloader_8c.html#ac60843a6445f115dfc084962072b15af", null ],
     [ "bl_size_is_valid", "bootloader_8c.html#ab8c95db6ba7bf75889443068c0ab2b07", null ],
     [ "bl_uint32_data", "bootloader_8c.html#a8f3891a36ae918f08b0d88a27366e7af", null ],
+    [ "bl_update_LEDs", "bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c", null ],
     [ "bl_vector_is_valid", "bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433", null ],
     [ "bl_write_metadata", "bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a", null ],
     [ "bl_write_word", "bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654", null ],
@@ -36,9 +39,12 @@ var bootloader_8c =
     [ "SysTick_Handler", "bootloader_8c.html#ab5e09814056d617c521549e542639b7e", null ],
     [ "bl_boot_status_requested", "bootloader_8c.html#aaafe472cb88c3622442661b42d1c092d", null ],
     [ "bl_firmware_size", "bootloader_8c.html#a60ec6458793746c09811ff2eb07c5c84", null ],
+    [ "bl_has_recieved", "bootloader_8c.html#aaca9c761d6e116d89663863f5380d369", null ],
     [ "bl_info_sent", "bootloader_8c.html#aa75907cd0ed5647ae0ea4a120c086a7c", null ],
     [ "bl_last_activity_ms", "bootloader_8c.html#ac7c32a760d891b4fb365b78badb6124c", null ],
+    [ "bl_last_heartbeat_ms", "bootloader_8c.html#ac846402c4a6a26f5a355de9379e31e05", null ],
     [ "bl_last_info_ms", "bootloader_8c.html#abbd621abae9447410acb67b8a27f4d6b", null ],
+    [ "bl_last_rx_time_ms", "bootloader_8c.html#a2fe3677b3f124ebf9266bb69717aac8d", null ],
     [ "bl_millis", "bootloader_8c.html#ad1c24edcfe29abd9a8bd85b1d2e3ead4", null ],
     [ "bl_next_word", "bootloader_8c.html#a8f3727333e63a169e3b73e26028cb573", null ],
     [ "bl_pending_word", "bootloader_8c.html#aaeb3d9419e400589bd439f53f26482ad", null ],

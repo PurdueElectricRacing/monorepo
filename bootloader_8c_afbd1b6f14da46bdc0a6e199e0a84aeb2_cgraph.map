@@ -1,131 +1,128 @@
 <map id="BL_poll" name="BL_poll">
-<area shape="rect" id="Node000001" title="Process every frame currently queued by the FDCAN receive interrupt." alt="" coords="5,751,71,776"/>
-<area shape="rect" id="Node000002" href="$bootloader_8c.html#a29a8510cf432cd0aff5dd15073f561bb" title="Validate the committed image and transfer control to it." alt="" coords="559,181,690,207"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="41,749,67,679,89,634,117,591,174,526,237,464,303,407,370,355,493,269,585,213,588,217,496,273,373,359,306,411,240,468,177,529,121,594,93,636,72,681,46,751"/>
-<area shape="rect" id="Node000023" href="$bootloader_8c.html#a3267de5d4f419fad89acf507722d341e" title=" " alt="" coords="119,605,319,631"/>
-<area shape="poly" id="edge24_Node000001_Node000023" title=" " alt="" coords="54,748,188,639,191,643,57,752"/>
-<area shape="rect" id="Node000042" href="$bootloader_8c.html#ac60843a6445f115dfc084962072b15af" title=" " alt="" coords="968,648,1077,674"/>
-<area shape="poly" id="edge79_Node000001_Node000042" title=" " alt="" coords="71,774,137,800,227,829,331,852,385,860,438,862,626,862,703,864,765,862,823,850,891,817,928,789,960,753,986,717,1005,686,1010,689,991,720,965,757,932,793,893,822,824,855,765,868,703,869,626,867,438,867,384,865,330,858,225,834,135,805,69,779"/>
-<area shape="rect" id="Node000061" href="$bootloader_8c.html#ac19da133af9137d8db35468a8e1b7af5" title=" " alt="" coords="392,903,486,928"/>
-<area shape="poly" id="edge77_Node000001_Node000061" title=" " alt="" coords="46,776,71,829,93,858,120,881,151,897,183,908,252,922,319,925,377,921,377,927,319,930,252,927,182,913,149,902,117,886,89,862,67,832,41,778"/>
-<area shape="rect" id="Node000003" href="$bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433" title=" " alt="" coords="752,281,878,307"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="644,206,686,236,739,268,751,273,749,278,736,273,683,241,641,210"/>
-<area shape="rect" id="Node000006" href="$phal__G4_2crc_2crc_8c.html#a9ebd7adedb01ce80f8512a427a80f6ef" title="Compute a CRC&#45;32/MPEG&#45;2 over a word buffer using the hardware unit." alt="" coords="947,117,1097,143"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="640,179,681,148,708,133,737,122,786,112,837,108,932,113,931,118,837,114,787,118,738,127,710,138,684,153,643,183"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2crc_2crc_8c.html#a3a4837055c8d841aaf92d3b129d6ac92" title="Initialize and configure the hardware CRC peripheral." alt="" coords="757,29,872,55"/>
-<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="633,179,674,128,704,99,736,72,758,59,761,64,739,76,707,103,678,132,637,183"/>
-<area shape="rect" id="Node000013" href="$phal__G4_2flash_2flash_8c.html#a3b76c399c317f06b6463778aec2aaa10" title="Copy bytes from internal flash into a buffer." alt="" coords="952,252,1092,278"/>
-<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="690,193,786,200,893,217,976,243,975,248,891,222,786,206,690,199"/>
-<area shape="rect" id="Node000004" href="$bootloader_8c.html#adaf62d77adfedb5a6a09531c3f05c3f0" title=" " alt="" coords="962,597,1083,623"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="879,306,894,318,916,352,924,387,923,420,918,454,913,487,912,519,921,552,942,584,950,592,947,596,938,588,916,554,907,520,908,486,913,453,918,420,919,387,911,354,890,321,875,310"/>
-<area shape="rect" id="Node000005" href="$bootloader_8c.html#ab8c95db6ba7bf75889443068c0ab2b07" title=" " alt="" coords="1197,699,1309,724"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1079,621,1106,633,1121,644,1130,656,1140,667,1154,677,1183,691,1181,696,1151,682,1136,670,1126,659,1117,648,1103,638,1077,626"/>
-<area shape="rect" id="Node000007" href="$crc__priv_8c.html#ab1a0cc118e77cdc921bc336740e34772" title="Feed one 32&#45;bit word into the CRC data register." alt="" coords="1179,153,1327,179"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1098,139,1164,150,1163,155,1097,144"/>
-<area shape="rect" id="Node000008" href="$crc__priv_8c.html#ac1a6c7dbe0062acdba1f9fe6a482c759" title="Read the accumulated CRC result from the data register." alt="" coords="1175,55,1331,80"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1066,114,1152,89,1179,82,1180,87,1153,94,1067,119"/>
-<area shape="rect" id="Node000009" href="$crc__priv_8c.html#a105341215acce26dd1570c77e590e299" title="Reset the CRC unit, reloading the initial value into the data register." alt="" coords="1192,104,1314,130"/>
-<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="1097,123,1176,119,1176,124,1098,128"/>
-<area shape="rect" id="Node000011" href="$crc__priv_8c.html#a8554e9c2c249969130f692023e384eea" title="Enable the CRC peripheral clock on AHB1." alt="" coords="940,5,1104,31"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="872,33,924,27,925,32,873,38"/>
-<area shape="rect" id="Node000012" href="$crc__priv_8c.html#a98681df08b1dcd02c95771004879d501" title="Configure the polynomial, size, and initial value for CRC&#45;32/MPEG&#45;2." alt="" coords="948,55,1096,80"/>
-<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="873,47,934,54,933,59,872,52"/>
-<area shape="rect" id="Node000014" href="$flash__priv_8c.html#a4ac8f186a122fa9f7e46931e9af4a628" title="Acquire the flash operation lock, wait for idle, and clear status." alt="" coords="1166,203,1340,228"/>
-<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="1085,249,1174,230,1175,235,1086,254"/>
-<area shape="rect" id="Node000020" href="$flash__priv_8c.html#ad702646df30f6e3334f9ff58e454f8f5" title="Finish a read operation and release the operation lock." alt="" coords="1171,301,1335,327"/>
-<area shape="poly" id="edge19_Node000013_Node000020" title=" " alt="" coords="1086,276,1175,295,1174,300,1085,281"/>
-<area shape="rect" id="Node000021" href="$phal__G4_2flash_2flash_8c.html#a56beaa2bee86f3862b7da4503a7983e7" title=" " alt="" coords="1184,499,1322,524"/>
-<area shape="poly" id="edge22_Node000013_Node000021" title=" " alt="" coords="1036,277,1069,322,1107,382,1119,413,1126,439,1134,462,1154,485,1171,496,1168,500,1151,490,1129,465,1120,441,1114,415,1102,385,1064,325,1032,280"/>
-<area shape="rect" id="Node000015" href="$flash__priv_8c.html#a047660148edba340f7b41398a518fa2c" title=" " alt="" coords="1470,203,1567,228"/>
-<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="1340,213,1454,213,1454,218,1340,218"/>
-<area shape="rect" id="Node000016" href="$flash__priv_8c.html#a6645ffedbc8c651dd49b77830da9d1eb" title=" " alt="" coords="1455,351,1582,392"/>
-<area shape="poly" id="edge15_Node000014_Node000016" title=" " alt="" coords="1338,227,1355,237,1367,250,1375,263,1380,289,1386,314,1392,326,1403,337,1421,349,1441,358,1439,363,1419,354,1400,342,1388,329,1381,316,1375,290,1370,265,1363,253,1352,242,1335,231"/>
-<area shape="rect" id="Node000017" href="$flash__priv_8c.html#af3494fc55f0caf8044453f4d4cfba50a" title=" " alt="" coords="1470,301,1567,327"/>
-<area shape="poly" id="edge16_Node000014_Node000017" title=" " alt="" coords="1331,226,1355,237,1371,250,1380,263,1388,276,1403,288,1428,299,1455,306,1454,311,1427,304,1400,292,1385,280,1375,266,1367,254,1352,242,1329,231"/>
-<area shape="rect" id="Node000018" href="$flash__priv_8c.html#af874d066cd00494e0fb8aaddd5c9a803" title=" " alt="" coords="1434,252,1603,278"/>
-<area shape="poly" id="edge17_Node000014_Node000018" title=" " alt="" coords="1327,226,1431,246,1430,251,1326,232"/>
-<area shape="rect" id="Node000019" href="$flash__priv_8c.html#addc1891c1d459ba255e26f37ca4ba285" title=" " alt="" coords="1736,441,1835,467"/>
-<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="1604,273,1636,287,1680,318,1717,356,1748,394,1771,427,1766,430,1744,397,1714,359,1676,322,1634,291,1602,278"/>
-<area shape="poly" id="edge20_Node000020_Node000016" title=" " alt="" coords="1316,325,1441,352,1440,357,1315,330"/>
-<area shape="poly" id="edge21_Node000020_Node000017" title=" " alt="" coords="1335,312,1454,312,1454,317,1335,317"/>
-<area shape="rect" id="Node000022" href="$flash__priv_8c.html#af211a09d69bec5e86a7f4f46e2e49fbf" title="Read the device&#45;reported internal flash capacity." alt="" coords="1439,491,1598,532"/>
-<area shape="poly" id="edge23_Node000021_Node000022" title=" " alt="" coords="1323,509,1424,509,1424,514,1323,514"/>
-<area shape="rect" id="Node000024" href="$bootloader_8c.html#abf75df907f2cb56139815b8adb7c195e" title=" " alt="" coords="367,580,511,606"/>
-<area shape="poly" id="edge25_Node000023_Node000024" title=" " alt="" coords="319,604,351,600,352,606,320,609"/>
-<area shape="rect" id="Node000025" href="$bootloader_8c.html#a973838ef3e1c22ca2fcd449941bf2198" title=" " alt="" coords="567,624,682,650"/>
-<area shape="poly" id="edge26_Node000024_Node000025" title=" " alt="" coords="497,604,554,617,552,623,496,609"/>
-<area shape="rect" id="Node000048" href="$bootloader_8c.html#ac2d28de1668a1ef30b63868db0e8516b" title=" " alt="" coords="561,368,688,394"/>
-<area shape="poly" id="edge56_Node000024_Node000048" title=" " alt="" coords="458,577,509,534,564,466,605,406,609,409,568,470,513,537,461,581"/>
-<area shape="rect" id="Node000058" href="$bootloader_8c.html#a810c762c521719f1b6ba864fac91e47e" title=" " alt="" coords="570,319,679,344"/>
-<area shape="poly" id="edge72_Node000024_Node000058" title=" " alt="" coords="462,577,487,559,509,534,522,509,527,486,529,442,532,399,541,377,557,354,559,352,563,356,561,357,546,379,537,400,534,443,533,487,527,511,514,537,491,563,465,582"/>
-<area shape="rect" id="Node000059" href="$bootloader_8c.html#a8f3891a36ae918f08b0d88a27366e7af" title=" " alt="" coords="572,673,677,699"/>
-<area shape="poly" id="edge73_Node000024_Node000059" title=" " alt="" coords="462,604,507,631,561,660,571,665,569,669,558,665,504,636,460,608"/>
-<area shape="rect" id="Node000060" href="$bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654" title=" " alt="" coords="764,497,866,523"/>
-<area shape="poly" id="edge74_Node000024_Node000060" title=" " alt="" coords="501,577,748,522,749,527,502,582"/>
-<area shape="poly" id="edge47_Node000025_Node000004" title=" " alt="" coords="683,638,781,639,892,634,953,624,954,629,892,639,781,645,683,643"/>
-<area shape="poly" id="edge54_Node000025_Node000005" title=" " alt="" coords="683,644,801,664,940,684,1182,705,1181,710,940,689,800,669,682,650"/>
-<area shape="rect" id="Node000026" href="$bootloader_8c.html#a3c02683280523e18e3a1093eb4dac971" title=" " alt="" coords="738,599,892,624"/>
-<area shape="poly" id="edge27_Node000025_Node000026" title=" " alt="" coords="682,627,722,621,722,626,683,632"/>
-<area shape="rect" id="Node000027" href="$phal__G4_2flash_2flash_8c.html#ae5452e7ac6c1fd154de448cc8403653d" title="Erase every internal flash page touched by a range." alt="" coords="948,548,1096,574"/>
-<area shape="poly" id="edge55_Node000025_Node000027" title=" " alt="" coords="648,621,688,601,737,584,838,565,933,558,933,564,838,571,738,589,691,606,650,626"/>
-<area shape="rect" id="Node000041" href="$bootloader_8c.html#aa9e586c10b08cd8558325c82685f2964" title=" " alt="" coords="757,751,872,776"/>
-<area shape="poly" id="edge46_Node000025_Node000041" title=" " alt="" coords="673,648,691,659,708,677,716,695,724,712,739,729,758,741,755,746,736,734,720,715,711,697,703,680,688,663,670,652"/>
-<area shape="poly" id="edge48_Node000025_Node000042" title=" " alt="" coords="677,648,692,659,704,676,711,694,714,728,718,759,725,774,739,787,777,806,812,811,848,803,891,786,926,766,957,740,1002,685,1006,688,961,744,929,771,893,791,850,808,812,816,776,812,736,791,721,777,713,761,708,728,706,695,700,679,688,663,674,652"/>
-<area shape="poly" id="edge28_Node000026_Node000027" title=" " alt="" coords="870,595,951,575,953,580,871,601"/>
-<area shape="poly" id="edge45_Node000027_Node000021" title=" " alt="" coords="1085,545,1174,526,1175,531,1086,550"/>
-<area shape="rect" id="Node000028" href="$phal__G4_2flash_2flash_8c.html#a36a1e9148b20635a7eae090ddc91594f" title=" " alt="" coords="1180,597,1326,623"/>
-<area shape="poly" id="edge29_Node000027_Node000028" title=" " alt="" coords="1086,572,1175,591,1174,596,1085,577"/>
-<area shape="rect" id="Node000029" href="$flash__priv_8c.html#a7cfacba7a408a420e261fcdceef04b8b" title="Prepare the controller for programming or page erase." alt="" coords="1152,252,1354,278"/>
-<area shape="poly" id="edge30_Node000027_Node000029" title=" " alt="" coords="1031,546,1065,497,1102,433,1114,392,1118,355,1125,321,1135,304,1150,287,1153,285,1157,289,1154,291,1139,307,1130,323,1123,356,1120,393,1107,435,1070,500,1036,549"/>
-<area shape="rect" id="Node000034" href="$flash__priv_8c.html#a3bedf041eabbe2090e0bfb147c6b87de" title="Finalize a completed operation, restore cache state, lock the controller, and release the operation l..." alt="" coords="1157,449,1349,475"/>
-<area shape="poly" id="edge35_Node000027_Node000034" title=" " alt="" coords="1041,545,1090,514,1151,484,1169,477,1171,482,1153,489,1092,519,1044,550"/>
-<area shape="rect" id="Node000036" href="$flash__priv_8c.html#a423e49b8e633590b99f63b00c9381645" title="Erase one complete flash page." alt="" coords="1164,548,1342,574"/>
-<area shape="poly" id="edge39_Node000027_Node000036" title=" " alt="" coords="1096,558,1149,558,1149,564,1096,564"/>
-<area shape="rect" id="Node000039" href="$flash__priv_8c.html#a070e33cfa30b8f6f011c83d3816f0162" title="Determine the active page size from the dual&#45;bank option bit." alt="" coords="1437,623,1600,664"/>
-<area shape="poly" id="edge44_Node000027_Node000039" title=" " alt="" coords="1083,572,1106,583,1121,596,1130,610,1138,623,1154,633,1220,654,1290,663,1359,664,1421,658,1422,664,1359,669,1290,669,1219,659,1151,638,1135,626,1125,613,1117,600,1103,587,1081,577"/>
-<area shape="poly" id="edge31_Node000029_Node000015" title=" " alt="" coords="1326,249,1454,225,1455,230,1327,254"/>
-<area shape="poly" id="edge32_Node000029_Node000016" title=" " alt="" coords="1331,276,1355,287,1371,299,1380,312,1389,325,1403,337,1441,354,1439,359,1400,342,1385,329,1376,316,1367,303,1352,291,1329,281"/>
-<area shape="poly" id="edge33_Node000029_Node000017" title=" " alt="" coords="1327,276,1455,300,1454,305,1326,281"/>
-<area shape="poly" id="edge34_Node000029_Node000018" title=" " alt="" coords="1354,262,1418,262,1418,268,1354,268"/>
-<area shape="poly" id="edge36_Node000034_Node000016" title=" " alt="" coords="1315,446,1353,436,1456,396,1458,401,1355,441,1317,451"/>
-<area shape="poly" id="edge38_Node000034_Node000017" title=" " alt="" coords="1335,447,1352,436,1363,425,1369,413,1375,388,1381,362,1388,350,1400,337,1425,323,1453,315,1455,320,1428,328,1403,342,1392,353,1386,364,1380,389,1374,415,1367,428,1355,440,1338,451"/>
-<area shape="poly" id="edge37_Node000034_Node000019" title=" " alt="" coords="1349,458,1720,452,1720,458,1349,463"/>
-<area shape="poly" id="edge40_Node000036_Node000016" title=" " alt="" coords="1331,545,1352,535,1368,522,1378,509,1400,478,1481,400,1484,404,1404,481,1382,512,1372,526,1355,539,1333,550"/>
-<area shape="poly" id="edge41_Node000036_Node000019" title=" " alt="" coords="1342,566,1407,568,1481,566,1559,558,1634,541,1668,528,1701,511,1755,475,1758,479,1704,515,1671,533,1636,546,1560,563,1482,571,1407,573,1342,571"/>
-<area shape="poly" id="edge43_Node000036_Node000022" title=" " alt="" coords="1326,545,1423,526,1424,532,1327,550"/>
-<area shape="poly" id="edge42_Node000036_Node000039" title=" " alt="" coords="1315,572,1354,582,1450,615,1448,620,1353,587,1314,577"/>
-<area shape="rect" id="Node000043" href="$fdcan_8c.html#a60b2ed63ebdff4e98f2eca10a4961dda" title="Queue a frame for transmission." alt="" coords="1181,825,1325,851"/>
-<area shape="poly" id="edge49_Node000042_Node000043" title=" " alt="" coords="1042,672,1224,813,1221,818,1039,676"/>
-<area shape="rect" id="Node000044" href="$fdcan__priv_8c.html#ab0169c5cbd4f2273cd46051cdc2dd4da" title=" " alt="" coords="1402,853,1635,879"/>
-<area shape="poly" id="edge50_Node000043_Node000044" title=" " alt="" coords="1326,843,1386,850,1386,855,1325,848"/>
-<area shape="rect" id="Node000046" href="$fdcan_8c.html#a26df92531762951c8f1d6d84493cee1b" title="Check whether the TX FIFO has at least one free slot." alt="" coords="1431,801,1606,827"/>
-<area shape="poly" id="edge52_Node000043_Node000046" title=" " alt="" coords="1326,829,1415,821,1416,826,1326,834"/>
-<area shape="rect" id="Node000045" href="$fdcan__priv_8c.html#ac30a34edfbc6b2742bc45ea2a2931d71" title="Base address of this peripheral&#39;s slice of shared message RAM." alt="" coords="1688,857,1884,883"/>
-<area shape="poly" id="edge51_Node000044_Node000045" title=" " alt="" coords="1635,865,1672,866,1672,871,1635,871"/>
-<area shape="rect" id="Node000047" href="$fdcan__priv_8c.html#a36837a6223e460a69bc55e4a70bad751" title="Check whether the TX FIFO/Queue is full." alt="" coords="1683,792,1888,833"/>
-<area shape="poly" id="edge53_Node000046_Node000047" title=" " alt="" coords="1606,811,1668,811,1668,816,1606,816"/>
-<area shape="poly" id="edge68_Node000048_Node000003" title=" " alt="" coords="666,365,688,355,712,336,736,317,750,311,752,315,739,322,715,340,691,359,668,370"/>
-<area shape="poly" id="edge71_Node000048_Node000006" title=" " alt="" coords="674,365,688,355,700,338,707,322,711,287,714,253,722,235,736,218,780,184,830,161,882,145,931,135,932,140,883,150,832,166,783,189,740,221,726,238,720,254,716,288,712,323,705,341,692,359,677,370"/>
-<area shape="poly" id="edge67_Node000048_Node000042" title=" " alt="" coords="653,392,739,432,783,444,821,448,857,457,875,467,894,483,909,502,916,522,919,560,921,597,928,616,942,634,955,644,952,648,938,637,923,618,916,599,913,560,911,523,904,505,890,487,872,471,855,462,820,453,782,449,737,437,651,397"/>
-<area shape="rect" id="Node000049" href="$bootloader_8c.html#a20b65830930a9db7f57fdb0c4d032102" title=" " alt="" coords="752,331,878,372"/>
-<area shape="poly" id="edge57_Node000048_Node000049" title=" " alt="" coords="688,368,737,361,738,366,689,374"/>
-<area shape="rect" id="Node000050" href="$bootloader_8c.html#a1ee6d33267fac00c9b40a73b2092384d" title=" " alt="" coords="739,396,891,422"/>
-<area shape="poly" id="edge60_Node000048_Node000050" title=" " alt="" coords="689,388,724,393,723,398,688,393"/>
-<area shape="rect" id="Node000057" href="$bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a" title=" " alt="" coords="751,232,878,258"/>
-<area shape="poly" id="edge69_Node000048_Node000057" title=" " alt="" coords="672,365,688,355,704,334,711,312,718,289,736,267,740,264,743,268,740,271,723,292,716,313,709,336,691,359,675,370"/>
-<area shape="poly" id="edge58_Node000049_Node000004" title=" " alt="" coords="880,369,894,382,911,409,918,435,919,461,917,486,915,511,917,536,925,560,942,584,950,591,946,595,938,588,920,562,911,537,910,511,912,486,914,461,913,436,906,411,890,385,876,373"/>
-<area shape="poly" id="edge59_Node000049_Node000006" title=" " alt="" coords="874,329,890,317,907,299,917,281,925,262,938,238,999,154,1003,157,942,241,930,264,922,283,912,302,894,322,877,333"/>
-<area shape="poly" id="edge61_Node000050_Node000042" title=" " alt="" coords="868,420,894,439,911,465,918,490,917,539,916,563,918,587,925,610,942,634,955,644,952,648,938,637,920,612,912,588,911,563,912,539,913,491,906,467,890,443,865,424"/>
-<area shape="rect" id="Node000051" href="$phal__G4_2flash_2flash_8c.html#a5c15aad9202332ef0384fafe9620e0ce" title="Program bytes into erased internal flash." alt="" coords="950,396,1094,422"/>
-<area shape="poly" id="edge62_Node000050_Node000051" title=" " alt="" coords="891,406,935,406,935,412,891,412"/>
-<area shape="poly" id="edge65_Node000051_Node000029" title=" " alt="" coords="1032,394,1079,342,1113,312,1151,287,1162,281,1165,286,1154,291,1116,316,1083,345,1036,397"/>
-<area shape="poly" id="edge66_Node000051_Node000034" title=" " alt="" coords="1082,420,1180,443,1179,448,1080,425"/>
-<area shape="rect" id="Node000052" href="$phal__G4_2flash_2flash_8c.html#af8505ef6b79f56b5e291fd66e7f1e849" title=" " alt="" coords="1172,400,1334,426"/>
-<area shape="poly" id="edge63_Node000051_Node000052" title=" " alt="" coords="1094,407,1156,408,1156,414,1094,413"/>
-<area shape="rect" id="Node000053" href="$phal__G4_2flash_2flash_8c.html#a37e4dfe710c4a0d059ea2b3a1332c846" title=" " alt="" coords="1160,351,1346,376"/>
-<area shape="poly" id="edge64_Node000051_Node000053" title=" " alt="" coords="1091,393,1169,377,1170,382,1092,398"/>
-<area shape="poly" id="edge70_Node000057_Node000051" title=" " alt="" coords="872,256,893,267,928,293,959,324,1006,381,1002,385,955,327,925,297,891,271,870,261"/>
-<area shape="poly" id="edge75_Node000060_Node000042" title=" " alt="" coords="832,522,894,584,916,611,942,633,954,640,952,645,938,638,912,615,890,588,828,525"/>
-<area shape="poly" id="edge76_Node000060_Node000051" title=" " alt="" coords="842,494,980,426,982,431,845,499"/>
-<area shape="poly" id="edge78_Node000061_Node000043" title=" " alt="" coords="487,910,664,899,892,881,1165,848,1166,853,892,886,665,905,487,916"/>
+<area shape="rect" id="Node000001" title="Process every frame currently queued by the FDCAN receive interrupt." alt="" coords="5,849,71,875"/>
+<area shape="rect" id="Node000002" href="$bootloader_8c.html#a29a8510cf432cd0aff5dd15073f561bb" title="Validate the committed image and transfer control to it." alt="" coords="560,131,691,156"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="38,849,44,803,57,735,81,658,97,620,116,585,170,511,231,441,297,377,365,319,492,224,586,163,589,167,495,228,368,323,301,381,235,445,174,514,121,588,102,623,86,660,62,736,49,803,43,849"/>
+<area shape="rect" id="Node000023" href="$bootloader_8c.html#a3267de5d4f419fad89acf507722d341e" title=" " alt="" coords="119,599,319,624"/>
+<area shape="poly" id="edge24_Node000001_Node000023" title=" " alt="" coords="47,847,197,635,202,638,51,850"/>
+<area shape="rect" id="Node000042" href="$bootloader_8c.html#ac60843a6445f115dfc084962072b15af" title=" " alt="" coords="970,723,1079,748"/>
+<area shape="poly" id="edge71_Node000001_Node000042" title=" " alt="" coords="71,860,438,860,627,860,704,857,763,847,820,830,893,804,944,780,989,755,991,759,947,785,895,809,822,835,764,853,704,862,627,865,438,865,71,865"/>
+<area shape="rect" id="Node000061" href="$bootloader_8c.html#ac19da133af9137d8db35468a8e1b7af5" title=" " alt="" coords="392,900,486,926"/>
+<area shape="poly" id="edge69_Node000001_Node000061" title=" " alt="" coords="72,868,119,878,257,896,377,906,376,912,257,901,118,883,71,873"/>
+<area shape="rect" id="Node000062" href="$bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c" title=" " alt="" coords="161,951,277,976"/>
+<area shape="poly" id="edge72_Node000001_Node000062" title=" " alt="" coords="53,873,82,901,120,929,149,943,147,947,117,934,78,905,49,877"/>
+<area shape="rect" id="Node000003" href="$bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433" title=" " alt="" coords="754,181,880,207"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="678,154,752,174,750,179,676,160"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2crc_2crc_8c.html#a9ebd7adedb01ce80f8512a427a80f6ef" title="Compute a CRC&#45;32/MPEG&#45;2 over a word buffer using the hardware unit." alt="" coords="949,280,1099,306"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="691,135,737,135,790,139,844,149,895,166,930,187,961,213,1007,265,1003,269,957,217,927,191,893,171,842,154,789,144,737,140,691,141"/>
+<area shape="rect" id="Node000010" href="$phal__G4_2crc_2crc_8c.html#a3a4837055c8d841aaf92d3b129d6ac92" title="Initialize and configure the hardware CRC peripheral." alt="" coords="759,29,874,55"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="645,128,738,72,766,59,768,64,741,77,648,132"/>
+<area shape="rect" id="Node000013" href="$phal__G4_2flash_2flash_8c.html#a3b76c399c317f06b6463778aec2aaa10" title="Copy bytes from internal flash into a buffer." alt="" coords="954,137,1094,163"/>
+<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="691,128,739,122,817,118,894,122,952,131,952,136,894,127,817,123,740,127,691,134"/>
+<area shape="rect" id="Node000004" href="$bootloader_8c.html#adaf62d77adfedb5a6a09531c3f05c3f0" title=" " alt="" coords="964,333,1085,359"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="833,206,944,316,960,325,957,329,940,320,829,209"/>
+<area shape="rect" id="Node000005" href="$bootloader_8c.html#ab8c95db6ba7bf75889443068c0ab2b07" title=" " alt="" coords="1199,408,1311,434"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1057,357,1155,394,1185,403,1183,408,1153,399,1055,362"/>
+<area shape="rect" id="Node000007" href="$crc__priv_8c.html#ab1a0cc118e77cdc921bc336740e34772" title="Feed one 32&#45;bit word into the CRC data register." alt="" coords="1181,359,1329,384"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1070,304,1107,318,1131,332,1155,345,1173,351,1172,356,1153,350,1129,337,1105,323,1068,309"/>
+<area shape="rect" id="Node000008" href="$crc__priv_8c.html#ac1a6c7dbe0062acdba1f9fe6a482c759" title="Read the accumulated CRC result from the data register." alt="" coords="1177,260,1333,286"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1099,284,1162,278,1162,284,1100,289"/>
+<area shape="rect" id="Node000009" href="$crc__priv_8c.html#a105341215acce26dd1570c77e590e299" title="Reset the CRC unit, reloading the initial value into the data register." alt="" coords="1194,309,1316,335"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="1100,300,1179,310,1178,315,1099,305"/>
+<area shape="rect" id="Node000011" href="$crc__priv_8c.html#a8554e9c2c249969130f692023e384eea" title="Enable the CRC peripheral clock on AHB1." alt="" coords="942,5,1106,31"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="874,33,926,27,927,32,875,38"/>
+<area shape="rect" id="Node000012" href="$crc__priv_8c.html#a98681df08b1dcd02c95771004879d501" title="Configure the polynomial, size, and initial value for CRC&#45;32/MPEG&#45;2." alt="" coords="950,55,1098,80"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="875,47,936,54,935,59,874,52"/>
+<area shape="rect" id="Node000014" href="$flash__priv_8c.html#a4ac8f186a122fa9f7e46931e9af4a628" title="Acquire the flash operation lock, wait for idle, and clear status." alt="" coords="1168,161,1342,187"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="1095,155,1153,161,1153,166,1094,160"/>
+<area shape="rect" id="Node000020" href="$flash__priv_8c.html#ad702646df30f6e3334f9ff58e454f8f5" title="Finish a read operation and release the operation lock." alt="" coords="1173,211,1337,236"/>
+<area shape="poly" id="edge19_Node000013_Node000020" title=" " alt="" coords="1058,161,1155,197,1179,204,1177,209,1154,202,1056,166"/>
+<area shape="rect" id="Node000021" href="$phal__G4_2flash_2flash_8c.html#a56beaa2bee86f3862b7da4503a7983e7" title=" " alt="" coords="1186,112,1324,138"/>
+<area shape="poly" id="edge22_Node000013_Node000021" title=" " alt="" coords="1094,140,1170,131,1170,137,1095,145"/>
+<area shape="rect" id="Node000015" href="$flash__priv_8c.html#a047660148edba340f7b41398a518fa2c" title=" " alt="" coords="1472,231,1569,256"/>
+<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="1314,185,1356,196,1459,223,1457,229,1355,201,1313,190"/>
+<area shape="rect" id="Node000016" href="$flash__priv_8c.html#a6645ffedbc8c651dd49b77830da9d1eb" title=" " alt="" coords="1457,391,1584,432"/>
+<area shape="poly" id="edge15_Node000014_Node000016" title=" " alt="" coords="1343,185,1358,196,1375,219,1383,242,1384,266,1383,289,1382,334,1390,356,1406,378,1423,391,1443,400,1441,405,1420,395,1402,381,1385,358,1377,335,1377,288,1379,266,1377,243,1370,222,1354,200,1340,190"/>
+<area shape="rect" id="Node000017" href="$flash__priv_8c.html#af3494fc55f0caf8044453f4d4cfba50a" title=" " alt="" coords="1472,456,1569,482"/>
+<area shape="poly" id="edge16_Node000014_Node000017" title=" " alt="" coords="1344,185,1358,196,1379,227,1387,259,1387,290,1382,322,1377,352,1377,383,1385,412,1406,442,1429,457,1457,465,1455,471,1427,462,1402,445,1380,415,1372,383,1372,352,1377,321,1381,290,1382,260,1374,230,1354,200,1340,190"/>
+<area shape="rect" id="Node000018" href="$flash__priv_8c.html#af874d066cd00494e0fb8aaddd5c9a803" title=" " alt="" coords="1436,341,1605,367"/>
+<area shape="poly" id="edge17_Node000014_Node000018" title=" " alt="" coords="1337,185,1357,196,1375,213,1384,230,1392,248,1406,267,1445,302,1485,330,1482,335,1442,306,1402,271,1387,251,1379,232,1371,216,1354,200,1334,190"/>
+<area shape="rect" id="Node000019" href="$flash__priv_8c.html#addc1891c1d459ba255e26f37ca4ba285" title=" " alt="" coords="1738,424,1837,450"/>
+<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="1592,365,1638,377,1742,415,1740,420,1636,382,1590,370"/>
+<area shape="poly" id="edge20_Node000020_Node000016" title=" " alt="" coords="1338,233,1357,245,1371,262,1379,279,1383,313,1386,346,1393,362,1405,378,1423,390,1443,399,1441,404,1420,395,1402,381,1388,365,1381,348,1377,313,1374,280,1367,265,1354,250,1335,238"/>
+<area shape="poly" id="edge21_Node000020_Node000017" title=" " alt="" coords="1339,232,1358,246,1376,270,1384,296,1385,321,1382,346,1380,371,1381,395,1388,418,1405,442,1429,457,1457,465,1456,470,1427,462,1402,445,1383,421,1375,396,1374,371,1377,345,1379,321,1378,296,1371,273,1354,249,1335,237"/>
+<area shape="rect" id="Node000022" href="$flash__priv_8c.html#af211a09d69bec5e86a7f4f46e2e49fbf" title="Read the device&#45;reported internal flash capacity." alt="" coords="1441,104,1600,145"/>
+<area shape="poly" id="edge23_Node000021_Node000022" title=" " alt="" coords="1325,122,1426,122,1426,128,1325,128"/>
+<area shape="rect" id="Node000024" href="$bootloader_8c.html#abf75df907f2cb56139815b8adb7c195e" title=" " alt="" coords="367,548,511,574"/>
+<area shape="poly" id="edge25_Node000023_Node000024" title=" " alt="" coords="277,595,365,575,366,580,279,601"/>
+<area shape="rect" id="Node000025" href="$bootloader_8c.html#a973838ef3e1c22ca2fcd449941bf2198" title=" " alt="" coords="568,648,683,674"/>
+<area shape="poly" id="edge26_Node000024_Node000025" title=" " alt="" coords="467,572,588,638,585,643,464,577"/>
+<area shape="rect" id="Node000048" href="$bootloader_8c.html#ac2d28de1668a1ef30b63868db0e8516b" title=" " alt="" coords="562,397,689,423"/>
+<area shape="poly" id="edge50_Node000024_Node000048" title=" " alt="" coords="454,545,558,457,593,430,596,435,561,462,457,549"/>
+<area shape="rect" id="Node000058" href="$bootloader_8c.html#a810c762c521719f1b6ba864fac91e47e" title=" " alt="" coords="571,573,680,599"/>
+<area shape="poly" id="edge64_Node000024_Node000058" title=" " alt="" coords="512,568,557,574,556,579,511,573"/>
+<area shape="rect" id="Node000059" href="$bootloader_8c.html#a8f3891a36ae918f08b0d88a27366e7af" title=" " alt="" coords="573,472,678,498"/>
+<area shape="poly" id="edge65_Node000024_Node000059" title=" " alt="" coords="472,545,577,501,579,506,474,550"/>
+<area shape="rect" id="Node000060" href="$bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654" title=" " alt="" coords="766,496,868,522"/>
+<area shape="poly" id="edge66_Node000024_Node000060" title=" " alt="" coords="512,548,751,515,751,520,512,554"/>
+<area shape="poly" id="edge41_Node000025_Node000004" title=" " alt="" coords="650,645,672,630,689,610,704,579,709,549,705,492,703,464,705,437,716,410,738,383,753,373,774,365,827,354,948,344,948,350,828,359,775,370,755,378,741,387,721,412,711,438,709,464,711,492,714,549,709,580,694,613,675,634,654,650"/>
+<area shape="poly" id="edge48_Node000025_Node000005" title=" " alt="" coords="660,645,739,616,844,585,929,567,969,557,1010,543,1054,523,1105,493,1119,481,1128,468,1137,455,1153,443,1183,430,1185,435,1156,447,1141,459,1132,471,1123,485,1108,498,1057,527,1012,548,970,562,930,572,846,590,741,621,662,650"/>
+<area shape="rect" id="Node000026" href="$bootloader_8c.html#a3c02683280523e18e3a1093eb4dac971" title=" " alt="" coords="740,699,894,724"/>
+<area shape="poly" id="edge27_Node000025_Node000026" title=" " alt="" coords="678,672,752,692,750,697,676,677"/>
+<area shape="rect" id="Node000027" href="$phal__G4_2flash_2flash_8c.html#ae5452e7ac6c1fd154de448cc8403653d" title="Erase every internal flash page touched by a range." alt="" coords="950,597,1098,623"/>
+<area shape="poly" id="edge49_Node000025_Node000027" title=" " alt="" coords="683,651,935,619,936,624,684,656"/>
+<area shape="rect" id="Node000041" href="$bootloader_8c.html#aa9e586c10b08cd8558325c82685f2964" title=" " alt="" coords="759,748,874,774"/>
+<area shape="poly" id="edge40_Node000025_Node000041" title=" " alt="" coords="645,672,687,703,741,734,753,740,751,745,738,739,684,707,642,676"/>
+<area shape="poly" id="edge42_Node000025_Node000042" title=" " alt="" coords="636,673,651,698,675,730,705,760,741,784,772,794,805,798,838,797,872,792,934,774,984,753,986,758,935,780,873,797,839,802,805,803,771,799,739,789,701,765,670,733,647,701,631,675"/>
+<area shape="poly" id="edge28_Node000026_Node000027" title=" " alt="" coords="851,696,893,677,985,629,988,633,895,682,853,701"/>
+<area shape="poly" id="edge39_Node000027_Node000021" title=" " alt="" coords="1036,595,1071,552,1089,525,1104,495,1118,443,1121,397,1116,353,1110,312,1106,271,1108,231,1122,190,1152,147,1170,134,1173,138,1156,151,1127,192,1113,232,1111,271,1115,311,1122,352,1126,396,1123,444,1109,496,1094,527,1075,556,1040,599"/>
+<area shape="rect" id="Node000028" href="$phal__G4_2flash_2flash_8c.html#a36a1e9148b20635a7eae090ddc91594f" title=" " alt="" coords="1182,597,1328,623"/>
+<area shape="poly" id="edge29_Node000027_Node000028" title=" " alt="" coords="1098,608,1166,608,1166,613,1098,613"/>
+<area shape="rect" id="Node000029" href="$flash__priv_8c.html#a7cfacba7a408a420e261fcdceef04b8b" title="Prepare the controller for programming or page erase." alt="" coords="1154,457,1356,483"/>
+<area shape="poly" id="edge30_Node000027_Node000029" title=" " alt="" coords="1073,595,1105,576,1120,556,1127,534,1135,513,1153,492,1158,488,1161,493,1156,496,1139,516,1132,536,1125,558,1108,580,1076,599"/>
+<area shape="rect" id="Node000034" href="$flash__priv_8c.html#a3bedf041eabbe2090e0bfb147c6b87de" title="Finalize a completed operation, restore cache state, lock the controller, and release the operation l..." alt="" coords="1159,507,1351,532"/>
+<area shape="poly" id="edge35_Node000027_Node000034" title=" " alt="" coords="1058,594,1105,576,1205,536,1207,541,1107,581,1060,599"/>
+<area shape="poly" id="edge31_Node000029_Node000015" title=" " alt="" coords="1338,454,1354,444,1366,431,1374,418,1380,390,1385,360,1391,344,1402,327,1439,290,1479,262,1482,267,1442,294,1406,331,1396,346,1390,361,1385,391,1379,420,1371,434,1357,448,1341,459"/>
+<area shape="poly" id="edge32_Node000029_Node000016" title=" " alt="" coords="1316,454,1441,426,1442,431,1317,459"/>
+<area shape="poly" id="edge33_Node000029_Node000017" title=" " alt="" coords="1356,467,1456,466,1456,472,1356,472"/>
+<area shape="poly" id="edge34_Node000029_Node000018" title=" " alt="" coords="1334,454,1354,444,1369,428,1377,412,1385,394,1402,377,1420,368,1423,372,1405,382,1390,397,1382,414,1374,431,1357,448,1336,459"/>
+<area shape="poly" id="edge36_Node000034_Node000016" title=" " alt="" coords="1331,504,1354,493,1369,481,1378,468,1387,455,1402,441,1441,424,1443,429,1405,446,1391,458,1382,471,1373,485,1357,498,1334,509"/>
+<area shape="poly" id="edge38_Node000034_Node000017" title=" " alt="" coords="1326,503,1456,478,1457,484,1327,509"/>
+<area shape="poly" id="edge37_Node000034_Node000019" title=" " alt="" coords="1351,518,1487,513,1563,505,1636,492,1693,475,1744,454,1746,459,1695,480,1638,497,1563,510,1488,518,1351,524"/>
+<area shape="rect" id="Node000043" href="$fdcan_8c.html#a60b2ed63ebdff4e98f2eca10a4961dda" title="Queue a frame for transmission." alt="" coords="1183,811,1327,836"/>
+<area shape="poly" id="edge43_Node000042_Node000043" title=" " alt="" coords="1061,746,1206,802,1204,807,1059,751"/>
+<area shape="rect" id="Node000044" href="$fdcan__priv_8c.html#ab0169c5cbd4f2273cd46051cdc2dd4da" title=" " alt="" coords="1404,787,1637,812"/>
+<area shape="poly" id="edge44_Node000043_Node000044" title=" " alt="" coords="1328,814,1388,809,1388,814,1328,820"/>
+<area shape="rect" id="Node000046" href="$fdcan_8c.html#a26df92531762951c8f1d6d84493cee1b" title="Check whether the TX FIFO has at least one free slot." alt="" coords="1433,839,1608,864"/>
+<area shape="poly" id="edge46_Node000043_Node000046" title=" " alt="" coords="1328,828,1418,838,1417,843,1327,834"/>
+<area shape="rect" id="Node000045" href="$fdcan__priv_8c.html#ac30a34edfbc6b2742bc45ea2a2931d71" title="Base address of this peripheral&#39;s slice of shared message RAM." alt="" coords="1690,785,1886,811"/>
+<area shape="poly" id="edge45_Node000044_Node000045" title=" " alt="" coords="1637,796,1674,796,1674,801,1637,802"/>
+<area shape="rect" id="Node000047" href="$fdcan__priv_8c.html#a36837a6223e460a69bc55e4a70bad751" title="Check whether the TX FIFO/Queue is full." alt="" coords="1685,835,1890,876"/>
+<area shape="poly" id="edge47_Node000046_Node000047" title=" " alt="" coords="1608,850,1670,851,1670,856,1608,855"/>
+<area shape="poly" id="edge60_Node000048_Node000003" title=" " alt="" coords="629,396,643,362,666,317,698,268,738,224,755,212,758,217,741,228,702,271,671,319,648,365,634,398"/>
+<area shape="poly" id="edge63_Node000048_Node000006" title=" " alt="" coords="630,396,645,367,668,331,699,295,738,268,768,257,800,250,864,249,924,258,975,272,974,277,923,264,863,254,800,256,770,262,741,273,703,299,672,334,649,370,635,398"/>
+<area shape="poly" id="edge59_Node000048_Node000042" title=" " alt="" coords="650,422,694,458,709,478,718,496,727,513,742,532,803,589,870,640,986,712,983,717,867,644,800,593,738,536,722,516,713,498,704,481,690,461,647,426"/>
+<area shape="rect" id="Node000049" href="$bootloader_8c.html#a20b65830930a9db7f57fdb0c4d032102" title=" " alt="" coords="754,282,880,322"/>
+<area shape="poly" id="edge51_Node000048_Node000049" title=" " alt="" coords="646,395,738,339,758,328,761,332,741,343,649,399"/>
+<area shape="rect" id="Node000050" href="$bootloader_8c.html#a1ee6d33267fac00c9b40a73b2092384d" title=" " alt="" coords="741,447,893,472"/>
+<area shape="poly" id="edge54_Node000048_Node000050" title=" " alt="" coords="679,421,750,440,748,445,678,426"/>
+<area shape="rect" id="Node000057" href="$bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a" title=" " alt="" coords="753,397,880,423"/>
+<area shape="poly" id="edge61_Node000048_Node000057" title=" " alt="" coords="690,408,738,408,738,413,690,413"/>
+<area shape="poly" id="edge52_Node000049_Node000004" title=" " alt="" coords="881,313,949,328,948,333,880,318"/>
+<area shape="poly" id="edge53_Node000049_Node000006" title=" " alt="" coords="880,297,933,294,934,300,880,302"/>
+<area shape="poly" id="edge55_Node000050_Node000042" title=" " alt="" coords="881,471,896,482,911,500,920,519,927,555,930,592,935,612,944,634,972,676,1001,710,997,714,968,679,940,637,930,614,925,593,922,555,915,520,907,503,892,485,878,475"/>
+<area shape="rect" id="Node000051" href="$phal__G4_2flash_2flash_8c.html#a5c15aad9202332ef0384fafe9620e0ce" title="Program bytes into erased internal flash." alt="" coords="952,457,1096,483"/>
+<area shape="poly" id="edge56_Node000050_Node000051" title=" " alt="" coords="893,461,937,463,937,468,893,466"/>
+<area shape="poly" id="edge57_Node000051_Node000029" title=" " alt="" coords="1096,468,1139,468,1139,473,1096,473"/>
+<area shape="poly" id="edge58_Node000051_Node000034" title=" " alt="" coords="1088,481,1177,500,1176,505,1087,486"/>
+<area shape="poly" id="edge62_Node000057_Node000051" title=" " alt="" coords="865,421,963,450,962,455,863,426"/>
+<area shape="poly" id="edge67_Node000060_Node000042" title=" " alt="" coords="833,520,896,590,1003,709,999,713,892,593,829,524"/>
+<area shape="poly" id="edge68_Node000060_Node000051" title=" " alt="" coords="867,497,937,484,938,489,868,502"/>
+<area shape="poly" id="edge70_Node000061_Node000043" title=" " alt="" coords="487,908,666,898,894,878,1038,858,1167,837,1168,842,1039,864,894,883,666,904,487,914"/>
+<area shape="rect" id="Node000063" href="$phal__F4_2gpio_2gpio_8h.html#ad3c2ff627e4cd120d7ce84467503d888" title=" " alt="" coords="370,951,509,976"/>
+<area shape="poly" id="edge73_Node000062_Node000063" title=" " alt="" coords="277,961,354,961,354,966,277,966"/>
+<area shape="rect" id="Node000065" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="559,1000,692,1026"/>
+<area shape="poly" id="edge76_Node000062_Node000065" title=" " alt="" coords="278,972,367,986,544,1004,544,1010,367,991,277,977"/>
+<area shape="rect" id="Node000064" href="$phal__F4_2gpio_2gpio_8h.html#ae0248cf81cc1a151853cf4909bd66690" title="Read the state of the input register for the specific GPIO pin." alt="" coords="561,951,690,976"/>
+<area shape="poly" id="edge74_Node000063_Node000064" title=" " alt="" coords="509,961,545,961,545,966,509,966"/>
+<area shape="poly" id="edge75_Node000063_Node000065" title=" " alt="" coords="491,974,560,993,559,998,490,980"/>
 </map>

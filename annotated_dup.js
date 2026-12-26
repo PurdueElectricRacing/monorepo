@@ -18,6 +18,7 @@ var annotated_dup =
     [ "bangbang_t", "structbangbang__t.html", "structbangbang__t" ],
     [ "BangbangTest", "classBangbangTest.html", "classBangbangTest" ],
     [ "bar_t", "structbar__t.html", "structbar__t" ],
+    [ "BLLEDConfig_t", "structBLLEDConfig__t.html", "structBLLEDConfig__t" ],
     [ "BLTransportConfig_t", "structBLTransportConfig__t.html", "structBLTransportConfig__t" ],
     [ "can_bus_t", "structcan__bus__t.html", "structcan__bus__t" ],
     [ "can_stats_t", "structcan__stats__t.html", "structcan__stats__t" ],

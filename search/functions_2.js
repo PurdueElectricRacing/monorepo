@@ -28,11 +28,12 @@ var searchData=
   ['bl_5fsend_5fstatus_25',['bl_send_status',['../bootloader_8c.html#ac60843a6445f115dfc084962072b15af',1,'bootloader.c']]],
   ['bl_5fsize_5fis_5fvalid_26',['bl_size_is_valid',['../bootloader_8c.html#ab8c95db6ba7bf75889443068c0ab2b07',1,'bootloader.c']]],
   ['bl_5fuint32_5fdata_27',['bl_uint32_data',['../bootloader_8c.html#a8f3891a36ae918f08b0d88a27366e7af',1,'bootloader.c']]],
-  ['bl_5fvector_5fis_5fvalid_28',['bl_vector_is_valid',['../bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433',1,'bootloader.c']]],
-  ['bl_5fwrite_5fmetadata_29',['bl_write_metadata',['../bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a',1,'bootloader.c']]],
-  ['bl_5fwrite_5fword_30',['bl_write_word',['../bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654',1,'bootloader.c']]],
-  ['bms_5ftask_31',['bms_task',['../a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4',1,'main.c']]],
-  ['board_5fthermistor_5fr_5fto_5ft_32',['board_thermistor_R_to_T',['../thermistor_8h.html#aa4e42f4a8aa0f05e85f4e6c6a4e13c65',1,'thermistor.h']]],
-  ['brake_5fadc_5fto_5fpressure_33',['brake_adc_to_pressure',['../dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e',1,'telemetry.c']]],
-  ['bus_5fid_5fto_5findex_34',['bus_id_to_index',['../usb__device_8c.html#a668747f30c7d29fcdb3dca001832907d',1,'usb_device.c']]]
+  ['bl_5fupdate_5fleds_28',['bl_update_LEDs',['../bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c',1,'bootloader.c']]],
+  ['bl_5fvector_5fis_5fvalid_29',['bl_vector_is_valid',['../bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433',1,'bootloader.c']]],
+  ['bl_5fwrite_5fmetadata_30',['bl_write_metadata',['../bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a',1,'bootloader.c']]],
+  ['bl_5fwrite_5fword_31',['bl_write_word',['../bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654',1,'bootloader.c']]],
+  ['bms_5ftask_32',['bms_task',['../a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4',1,'main.c']]],
+  ['board_5fthermistor_5fr_5fto_5ft_33',['board_thermistor_R_to_T',['../thermistor_8h.html#aa4e42f4a8aa0f05e85f4e6c6a4e13c65',1,'thermistor.h']]],
+  ['brake_5fadc_5fto_5fpressure_34',['brake_adc_to_pressure',['../dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e',1,'telemetry.c']]],
+  ['bus_5fid_5fto_5findex_35',['bus_id_to_index',['../usb__device_8c.html#a668747f30c7d29fcdb3dca001832907d',1,'usb_device.c']]]
 ];
