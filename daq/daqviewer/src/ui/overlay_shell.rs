@@ -41,7 +41,7 @@ impl OverlayShell {
     pub fn blocks_canvas_input(ctx: &egui::Context) -> bool {
         let dialog_active = ctx.data(|data| data.get_temp::<u64>(active_pass_id()))
             == Some(ctx.cumulative_pass_nr());
-        dialog_active || ctx.is_popup_open()
+        dialog_active || egui::Popup::is_any_open(ctx) || ctx.is_popup_open()
     }
 
     /// Render a clamped, resizable foreground dialog with pinned header, scrolling body, and pinned footer.
