@@ -19,6 +19,20 @@
             }
         },
         {
+            "label": "build tv",
+            "type": "shell",
+            "command": "python3 torque_vectoring/build_tv.py",
+            "group": {
+                "kind": "build"
+            }
+        },
+        {
+            "label": "deploy tv",
+            "type": "shell",
+            "command": "python3 torque_vectoring/deploy.py",
+            "problemMatcher": []
+        },
+        {
             "label": "check firmware",
             "type": "shell",
             "command": "clear && python3 firmware/check_firmware.py",
