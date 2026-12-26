@@ -7,9 +7,9 @@
 
 | TV27 PCB | CM5 module | Linux device |
 | --- | --- | --- |
-| VCAN | SPI1 CS0 (`spi1.0`) | `can<N>` |
-| MCAN | SPI0 CS0 (`spi0.0`) | `can<N>` |
-| SCAN | SPI3 CS0 (`spi3.0`) | `can<N>` |
+| VCAN | SPI1 CS0 (`spi1.0`) | `vcan` |
+| MCAN | SPI0 CS0 (`spi0.0`) | `mcan` |
+| SCAN | SPI3 CS0 (`spi3.0`) | `scan` |
 | GPS_R | UART0 | `/dev/ttyAMA0` |
 | GPS_B | UART1 | `/dev/ttyAMA1` |
 | Debug console | UART10 | `/dev/ttyAMA10` |
