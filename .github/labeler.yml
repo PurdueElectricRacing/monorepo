@@ -76,7 +76,7 @@
 
 "torque_vector":
   - changed-files:
-      - any-glob-to-any-file: ['firmware/source/torque_vector/**']
+      - any-glob-to-any-file: ['firmware/source/torque_vector/**', 'torque_vectoring/**']
 
 # Generators
 "generators":
