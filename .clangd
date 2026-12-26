@@ -14,3 +14,10 @@ If:
 
 CompileFlags:
   CompilationDatabase: firmware/build/host-tests
+
+---
+If:
+  PathMatch: torque_vectoring/.*
+
+CompileFlags:
+  CompilationDatabase: torque_vectoring/build

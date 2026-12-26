@@ -4,22 +4,20 @@ import subprocess
 
 def main() -> None:
     project_dir = Path(__file__).resolve().parent
-    output = project_dir / "build" / "app"
-    output.parent.mkdir(exist_ok=True)
+    build_dir = project_dir / "build"
+    toolchain = project_dir / "cmake" / "cm5-toolchain.cmake"
 
     subprocess.run(
         [
-            "aarch64-unknown-linux-gnu-g++",
-            "-std=c++20",
-            "-O2",
-            "-static",
-            str(project_dir / "main.cpp"),
-            "-o",
-            str(output),
+            "cmake",
+            "-S", str(project_dir),
+            "-B", str(build_dir),
+            f"-DCMAKE_TOOLCHAIN_FILE={toolchain}",
         ],
         check=True,
     )
-    print(output)
+    subprocess.run(["cmake", "--build", str(build_dir)], check=True)
+    print(build_dir / "app")
 
 
 if __name__ == "__main__":
