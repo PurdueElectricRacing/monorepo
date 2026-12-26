@@ -1,4 +1,4 @@
-use crate::{action, effect, host, pane, undo};
+use crate::{action, effect, host, pane, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -63,7 +63,7 @@ pub struct ViewerModel {
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
-    pub theme: action::ThemeKind,
+    pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     timeline_needs_fit: bool,
@@ -81,7 +81,7 @@ impl ViewerModel {
             query_engine: daqcore::query::engine::QueryEngine::new(max_tile_entries),
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
-            theme: action::ThemeKind::Light,
+            theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             timeline_needs_fit: false,
@@ -287,6 +287,7 @@ impl ViewerModel {
     ) {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
+        self.theme.apply(ctx);
 
         let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
