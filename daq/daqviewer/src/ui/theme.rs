@@ -15,13 +15,13 @@ impl Theme {
 
     pub fn apply(self, ctx: &egui::Context) {
         let palette = self.palette();
-        let mut visuals = match self {
-            Self::Light => egui::Visuals::light(),
-            Self::Dark => egui::Visuals::dark(),
+        let (egui_theme, mut visuals) = match self {
+            Self::Light => (egui::Theme::Light, egui::Visuals::light()),
+            Self::Dark => (egui::Theme::Dark, egui::Visuals::dark()),
         };
         visuals.panel_fill = palette.panel_bg;
         visuals.extreme_bg_color = palette.plot_bg;
-        visuals.faint_bg_color = palette.grid_line;
+        ctx.set_theme(egui_theme);
         ctx.set_visuals(visuals);
     }
 }

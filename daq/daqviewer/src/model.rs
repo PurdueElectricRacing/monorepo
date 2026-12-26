@@ -66,7 +66,6 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
-    applied_theme: Option<ui::theme::Theme>,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -85,7 +84,6 @@ impl ViewerModel {
             theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
-            applied_theme: None,
             timeline_needs_fit: false,
             needs_repaint: false,
         }
@@ -289,11 +287,7 @@ impl ViewerModel {
     ) {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
-
-        if self.applied_theme != Some(self.theme) {
-            self.theme.apply(ctx);
-            self.applied_theme = Some(self.theme);
-        }
+        self.theme.apply(ctx);
 
         let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
