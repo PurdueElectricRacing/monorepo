@@ -60,6 +60,7 @@ pub struct ViewerModel {
     pub remote_catalog: Option<daqcore::catalog::CatalogSnapshot>,
     pub timeline: TimelineViewport,
     pub layout: egui_tiles::Tree<pane::Pane>,
+    pub overlay: Option<ui::overlay_shell::OverlayModal>,
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
@@ -78,6 +79,7 @@ impl ViewerModel {
             remote_catalog: None,
             timeline: TimelineViewport::default(),
             layout: egui_tiles::Tree::empty("daqviewer_layout"),
+            overlay: None,
             query_engine: daqcore::query::engine::QueryEngine::new(max_tile_entries),
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
@@ -197,6 +199,15 @@ impl ViewerModel {
                 self.layout.remove_recursively(pane_id);
                 self.needs_repaint = true;
             }
+            action::Action::OpenOverlay(modal) => {
+                self.overlay = Some(modal);
+                self.needs_repaint = true;
+            }
+            action::Action::CloseOverlay => {
+                if self.overlay.take().is_some() {
+                    self.needs_repaint = true;
+                }
+            }
             action::Action::SetTheme(theme) => {
                 self.theme = theme;
                 self.needs_repaint = true;
@@ -288,6 +299,7 @@ impl ViewerModel {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(ctx);
+        ui::overlay_shell::OverlayShell::set_active(ctx, self.overlay.is_some());
 
         let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
@@ -304,6 +316,10 @@ impl ViewerModel {
                 self.layout.ui(&mut behavior, ui);
             }
         });
+
+        if let Some(modal) = &self.overlay {
+            show_overlay(ctx, modal, &mut pending_actions);
+        }
 
         for action in pending_actions {
             self.apply(action, effects);
@@ -380,6 +396,40 @@ impl ViewerModel {
         }
         for (id, asset) in &self.local_catalog.assets {
             self.query_engine.assets.insert(id.clone(), asset.clone());
+        }
+    }
+}
+
+fn show_overlay(
+    ctx: &egui::Context,
+    modal: &ui::overlay_shell::OverlayModal,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    match modal {
+        ui::overlay_shell::OverlayModal::Notice { title, body } => {
+            let mut close_clicked = false;
+            let closed = ui::overlay_shell::OverlayShell::show_dialog(
+                ctx,
+                ui::overlay_shell::DialogConfig {
+                    id: egui::Id::new("daqviewer_notice_overlay"),
+                    title,
+                    default_size: egui::vec2(420.0, 260.0),
+                },
+                |ui| {
+                    ui.strong(title);
+                },
+                |ui| {
+                    ui.label(body);
+                },
+                |ui| {
+                    if ui.button("Close").clicked() {
+                        close_clicked = true;
+                    }
+                },
+            );
+            if closed || close_clicked {
+                pending_actions.push(action::Action::CloseOverlay);
+            }
         }
     }
 }
