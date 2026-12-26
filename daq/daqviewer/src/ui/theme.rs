@@ -84,7 +84,7 @@ impl ThemePalette {
     }
 }
 
-pub fn visuals_for(theme: action::ThemeKind) -> egui::Visuals {
+pub fn apply_theme(ctx: &egui::Context, theme: action::ThemeKind) {
     let palette = ThemePalette::for_theme(theme);
     let mut visuals = match theme {
         action::ThemeKind::Light => egui::Visuals::light(),
@@ -93,9 +93,5 @@ pub fn visuals_for(theme: action::ThemeKind) -> egui::Visuals {
     visuals.panel_fill = palette.panel_bg;
     visuals.extreme_bg_color = palette.plot_bg;
     visuals.faint_bg_color = palette.grid_line;
-    visuals
-}
-
-pub fn apply_theme(ctx: &egui::Context, theme: action::ThemeKind) {
-    ctx.set_visuals(visuals_for(theme));
+    ctx.set_visuals(visuals);
 }
