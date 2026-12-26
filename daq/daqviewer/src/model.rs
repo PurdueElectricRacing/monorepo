@@ -317,8 +317,10 @@ impl ViewerModel {
             }
         });
 
-        if let Some(modal) = &self.overlay {
-            show_overlay(ctx, modal, &mut pending_actions);
+        if let Some(modal) = &self.overlay
+            && modal.show(ctx)
+        {
+            pending_actions.push(action::Action::CloseOverlay);
         }
 
         for action in pending_actions {
@@ -396,40 +398,6 @@ impl ViewerModel {
         }
         for (id, asset) in &self.local_catalog.assets {
             self.query_engine.assets.insert(id.clone(), asset.clone());
-        }
-    }
-}
-
-fn show_overlay(
-    ctx: &egui::Context,
-    modal: &ui::overlay_shell::OverlayModal,
-    pending_actions: &mut Vec<action::Action>,
-) {
-    match modal {
-        ui::overlay_shell::OverlayModal::Notice { title, body } => {
-            let mut close_clicked = false;
-            let closed = ui::overlay_shell::OverlayShell::show_dialog(
-                ctx,
-                ui::overlay_shell::DialogConfig {
-                    id: egui::Id::new("daqviewer_notice_overlay"),
-                    title,
-                    default_size: egui::vec2(420.0, 260.0),
-                },
-                |ui| {
-                    ui.strong(title);
-                },
-                |ui| {
-                    ui.label(body);
-                },
-                |ui| {
-                    if ui.button("Close").clicked() {
-                        close_clicked = true;
-                    }
-                },
-            );
-            if closed || close_clicked {
-                pending_actions.push(action::Action::CloseOverlay);
-            }
         }
     }
 }

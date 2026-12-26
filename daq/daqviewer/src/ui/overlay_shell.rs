@@ -8,6 +8,36 @@ pub enum OverlayModal {
     Notice { title: String, body: String },
 }
 
+impl OverlayModal {
+    pub fn show(&self, ctx: &egui::Context) -> bool {
+        match self {
+            Self::Notice { title, body } => {
+                let mut close_clicked = false;
+                let closed = OverlayShell::show_dialog(
+                    ctx,
+                    DialogConfig {
+                        id: egui::Id::new("daqviewer_notice_overlay"),
+                        title,
+                        default_size: egui::vec2(420.0, 260.0),
+                    },
+                    |ui| {
+                        ui.strong(title);
+                    },
+                    |ui| {
+                        ui.label(body);
+                    },
+                    |ui| {
+                        if ui.button("Close").clicked() {
+                            close_clicked = true;
+                        }
+                    },
+                );
+                closed || close_clicked
+            }
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct DialogConfig<'a> {
     pub id: egui::Id,
