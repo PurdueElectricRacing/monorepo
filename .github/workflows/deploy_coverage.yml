@@ -2,7 +2,7 @@ name: Deploy Coverage
 
 on:
   workflow_run:
-    workflows: ["Tests"]
+    workflows: ["CI"]
     types: [completed]
     branches: [master]
 

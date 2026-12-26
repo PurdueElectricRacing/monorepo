@@ -2,7 +2,7 @@ name: Release Firmware
 
 on:
   workflow_run:
-    workflows: ["Build Firmware"]
+    workflows: ["CI"]
     types: [completed]
     branches: [master]
 
