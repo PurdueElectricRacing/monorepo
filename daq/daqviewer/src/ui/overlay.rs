@@ -1,6 +1,5 @@
 const SAFE_MARGIN: f32 = 16.0;
 const CHROME_OVERHEAD: egui::Vec2 = egui::vec2(24.0, 48.0);
-const MIN_INNER_SIZE: egui::Vec2 = egui::vec2(80.0, 64.0);
 const DEFAULT_FOOTER_HEIGHT: f32 = 36.0;
 const NOTICE_DEFAULT_SIZE: egui::Vec2 = egui::vec2(420.0, 260.0);
 
@@ -76,7 +75,7 @@ pub fn show_dialog(
     let popup_was_open = egui::Popup::is_any_open(ctx) || ctx.is_popup_open();
     let safe = safe_rect(ctx);
     // Reserve window frame and title bar overhead so the outer rect stays within safe_rect.
-    let max_inner = (safe.size() - CHROME_OVERHEAD).max(MIN_INNER_SIZE);
+    let max_inner = (safe.size() - CHROME_OVERHEAD).max(egui::Vec2::ZERO);
     let default_size = config.default_size.min(max_inner);
     let centered_pos = safe.center() - default_size * 0.5;
 
