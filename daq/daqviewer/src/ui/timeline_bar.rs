@@ -110,7 +110,10 @@ pub fn compute_drag_range(
         DragKind::ResizeRight => {
             let min_end = (drag.initial_start_utc_ms + MIN_VIEWPORT_SPAN_MS).min(max_end);
             let new_end = pointer_utc_ms.clamp(min_end, max_end);
-            (drag.initial_start_utc_ms.clamp(day_min_ms, new_end), new_end)
+            (
+                drag.initial_start_utc_ms.clamp(day_min_ms, new_end),
+                new_end,
+            )
         }
         DragKind::PanWindow => {
             let span = (drag.initial_end_utc_ms - drag.initial_start_utc_ms)
@@ -139,7 +142,8 @@ pub fn zoom_viewport_around(
         .round()
         .clamp(MIN_VIEWPORT_SPAN_MS as f64, day_span as f64) as i64;
 
-    let anchor_ratio = ((anchor_utc_ms - start_utc_ms) as f64 / current_span as f64).clamp(0.0, 1.0);
+    let anchor_ratio =
+        ((anchor_utc_ms - start_utc_ms) as f64 / current_span as f64).clamp(0.0, 1.0);
     let ideal_start = anchor_utc_ms - ((target_span as f64) * anchor_ratio).round() as i64;
     let max_start = (max_end - target_span).max(day_min_ms);
     let new_start = ideal_start.clamp(day_min_ms, max_start);
@@ -224,7 +228,11 @@ fn show_transport_row(
         egui::vec2(ui.available_width().max(60.0), TRANSPORT_ROW_HEIGHT),
         egui::Layout::left_to_right(egui::Align::Center),
         |ui| {
-            let play_label = if viewer.timeline.playing { "Pause" } else { "Play" };
+            let play_label = if viewer.timeline.playing {
+                "Pause"
+            } else {
+                "Play"
+            };
             if ui
                 .add_enabled(has_span, egui::Button::new(play_label).small())
                 .on_hover_text("Toggle playback")
@@ -282,9 +290,11 @@ fn show_transport_row(
                         .clicked()
                     {
                         let half = preset_ms / 2;
-                        let span = (*preset_ms).min((day_max_ms - day_min_ms).max(MIN_VIEWPORT_SPAN_MS));
+                        let span =
+                            (*preset_ms).min((day_max_ms - day_min_ms).max(MIN_VIEWPORT_SPAN_MS));
                         let max_start = (day_max_ms - span).max(day_min_ms);
-                        let start = (viewer.timeline.playhead_utc_ms - half).clamp(day_min_ms, max_start);
+                        let start =
+                            (viewer.timeline.playhead_utc_ms - half).clamp(day_min_ms, max_start);
                         pending_actions.push(action::Action::SetViewport {
                             start_utc_ms: start,
                             end_utc_ms: start + span,
@@ -358,7 +368,9 @@ fn show_track_lane(
     let part_rect_y = egui::Rangef::new(rect.top() + 6.0, rect.bottom() - 6.0);
     for part in partitions {
         let x0 = projection.time_to_x(part.descriptor.start_utc_ms);
-        let x1 = projection.time_to_x(part.descriptor.end_utc_ms).max(x0 + 2.0);
+        let x1 = projection
+            .time_to_x(part.descriptor.end_utc_ms)
+            .max(x0 + 2.0);
         let fill = match part.clock_confidence {
             daqcore::ingest::clock::ClockConfidence::GpsSynced => {
                 egui::Color32::from_rgb(22, 163, 74).gamma_multiply(0.45)
@@ -391,17 +403,26 @@ fn show_track_lane(
     let handle_color = palette.axis_text;
     let handle_y = egui::Rangef::new(rect.top() + 7.0, rect.bottom() - 7.0);
     painter.line_segment(
-        [egui::pos2(vp_x0 + 2.0, handle_y.min), egui::pos2(vp_x0 + 2.0, handle_y.max)],
+        [
+            egui::pos2(vp_x0 + 2.0, handle_y.min),
+            egui::pos2(vp_x0 + 2.0, handle_y.max),
+        ],
         egui::Stroke::new(2.0_f32, handle_color),
     );
     painter.line_segment(
-        [egui::pos2(vp_x1 - 2.0, handle_y.min), egui::pos2(vp_x1 - 2.0, handle_y.max)],
+        [
+            egui::pos2(vp_x1 - 2.0, handle_y.min),
+            egui::pos2(vp_x1 - 2.0, handle_y.max),
+        ],
         egui::Stroke::new(2.0_f32, handle_color),
     );
 
     let playhead_x = projection.time_to_x(viewer.timeline.playhead_utc_ms);
     painter.line_segment(
-        [egui::pos2(playhead_x, rect.top() + 1.0), egui::pos2(playhead_x, rect.bottom() - 1.0)],
+        [
+            egui::pos2(playhead_x, rect.top() + 1.0),
+            egui::pos2(playhead_x, rect.bottom() - 1.0),
+        ],
         egui::Stroke::new(2.0_f32, palette.playhead),
     );
     let head = [
@@ -448,8 +469,12 @@ fn handle_track_interaction(
         if drag.kind == DragKind::ScrubPlayhead {
             pending_actions.push(action::Action::SetPlayhead(pointer_utc));
         } else {
-            let range =
-                compute_drag_range(drag, pointer_utc, projection.day_min_ms, projection.day_max_ms);
+            let range = compute_drag_range(
+                drag,
+                pointer_utc,
+                projection.day_min_ms,
+                projection.day_max_ms,
+            );
             state.drag_preview = Some(range);
         }
     }
@@ -548,7 +573,8 @@ fn format_rate_label(rate: f32) -> String {
 
 #[cfg(test)]
 mod tests {
-    use crate::ui;
+    use crate::{action, effect, model, ui};
+    use std::num;
 
     #[test]
     fn projection_round_trips_and_clamps() {
@@ -609,15 +635,132 @@ mod tests {
             (80_000, 100_000)
         );
 
-        let (lo, hi) = ui::timeline_bar::zoom_viewport_around(20_000, 60_000, 40_000, 0.5, 0, 100_000);
+        let (lo, hi) =
+            ui::timeline_bar::zoom_viewport_around(20_000, 60_000, 40_000, 0.5, 0, 100_000);
         assert_eq!((lo, hi), (30_000, 50_000));
     }
 
     #[test]
     fn formatting_helpers_render_fixed_width_utc_and_spans() {
-        assert_eq!(ui::timeline_bar::format_utc_hms_ms(3_723_456), "01:02:03.456");
+        assert_eq!(
+            ui::timeline_bar::format_utc_hms_ms(3_723_456),
+            "01:02:03.456"
+        );
         assert_eq!(ui::timeline_bar::format_span_label(15_000), "15.0s");
         assert_eq!(ui::timeline_bar::format_span_label(300_000), "5m");
         assert_eq!(ui::timeline_bar::format_span_label(3_900_000), "1h 05m");
+    }
+
+    fn viewer_with_partition() -> model::ViewerModel {
+        let mut viewer = model::ViewerModel::new(
+            num::NonZeroUsize::new(16).unwrap(),
+            num::NonZeroUsize::new(16).unwrap(),
+        );
+        viewer.on_host_event(effect::HostEvent::CatalogLoaded {
+            source: effect::CatalogSource::Local,
+            snapshot: daqcore::catalog::CatalogSnapshot {
+                partitions: vec![daqcore::catalog::PartitionSummary {
+                    day_id: "2027-04-12".to_owned(),
+                    descriptor: daqcore::query::PartitionDescriptor {
+                        partition_id: "p1".to_owned(),
+                        asset_id: "per27".to_owned(),
+                        superdbc_hash: "abc".to_owned(),
+                        start_utc_ms: 0,
+                        end_utc_ms: 100_000,
+                    },
+                    clock_confidence: daqcore::ingest::clock::ClockConfidence::GpsSynced,
+                }],
+                ..Default::default()
+            },
+        });
+        let mut effects = Vec::new();
+        viewer.apply(
+            action::Action::SelectDay("2027-04-12".to_owned()),
+            &mut effects,
+        );
+        viewer
+    }
+
+    #[test]
+    fn timeline_bar_maintains_constant_height_across_states() {
+        let ctx = egui::Context::default();
+        let mut state = ui::timeline_bar::TimelineBarState::default();
+        let raw_input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1024.0, 600.0),
+            )),
+            ..Default::default()
+        };
+
+        let mut measure_central_bottom = |viewer: &model::ViewerModel| -> f32 {
+            let mut bottom = 0.0_f32;
+            let _ = ctx.run(raw_input.clone(), |ctx| {
+                let mut actions = Vec::new();
+                ui::timeline_bar::show(ctx, viewer, &mut state, &mut actions);
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    bottom = ui.max_rect().bottom();
+                });
+            });
+            bottom
+        };
+
+        let empty_viewer = model::ViewerModel::new(
+            num::NonZeroUsize::new(16).unwrap(),
+            num::NonZeroUsize::new(16).unwrap(),
+        );
+        let empty_bottom = measure_central_bottom(&empty_viewer);
+
+        let mut active_viewer = viewer_with_partition();
+        let active_bottom = measure_central_bottom(&active_viewer);
+
+        let mut effects = Vec::new();
+        active_viewer.apply(action::Action::SetPlaying(true), &mut effects);
+        let playing_bottom = measure_central_bottom(&active_viewer);
+
+        assert!((empty_bottom - active_bottom).abs() < 0.01);
+        assert!((active_bottom - playing_bottom).abs() < 0.01);
+    }
+
+    #[test]
+    fn overlay_blocks_timeline_pointer_interaction() {
+        let ctx = egui::Context::default();
+        let viewer = viewer_with_partition();
+        let mut state = ui::timeline_bar::TimelineBarState {
+            active_drag: Some(ui::timeline_bar::ActiveDrag {
+                kind: ui::timeline_bar::DragKind::PanWindow,
+                anchor_utc_ms: 50_000,
+                initial_start_utc_ms: 0,
+                initial_end_utc_ms: 100_000,
+            }),
+            drag_preview: Some((10_000, 90_000)),
+        };
+
+        let mut raw_input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1024.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        raw_input
+            .events
+            .push(egui::Event::PointerMoved(egui::pos2(500.0, 580.0)));
+        raw_input.events.push(egui::Event::PointerButton {
+            pos: egui::pos2(500.0, 580.0),
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        });
+
+        let mut actions = Vec::new();
+        let _ = ctx.run(raw_input, |ctx| {
+            ui::overlay::set_active(ctx, true);
+            ui::timeline_bar::show(ctx, &viewer, &mut state, &mut actions);
+        });
+
+        assert!(actions.is_empty());
+        assert!(state.active_drag.is_none());
+        assert!(state.drag_preview.is_none());
     }
 }

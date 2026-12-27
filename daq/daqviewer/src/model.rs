@@ -344,8 +344,8 @@ impl ViewerModel {
             return;
         }
         let dt_secs = ctx.input(|input| input.stable_dt).clamp(0.0, 0.25);
-        let delta_ms = (f64::from(dt_secs) * 1_000.0 * f64::from(self.timeline.playback_rate))
-            .round() as i64;
+        let delta_ms =
+            (f64::from(dt_secs) * 1_000.0 * f64::from(self.timeline.playback_rate)).round() as i64;
         if delta_ms <= 0 {
             return;
         }
