@@ -1,5 +1,8 @@
 use crate::{action, model};
-use std::collections::{BTreeMap, HashSet};
+use std::{
+    collections::{BTreeMap, HashSet},
+    hash,
+};
 
 pub const DEFAULT_MAX_RESULTS: usize = 200;
 
@@ -128,6 +131,89 @@ pub fn filter_and_rank_signals<'a>(
     scored.into_iter().map(|(_, cand)| cand).collect()
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PickerOutcome {
+    None,
+    Cancelled,
+    Picked(SignalCandidate),
+}
+
+pub fn show(
+    ui: &mut egui::Ui,
+    id_salt: impl hash::Hash,
+    prompt: &str,
+    allow_cancel: bool,
+    query: &mut String,
+    candidates: &[SignalCandidate],
+    options: SignalPickerOptions,
+) -> PickerOutcome {
+    let mut cancelled = false;
+    let mut search_response = None;
+
+    ui.horizontal(|ui| {
+        if allow_cancel && ui.button("Cancel").clicked() {
+            cancelled = true;
+        }
+        if !prompt.is_empty() {
+            ui.label(prompt);
+        }
+        let resp = ui.add(
+            egui::TextEdit::singleline(query)
+                .desired_width(ui.available_width().max(80.0))
+                .hint_text("Search msg.signal [unit]"),
+        );
+        search_response = Some(resp);
+    });
+
+    if cancelled {
+        return PickerOutcome::Cancelled;
+    }
+
+    let matches = filter_and_rank_signals(candidates, query, options);
+
+    let submit_top = search_response.is_some_and(|resp| {
+        resp.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter))
+    });
+    if submit_top && let Some(first) = matches.first() {
+        return PickerOutcome::Picked((*first).clone());
+    }
+
+    let mut picked: Option<SignalCandidate> = None;
+    egui::ScrollArea::vertical()
+        .id_salt(id_salt)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            if matches.is_empty() {
+                let message = if candidates.is_empty() {
+                    "No signals loaded"
+                } else {
+                    "No matching signals"
+                };
+                ui.label(egui::RichText::new(message).italics().weak());
+                return;
+            }
+
+            for cand in matches {
+                let label = cand.display_label();
+                let hover = match &cand.canonical {
+                    Some(canonical) => format!("{label}\ncanonical: {canonical}"),
+                    None => label.clone(),
+                };
+                let button = egui::Button::new(label)
+                    .wrap_mode(egui::TextWrapMode::Truncate)
+                    .min_size(egui::vec2(ui.available_width().max(60.0), 0.0));
+                if ui.add(button).on_hover_text(hover).clicked() {
+                    picked = Some(cand.clone());
+                }
+            }
+        });
+
+    match picked {
+        Some(cand) => PickerOutcome::Picked(cand),
+        None => PickerOutcome::None,
+    }
+}
+
 /// Lower score means a stronger match. Returns None if any token fails to match.
 fn score_candidate(candidate: &SignalCandidate, tokens: &[&str]) -> Option<u32> {
     let raw_lower = candidate.raw_name.to_lowercase();
@@ -227,7 +313,10 @@ mod tests {
     #[test]
     fn display_label_formats_unit_brackets_only_when_present() {
         let candidates = sample_candidates();
-        assert_eq!(candidates[0].display_label(), "pack_analog.pack_voltage [V]");
+        assert_eq!(
+            candidates[0].display_label(),
+            "pack_analog.pack_voltage [V]"
+        );
         assert_eq!(candidates[2].display_label(), "bms_state.fault_overtemp");
     }
 
@@ -239,7 +328,8 @@ mod tests {
         let by_tokens = ui::signal_picker::filter_and_rank_signals(&candidates, "pack v", options);
         assert_eq!(by_tokens[0].raw_name, "pack_analog.pack_voltage");
 
-        let by_unit = ui::signal_picker::filter_and_rank_signals(&candidates, "motor degc", options);
+        let by_unit =
+            ui::signal_picker::filter_and_rank_signals(&candidates, "motor degc", options);
         assert_eq!(by_unit.len(), 1);
         assert_eq!(by_unit[0].raw_name, "inv_fl.motor_temp");
 
@@ -269,5 +359,36 @@ mod tests {
             ui::signal_picker::filter_and_rank_signals(&candidates, "voltage", options);
         assert_eq!(explicit_query.len(), 1);
         assert_eq!(explicit_query[0].raw_name, "pack_analog.pack_voltage");
+    }
+
+    #[test]
+    fn signal_picker_widget_renders_cleanly_in_headless_egui() {
+        let ctx = egui::Context::default();
+        let candidates = sample_candidates();
+        let mut query = "pack".to_owned();
+        let raw_input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(400.0, 300.0),
+            )),
+            ..Default::default()
+        };
+
+        let mut outcome = ui::signal_picker::PickerOutcome::None;
+        let _ = ctx.run(raw_input, |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                outcome = ui::signal_picker::show(
+                    ui,
+                    "test_signal_picker",
+                    "Add trace:",
+                    true,
+                    &mut query,
+                    &candidates,
+                    ui::signal_picker::SignalPickerOptions::default(),
+                );
+            });
+        });
+
+        assert_eq!(outcome, ui::signal_picker::PickerOutcome::None);
     }
 }
