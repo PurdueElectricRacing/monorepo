@@ -352,6 +352,7 @@ impl ViewerModel {
         self.advance_playback(ctx);
 
         let mut pending_actions = Vec::new();
+        ui::top_bar::show(ctx, self, &mut pending_actions);
         let partitions = self.active_partition_summaries();
         self.timeline_bar.show(
             ctx,

@@ -1,6 +1,12 @@
-use crate::ui;
+use crate::{action, model, ui};
 use chrono::Datelike as _;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+const TOP_BAR_HEIGHT: f32 = 32.0;
+const CALENDAR_POPUP_WIDTH: f32 = 280.0;
+const DAY_LIST_MAX_HEIGHT: f32 = 220.0;
+const ZOOM_STEP: f32 = 0.1;
+const WEEKDAY_LABELS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 const MONTH_NAMES: [&str; 12] = [
     "January",
@@ -328,6 +334,276 @@ pub fn merge_track_days(
 fn parse_iso_date(raw: &str) -> Option<chrono::NaiveDate> {
     let prefix = raw.get(..10)?;
     chrono::NaiveDate::parse_from_str(prefix, "%Y-%m-%d").ok()
+}
+
+pub fn show(
+    ctx: &egui::Context,
+    viewer: &model::ViewerModel,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let palette = viewer.theme.palette();
+    let merged_days = merge_track_days(&viewer.local_catalog, viewer.remote_catalog.as_ref());
+    let active_day = viewer
+        .active_day
+        .as_deref()
+        .and_then(|id| merged_days.iter().find(|day| day.day_id == id));
+
+    egui::TopBottomPanel::top("daqviewer_top_bar")
+        .exact_height(TOP_BAR_HEIGHT)
+        .show(ctx, |ui| {
+            ui.horizontal_centered(|ui| {
+                show_day_navigator(ui, viewer, &merged_days, active_day, palette, pending_actions);
+
+                let playhead_confidence = viewer.clock_confidence_at(viewer.timeline.playhead_utc_ms);
+                let badge = playhead_clock_badge(playhead_confidence, palette);
+                show_badge(ui, badge);
+
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    show_right_controls(ui, viewer, pending_actions);
+                });
+            });
+        });
+}
+
+fn show_day_navigator(
+    ui: &mut egui::Ui,
+    viewer: &model::ViewerModel,
+    merged_days: &[MergedTrackDay],
+    active_day: Option<&MergedTrackDay>,
+    palette: &ui::theme::Palette,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let button_text = match active_day {
+        Some(day) => format!("{} ▾", day.display_label()),
+        None => match viewer.active_day.as_deref() {
+            Some(day_id) => format!("{day_id} ▾"),
+            None => "Select Track Day ▾".to_owned(),
+        },
+    };
+    let toggle_response = ui
+        .add(egui::Button::new(egui::RichText::new(button_text).strong()))
+        .on_hover_text("Browse track days across local storage and cloud catalog");
+
+    egui::Popup::from_toggle_button_response(&toggle_response)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_min_width(CALENDAR_POPUP_WIDTH);
+            ui.set_max_width(CALENDAR_POPUP_WIDTH);
+
+            show_calendar_grid(ui, viewer, merged_days, active_day, pending_actions);
+            ui.separator();
+            show_day_list(ui, viewer, merged_days, palette, pending_actions);
+        });
+}
+
+fn show_calendar_grid(
+    ui: &mut egui::Ui,
+    viewer: &model::ViewerModel,
+    merged_days: &[MergedTrackDay],
+    active_day: Option<&MergedTrackDay>,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let month_state_id = egui::Id::new("daqviewer_calendar_month");
+    let default_month = active_day
+        .and_then(|day| day.parsed_date)
+        .or_else(|| merged_days.iter().find_map(|day| day.parsed_date))
+        .map(CalendarMonth::from_date)
+        .unwrap_or(CalendarMonth {
+            year: 2027,
+            month: 1,
+        });
+
+    let mut visible_month = ui
+        .ctx()
+        .data(|data| data.get_temp::<CalendarMonth>(month_state_id))
+        .unwrap_or(default_month);
+
+    ui.horizontal(|ui| {
+        if ui.small_button("◀").on_hover_text("Previous month").clicked() {
+            visible_month = visible_month.prev();
+        }
+        ui.with_layout(
+            egui::Layout::centered_and_justified(egui::Direction::LeftToRight),
+            |ui| {
+                ui.strong(visible_month.title());
+            },
+        );
+        if ui.small_button("▶").on_hover_text("Next month").clicked() {
+            visible_month = visible_month.next();
+        }
+    });
+
+    ui.ctx()
+        .data_mut(|data| data.insert_temp(month_state_id, visible_month));
+
+    let mut days_by_date: HashMap<chrono::NaiveDate, &MergedTrackDay> = HashMap::new();
+    for day in merged_days {
+        if let Some(date) = day.parsed_date {
+            days_by_date.entry(date).or_insert(day);
+        }
+    }
+
+    let active_date = active_day.and_then(|day| day.parsed_date);
+    let leading = visible_month.leading_blanks();
+    let total_days = visible_month.days_in_month();
+
+    egui::Grid::new("daqviewer_calendar_grid")
+        .num_columns(7)
+        .spacing(egui::vec2(4.0, 4.0))
+        .show(ui, |ui| {
+            for label in WEEKDAY_LABELS {
+                ui.weak(label);
+            }
+            ui.end_row();
+
+            for _ in 0..leading {
+                ui.label("");
+            }
+
+            let mut col = leading;
+            for day_num in 1..=total_days {
+                let date = visible_month.date_for_day(day_num);
+                let matched = date.and_then(|d| days_by_date.get(&d).copied());
+                let is_active = date.is_some() && date == active_date;
+
+                if let Some(track_day) = matched {
+                    let is_selected = is_active
+                        || viewer.active_day.as_deref() == Some(track_day.day_id.as_str());
+                    let label = egui::RichText::new(format!("{day_num:2}")).strong();
+                    let response = ui
+                        .selectable_label(is_selected, label)
+                        .on_hover_text(track_day.display_label());
+                    if response.clicked() {
+                        pending_actions.push(action::Action::SelectDay(track_day.day_id.clone()));
+                        ui.close();
+                    }
+                } else {
+                    ui.weak(format!("{day_num:2}"));
+                }
+
+                col += 1;
+                if col == 7 {
+                    col = 0;
+                    ui.end_row();
+                }
+            }
+        });
+}
+
+fn show_day_list(
+    ui: &mut egui::Ui,
+    viewer: &model::ViewerModel,
+    merged_days: &[MergedTrackDay],
+    palette: &ui::theme::Palette,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    if merged_days.is_empty() {
+        ui.label(egui::RichText::new("No track days loaded").italics().weak());
+        return;
+    }
+
+    egui::ScrollArea::vertical()
+        .id_salt("daqviewer_day_list")
+        .max_height(DAY_LIST_MAX_HEIGHT)
+        .auto_shrink([false, true])
+        .show(ui, |ui| {
+            for day in merged_days {
+                let selected = viewer.active_day.as_deref() == Some(day.day_id.as_str());
+                let badge = day_clock_badge(day.clock_summary, palette);
+                ui.horizontal(|ui| {
+                    if ui
+                        .selectable_label(selected, day.display_label())
+                        .clicked()
+                    {
+                        pending_actions.push(action::Action::SelectDay(day.day_id.clone()));
+                        ui.close();
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        show_badge(ui, badge);
+                        let meta = format!("{} · {}r", day.origin.label(), day.partition_count);
+                        ui.label(egui::RichText::new(meta).small().weak());
+                    });
+                });
+            }
+        });
+}
+
+fn show_right_controls(
+    ui: &mut egui::Ui,
+    viewer: &model::ViewerModel,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let (next_theme, theme_label) = match viewer.theme {
+        ui::theme::Theme::Light => (ui::theme::Theme::Dark, "Dark"),
+        ui::theme::Theme::Dark => (ui::theme::Theme::Light, "Light"),
+    };
+    if ui
+        .small_button(theme_label)
+        .on_hover_text("Switch color theme")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetTheme(next_theme));
+    }
+
+    ui.separator();
+
+    if ui
+        .small_button("+")
+        .on_hover_text("Zoom in")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetZoomFactor(viewer.zoom_factor + ZOOM_STEP));
+    }
+    let zoom_pct = format!("{:.0}%", viewer.zoom_factor * 100.0);
+    if ui
+        .small_button(zoom_pct)
+        .on_hover_text("Reset UI zoom to 100%")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetZoomFactor(model::DEFAULT_ZOOM_FACTOR));
+    }
+    if ui
+        .small_button("-")
+        .on_hover_text("Zoom out")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetZoomFactor(viewer.zoom_factor - ZOOM_STEP));
+    }
+
+    ui.separator();
+
+    if ui
+        .add_enabled(viewer.undo.can_redo(), egui::Button::new("Redo").small())
+        .on_hover_text("Redo last action")
+        .clicked()
+    {
+        pending_actions.push(action::Action::Redo);
+    }
+    if ui
+        .add_enabled(viewer.undo.can_undo(), egui::Button::new("Undo").small())
+        .on_hover_text("Undo last action")
+        .clicked()
+    {
+        pending_actions.push(action::Action::Undo);
+    }
+}
+
+fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
+    let fill = badge.color.gamma_multiply(0.16);
+    egui::Frame::NONE
+        .fill(fill)
+        .stroke(egui::Stroke::new(1.0_f32, badge.color))
+        .corner_radius(egui::CornerRadius::same(4))
+        .inner_margin(egui::Margin::symmetric(6, 2))
+        .show(ui, |ui| {
+            ui.label(
+                egui::RichText::new(badge.label)
+                    .small()
+                    .strong()
+                    .color(badge.color),
+            )
+            .on_hover_text(badge.tooltip);
+        });
 }
 
 #[cfg(test)]
