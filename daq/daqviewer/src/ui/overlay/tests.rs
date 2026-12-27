@@ -27,6 +27,57 @@ fn contains_rect(outer: egui::Rect, inner: egui::Rect) -> bool {
         && inner.max.y <= outer.max.y + EPS
 }
 
+struct DialogBounds {
+    safe: egui::Rect,
+    window: egui::Rect,
+    footer: egui::Rect,
+}
+
+fn run_tall_dialog(
+    ctx: &egui::Context,
+    dialog_id: egui::Id,
+    viewport: egui::Vec2,
+    zoom: f32,
+    frames: usize,
+) -> DialogBounds {
+    let mut safe = egui::Rect::NOTHING;
+    let mut footer = egui::Rect::NOTHING;
+
+    for _ in 0..frames {
+        let _ = ctx.run(raw_input(viewport, false), |ctx| {
+            ctx.set_zoom_factor(zoom);
+            safe = ui::overlay::safe_rect(ctx);
+            let _ = ui::overlay::show_dialog(
+                ctx,
+                ui::overlay::DialogConfig {
+                    id: dialog_id,
+                    title: "Dialog",
+                    default_size: egui::vec2(640.0, 500.0),
+                },
+                |_| {},
+                |ui| {
+                    for row in 0..60 {
+                        ui.label(format!("Row {row}"));
+                    }
+                },
+                |ui| {
+                    footer = ui.button("Close").rect;
+                },
+            );
+        });
+    }
+
+    let window = ctx
+        .memory(|mem| mem.area_rect(dialog_id))
+        .expect("dialog rect cached in memory");
+
+    DialogBounds {
+        safe,
+        window,
+        footer,
+    }
+}
+
 #[test]
 fn escape_does_not_close_modal_while_popup_is_open() {
     let ctx = egui::Context::default();
@@ -76,45 +127,24 @@ fn dialog_stays_within_safe_rect_across_zooms_and_small_viewports() {
 
     for (zoom, viewport) in cases {
         let ctx = egui::Context::default();
-        let dialog_id = egui::Id::new("safe_rect_test_dialog");
-        let mut safe = egui::Rect::NOTHING;
-        let mut footer_rect = egui::Rect::NOTHING;
-
-        for _ in 0..3 {
-            let _ = ctx.run(raw_input(viewport, false), |ctx| {
-                ctx.set_zoom_factor(zoom);
-                safe = ui::overlay::safe_rect(ctx);
-                let _ = ui::overlay::show_dialog(
-                    ctx,
-                    ui::overlay::DialogConfig {
-                        id: dialog_id,
-                        title: "Dialog",
-                        default_size: egui::vec2(600.0, 500.0),
-                    },
-                    |_| {},
-                    |ui| {
-                        for row in 0..60 {
-                            ui.label(format!("Row {row}"));
-                        }
-                    },
-                    |ui| {
-                        footer_rect = ui.button("Close").rect;
-                    },
-                );
-            });
-        }
-
-        let window_rect = ctx
-            .memory(|mem| mem.area_rect(dialog_id))
-            .expect("dialog rect cached in memory");
-
-        assert!(
-            contains_rect(safe, window_rect),
-            "window {window_rect:?} exceeded safe_rect {safe:?} at zoom={zoom}, viewport={viewport:?}"
+        let bounds = run_tall_dialog(
+            &ctx,
+            egui::Id::new("safe_rect_test_dialog"),
+            viewport,
+            zoom,
+            3,
         );
         assert!(
-            contains_rect(safe, footer_rect),
-            "footer {footer_rect:?} clipped outside safe_rect {safe:?} at zoom={zoom}, viewport={viewport:?}"
+            contains_rect(bounds.safe, bounds.window),
+            "window {:?} exceeded safe_rect {:?} at zoom={zoom}, viewport={viewport:?}",
+            bounds.window,
+            bounds.safe
+        );
+        assert!(
+            contains_rect(bounds.safe, bounds.footer),
+            "footer {:?} clipped outside safe_rect {:?} at zoom={zoom}, viewport={viewport:?}",
+            bounds.footer,
+            bounds.safe
         );
     }
 }
@@ -123,43 +153,12 @@ fn dialog_stays_within_safe_rect_across_zooms_and_small_viewports() {
 fn shrinking_viewport_reclamps_cached_dialog() {
     let ctx = egui::Context::default();
     let dialog_id = egui::Id::new("reclamp_test_dialog");
-    let mut safe = egui::Rect::NOTHING;
-    let mut footer_rect = egui::Rect::NOTHING;
 
-    for (viewport, zoom, frames) in [
-        (egui::vec2(1280.0, 800.0), 1.0_f32, 2),
-        (egui::vec2(480.0, 320.0), 1.75_f32, 3),
-    ] {
-        for _ in 0..frames {
-            let _ = ctx.run(raw_input(viewport, false), |ctx| {
-                ctx.set_zoom_factor(zoom);
-                safe = ui::overlay::safe_rect(ctx);
-                let _ = ui::overlay::show_dialog(
-                    ctx,
-                    ui::overlay::DialogConfig {
-                        id: dialog_id,
-                        title: "Dialog",
-                        default_size: egui::vec2(720.0, 520.0),
-                    },
-                    |_| {},
-                    |ui| {
-                        for row in 0..40 {
-                            ui.label(format!("Line {row}"));
-                        }
-                    },
-                    |ui| {
-                        footer_rect = ui.button("Apply").rect;
-                    },
-                );
-            });
-        }
-    }
+    let _ = run_tall_dialog(&ctx, dialog_id, egui::vec2(1280.0, 800.0), 1.0, 2);
+    let bounds = run_tall_dialog(&ctx, dialog_id, egui::vec2(480.0, 320.0), 1.75, 3);
 
-    let window_rect = ctx
-        .memory(|mem| mem.area_rect(dialog_id))
-        .expect("dialog rect cached in memory");
-    assert!(contains_rect(safe, window_rect));
-    assert!(contains_rect(safe, footer_rect));
+    assert!(contains_rect(bounds.safe, bounds.window));
+    assert!(contains_rect(bounds.safe, bounds.footer));
 }
 
 struct BlockingObserverHost {
@@ -191,10 +190,16 @@ fn blocks_canvas_input_for_dialogs_and_popups() {
     let mut effects = Vec::new();
     let viewport = egui::vec2(800.0, 600.0);
 
-    let _ = ctx.run(raw_input(viewport, false), |ctx| {
-        viewer.show(ctx, &mut observer, &mut effects);
-    });
-    assert!(!observer.observed_blocked);
+    let step = |viewer: &mut model::ViewerModel,
+                observer: &mut BlockingObserverHost,
+                effects: &mut Vec<_>| {
+        let _ = ctx.run(raw_input(viewport, false), |ctx| {
+            viewer.show(ctx, observer, effects);
+        });
+        observer.observed_blocked
+    };
+
+    assert!(!step(&mut viewer, &mut observer, &mut effects));
 
     viewer.apply(
         action::Action::OpenOverlay(ui::overlay::Modal::Notice {
@@ -203,16 +208,10 @@ fn blocks_canvas_input_for_dialogs_and_popups() {
         }),
         &mut effects,
     );
-    let _ = ctx.run(raw_input(viewport, false), |ctx| {
-        viewer.show(ctx, &mut observer, &mut effects);
-    });
-    assert!(observer.observed_blocked);
+    assert!(step(&mut viewer, &mut observer, &mut effects));
 
     viewer.apply(action::Action::CloseOverlay, &mut effects);
-    let _ = ctx.run(raw_input(viewport, false), |ctx| {
-        viewer.show(ctx, &mut observer, &mut effects);
-    });
-    assert!(!observer.observed_blocked);
+    assert!(!step(&mut viewer, &mut observer, &mut effects));
 
     let popup_id = egui::Id::new("popup_blocking_test");
     let mut popup_blocked = false;
