@@ -176,10 +176,7 @@ pub fn playhead_clock_badge(
     }
 }
 
-pub fn day_clock_badge(
-    summary: DayClockSummary,
-    palette: &ui::theme::Palette,
-) -> ClockBadge {
+pub fn day_clock_badge(summary: DayClockSummary, palette: &ui::theme::Palette) -> ClockBadge {
     match summary {
         DayClockSummary::AllGpsSynced => ClockBadge {
             label: "GPS",
@@ -257,7 +254,8 @@ pub fn merge_track_days(
         }
     }
 
-    let mut ingest_partitions = |partitions: &[daqcore::catalog::PartitionSummary], is_local: bool| {
+    let mut ingest_partitions = |partitions: &[daqcore::catalog::PartitionSummary],
+                                 is_local: bool| {
         for part in partitions {
             let acc = days
                 .entry(part.day_id.clone())
@@ -352,9 +350,17 @@ pub fn show(
         .exact_height(TOP_BAR_HEIGHT)
         .show(ctx, |ui| {
             ui.horizontal_centered(|ui| {
-                show_day_navigator(ui, viewer, &merged_days, active_day, palette, pending_actions);
+                show_day_navigator(
+                    ui,
+                    viewer,
+                    &merged_days,
+                    active_day,
+                    palette,
+                    pending_actions,
+                );
 
-                let playhead_confidence = viewer.clock_confidence_at(viewer.timeline.playhead_utc_ms);
+                let playhead_confidence =
+                    viewer.clock_confidence_at(viewer.timeline.playhead_utc_ms);
                 let badge = playhead_clock_badge(playhead_confidence, palette);
                 show_badge(ui, badge);
 
@@ -419,7 +425,11 @@ fn show_calendar_grid(
         .unwrap_or(default_month);
 
     ui.horizontal(|ui| {
-        if ui.small_button("◀").on_hover_text("Previous month").clicked() {
+        if ui
+            .small_button("◀")
+            .on_hover_text("Previous month")
+            .clicked()
+        {
             visible_month = visible_month.prev();
         }
         ui.with_layout(
@@ -511,10 +521,7 @@ fn show_day_list(
                 let selected = viewer.active_day.as_deref() == Some(day.day_id.as_str());
                 let badge = day_clock_badge(day.clock_summary, palette);
                 ui.horizontal(|ui| {
-                    if ui
-                        .selectable_label(selected, day.display_label())
-                        .clicked()
-                    {
+                    if ui.selectable_label(selected, day.display_label()).clicked() {
                         pending_actions.push(action::Action::SelectDay(day.day_id.clone()));
                         ui.close();
                     }
@@ -547,12 +554,10 @@ fn show_right_controls(
 
     ui.separator();
 
-    if ui
-        .small_button("+")
-        .on_hover_text("Zoom in")
-        .clicked()
-    {
-        pending_actions.push(action::Action::SetZoomFactor(viewer.zoom_factor + ZOOM_STEP));
+    if ui.small_button("+").on_hover_text("Zoom in").clicked() {
+        pending_actions.push(action::Action::SetZoomFactor(
+            viewer.zoom_factor + ZOOM_STEP,
+        ));
     }
     let zoom_pct = format!("{:.0}%", viewer.zoom_factor * 100.0);
     if ui
@@ -562,12 +567,10 @@ fn show_right_controls(
     {
         pending_actions.push(action::Action::SetZoomFactor(model::DEFAULT_ZOOM_FACTOR));
     }
-    if ui
-        .small_button("-")
-        .on_hover_text("Zoom out")
-        .clicked()
-    {
-        pending_actions.push(action::Action::SetZoomFactor(viewer.zoom_factor - ZOOM_STEP));
+    if ui.small_button("-").on_hover_text("Zoom out").clicked() {
+        pending_actions.push(action::Action::SetZoomFactor(
+            viewer.zoom_factor - ZOOM_STEP,
+        ));
     }
 
     ui.separator();
@@ -608,7 +611,8 @@ fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
 
 #[cfg(test)]
 mod tests {
-    use crate::ui;
+    use crate::{action, effect, model, ui};
+    use std::num;
 
     fn make_day(day_id: &str, date_iso: &str, title: &str) -> daqcore::catalog::TrackDay {
         daqcore::catalog::TrackDay {
@@ -754,5 +758,102 @@ mod tests {
         };
         assert_eq!(apr.leading_blanks(), 4);
         assert_eq!(apr.title(), "April 2027");
+    }
+
+    #[test]
+    fn merge_track_days_synthesizes_entry_for_orphan_partitions() {
+        let local = daqcore::catalog::CatalogSnapshot {
+            partitions: vec![make_partition(
+                "2027-05-01-skidpad",
+                "p1",
+                daqcore::ingest::clock::ClockConfidence::GpsSynced,
+            )],
+            ..Default::default()
+        };
+
+        let merged = ui::top_bar::merge_track_days(&local, None);
+        assert_eq!(merged.len(), 1);
+        assert_eq!(merged[0].day_id, "2027-05-01-skidpad");
+        assert_eq!(
+            merged[0].parsed_date,
+            chrono::NaiveDate::from_ymd_opt(2027, 5, 1)
+        );
+        assert_eq!(merged[0].partition_count, 1);
+    }
+
+    #[test]
+    fn playhead_clock_badge_maps_all_provenance_states() {
+        let palette = ui::theme::Theme::Light.palette();
+        assert_eq!(
+            ui::top_bar::playhead_clock_badge(
+                Some(daqcore::ingest::clock::ClockConfidence::GpsSynced),
+                palette,
+            )
+            .label,
+            "GPS Synced"
+        );
+        assert_eq!(
+            ui::top_bar::playhead_clock_badge(
+                Some(daqcore::ingest::clock::ClockConfidence::Manual),
+                palette,
+            )
+            .label,
+            "Manual Clock"
+        );
+        assert_eq!(
+            ui::top_bar::playhead_clock_badge(None, palette).label,
+            "Unlogged"
+        );
+    }
+
+    #[test]
+    fn top_bar_maintains_constant_height_across_day_states() {
+        let ctx = egui::Context::default();
+        let mut viewer = model::ViewerModel::new(
+            num::NonZeroUsize::new(16).unwrap(),
+            num::NonZeroUsize::new(16).unwrap(),
+        );
+        let raw_input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1024.0, 600.0),
+            )),
+            ..Default::default()
+        };
+
+        let measure_central_top = |viewer: &model::ViewerModel| -> f32 {
+            let mut central_top = 0.0_f32;
+            let _ = ctx.run(raw_input.clone(), |ctx| {
+                let mut actions = Vec::new();
+                ui::top_bar::show(ctx, viewer, &mut actions);
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    central_top = ui.max_rect().top();
+                });
+            });
+            central_top
+        };
+
+        let empty_top = measure_central_top(&viewer);
+
+        viewer.on_host_event(effect::HostEvent::CatalogLoaded {
+            source: effect::CatalogSource::Local,
+            snapshot: daqcore::catalog::CatalogSnapshot {
+                days: vec![make_day("2027-04-12-putnam", "2027-04-12", "Putnam Park")],
+                partitions: vec![make_partition(
+                    "2027-04-12-putnam",
+                    "p1",
+                    daqcore::ingest::clock::ClockConfidence::GpsSynced,
+                )],
+                ..Default::default()
+            },
+        });
+        let mut effects = Vec::new();
+        viewer.apply(
+            action::Action::SelectDay("2027-04-12-putnam".to_owned()),
+            &mut effects,
+        );
+
+        let active_top = measure_central_top(&viewer);
+        assert!((empty_top - active_top).abs() < 0.01);
     }
 }
