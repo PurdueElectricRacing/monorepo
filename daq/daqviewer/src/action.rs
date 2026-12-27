@@ -42,6 +42,8 @@ pub enum Action {
         channel_idx: usize,
     },
     RemovePane(egui_tiles::TileId),
+    OpenOverlay(ui::overlay::Modal),
+    CloseOverlay,
     SetTheme(ui::theme::Theme),
     SetZoomFactor(f32),
     Undo,

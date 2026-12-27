@@ -60,6 +60,7 @@ pub struct ViewerModel {
     pub remote_catalog: Option<daqcore::catalog::CatalogSnapshot>,
     pub timeline: TimelineViewport,
     pub layout: egui_tiles::Tree<pane::Pane>,
+    pub overlay: Option<ui::overlay::Modal>,
     pub query_engine: daqcore::query::engine::QueryEngine,
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
@@ -78,6 +79,7 @@ impl ViewerModel {
             remote_catalog: None,
             timeline: TimelineViewport::default(),
             layout: egui_tiles::Tree::empty("daqviewer_layout"),
+            overlay: None,
             query_engine: daqcore::query::engine::QueryEngine::new(max_tile_entries),
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
@@ -197,6 +199,15 @@ impl ViewerModel {
                 self.layout.remove_recursively(pane_id);
                 self.needs_repaint = true;
             }
+            action::Action::OpenOverlay(modal) => {
+                self.overlay = Some(modal);
+                self.needs_repaint = true;
+            }
+            action::Action::CloseOverlay => {
+                if self.overlay.take().is_some() {
+                    self.needs_repaint = true;
+                }
+            }
             action::Action::SetTheme(theme) => {
                 self.theme = theme;
                 self.needs_repaint = true;
@@ -288,6 +299,7 @@ impl ViewerModel {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(ctx);
+        ui::overlay::set_active(ctx, self.overlay.is_some());
 
         let mut pending_actions = Vec::new();
         egui::CentralPanel::default().show(ctx, |ui| {
@@ -304,6 +316,12 @@ impl ViewerModel {
                 self.layout.ui(&mut behavior, ui);
             }
         });
+
+        if let Some(modal) = &self.overlay
+            && modal.show(ctx)
+        {
+            pending_actions.push(action::Action::CloseOverlay);
+        }
 
         for action in pending_actions {
             self.apply(action, effects);
