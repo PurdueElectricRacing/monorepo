@@ -58,7 +58,7 @@ pub fn set_active(ctx: &egui::Context, active: bool) {
 pub fn blocks_canvas_input(ctx: &egui::Context) -> bool {
     let dialog_active =
         ctx.data(|data| data.get_temp::<u64>(active_pass_id())) == Some(ctx.cumulative_pass_nr());
-    dialog_active || egui::Popup::is_any_open(ctx) || ctx.is_popup_open()
+    dialog_active || egui::Popup::is_any_open(ctx)
 }
 
 /// Render a clamped, resizable foreground dialog with pinned header, scrolling body, and pinned footer.
@@ -72,7 +72,7 @@ pub fn show_dialog(
 ) -> bool {
     set_active(ctx, true);
 
-    let popup_was_open = egui::Popup::is_any_open(ctx) || ctx.is_popup_open();
+    let popup_was_open = egui::Popup::is_any_open(ctx);
     let safe = safe_rect(ctx);
     // Reserve window frame and title bar overhead so the outer rect stays within safe_rect.
     let max_inner = (safe.size() - CHROME_OVERHEAD).max(egui::Vec2::ZERO);
@@ -126,7 +126,7 @@ pub fn show_dialog(
         ctx.data_mut(|data| data.insert_temp(footer_height_id, measured));
     });
 
-    let popup_is_open = egui::Popup::is_any_open(ctx) || ctx.is_popup_open();
+    let popup_is_open = egui::Popup::is_any_open(ctx);
     let escape_pressed = !popup_was_open
         && !popup_is_open
         && ctx.memory(|mem| mem.focused().is_none())
