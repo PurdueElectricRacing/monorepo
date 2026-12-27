@@ -1387,6 +1387,7 @@ dependencies = [
 name = "daqviewer"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "daqcore",
  "egui",
  "egui_plot",
