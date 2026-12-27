@@ -62,7 +62,7 @@ pub fn blocks_canvas_input(ctx: &egui::Context) -> bool {
 }
 
 /// Render a clamped, resizable foreground dialog with pinned header, scrolling body, and pinned footer.
-/// Returns true if the user requested to close the dialog.
+/// Marks the overlay active for this pass so canvas input is blocked, and returns true if the user closed it.
 pub fn show_dialog(
     ctx: &egui::Context,
     config: DialogConfig<'_>,
