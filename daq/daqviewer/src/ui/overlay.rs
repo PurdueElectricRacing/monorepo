@@ -73,6 +73,7 @@ pub fn show_dialog(
 ) -> bool {
     set_active(ctx, true);
 
+    let popup_was_open = egui::Popup::is_any_open(ctx) || ctx.is_popup_open();
     let safe = safe_rect(ctx);
     // Reserve window frame and title bar overhead so the outer rect stays within safe_rect.
     let max_inner = (safe.size() - CHROME_OVERHEAD).max(MIN_INNER_SIZE);
@@ -126,7 +127,10 @@ pub fn show_dialog(
         ctx.data_mut(|data| data.insert_temp(footer_height_id, measured));
     });
 
-    let escape_pressed = ctx.memory(|mem| mem.focused().is_none())
+    let popup_is_open = egui::Popup::is_any_open(ctx) || ctx.is_popup_open();
+    let escape_pressed = !popup_was_open
+        && !popup_is_open
+        && ctx.memory(|mem| mem.focused().is_none())
         && ctx.input(|input| input.key_pressed(egui::Key::Escape));
 
     !open || escape_pressed
