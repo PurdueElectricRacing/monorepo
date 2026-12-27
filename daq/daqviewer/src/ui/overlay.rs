@@ -2,6 +2,7 @@ const SAFE_MARGIN: f32 = 16.0;
 const CHROME_OVERHEAD: egui::Vec2 = egui::vec2(24.0, 48.0);
 const MIN_INNER_SIZE: egui::Vec2 = egui::vec2(80.0, 64.0);
 const DEFAULT_FOOTER_HEIGHT: f32 = 36.0;
+const NOTICE_DEFAULT_SIZE: egui::Vec2 = egui::vec2(420.0, 260.0);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Modal {
@@ -18,7 +19,7 @@ impl Modal {
                     DialogConfig {
                         id: egui::Id::new("daqviewer_notice_overlay"),
                         title,
-                        default_size: egui::vec2(420.0, 260.0),
+                        default_size: NOTICE_DEFAULT_SIZE,
                     },
                     |_| {},
                     |ui| {
