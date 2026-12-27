@@ -159,3 +159,6 @@ fn clamp_pos(cached: egui::Rect, safe: egui::Rect) -> egui::Pos2 {
         cached.min.y.clamp(safe.min.y, max_y),
     )
 }
+
+#[cfg(test)]
+mod tests;

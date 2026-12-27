@@ -1,3 +1,4 @@
+use crate::{action, host, model, pane, ui};
 use std::num;
 
 fn raw_input(size: egui::Vec2, escape: bool) -> egui::RawInput {
@@ -36,9 +37,9 @@ fn escape_does_not_close_modal_while_popup_is_open() {
     let run_dialog = |ctx: &egui::Context, escape: bool| -> bool {
         let mut closed = false;
         let _ = ctx.run(raw_input(viewport, escape), |ctx| {
-            closed = daqviewer::ui::overlay::show_dialog(
+            closed = ui::overlay::show_dialog(
                 ctx,
-                daqviewer::ui::overlay::DialogConfig {
+                ui::overlay::DialogConfig {
                     id: dialog_id,
                     title: "Modal",
                     default_size: egui::vec2(400.0, 240.0),
@@ -82,10 +83,10 @@ fn dialog_stays_within_safe_rect_across_zooms_and_small_viewports() {
         for _ in 0..3 {
             let _ = ctx.run(raw_input(viewport, false), |ctx| {
                 ctx.set_zoom_factor(zoom);
-                safe = ctx.content_rect().shrink(16.0);
-                let _ = daqviewer::ui::overlay::show_dialog(
+                safe = ui::overlay::safe_rect(ctx);
+                let _ = ui::overlay::show_dialog(
                     ctx,
-                    daqviewer::ui::overlay::DialogConfig {
+                    ui::overlay::DialogConfig {
                         id: dialog_id,
                         title: "Dialog",
                         default_size: egui::vec2(600.0, 500.0),
@@ -132,10 +133,10 @@ fn shrinking_viewport_reclamps_cached_dialog() {
         for _ in 0..frames {
             let _ = ctx.run(raw_input(viewport, false), |ctx| {
                 ctx.set_zoom_factor(zoom);
-                safe = ctx.content_rect().shrink(16.0);
-                let _ = daqviewer::ui::overlay::show_dialog(
+                safe = ui::overlay::safe_rect(ctx);
+                let _ = ui::overlay::show_dialog(
                     ctx,
-                    daqviewer::ui::overlay::DialogConfig {
+                    ui::overlay::DialogConfig {
                         id: dialog_id,
                         title: "Dialog",
                         default_size: egui::vec2(720.0, 520.0),
@@ -165,20 +166,20 @@ struct BlockingObserverHost {
     observed_blocked: bool,
 }
 
-impl daqviewer::host::CustomPaneHost for BlockingObserverHost {
+impl host::CustomPaneHost for BlockingObserverHost {
     fn show_custom_pane(&mut self, ui: &mut egui::Ui, _kind: &str, _id: &str) {
-        self.observed_blocked = daqviewer::ui::overlay::blocks_canvas_input(ui.ctx());
+        self.observed_blocked = ui::overlay::blocks_canvas_input(ui.ctx());
     }
 }
 
 #[test]
 fn blocks_canvas_input_for_dialogs_and_popups() {
     let ctx = egui::Context::default();
-    let mut viewer = daqviewer::model::ViewerModel::new(
+    let mut viewer = model::ViewerModel::new(
         num::NonZeroUsize::new(16).expect("non-zero"),
         num::NonZeroUsize::new(16).expect("non-zero"),
     );
-    let test_pane = daqviewer::pane::Pane::Custom {
+    let test_pane = pane::Pane::Custom {
         kind: "observer".to_owned(),
         id: "1".to_owned(),
     };
@@ -196,7 +197,7 @@ fn blocks_canvas_input_for_dialogs_and_popups() {
     assert!(!observer.observed_blocked);
 
     viewer.apply(
-        daqviewer::action::Action::OpenOverlay(daqviewer::ui::overlay::Modal::Notice {
+        action::Action::OpenOverlay(ui::overlay::Modal::Notice {
             title: "Notice".to_owned(),
             body: "Body".to_owned(),
         }),
@@ -207,7 +208,7 @@ fn blocks_canvas_input_for_dialogs_and_popups() {
     });
     assert!(observer.observed_blocked);
 
-    viewer.apply(daqviewer::action::Action::CloseOverlay, &mut effects);
+    viewer.apply(action::Action::CloseOverlay, &mut effects);
     let _ = ctx.run(raw_input(viewport, false), |ctx| {
         viewer.show(ctx, &mut observer, &mut effects);
     });
@@ -217,7 +218,7 @@ fn blocks_canvas_input_for_dialogs_and_popups() {
     let mut popup_blocked = false;
     let _ = ctx.run(raw_input(viewport, false), |ctx| {
         egui::Popup::open_id(ctx, popup_id);
-        popup_blocked = daqviewer::ui::overlay::blocks_canvas_input(ctx);
+        popup_blocked = ui::overlay::blocks_canvas_input(ctx);
     });
     assert!(popup_blocked);
 }
