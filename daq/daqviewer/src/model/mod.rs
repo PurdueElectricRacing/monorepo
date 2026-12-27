@@ -148,7 +148,10 @@ impl ViewerModel {
         Some((min_start, max_end))
     }
 
-    pub fn clock_confidence_at(&self, utc_ms: i64) -> Option<daqcore::ingest::clock::ClockConfidence> {
+    pub fn clock_confidence_at(
+        &self,
+        utc_ms: i64,
+    ) -> Option<daqcore::ingest::clock::ClockConfidence> {
         self.active_partition_summaries()
             .into_iter()
             .find(|part| {
