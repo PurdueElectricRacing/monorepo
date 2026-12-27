@@ -89,6 +89,7 @@ pub fn show_dialog(
         .constrain_to(safe)
         .default_pos(centered_pos)
         .default_size(default_size)
+        .min_size(egui::Vec2::ZERO)
         .max_size(max_inner);
 
     if let Some(cached) = ctx.memory(|mem| mem.area_rect(config.id)) {
@@ -113,6 +114,8 @@ pub fn show_dialog(
         let body_height = (ui.available_height() - reserved_footer).max(0.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
+            .min_scrolled_width(0.0)
+            .min_scrolled_height(0.0)
             .max_height(body_height)
             .show(ui, |ui| {
                 body_ui(ui);
