@@ -1,0 +1,73 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+
+app=@ROOT_HOME@/app
+pidfile=/run/app.pid
+logfile=/run/app.log
+
+app_is_running() {
+    [ -r "$pidfile" ] || return 1
+    read -r pid < "$pidfile" || return 1
+    case "$pid" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ "$pid" -gt 1 ] && [ "$(readlink "/proc/$pid/exe")" = "$app" ]
+}
+
+start_app() {
+    if [ ! -x "$app" ]; then
+        echo "No app found at $app"
+        return 0
+    fi
+    app_is_running && return 0
+
+    cd "${app%/*}" || return 1
+    "$app" </dev/null >"$logfile" 2>&1 &
+    pid=$!
+    if ! printf '%s\n' "$pid" > "$pidfile"; then
+        kill -TERM "$pid"
+        return 1
+    fi
+
+    sleep 1
+    if ! app_is_running; then
+        rm -f "$pidfile"
+        echo "App exited during startup. See $logfile." >&2
+        return 1
+    fi
+}
+
+stop_app() {
+    if app_is_running; then
+        kill -TERM "$pid" || return 1
+
+        for second in 1 2 3 4 5; do
+            sleep 1
+            app_is_running || break
+        done
+
+        if app_is_running; then
+            echo "App did not stop within 5 seconds." >&2
+            return 1
+        fi
+    fi
+
+    rm -f "$pidfile"
+}
+
+case "${1:-}" in
+    start)  start_app ;;
+    stop)   stop_app ;;
+    status)
+        if app_is_running; then
+            echo "app is running (PID $pid)"
+        elif [ ! -x "$app" ]; then
+            echo "No app found at $app"
+            exit 3
+        else
+            echo "app is stopped"
+            exit 3
+        fi
+        ;;
+    *) echo "Usage: $0 {start|stop|status}" >&2; exit 2 ;;
+esac

@@ -13,3 +13,15 @@
 [submodule "tests/external/fil"]
 	path = tests/external/fil
 	url = https://github.com/ronakpjain/fil.git
+[submodule "yocto/layers/bitbake"]
+	path = yocto/layers/bitbake
+	url = https://git.openembedded.org/bitbake
+[submodule "yocto/layers/openembedded-core"]
+	path = yocto/layers/openembedded-core
+	url = https://git.openembedded.org/openembedded-core
+[submodule "yocto/layers/meta-yocto"]
+	path = yocto/layers/meta-yocto
+	url = https://git.yoctoproject.org/meta-yocto
+[submodule "yocto/layers/meta-raspberrypi"]
+	path = yocto/layers/meta-raspberrypi
+	url = https://github.com/agherzan/meta-raspberrypi.git

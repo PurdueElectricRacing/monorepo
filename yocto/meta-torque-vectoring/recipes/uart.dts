@@ -1,0 +1,16 @@
+/dts-v1/;
+/plugin/;
+
+/* GPS_R */
+&uart0 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart0_pins>; /* GPIO14 TX, GPIO15 RX */
+    status = "okay";
+};
+
+/* GPS_B */
+&uart1 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart1_pins>; /* GPIO0 TX, GPIO1 RX */
+    status = "okay";
+};

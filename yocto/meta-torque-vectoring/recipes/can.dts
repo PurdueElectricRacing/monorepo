@@ -1,0 +1,113 @@
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&{/} {
+    vcan_clk: vcan-clock {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <40000000>;
+    };
+
+    mcan_clk: mcan-clock {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <40000000>;
+    };
+
+    scan_clk: scan-clock {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <40000000>;
+    };
+};
+
+&gpio {
+    vcan_spi_pins: vcan-spi-pins {
+        function = "spi1";
+        pins = "gpio19", "gpio20", "gpio21"; /* MISO, MOSI, SCLK */
+        bias-disable;
+        drive-strength = <12>;
+        slew-rate = <1>;
+    };
+
+    mcan_spi_pins: mcan-spi-pins {
+        function = "spi0";
+        pins = "gpio9", "gpio10", "gpio11"; /* MISO, MOSI, SCLK */
+        bias-disable;
+        drive-strength = <12>;
+        slew-rate = <1>;
+    };
+
+    scan_spi_pins: scan-spi-pins {
+        function = "spi3";
+        pins = "gpio5", "gpio6", "gpio7"; /* MISO, MOSI, SCLK */
+        bias-disable;
+        drive-strength = <12>;
+        slew-rate = <1>;
+    };
+};
+
+/* VCAN */
+&spi1 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&vcan_spi_pins>;
+    cs-gpios = <&gpio 18 GPIO_ACTIVE_LOW>; /* VCAN_CS */
+    status = "okay";
+
+    can@0 {
+        compatible = "microchip,mcp2518fd";
+        reg = <0>;
+        spi-max-frequency = <10000000>;
+        clocks = <&vcan_clk>;
+        interrupts-extended = <&gpio 25 IRQ_TYPE_LEVEL_LOW>; /* VCAN_INT */
+    };
+};
+
+/* MCAN */
+&spi0 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&mcan_spi_pins>;
+    cs-gpios = <&gpio 8 GPIO_ACTIVE_LOW>; /* MCAN_CS */
+    status = "okay";
+
+    can@0 {
+        compatible = "microchip,mcp2518fd";
+        reg = <0>;
+        spi-max-frequency = <10000000>;
+        clocks = <&mcan_clk>;
+        interrupts-extended = <&gpio 24 IRQ_TYPE_LEVEL_LOW>; /* MCAN_INT */
+    };
+};
+
+&spidev0 {
+    status = "disabled";
+};
+
+&spidev1 {
+    status = "disabled";
+};
+
+/* SCAN */
+&spi3 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&scan_spi_pins>;
+    cs-gpios = <&gpio 4 GPIO_ACTIVE_LOW>; /* SCAN_CS */
+    status = "okay";
+
+    can@0 {
+        compatible = "microchip,mcp2518fd";
+        reg = <0>;
+        spi-max-frequency = <10000000>;
+        clocks = <&scan_clk>;
+        interrupts-extended = <&gpio 26 IRQ_TYPE_LEVEL_LOW>; /* SCAN_INT */
+    };
+};
