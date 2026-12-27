@@ -1,7 +1,7 @@
 use crate::{action, effect, host, pane, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
-    num,
+    mem, num,
 };
 
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
@@ -67,6 +67,7 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    timeline_bar: ui::timeline_bar::TimelineBarState,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -86,6 +87,7 @@ impl ViewerModel {
             theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
+            timeline_bar: ui::timeline_bar::TimelineBarState::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
         }
@@ -300,8 +302,13 @@ impl ViewerModel {
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(ctx);
         ui::overlay::set_active(ctx, self.overlay.is_some());
+        self.advance_playback(ctx);
 
         let mut pending_actions = Vec::new();
+        let mut timeline_bar = mem::take(&mut self.timeline_bar);
+        ui::timeline_bar::show(ctx, self, &mut timeline_bar, &mut pending_actions);
+        self.timeline_bar = timeline_bar;
+
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
@@ -330,6 +337,26 @@ impl ViewerModel {
         if self.take_repaint_request() {
             ctx.request_repaint();
         }
+    }
+
+    fn advance_playback(&mut self, ctx: &egui::Context) {
+        if !self.timeline.playing || self.timeline.end_utc_ms <= self.timeline.start_utc_ms {
+            return;
+        }
+        let dt_secs = ctx.input(|input| input.stable_dt).clamp(0.0, 0.25);
+        let delta_ms = (f64::from(dt_secs) * 1_000.0 * f64::from(self.timeline.playback_rate))
+            .round() as i64;
+        if delta_ms <= 0 {
+            return;
+        }
+        let next = self.timeline.playhead_utc_ms.saturating_add(delta_ms);
+        if next >= self.timeline.end_utc_ms {
+            self.timeline.playhead_utc_ms = self.timeline.end_utc_ms;
+            self.timeline.playing = false;
+        } else {
+            self.timeline.playhead_utc_ms = next;
+        }
+        self.needs_repaint = true;
     }
 
     fn snapshot(&self) -> UndoSnapshot {
