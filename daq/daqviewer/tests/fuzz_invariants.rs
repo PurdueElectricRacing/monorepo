@@ -109,7 +109,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
         daqcore::query::SignalRef::Canonical("vehicle_speed".to_owned()),
     ];
 
-    for step in 0..1_000 {
+    for step in 0..5_000 {
         effects.clear();
         match rng.usize(0..16) {
             0 => {
@@ -292,7 +292,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
     let mut time = 0.0_f64;
     let mut pointer_down = false;
 
-    for frame in 0..200 {
+    for frame in 0..1_000 {
         let width = f32_range(&mut rng, 360.0, 1280.0);
         let height = f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
