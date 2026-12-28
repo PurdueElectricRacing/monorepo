@@ -53,8 +53,7 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
                         raw_name,
                         unit: signal.unit().to_owned(),
                         canonical: signal.canonical().map(str::to_owned),
-                        is_discrete: signal.fault_priority().is_some()
-                            || signal.choices().next().is_some(),
+                        is_discrete: daqcore::ingest::states::is_discrete_signal(signal),
                     });
             }
         }
