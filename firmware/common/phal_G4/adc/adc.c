@@ -13,8 +13,6 @@
 
 static constexpr uint8_t RANK_UNCONFIGURED = UINT8_MAX;
 
-extern void HardFault_Handler(void);
-
 typedef enum : uint8_t {
     ADC1_IDX,
     ADC2_IDX,
@@ -152,20 +150,17 @@ bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
 
 uint16_t PHAL_ADC_read(const ADC_TypeDef *periph, uint8_t channel) {
     if (!g_initialized) {
-        HardFault_Handler();
-        return 0U;
+        __builtin_trap();
     }
 
     adc_idx_t adc = adc_index_of(periph);
     if (adc == ADC_NONE || channel == 0U || channel > PHAL_ADC_MAX_CHANNEL_NUMBER) {
-        HardFault_Handler();
-        return 0U;
+        __builtin_trap();
     }
 
     uint8_t rank = g_rank[adc][channel];
     if (rank == RANK_UNCONFIGURED) {
-        HardFault_Handler();
-        return 0U;
+        __builtin_trap();
     }
 
     return g_samples[adc][rank];

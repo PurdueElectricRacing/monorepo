@@ -36,8 +36,8 @@ bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len);
 /**
  * @brief Latest 12-bit sample (0-4095) for an ADC peripheral and channel
  *
- * Calls HardFault_Handler() if the driver is uninitialized or if (periph, channel)
- * is invalid or was not configured in PHAL_ADC_init().
+ * Traps (triggers a HardFault) if the driver is uninitialized or if
+ * (periph, channel) is invalid or was not configured in PHAL_ADC_init().
  */
 uint16_t PHAL_ADC_read(const ADC_TypeDef *periph, uint8_t channel);
 
