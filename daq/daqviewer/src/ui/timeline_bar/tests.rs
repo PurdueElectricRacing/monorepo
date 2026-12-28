@@ -328,7 +328,7 @@ fn wheel_zoom_respects_single_tick_undo_anchoring_and_bounds() {
     let zoomed_span = viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms;
     assert!(zoomed_span >= ui::timeline_bar::MIN_VIEWPORT_SPAN_MS);
     assert!(zoomed_span < 10_000);
-    assert!(viewer.timeline.start_utc_ms <= 42_000 && viewer.timeline.end_utc_ms >= 38_000);
+    assert!(viewer.timeline.start_utc_ms <= 40_000 && viewer.timeline.end_utc_ms >= 40_000);
 
     // Repeated zoom-out must stop cleanly at day bounds [0, 100_000].
     for step in 1..=30 {
