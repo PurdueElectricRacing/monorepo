@@ -1,7 +1,9 @@
 /**
  * @file adc.c
- * @brief G4 ADC driver: continuous circular-DMA sampling by (periph, channel).
- * @author Daniel Proano (dproano@purdue.edu) && Ronak Jain (jain717@purdue.edu)
+ * @brief G4 ADC HAL public API implementation.
+ * @author Ronak Jain (jain717@purdue.edu)
+ * @author Daniel Proano (dproano@purdue.edu)
+ * @author Millan Kumar (kumar798@purdue.edu)
  */
 
 #include "phal_G4/adc/adc.h"
