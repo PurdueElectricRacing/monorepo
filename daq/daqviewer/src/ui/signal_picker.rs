@@ -1,10 +1,10 @@
-use crate::{action, model};
+use crate::model;
 use std::{
     collections::{BTreeMap, HashSet},
     hash,
 };
 
-pub const DEFAULT_MAX_RESULTS: usize = 200;
+const MAX_RESULTS: usize = 200;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignalCandidate {
@@ -20,25 +20,6 @@ impl SignalCandidate {
             self.raw_name.clone()
         } else {
             format!("{} [{}]", self.raw_name, self.unit)
-        }
-    }
-
-    pub fn to_channel_spec(&self) -> action::ChannelSpec {
-        action::ChannelSpec::raw(self.raw_name.clone())
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SignalPickerOptions {
-    pub prefer_discrete_when_empty: bool,
-    pub max_results: usize,
-}
-
-impl Default for SignalPickerOptions {
-    fn default() -> Self {
-        Self {
-            prefer_discrete_when_empty: false,
-            max_results: DEFAULT_MAX_RESULTS,
         }
     }
 }
@@ -66,26 +47,14 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
         for message in db.messages() {
             for signal in message.signals() {
                 let raw_name = format!("{}.{}", message.name(), signal.name());
-                let is_discrete =
-                    signal.fault_priority().is_some() || signal.choices().next().is_some();
-                let canonical = signal.canonical().map(str::to_owned);
-
                 by_raw_name
                     .entry(raw_name.clone())
-                    .and_modify(|existing| {
-                        existing.is_discrete |= is_discrete;
-                        if existing.unit.is_empty() && !signal.unit().is_empty() {
-                            existing.unit = signal.unit().to_owned();
-                        }
-                        if existing.canonical.is_none() {
-                            existing.canonical = canonical.clone();
-                        }
-                    })
                     .or_insert_with(|| SignalCandidate {
                         raw_name,
                         unit: signal.unit().to_owned(),
-                        canonical,
-                        is_discrete,
+                        canonical: signal.canonical().map(str::to_owned),
+                        is_discrete: signal.fault_priority().is_some()
+                            || signal.choices().next().is_some(),
                     });
             }
         }
@@ -94,88 +63,24 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
     by_raw_name.into_values().collect()
 }
 
-/// Filter and rank signal candidates using case-insensitive multi-token substring and subsequence matching.
-fn filter_and_rank_signals<'a>(
-    candidates: &'a [SignalCandidate],
-    query: &str,
-    options: SignalPickerOptions,
-) -> Vec<&'a SignalCandidate> {
-    let normalized = query.trim().to_lowercase();
-    let tokens: Vec<&str> = normalized
-        .split_whitespace()
-        .filter(|token| *token != "*")
-        .collect();
-
-    if tokens.is_empty() {
-        let mut results: Vec<&SignalCandidate> = if options.prefer_discrete_when_empty {
-            candidates.iter().filter(|cand| cand.is_discrete).collect()
-        } else {
-            candidates.iter().collect()
-        };
-        results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
-        results.truncate(options.max_results);
-        return results;
-    }
-
-    let mut scored: Vec<(u32, &SignalCandidate)> = candidates
-        .iter()
-        .filter_map(|cand| score_candidate(cand, &tokens).map(|score| (score, cand)))
-        .collect();
-
-    scored.sort_by(|(score_a, cand_a), (score_b, cand_b)| {
-        score_a
-            .cmp(score_b)
-            .then_with(|| cand_a.raw_name.cmp(&cand_b.raw_name))
-    });
-    scored.truncate(options.max_results);
-    scored.into_iter().map(|(_, cand)| cand).collect()
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum PickerOutcome {
-    None,
-    Cancelled,
-    Picked(SignalCandidate),
-}
-
 pub fn show(
     ui: &mut egui::Ui,
     id_salt: impl hash::Hash,
-    prompt: &str,
-    allow_cancel: bool,
     query: &mut String,
     candidates: &[SignalCandidate],
-    options: SignalPickerOptions,
-) -> PickerOutcome {
-    let mut cancelled = false;
-    let mut search_response = None;
+) -> Option<SignalCandidate> {
+    let search_response = ui.add(
+        egui::TextEdit::singleline(query)
+            .desired_width(ui.available_width().max(80.0))
+            .hint_text("Search msg.signal [unit]"),
+    );
 
-    ui.horizontal(|ui| {
-        if allow_cancel && ui.button("Cancel").clicked() {
-            cancelled = true;
-        }
-        if !prompt.is_empty() {
-            ui.label(prompt);
-        }
-        let resp = ui.add(
-            egui::TextEdit::singleline(query)
-                .desired_width(ui.available_width().max(80.0))
-                .hint_text("Search msg.signal [unit]"),
-        );
-        search_response = Some(resp);
-    });
+    let matches = filter_and_rank_signals(candidates, query);
 
-    if cancelled {
-        return PickerOutcome::Cancelled;
-    }
-
-    let matches = filter_and_rank_signals(candidates, query, options);
-
-    let submit_top = search_response.is_some_and(|resp| {
-        resp.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter))
-    });
+    let submit_top =
+        search_response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
     if submit_top && let Some(first) = matches.first() {
-        return PickerOutcome::Picked((*first).clone());
+        return Some((*first).clone());
     }
 
     let mut picked: Option<SignalCandidate> = None;
@@ -208,10 +113,35 @@ pub fn show(
             }
         });
 
-    match picked {
-        Some(cand) => PickerOutcome::Picked(cand),
-        None => PickerOutcome::None,
+    picked
+}
+
+fn filter_and_rank_signals<'a>(
+    candidates: &'a [SignalCandidate],
+    query: &str,
+) -> Vec<&'a SignalCandidate> {
+    let normalized = query.trim().to_lowercase();
+    let tokens: Vec<&str> = normalized.split_whitespace().collect();
+
+    if tokens.is_empty() {
+        let mut results: Vec<&SignalCandidate> = candidates.iter().collect();
+        results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
+        results.truncate(MAX_RESULTS);
+        return results;
     }
+
+    let mut scored: Vec<(u32, &SignalCandidate)> = candidates
+        .iter()
+        .filter_map(|cand| score_candidate(cand, &tokens).map(|score| (score, cand)))
+        .collect();
+
+    scored.sort_by(|(score_a, cand_a), (score_b, cand_b)| {
+        score_a
+            .cmp(score_b)
+            .then_with(|| cand_a.raw_name.cmp(&cand_b.raw_name))
+    });
+    scored.truncate(MAX_RESULTS);
+    scored.into_iter().map(|(_, cand)| cand).collect()
 }
 
 /// Lower score means a stronger match. Returns None if any token fails to match.
