@@ -65,9 +65,18 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
     by_raw_name.into_values().collect()
 }
 
-#[derive(Clone, Debug, Default)]
 pub struct SignalPicker {
     query: String,
+    matcher: nucleo_matcher::Matcher,
+}
+
+impl Default for SignalPicker {
+    fn default() -> Self {
+        Self {
+            query: String::new(),
+            matcher: nucleo_matcher::Matcher::new(nucleo_matcher::Config::DEFAULT),
+        }
+    }
 }
 
 impl SignalPicker {
@@ -87,7 +96,7 @@ impl SignalPicker {
                 .hint_text("Search msg.signal [unit]"),
         );
 
-        let matches = filter_signals(candidates, &self.query);
+        let matches = self.filter_signals(candidates);
 
         let submit_top =
             search_response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
@@ -133,29 +142,50 @@ impl SignalPicker {
 
         picked
     }
+
+    fn filter_signals<'a>(
+        &mut self,
+        candidates: &'a [SignalCandidate],
+    ) -> Vec<&'a SignalCandidate> {
+        let trimmed = self.query.trim();
+        if trimmed.is_empty() {
+            let mut results: Vec<&SignalCandidate> = candidates.iter().collect();
+            results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
+            return results;
+        }
+
+        let pattern = nucleo_matcher::pattern::Pattern::parse(
+            trimmed,
+            nucleo_matcher::pattern::CaseMatching::Ignore,
+            nucleo_matcher::pattern::Normalization::Smart,
+        );
+        let items = candidates.iter().map(SearchEntry::new);
+
+        pattern
+            .match_list(items, &mut self.matcher)
+            .into_iter()
+            .map(|(entry, _)| entry.candidate)
+            .collect()
+    }
 }
 
-fn filter_signals<'a>(candidates: &'a [SignalCandidate], query: &str) -> Vec<&'a SignalCandidate> {
-    let normalized = query.trim().to_lowercase();
-    let tokens: Vec<&str> = normalized.split_whitespace().collect();
+struct SearchEntry<'a> {
+    candidate: &'a SignalCandidate,
+    text: String,
+}
 
-    let mut results: Vec<&SignalCandidate> = candidates
-        .iter()
-        .filter(|cand| {
-            if tokens.is_empty() {
-                return true;
-            }
-            let haystack = format!(
-                "{} {} {}",
-                cand.raw_name,
-                cand.unit,
-                cand.canonical.as_deref().unwrap_or_default()
-            )
-            .to_lowercase();
-            tokens.iter().all(|token| haystack.contains(token))
-        })
-        .collect();
+impl<'a> SearchEntry<'a> {
+    fn new(candidate: &'a SignalCandidate) -> Self {
+        let text = match &candidate.canonical {
+            Some(canonical) => format!("{} {}", candidate.display_label(), canonical),
+            None => candidate.display_label(),
+        };
+        Self { candidate, text }
+    }
+}
 
-    results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
-    results
+impl AsRef<str> for SearchEntry<'_> {
+    fn as_ref(&self) -> &str {
+        &self.text
+    }
 }
