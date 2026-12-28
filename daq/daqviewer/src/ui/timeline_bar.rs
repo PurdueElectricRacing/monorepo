@@ -1,25 +1,31 @@
 use crate::{action, model, ui};
 
 const MIN_VIEWPORT_SPAN_MS: i64 = 1_000;
-const TIMELINE_PANEL_HEIGHT: f32 = 68.0;
+const MIN_STEP_MS: i64 = 100;
+const STEP_VIEWPORT_DIVISOR: i64 = 20;
+const TIMELINE_PANEL_HEIGHT: f32 = 76.0;
+const TRACK_LANE_HEIGHT: f32 = 32.0;
+const VIEWPORT_STRIP_HEIGHT: f32 = 4.0;
 const TRANSPORT_ROW_HEIGHT: f32 = 24.0;
-const TRACK_LANE_HEIGHT: f32 = 34.0;
 const ROW_GAP: f32 = 4.0;
 const MIN_BAR_WIDTH: f32 = 60.0;
-const RATE_COMBO_WIDTH: f32 = 56.0;
+const SPAN_COMBO_WIDTH: f32 = 64.0;
+const RATE_COMBO_WIDTH: f32 = 52.0;
+const PLAY_BUTTON_SIZE: egui::Vec2 = egui::vec2(26.0, 22.0);
 const HANDLE_HIT_PX: f32 = 8.0;
 const WHEEL_SCROLL_THRESHOLD: f32 = 0.5;
 const WHEEL_ZOOM_IN_SCALE: f64 = 0.8;
 const WHEEL_ZOOM_OUT_SCALE: f64 = 1.25;
-const PARTITION_FILL_ALPHA: f32 = 0.45;
-const VIEWPORT_BORDER_ALPHA: f32 = 0.75;
-const GPS_PARTITION_COLOR: egui::Color32 = egui::Color32::from_rgb(22, 163, 74);
+const PARTITION_FILL_ALPHA: f32 = 0.30;
+const VIEWPORT_STRIP_ALPHA: f32 = 0.75;
 const PLAYBACK_RATES: [f32; 5] = [0.25, 0.5, 1.0, 2.0, 4.0];
-const SPAN_PRESETS: [(&str, i64); 4] = [
+const SPAN_PRESETS: [(&str, i64); 6] = [
     ("10s", 10_000),
     ("1m", 60_000),
     ("5m", 300_000),
     ("15m", 900_000),
+    ("30m", 1_800_000),
+    ("1h", 3_600_000),
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,6 +86,7 @@ impl TimelineBar {
         partitions: &[daqcore::catalog::PartitionSummary],
         pending_actions: &mut Vec<action::Action>,
     ) {
+        let palette = theme.palette();
         let day_bounds = resolve_day_bounds(partitions, timeline);
         let visible = self.visible_range(timeline);
 
@@ -87,15 +94,15 @@ impl TimelineBar {
             .exact_height(TIMELINE_PANEL_HEIGHT)
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = ROW_GAP;
-                show_transport_row(ui, timeline, visible, day_bounds, pending_actions);
                 self.show_track_lane(
                     ui,
                     timeline,
-                    theme.palette(),
+                    palette,
                     partitions,
                     day_bounds,
                     pending_actions,
                 );
+                show_transport_row(ui, timeline, palette, visible, day_bounds, pending_actions);
             });
     }
 
@@ -109,12 +116,22 @@ impl TimelineBar {
         pending_actions: &mut Vec<action::Action>,
     ) {
         let visible = self.visible_range(timeline);
-        let (rect, response) = ui.allocate_exact_size(
-            egui::vec2(ui.available_width().max(MIN_BAR_WIDTH), TRACK_LANE_HEIGHT),
+        let total_height = TRACK_LANE_HEIGHT + ROW_GAP + VIEWPORT_STRIP_HEIGHT;
+        let (outer_rect, response) = ui.allocate_exact_size(
+            egui::vec2(ui.available_width().max(MIN_BAR_WIDTH), total_height),
             egui::Sense::click_and_drag(),
         );
 
-        let projection = TimelineProjection::new(rect, day_bounds);
+        let lane_rect = egui::Rect::from_min_size(
+            outer_rect.min,
+            egui::vec2(outer_rect.width(), TRACK_LANE_HEIGHT),
+        );
+        let strip_rect = egui::Rect::from_min_size(
+            egui::pos2(outer_rect.left(), lane_rect.bottom() + ROW_GAP),
+            egui::vec2(outer_rect.width(), VIEWPORT_STRIP_HEIGHT),
+        );
+
+        let projection = TimelineProjection::new(lane_rect, day_bounds);
         let input_blocked = ui::overlay::blocks_canvas_input(ui.ctx());
 
         if day_bounds.is_non_empty() && !input_blocked {
@@ -125,19 +142,20 @@ impl TimelineBar {
         }
 
         let painted = self.drag_preview.unwrap_or(visible);
-        let painter = ui.painter_at(rect);
+        let painter = ui.painter_at(outer_rect);
 
         painter.rect(
-            rect,
-            egui::CornerRadius::same(4),
+            lane_rect,
+            egui::CornerRadius::same(3),
             palette.plot_bg,
             egui::Stroke::new(1.0_f32, palette.grid_line),
             egui::StrokeKind::Inside,
         );
+        painter.rect_filled(strip_rect, egui::CornerRadius::same(2), palette.grid_line);
 
         if !day_bounds.is_non_empty() {
             painter.text(
-                rect.center(),
+                lane_rect.center(),
                 egui::Align2::CENTER_CENTER,
                 "No partitions loaded",
                 egui::FontId::proportional(11.0),
@@ -146,46 +164,39 @@ impl TimelineBar {
             return;
         }
 
-        let part_rect_y = egui::Rangef::new(rect.top() + 6.0, rect.bottom() - 6.0);
+        let part_y = egui::Rangef::new(lane_rect.top() + 3.0, lane_rect.bottom() - 3.0);
         for part in partitions {
             let x0 = projection.time_to_x(part.descriptor.start_utc_ms);
             let x1 = projection
                 .time_to_x(part.descriptor.end_utc_ms)
                 .max(x0 + 2.0);
-            let fill = match part.clock_confidence {
-                daqcore::ingest::clock::ClockConfidence::GpsSynced => {
-                    GPS_PARTITION_COLOR.gamma_multiply(PARTITION_FILL_ALPHA)
-                }
-                daqcore::ingest::clock::ClockConfidence::Manual => {
-                    palette.fault_warn.gamma_multiply(PARTITION_FILL_ALPHA)
-                }
+            let base_color = match part.clock_confidence {
+                daqcore::ingest::clock::ClockConfidence::GpsSynced => palette.fault_info,
+                daqcore::ingest::clock::ClockConfidence::Manual => palette.fault_warn,
             };
             painter.rect_filled(
-                egui::Rect::from_x_y_ranges(x0..=x1, part_rect_y),
+                egui::Rect::from_x_y_ranges(x0..=x1, part_y),
                 egui::CornerRadius::same(2),
-                fill,
+                base_color.gamma_multiply(PARTITION_FILL_ALPHA),
             );
         }
 
         let vp_x0 = projection.time_to_x(painted.start);
         let vp_x1 = projection.time_to_x(painted.end).max(vp_x0 + 4.0);
         let vp_rect = egui::Rect::from_min_max(
-            egui::pos2(vp_x0, rect.top() + 2.0),
-            egui::pos2(vp_x1, rect.bottom() - 2.0),
+            egui::pos2(vp_x0, lane_rect.top() + 1.0),
+            egui::pos2(vp_x1, lane_rect.bottom() - 1.0),
         );
         painter.rect(
             vp_rect,
             egui::CornerRadius::same(3),
-            palette.selection_fill,
-            egui::Stroke::new(
-                1.5_f32,
-                palette.axis_text.gamma_multiply(VIEWPORT_BORDER_ALPHA),
-            ),
+            palette.selection_bg,
+            egui::Stroke::new(1.5_f32, palette.accent),
             egui::StrokeKind::Inside,
         );
 
-        let handle_stroke = egui::Stroke::new(2.0_f32, palette.axis_text);
-        let handle_y = egui::Rangef::new(rect.top() + 7.0, rect.bottom() - 7.0);
+        let handle_stroke = egui::Stroke::new(2.0_f32, palette.accent);
+        let handle_y = egui::Rangef::new(lane_rect.top() + 6.0, lane_rect.bottom() - 6.0);
         painter.line_segment(
             [
                 egui::pos2(vp_x0 + 2.0, handle_y.min),
@@ -201,18 +212,27 @@ impl TimelineBar {
             handle_stroke,
         );
 
+        painter.rect_filled(
+            egui::Rect::from_min_max(
+                egui::pos2(vp_x0, strip_rect.top()),
+                egui::pos2(vp_x1, strip_rect.bottom()),
+            ),
+            egui::CornerRadius::same(2),
+            palette.accent.gamma_multiply(VIEWPORT_STRIP_ALPHA),
+        );
+
         let playhead_x = projection.time_to_x(timeline.playhead_utc_ms);
         painter.line_segment(
             [
-                egui::pos2(playhead_x, rect.top() + 1.0),
-                egui::pos2(playhead_x, rect.bottom() - 1.0),
+                egui::pos2(playhead_x, lane_rect.top() + 1.0),
+                egui::pos2(playhead_x, lane_rect.bottom() - 1.0),
             ],
             egui::Stroke::new(2.0_f32, palette.playhead),
         );
         let head = [
-            egui::pos2(playhead_x - 4.0, rect.top() + 1.0),
-            egui::pos2(playhead_x + 4.0, rect.top() + 1.0),
-            egui::pos2(playhead_x, rect.top() + 7.0),
+            egui::pos2(playhead_x - 4.0, lane_rect.top() + 1.0),
+            egui::pos2(playhead_x + 4.0, lane_rect.top() + 1.0),
+            egui::pos2(playhead_x, lane_rect.top() + 7.0),
         ];
         painter.add(egui::Shape::convex_polygon(
             head.to_vec(),
@@ -326,88 +346,199 @@ impl TimelineProjection {
 fn show_transport_row(
     ui: &mut egui::Ui,
     timeline: &model::TimelineViewport,
+    palette: &ui::theme::Palette,
     visible: TimeRange,
     day_bounds: TimeRange,
     pending_actions: &mut Vec<action::Action>,
 ) {
     let has_span = day_bounds.is_non_empty();
-    ui.allocate_ui_with_layout(
+    let (row_rect, _) = ui.allocate_exact_size(
         egui::vec2(
             ui.available_width().max(MIN_BAR_WIDTH),
             TRANSPORT_ROW_HEIGHT,
         ),
-        egui::Layout::left_to_right(egui::Align::Center),
-        |ui| {
-            let play_label = if timeline.playing { "Pause" } else { "Play" };
-            if ui
-                .add_enabled(has_span, egui::Button::new(play_label).small())
-                .on_hover_text("Toggle playback")
-                .clicked()
-            {
-                pending_actions.push(action::Action::SetPlaying(!timeline.playing));
-            }
+        egui::Sense::hover(),
+    );
 
-            let rate_label = format_rate_label(timeline.playback_rate);
-            egui::ComboBox::from_id_salt("daqviewer_playback_rate")
-                .selected_text(rate_label)
-                .width(RATE_COMBO_WIDTH)
-                .show_ui(ui, |ui| {
-                    for rate in PLAYBACK_RATES {
-                        let selected = (timeline.playback_rate - rate).abs() < 0.01;
-                        if ui
-                            .selectable_label(selected, format_rate_label(rate))
-                            .clicked()
-                        {
-                            pending_actions.push(action::Action::SetPlaybackRate(rate));
-                        }
-                    }
-                });
+    // Left: bordered monospace UTC timestamp pill.
+    let mut left_ui = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(row_rect)
+            .layout(egui::Layout::left_to_right(egui::Align::Center)),
+    );
+    let ts_text = if has_span {
+        format_utc_datetime_ms(timeline.playhead_utc_ms)
+    } else {
+        "----/--/--  --:--:--.---".to_owned()
+    };
+    egui::Frame::NONE
+        .fill(palette.plot_bg)
+        .stroke(egui::Stroke::new(1.0_f32, palette.grid_line))
+        .corner_radius(egui::CornerRadius::same(3))
+        .inner_margin(egui::Margin::symmetric(6, 2))
+        .show(&mut left_ui, |ui| {
+            ui.label(egui::RichText::new(ts_text).monospace().size(11.0).strong());
+        });
 
-            ui.separator();
+    // Center: window span selector, step/play transport, and rate selector.
+    let center_width = 270.0_f32.min(row_rect.width());
+    let center_rect = egui::Rect::from_center_size(
+        row_rect.center(),
+        egui::vec2(center_width, row_rect.height()),
+    );
+    let mut center_ui = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(center_rect)
+            .layout(egui::Layout::left_to_right(egui::Align::Center)),
+    );
+    show_center_transport(
+        &mut center_ui,
+        timeline,
+        palette,
+        visible,
+        day_bounds,
+        pending_actions,
+    );
 
-            let playhead_text = if has_span {
-                format!("{} UTC", format_utc_hms_ms(timeline.playhead_utc_ms))
-            } else {
-                "--:--:--.--- UTC".to_owned()
-            };
-            ui.label(egui::RichText::new(playhead_text).monospace().strong());
+    // Right: Fit Day button.
+    let mut right_ui = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(row_rect)
+            .layout(egui::Layout::right_to_left(egui::Align::Center)),
+    );
+    if right_ui
+        .add_enabled(has_span, egui::Button::new("Fit Day"))
+        .on_hover_text("Fit viewport to full track day")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetViewport {
+            start_utc_ms: day_bounds.start,
+            end_utc_ms: day_bounds.end,
+        });
+    }
+}
 
-            ui.separator();
+fn show_center_transport(
+    ui: &mut egui::Ui,
+    timeline: &model::TimelineViewport,
+    palette: &ui::theme::Palette,
+    visible: TimeRange,
+    day_bounds: TimeRange,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let has_span = day_bounds.is_non_empty();
+    let step_ms = (visible.span() / STEP_VIEWPORT_DIVISOR).max(MIN_STEP_MS);
 
-            let span_label = format_span_label(visible.span());
-            ui.label(egui::RichText::new(format!("Window: {span_label}")).weak());
-
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui
-                    .add_enabled(has_span, egui::Button::new("Fit").small())
-                    .on_hover_text("Fit viewport to full track day")
-                    .clicked()
-                {
+    egui::ComboBox::from_id_salt("daqviewer_window_span")
+        .selected_text(format_span_label(visible.span()))
+        .width(SPAN_COMBO_WIDTH)
+        .show_ui(ui, |ui| {
+            for (label, preset_ms) in SPAN_PRESETS {
+                let selected = (visible.span() - preset_ms).abs() < 500;
+                if ui.selectable_label(selected, label).clicked() && has_span {
+                    let span = preset_ms.min(day_bounds.span().max(MIN_VIEWPORT_SPAN_MS));
+                    let max_start = (day_bounds.end - span).max(day_bounds.start);
+                    let start =
+                        (timeline.playhead_utc_ms - span / 2).clamp(day_bounds.start, max_start);
                     pending_actions.push(action::Action::SetViewport {
-                        start_utc_ms: day_bounds.start,
-                        end_utc_ms: day_bounds.end,
+                        start_utc_ms: start,
+                        end_utc_ms: start + span,
                     });
                 }
+            }
+            if ui.selectable_label(false, "Fit Day").clicked() && has_span {
+                pending_actions.push(action::Action::SetViewport {
+                    start_utc_ms: day_bounds.start,
+                    end_utc_ms: day_bounds.end,
+                });
+            }
+        });
 
-                for (label, preset_ms) in SPAN_PRESETS.iter().rev() {
-                    if ui
-                        .add_enabled(has_span, egui::Button::new(*label).small())
-                        .on_hover_text("Set viewport span around playhead")
-                        .clicked()
-                    {
-                        let span = (*preset_ms).min(day_bounds.span().max(MIN_VIEWPORT_SPAN_MS));
-                        let max_start = (day_bounds.end - span).max(day_bounds.start);
-                        let start = (timeline.playhead_utc_ms - span / 2)
-                            .clamp(day_bounds.start, max_start);
-                        pending_actions.push(action::Action::SetViewport {
-                            start_utc_ms: start,
-                            end_utc_ms: start + span,
-                        });
-                    }
+    if ui
+        .add_enabled(has_span, egui::Button::new("|<").frame(false))
+        .on_hover_text("Jump to viewport start")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetPlayhead(visible.start));
+    }
+
+    if ui
+        .add_enabled(has_span, egui::Button::new("<").frame(false))
+        .on_hover_text("Step playhead backward")
+        .clicked()
+    {
+        let target = timeline.playhead_utc_ms.saturating_sub(step_ms);
+        pending_actions.push(action::Action::SetPlayhead(target));
+    }
+
+    let play_resp = ui
+        .add_enabled(
+            has_span,
+            egui::Button::new("")
+                .min_size(PLAY_BUTTON_SIZE)
+                .fill(palette.selection_bg)
+                .stroke(egui::Stroke::new(1.0_f32, palette.accent)),
+        )
+        .on_hover_text(if timeline.playing { "Pause" } else { "Play" });
+    paint_play_icon(ui, play_resp.rect, timeline.playing, palette.axis_text);
+    if play_resp.clicked() {
+        pending_actions.push(action::Action::SetPlaying(!timeline.playing));
+    }
+
+    if ui
+        .add_enabled(has_span, egui::Button::new(">").frame(false))
+        .on_hover_text("Step playhead forward")
+        .clicked()
+    {
+        let target = timeline.playhead_utc_ms.saturating_add(step_ms);
+        pending_actions.push(action::Action::SetPlayhead(target));
+    }
+
+    if ui
+        .add_enabled(has_span, egui::Button::new(">|").frame(false))
+        .on_hover_text("Jump to viewport end")
+        .clicked()
+    {
+        pending_actions.push(action::Action::SetPlayhead(visible.end));
+    }
+
+    egui::ComboBox::from_id_salt("daqviewer_playback_rate")
+        .selected_text(format_rate_label(timeline.playback_rate))
+        .width(RATE_COMBO_WIDTH)
+        .show_ui(ui, |ui| {
+            for rate in PLAYBACK_RATES {
+                let selected = (timeline.playback_rate - rate).abs() < 0.01;
+                if ui
+                    .selectable_label(selected, format_rate_label(rate))
+                    .clicked()
+                {
+                    pending_actions.push(action::Action::SetPlaybackRate(rate));
                 }
-            });
-        },
-    );
+            }
+        });
+}
+
+fn paint_play_icon(ui: &egui::Ui, rect: egui::Rect, playing: bool, color: egui::Color32) {
+    let center = rect.center();
+    if playing {
+        for dx in [-2.5_f32, 2.5_f32] {
+            ui.painter().rect_filled(
+                egui::Rect::from_center_size(center + egui::vec2(dx, 0.0), egui::vec2(2.0, 9.0)),
+                0.0,
+                color,
+            );
+        }
+    } else {
+        ui.painter().add(egui::Shape::convex_polygon(
+            vec![
+                center + egui::vec2(-3.0, -4.5),
+                center + egui::vec2(4.0, 0.0),
+                center + egui::vec2(-3.0, 4.5),
+            ],
+            color,
+            egui::Stroke::NONE,
+        ));
+    }
 }
 
 fn hit_test_track(projection: TimelineProjection, pointer_x: f32, visible: TimeRange) -> DragKind {
@@ -509,10 +640,10 @@ fn resolve_day_bounds(
     }
 }
 
-fn format_utc_hms_ms(utc_ms: i64) -> String {
+fn format_utc_datetime_ms(utc_ms: i64) -> String {
     chrono::DateTime::from_timestamp_millis(utc_ms)
-        .map(|dt| dt.format("%H:%M:%S%.3f").to_string())
-        .unwrap_or_else(|| "--:--:--.---".to_owned())
+        .map(|dt| dt.format("%Y-%m-%d  %H:%M:%S%.3f").to_string())
+        .unwrap_or_else(|| "----/--/--  --:--:--.---".to_owned())
 }
 
 fn format_span_label(span_ms: i64) -> String {
@@ -525,12 +656,12 @@ fn format_span_label(span_ms: i64) -> String {
         if secs == 0 {
             format!("{mins}m")
         } else {
-            format!("{mins}m {secs:02}s")
+            format!("{mins}m{secs:02}s")
         }
     } else {
         let hours = ms / 3_600_000;
         let mins = (ms % 3_600_000) / 60_000;
-        format!("{hours}h {mins:02}m")
+        format!("{hours}h{mins:02}m")
     }
 }
 
