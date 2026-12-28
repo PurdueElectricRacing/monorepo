@@ -109,7 +109,10 @@ impl SignalPicker {
                     return;
                 }
 
-                for cand in matches {
+                let visible = matches.len().min(MAX_RESULTS);
+                let hidden = matches.len() - visible;
+
+                for cand in &matches[..visible] {
                     let label = cand.display_label();
                     let hover = match &cand.canonical {
                         Some(canonical) => format!("{label}\ncanonical: {canonical}"),
@@ -120,8 +123,16 @@ impl SignalPicker {
                         .on_hover_text(hover)
                         .clicked()
                     {
-                        picked = Some(cand.clone());
+                        picked = Some((*cand).clone());
                     }
+                }
+
+                if hidden > 0 {
+                    ui.label(
+                        egui::RichText::new(format!("{hidden} more signals — refine search"))
+                            .italics()
+                            .weak(),
+                    );
                 }
             });
 
@@ -151,6 +162,5 @@ fn filter_signals<'a>(candidates: &'a [SignalCandidate], query: &str) -> Vec<&'a
         .collect();
 
     results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
-    results.truncate(MAX_RESULTS);
     results
 }
