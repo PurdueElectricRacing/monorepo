@@ -76,7 +76,7 @@ static bool adc_start(adc_idx_t adc, const uint8_t channels[], uint8_t channel_c
 
     PHAL_DMA_start(dma);
 
-    ADC_PRIV_prepare_transfer(instance, true);
+    ADC_PRIV_prepare_transfer(instance);
     ADC_PRIV_start_conversion(instance);
     return true;
 }

@@ -171,8 +171,17 @@ bool ADC_PRIV_enable(ADC_TypeDef *instance) {
     return adc_wait_for_register(&instance->ISR, ADC_ISR_ADRDY, true);
 }
 
+static bool adc_stop_conversion(ADC_TypeDef *instance) {
+    if ((instance->CR & ADC_CR_ADSTART) == 0U) {
+        return true;
+    }
+
+    instance->CR |= ADC_CR_ADSTP;
+    return adc_wait_for_register(&instance->CR, ADC_CR_ADSTART, false);
+}
+
 bool ADC_PRIV_disable(ADC_TypeDef *instance) {
-    if (!ADC_PRIV_stop_conversion(instance)) {
+    if (!adc_stop_conversion(instance)) {
         return false;
     }
     if ((instance->CR & ADC_CR_ADEN) == 0U) {
@@ -183,24 +192,11 @@ bool ADC_PRIV_disable(ADC_TypeDef *instance) {
     return adc_wait_for_register(&instance->CR, ADC_CR_ADEN, false);
 }
 
-void ADC_PRIV_prepare_transfer(ADC_TypeDef *instance, bool continuous) {
-    uint32_t cfgr = instance->CFGR & ~(ADC_CFGR_CONT | ADC_CFGR_DMACFG);
-    if (continuous) {
-        cfgr |= ADC_CFGR_CONT | ADC_CFGR_DMACFG;
-    }
-    instance->CFGR = cfgr;
-    instance->ISR  = ADC_ISR_EOSMP | ADC_ISR_EOC | ADC_ISR_EOS | ADC_ISR_OVR;
+void ADC_PRIV_prepare_transfer(ADC_TypeDef *instance) {
+    instance->CFGR |= ADC_CFGR_CONT | ADC_CFGR_DMACFG;
+    instance->ISR   = ADC_ISR_EOSMP | ADC_ISR_EOC | ADC_ISR_EOS | ADC_ISR_OVR;
 }
 
 void ADC_PRIV_start_conversion(ADC_TypeDef *instance) {
     instance->CR |= ADC_CR_ADSTART;
-}
-
-bool ADC_PRIV_stop_conversion(ADC_TypeDef *instance) {
-    if ((instance->CR & ADC_CR_ADSTART) == 0U) {
-        return true;
-    }
-
-    instance->CR |= ADC_CR_ADSTP;
-    return adc_wait_for_register(&instance->CR, ADC_CR_ADSTART, false);
 }
