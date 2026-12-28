@@ -161,8 +161,13 @@ impl ViewerModel {
                 start_utc_ms,
                 end_utc_ms,
             } => {
+                let lo = start_utc_ms.min(end_utc_ms);
+                let hi = start_utc_ms.max(end_utc_ms);
+                if lo == self.timeline.start_utc_ms && hi == self.timeline.end_utc_ms {
+                    return;
+                }
                 self.record_undo();
-                self.timeline.set_range(start_utc_ms, end_utc_ms);
+                self.timeline.set_range(lo, hi);
                 self.timeline_needs_fit = false;
                 self.needs_repaint = true;
             }

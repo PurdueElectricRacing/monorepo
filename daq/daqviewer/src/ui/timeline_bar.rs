@@ -19,9 +19,7 @@ const PLAY_FILL_ALPHA: f32 = 0.18;
 const PLAY_STROKE_ALPHA: f32 = 0.75;
 const EMPTY_TIMESTAMP: &str = "----/--/--  --:--:--.---";
 const HANDLE_HIT_PX: f32 = 8.0;
-const WHEEL_SCROLL_THRESHOLD: f32 = 0.5;
-const WHEEL_ZOOM_IN_SCALE: f64 = 0.8;
-const WHEEL_ZOOM_OUT_SCALE: f64 = 1.25;
+const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const PARTITION_FILL_ALPHA: f32 = 0.30;
 const VIEWPORT_STRIP_ALPHA: f32 = 0.75;
 const PLAYBACK_RATES: [f32; 5] = [0.25, 0.5, 1.0, 2.0, 4.0];
@@ -350,19 +348,17 @@ impl TimelineBar {
         }
 
         if response.hovered() {
-            let scroll_y = ui.ctx().input(|input| input.smooth_scroll_delta.y);
-            if scroll_y.abs() > WHEEL_SCROLL_THRESHOLD {
+            let scroll_y = ui.ctx().input(|input| input.raw_scroll_delta.y);
+            if scroll_y != 0.0 {
                 let anchor = response
                     .hover_pos()
                     .map(|pos| projection.x_to_time(pos.x))
                     .unwrap_or_else(|| visible.midpoint());
-                let scale = if scroll_y > 0.0 {
-                    WHEEL_ZOOM_IN_SCALE
-                } else {
-                    WHEEL_ZOOM_OUT_SCALE
-                };
+                let scale = (-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp();
                 let zoomed = zoom_viewport_around(visible, anchor, scale, projection.bounds);
-                pending_actions.push(zoomed.into_action());
+                if zoomed != visible {
+                    pending_actions.push(zoomed.into_action());
+                }
             }
         }
     }
