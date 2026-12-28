@@ -9,9 +9,13 @@ const VIEWPORT_STRIP_HEIGHT: f32 = 4.0;
 const TRANSPORT_ROW_HEIGHT: f32 = 24.0;
 const ROW_GAP: f32 = 4.0;
 const MIN_BAR_WIDTH: f32 = 60.0;
-const SPAN_COMBO_WIDTH: f32 = 64.0;
-const RATE_COMBO_WIDTH: f32 = 52.0;
-const PLAY_BUTTON_SIZE: egui::Vec2 = egui::vec2(26.0, 22.0);
+const SPAN_COMBO_WIDTH: f32 = 52.0;
+const RATE_COMBO_WIDTH: f32 = 42.0;
+const SKIP_BUTTON_SIZE: egui::Vec2 = egui::vec2(20.0, TRANSPORT_ROW_HEIGHT);
+const STEP_BUTTON_SIZE: egui::Vec2 = egui::vec2(18.0, TRANSPORT_ROW_HEIGHT);
+const PLAY_BUTTON_SIZE: egui::Vec2 = egui::vec2(24.0, TRANSPORT_ROW_HEIGHT - 2.0);
+const PLAY_FILL_ALPHA: f32 = 0.18;
+const PLAY_STROKE_ALPHA: f32 = 0.75;
 const HANDLE_HIT_PX: f32 = 8.0;
 const WHEEL_SCROLL_THRESHOLD: f32 = 0.5;
 const WHEEL_ZOOM_IN_SCALE: f64 = 0.8;
@@ -455,7 +459,12 @@ fn show_center_transport(
         });
 
     if ui
-        .add_enabled(has_span, egui::Button::new("|<").frame(false))
+        .add_enabled(
+            has_span,
+            egui::Button::new(egui::RichText::new("⏮").size(11.0))
+                .frame(false)
+                .min_size(SKIP_BUTTON_SIZE),
+        )
         .on_hover_text("Jump to viewport start")
         .clicked()
     {
@@ -463,7 +472,12 @@ fn show_center_transport(
     }
 
     if ui
-        .add_enabled(has_span, egui::Button::new("<").frame(false))
+        .add_enabled(
+            has_span,
+            egui::Button::new(egui::RichText::new("‹").size(16.0))
+                .frame(false)
+                .min_size(STEP_BUTTON_SIZE),
+        )
         .on_hover_text("Step playhead backward")
         .clicked()
     {
@@ -476,8 +490,12 @@ fn show_center_transport(
             has_span,
             egui::Button::new("")
                 .min_size(PLAY_BUTTON_SIZE)
-                .fill(palette.selection_bg)
-                .stroke(egui::Stroke::new(1.0_f32, palette.accent)),
+                .fill(palette.accent.gamma_multiply(PLAY_FILL_ALPHA))
+                .stroke(egui::Stroke::new(
+                    1.0_f32,
+                    palette.accent.gamma_multiply(PLAY_STROKE_ALPHA),
+                ))
+                .corner_radius(3.0),
         )
         .on_hover_text(if timeline.playing { "Pause" } else { "Play" });
     paint_play_icon(ui, play_resp.rect, timeline.playing, palette.axis_text);
@@ -486,7 +504,12 @@ fn show_center_transport(
     }
 
     if ui
-        .add_enabled(has_span, egui::Button::new(">").frame(false))
+        .add_enabled(
+            has_span,
+            egui::Button::new(egui::RichText::new("›").size(16.0))
+                .frame(false)
+                .min_size(STEP_BUTTON_SIZE),
+        )
         .on_hover_text("Step playhead forward")
         .clicked()
     {
@@ -495,7 +518,12 @@ fn show_center_transport(
     }
 
     if ui
-        .add_enabled(has_span, egui::Button::new(">|").frame(false))
+        .add_enabled(
+            has_span,
+            egui::Button::new(egui::RichText::new("⏭").size(11.0))
+                .frame(false)
+                .min_size(SKIP_BUTTON_SIZE),
+        )
         .on_hover_text("Jump to viewport end")
         .clicked()
     {
