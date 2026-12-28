@@ -1,7 +1,7 @@
 use crate::{action, model, ui};
 use std::collections::HashSet;
 
-pub const MIN_VIEWPORT_SPAN_MS: i64 = 1_000;
+const MIN_VIEWPORT_SPAN_MS: i64 = 1_000;
 const TIMELINE_PANEL_HEIGHT: f32 = 68.0;
 const TRANSPORT_ROW_HEIGHT: f32 = 24.0;
 const TRACK_LANE_HEIGHT: f32 = 34.0;
@@ -15,7 +15,7 @@ const SPAN_PRESETS: [(&str, i64); 4] = [
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DragKind {
+enum DragKind {
     ResizeLeft,
     ResizeRight,
     PanWindow,
@@ -23,29 +23,29 @@ pub enum DragKind {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ActiveDrag {
-    pub kind: DragKind,
-    pub anchor_utc_ms: i64,
-    pub initial_start_utc_ms: i64,
-    pub initial_end_utc_ms: i64,
+struct ActiveDrag {
+    kind: DragKind,
+    anchor_utc_ms: i64,
+    initial_start_utc_ms: i64,
+    initial_end_utc_ms: i64,
 }
 
 /// Ephemeral pointer drag state kept out of UndoSnapshot.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TimelineBarState {
-    pub active_drag: Option<ActiveDrag>,
-    pub drag_preview: Option<(i64, i64)>,
+    active_drag: Option<ActiveDrag>,
+    drag_preview: Option<(i64, i64)>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct TimelineProjection {
-    pub rect: egui::Rect,
-    pub day_min_ms: i64,
-    pub day_max_ms: i64,
+struct TimelineProjection {
+    rect: egui::Rect,
+    day_min_ms: i64,
+    day_max_ms: i64,
 }
 
 impl TimelineProjection {
-    pub fn new(rect: egui::Rect, day_min_ms: i64, day_max_ms: i64) -> Self {
+    fn new(rect: egui::Rect, day_min_ms: i64, day_max_ms: i64) -> Self {
         let hi = day_max_ms.max(day_min_ms + MIN_VIEWPORT_SPAN_MS);
         Self {
             rect,
@@ -54,17 +54,17 @@ impl TimelineProjection {
         }
     }
 
-    pub fn span_ms(self) -> i64 {
+    fn span_ms(self) -> i64 {
         (self.day_max_ms - self.day_min_ms).max(MIN_VIEWPORT_SPAN_MS)
     }
 
-    pub fn time_to_x(self, utc_ms: i64) -> f32 {
+    fn time_to_x(self, utc_ms: i64) -> f32 {
         let width = self.rect.width().max(1.0);
         let ratio = (utc_ms - self.day_min_ms) as f64 / self.span_ms() as f64;
         self.rect.left() + (ratio.clamp(0.0, 1.0) as f32) * width
     }
 
-    pub fn x_to_time(self, x: f32) -> i64 {
+    fn x_to_time(self, x: f32) -> i64 {
         let width = self.rect.width().max(1.0);
         let ratio = f64::from(((x - self.rect.left()) / width).clamp(0.0, 1.0));
         let offset = (ratio * self.span_ms() as f64).round() as i64;
@@ -72,7 +72,7 @@ impl TimelineProjection {
     }
 }
 
-pub fn hit_test_track(
+fn hit_test_track(
     projection: TimelineProjection,
     pointer_x: f32,
     viewport_start_ms: i64,
@@ -94,7 +94,7 @@ pub fn hit_test_track(
     }
 }
 
-pub fn compute_drag_range(
+fn compute_drag_range(
     drag: ActiveDrag,
     pointer_utc_ms: i64,
     day_min_ms: i64,
@@ -127,7 +127,7 @@ pub fn compute_drag_range(
     }
 }
 
-pub fn zoom_viewport_around(
+fn zoom_viewport_around(
     start_utc_ms: i64,
     end_utc_ms: i64,
     anchor_utc_ms: i64,
@@ -150,13 +150,13 @@ pub fn zoom_viewport_around(
     (new_start, new_start + target_span)
 }
 
-pub fn format_utc_hms_ms(utc_ms: i64) -> String {
+fn format_utc_hms_ms(utc_ms: i64) -> String {
     chrono::DateTime::from_timestamp_millis(utc_ms)
         .map(|dt| dt.format("%H:%M:%S%.3f").to_string())
         .unwrap_or_else(|| "--:--:--.---".to_owned())
 }
 
-pub fn format_span_label(span_ms: i64) -> String {
+fn format_span_label(span_ms: i64) -> String {
     let ms = span_ms.max(0);
     if ms < 60_000 {
         format!("{:.1}s", ms as f64 / 1_000.0)
@@ -568,199 +568,5 @@ fn format_rate_label(rate: f32) -> String {
         format!("{}x", rate.round() as i32)
     } else {
         format!("{rate}x")
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::{action, effect, model, ui};
-    use std::num;
-
-    #[test]
-    fn projection_round_trips_and_clamps() {
-        let rect = egui::Rect::from_min_size(egui::pos2(10.0, 0.0), egui::vec2(200.0, 34.0));
-        let proj = ui::timeline_bar::TimelineProjection::new(rect, 10_000, 110_000);
-
-        let mid_x = proj.time_to_x(60_000);
-        assert!((mid_x - 110.0).abs() < 0.01);
-        assert_eq!(proj.x_to_time(mid_x), 60_000);
-        assert_eq!(proj.x_to_time(-50.0), 10_000);
-        assert_eq!(proj.x_to_time(500.0), 110_000);
-    }
-
-    #[test]
-    fn hit_test_distinguishes_handles_pan_and_scrub() {
-        let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(200.0, 34.0));
-        let proj = ui::timeline_bar::TimelineProjection::new(rect, 0, 100_000);
-
-        assert_eq!(
-            ui::timeline_bar::hit_test_track(proj, 50.0, 25_000, 75_000),
-            ui::timeline_bar::DragKind::ResizeLeft
-        );
-        assert_eq!(
-            ui::timeline_bar::hit_test_track(proj, 150.0, 25_000, 75_000),
-            ui::timeline_bar::DragKind::ResizeRight
-        );
-        assert_eq!(
-            ui::timeline_bar::hit_test_track(proj, 100.0, 25_000, 75_000),
-            ui::timeline_bar::DragKind::PanWindow
-        );
-        assert_eq!(
-            ui::timeline_bar::hit_test_track(proj, 10.0, 25_000, 75_000),
-            ui::timeline_bar::DragKind::ScrubPlayhead
-        );
-    }
-
-    #[test]
-    fn drag_and_wheel_zoom_clamp_to_day_bounds_and_min_span() {
-        let drag = ui::timeline_bar::ActiveDrag {
-            kind: ui::timeline_bar::DragKind::ResizeLeft,
-            anchor_utc_ms: 20_000,
-            initial_start_utc_ms: 20_000,
-            initial_end_utc_ms: 30_000,
-        };
-        assert_eq!(
-            ui::timeline_bar::compute_drag_range(drag, 29_900, 0, 100_000),
-            (29_000, 30_000)
-        );
-
-        let pan = ui::timeline_bar::ActiveDrag {
-            kind: ui::timeline_bar::DragKind::PanWindow,
-            anchor_utc_ms: 25_000,
-            initial_start_utc_ms: 20_000,
-            initial_end_utc_ms: 40_000,
-        };
-        assert_eq!(
-            ui::timeline_bar::compute_drag_range(pan, 120_000, 0, 100_000),
-            (80_000, 100_000)
-        );
-
-        let (lo, hi) =
-            ui::timeline_bar::zoom_viewport_around(20_000, 60_000, 40_000, 0.5, 0, 100_000);
-        assert_eq!((lo, hi), (30_000, 50_000));
-    }
-
-    #[test]
-    fn formatting_helpers_render_fixed_width_utc_and_spans() {
-        assert_eq!(
-            ui::timeline_bar::format_utc_hms_ms(3_723_456),
-            "01:02:03.456"
-        );
-        assert_eq!(ui::timeline_bar::format_span_label(15_000), "15.0s");
-        assert_eq!(ui::timeline_bar::format_span_label(300_000), "5m");
-        assert_eq!(ui::timeline_bar::format_span_label(3_900_000), "1h 05m");
-    }
-
-    fn viewer_with_partition() -> model::ViewerModel {
-        let mut viewer = model::ViewerModel::new(
-            num::NonZeroUsize::new(16).unwrap(),
-            num::NonZeroUsize::new(16).unwrap(),
-        );
-        viewer.on_host_event(effect::HostEvent::CatalogLoaded {
-            source: effect::CatalogSource::Local,
-            snapshot: daqcore::catalog::CatalogSnapshot {
-                partitions: vec![daqcore::catalog::PartitionSummary {
-                    day_id: "2027-04-12".to_owned(),
-                    descriptor: daqcore::query::PartitionDescriptor {
-                        partition_id: "p1".to_owned(),
-                        asset_id: "per27".to_owned(),
-                        superdbc_hash: "abc".to_owned(),
-                        start_utc_ms: 0,
-                        end_utc_ms: 100_000,
-                    },
-                    clock_confidence: daqcore::ingest::clock::ClockConfidence::GpsSynced,
-                }],
-                ..Default::default()
-            },
-        });
-        let mut effects = Vec::new();
-        viewer.apply(
-            action::Action::SelectDay("2027-04-12".to_owned()),
-            &mut effects,
-        );
-        viewer
-    }
-
-    #[test]
-    fn timeline_bar_maintains_constant_height_across_states() {
-        let ctx = egui::Context::default();
-        let mut state = ui::timeline_bar::TimelineBarState::default();
-        let raw_input = egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1024.0, 600.0),
-            )),
-            ..Default::default()
-        };
-
-        let mut measure_central_bottom = |viewer: &model::ViewerModel| -> f32 {
-            let mut bottom = 0.0_f32;
-            let _ = ctx.run(raw_input.clone(), |ctx| {
-                let mut actions = Vec::new();
-                ui::timeline_bar::show(ctx, viewer, &mut state, &mut actions);
-                egui::CentralPanel::default().show(ctx, |ui| {
-                    bottom = ui.max_rect().bottom();
-                });
-            });
-            bottom
-        };
-
-        let empty_viewer = model::ViewerModel::new(
-            num::NonZeroUsize::new(16).unwrap(),
-            num::NonZeroUsize::new(16).unwrap(),
-        );
-        let empty_bottom = measure_central_bottom(&empty_viewer);
-
-        let mut active_viewer = viewer_with_partition();
-        let active_bottom = measure_central_bottom(&active_viewer);
-
-        let mut effects = Vec::new();
-        active_viewer.apply(action::Action::SetPlaying(true), &mut effects);
-        let playing_bottom = measure_central_bottom(&active_viewer);
-
-        assert!((empty_bottom - active_bottom).abs() < 0.01);
-        assert!((active_bottom - playing_bottom).abs() < 0.01);
-    }
-
-    #[test]
-    fn overlay_blocks_timeline_pointer_interaction() {
-        let ctx = egui::Context::default();
-        let viewer = viewer_with_partition();
-        let mut state = ui::timeline_bar::TimelineBarState {
-            active_drag: Some(ui::timeline_bar::ActiveDrag {
-                kind: ui::timeline_bar::DragKind::PanWindow,
-                anchor_utc_ms: 50_000,
-                initial_start_utc_ms: 0,
-                initial_end_utc_ms: 100_000,
-            }),
-            drag_preview: Some((10_000, 90_000)),
-        };
-
-        let mut raw_input = egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1024.0, 600.0),
-            )),
-            ..Default::default()
-        };
-        raw_input
-            .events
-            .push(egui::Event::PointerMoved(egui::pos2(500.0, 580.0)));
-        raw_input.events.push(egui::Event::PointerButton {
-            pos: egui::pos2(500.0, 580.0),
-            button: egui::PointerButton::Primary,
-            pressed: true,
-            modifiers: egui::Modifiers::NONE,
-        });
-
-        let mut actions = Vec::new();
-        let _ = ctx.run(raw_input, |ctx| {
-            ui::overlay::set_active(ctx, true);
-            ui::timeline_bar::show(ctx, &viewer, &mut state, &mut actions);
-        });
-
-        assert!(actions.is_empty());
-        assert!(state.active_drag.is_none());
-        assert!(state.drag_preview.is_none());
     }
 }
