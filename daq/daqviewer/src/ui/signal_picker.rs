@@ -129,7 +129,7 @@ impl SignalPicker {
 
                 if hidden > 0 {
                     ui.label(
-                        egui::RichText::new(format!("{hidden} more signals — refine search"))
+                        egui::RichText::new(format!("{hidden} more signals"))
                             .italics()
                             .weak(),
                     );
