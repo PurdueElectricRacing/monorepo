@@ -38,6 +38,8 @@ typedef enum {
  *   - Set 4 Flash wait states
  *   - AHB = APB1 = APB2 = 170 MHz
  *
+ * Supports bootloader handoff by switching to HSI16 before reconfiguring the PLL.
+ *
  * The unselected input oscillator will be disabled once this function ends:
  * - HSI is on by default out of reset
  * - If HSI is selected, we don't turn it off
