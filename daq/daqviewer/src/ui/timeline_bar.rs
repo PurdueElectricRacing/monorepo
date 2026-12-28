@@ -9,6 +9,7 @@ const VIEWPORT_STRIP_HEIGHT: f32 = 4.0;
 const TRANSPORT_ROW_HEIGHT: f32 = 24.0;
 const ROW_GAP: f32 = 4.0;
 const MIN_BAR_WIDTH: f32 = 60.0;
+const CENTER_DECK_WIDTH: f32 = 270.0;
 const SPAN_COMBO_WIDTH: f32 = 52.0;
 const RATE_COMBO_WIDTH: f32 = 42.0;
 const SKIP_BUTTON_SIZE: egui::Vec2 = egui::vec2(20.0, TRANSPORT_ROW_HEIGHT);
@@ -16,6 +17,7 @@ const STEP_BUTTON_SIZE: egui::Vec2 = egui::vec2(18.0, TRANSPORT_ROW_HEIGHT);
 const PLAY_BUTTON_SIZE: egui::Vec2 = egui::vec2(24.0, TRANSPORT_ROW_HEIGHT - 2.0);
 const PLAY_FILL_ALPHA: f32 = 0.18;
 const PLAY_STROKE_ALPHA: f32 = 0.75;
+const EMPTY_TIMESTAMP: &str = "----/--/--  --:--:--.---";
 const HANDLE_HIT_PX: f32 = 8.0;
 const WHEEL_SCROLL_THRESHOLD: f32 = 0.5;
 const WHEEL_ZOOM_IN_SCALE: f64 = 0.8;
@@ -49,6 +51,22 @@ impl TimeRange {
 
     fn midpoint(self) -> i64 {
         self.start + self.span() / 2
+    }
+
+    fn clamped_window(ideal_start: i64, span: i64, bounds: Self) -> Self {
+        let max_start = (bounds.end - span).max(bounds.start);
+        let start = ideal_start.clamp(bounds.start, max_start);
+        Self {
+            start,
+            end: start + span,
+        }
+    }
+
+    fn into_action(self) -> action::Action {
+        action::Action::SetViewport {
+            start_utc_ms: self.start,
+            end_utc_ms: self.end,
+        }
     }
 }
 
@@ -92,7 +110,6 @@ impl TimelineBar {
     ) {
         let palette = theme.palette();
         let day_bounds = resolve_day_bounds(partitions, timeline);
-        let visible = self.visible_range(timeline);
 
         egui::TopBottomPanel::bottom("daqviewer_timeline_bar")
             .exact_height(TIMELINE_PANEL_HEIGHT)
@@ -106,6 +123,7 @@ impl TimelineBar {
                     day_bounds,
                     pending_actions,
                 );
+                let visible = self.visible_range(timeline);
                 show_transport_row(ui, timeline, palette, visible, day_bounds, pending_actions);
             });
     }
@@ -281,10 +299,7 @@ impl TimelineBar {
 
         if response.drag_stopped_by(egui::PointerButton::Primary) {
             if let Some(range) = self.drag_preview.take() {
-                pending_actions.push(action::Action::SetViewport {
-                    start_utc_ms: range.start,
-                    end_utc_ms: range.end,
-                });
+                pending_actions.push(range.into_action());
             }
             self.active_drag = None;
         } else if response.clicked_by(egui::PointerButton::Primary)
@@ -306,10 +321,7 @@ impl TimelineBar {
                     WHEEL_ZOOM_OUT_SCALE
                 };
                 let zoomed = zoom_viewport_around(visible, anchor, scale, projection.bounds);
-                pending_actions.push(action::Action::SetViewport {
-                    start_utc_ms: zoomed.start,
-                    end_utc_ms: zoomed.end,
-                });
+                pending_actions.push(zoomed.into_action());
             }
         }
     }
@@ -364,7 +376,6 @@ fn show_transport_row(
         egui::Sense::hover(),
     );
 
-    // Left: bordered monospace UTC timestamp pill.
     let mut left_ui = ui.new_child(
         egui::UiBuilder::new()
             .max_rect(row_rect)
@@ -373,7 +384,7 @@ fn show_transport_row(
     let ts_text = if has_span {
         format_utc_datetime_ms(timeline.playhead_utc_ms)
     } else {
-        "----/--/--  --:--:--.---".to_owned()
+        EMPTY_TIMESTAMP.to_owned()
     };
     egui::Frame::NONE
         .fill(palette.plot_bg)
@@ -384,8 +395,7 @@ fn show_transport_row(
             ui.label(egui::RichText::new(ts_text).monospace().size(11.0).strong());
         });
 
-    // Center: window span selector, step/play transport, and rate selector.
-    let center_width = 270.0_f32.min(row_rect.width());
+    let center_width = CENTER_DECK_WIDTH.min(row_rect.width());
     let center_rect = egui::Rect::from_center_size(
         row_rect.center(),
         egui::vec2(center_width, row_rect.height()),
@@ -404,7 +414,6 @@ fn show_transport_row(
         pending_actions,
     );
 
-    // Right: Fit Day button.
     let mut right_ui = ui.new_child(
         egui::UiBuilder::new()
             .max_rect(row_rect)
@@ -415,10 +424,7 @@ fn show_transport_row(
         .on_hover_text("Fit viewport to full track day")
         .clicked()
     {
-        pending_actions.push(action::Action::SetViewport {
-            start_utc_ms: day_bounds.start,
-            end_utc_ms: day_bounds.end,
-        });
+        pending_actions.push(day_bounds.into_action());
     }
 }
 
@@ -441,46 +447,38 @@ fn show_center_transport(
                 let selected = (visible.span() - preset_ms).abs() < 500;
                 if ui.selectable_label(selected, label).clicked() && has_span {
                     let span = preset_ms.min(day_bounds.span().max(MIN_VIEWPORT_SPAN_MS));
-                    let max_start = (day_bounds.end - span).max(day_bounds.start);
-                    let start =
-                        (timeline.playhead_utc_ms - span / 2).clamp(day_bounds.start, max_start);
-                    pending_actions.push(action::Action::SetViewport {
-                        start_utc_ms: start,
-                        end_utc_ms: start + span,
-                    });
+                    let range = TimeRange::clamped_window(
+                        timeline.playhead_utc_ms - span / 2,
+                        span,
+                        day_bounds,
+                    );
+                    pending_actions.push(range.into_action());
                 }
             }
             if ui.selectable_label(false, "Fit Day").clicked() && has_span {
-                pending_actions.push(action::Action::SetViewport {
-                    start_utc_ms: day_bounds.start,
-                    end_utc_ms: day_bounds.end,
-                });
+                pending_actions.push(day_bounds.into_action());
             }
         });
 
-    if ui
-        .add_enabled(
-            has_span,
-            egui::Button::new(egui::RichText::new("⏮").size(11.0))
-                .frame(false)
-                .min_size(SKIP_BUTTON_SIZE),
-        )
-        .on_hover_text("Jump to viewport start")
-        .clicked()
-    {
+    if icon_button(
+        ui,
+        has_span,
+        "⏮",
+        11.0,
+        SKIP_BUTTON_SIZE,
+        "Jump to viewport start",
+    ) {
         pending_actions.push(action::Action::SetPlayhead(visible.start));
     }
 
-    if ui
-        .add_enabled(
-            has_span,
-            egui::Button::new(egui::RichText::new("‹").size(16.0))
-                .frame(false)
-                .min_size(STEP_BUTTON_SIZE),
-        )
-        .on_hover_text("Step playhead backward")
-        .clicked()
-    {
+    if icon_button(
+        ui,
+        has_span,
+        "‹",
+        16.0,
+        STEP_BUTTON_SIZE,
+        "Step playhead backward",
+    ) {
         let target = timeline.playhead_utc_ms.saturating_sub(step_ms);
         pending_actions.push(action::Action::SetPlayhead(target));
     }
@@ -503,30 +501,26 @@ fn show_center_transport(
         pending_actions.push(action::Action::SetPlaying(!timeline.playing));
     }
 
-    if ui
-        .add_enabled(
-            has_span,
-            egui::Button::new(egui::RichText::new("›").size(16.0))
-                .frame(false)
-                .min_size(STEP_BUTTON_SIZE),
-        )
-        .on_hover_text("Step playhead forward")
-        .clicked()
-    {
+    if icon_button(
+        ui,
+        has_span,
+        "›",
+        16.0,
+        STEP_BUTTON_SIZE,
+        "Step playhead forward",
+    ) {
         let target = timeline.playhead_utc_ms.saturating_add(step_ms);
         pending_actions.push(action::Action::SetPlayhead(target));
     }
 
-    if ui
-        .add_enabled(
-            has_span,
-            egui::Button::new(egui::RichText::new("⏭").size(11.0))
-                .frame(false)
-                .min_size(SKIP_BUTTON_SIZE),
-        )
-        .on_hover_text("Jump to viewport end")
-        .clicked()
-    {
+    if icon_button(
+        ui,
+        has_span,
+        "⏭",
+        11.0,
+        SKIP_BUTTON_SIZE,
+        "Jump to viewport end",
+    ) {
         pending_actions.push(action::Action::SetPlayhead(visible.end));
     }
 
@@ -544,6 +538,24 @@ fn show_center_transport(
                 }
             }
         });
+}
+
+fn icon_button(
+    ui: &mut egui::Ui,
+    enabled: bool,
+    glyph: &str,
+    font_size: f32,
+    size: egui::Vec2,
+    tooltip: &str,
+) -> bool {
+    ui.add_enabled(
+        enabled,
+        egui::Button::new(egui::RichText::new(glyph).size(font_size))
+            .frame(false)
+            .min_size(size),
+    )
+    .on_hover_text(tooltip)
+    .clicked()
 }
 
 fn paint_play_icon(ui: &egui::Ui, rect: egui::Rect, playing: bool, color: egui::Color32) {
@@ -610,12 +622,7 @@ fn compute_drag_range(drag: ActiveDrag, pointer_utc_ms: i64, bounds: TimeRange) 
                 .span()
                 .clamp(MIN_VIEWPORT_SPAN_MS, bounds.span());
             let delta = pointer_utc_ms - drag.anchor_utc_ms;
-            let max_start = (bounds.end - span).max(bounds.start);
-            let start = (drag.initial.start + delta).clamp(bounds.start, max_start);
-            TimeRange {
-                start,
-                end: start + span,
-            }
+            TimeRange::clamped_window(drag.initial.start + delta, span, bounds)
         }
         DragKind::ScrubPlayhead => drag.initial,
     }
@@ -636,12 +643,7 @@ fn zoom_viewport_around(
     let anchor_ratio =
         ((anchor_utc_ms - visible.start) as f64 / current_span as f64).clamp(0.0, 1.0);
     let ideal_start = anchor_utc_ms - ((target_span as f64) * anchor_ratio).round() as i64;
-    let max_start = (bounds.end - target_span).max(bounds.start);
-    let start = ideal_start.clamp(bounds.start, max_start);
-    TimeRange {
-        start,
-        end: start + target_span,
-    }
+    TimeRange::clamped_window(ideal_start, target_span, bounds)
 }
 
 fn resolve_day_bounds(
@@ -671,13 +673,17 @@ fn resolve_day_bounds(
 fn format_utc_datetime_ms(utc_ms: i64) -> String {
     chrono::DateTime::from_timestamp_millis(utc_ms)
         .map(|dt| dt.format("%Y-%m-%d  %H:%M:%S%.3f").to_string())
-        .unwrap_or_else(|| "----/--/--  --:--:--.---".to_owned())
+        .unwrap_or_else(|| EMPTY_TIMESTAMP.to_owned())
 }
 
 fn format_span_label(span_ms: i64) -> String {
     let ms = span_ms.max(0);
     if ms < 60_000 {
-        format!("{:.1}s", ms as f64 / 1_000.0)
+        if ms % 1_000 == 0 {
+            format!("{}s", ms / 1_000)
+        } else {
+            format!("{:.1}s", ms as f64 / 1_000.0)
+        }
     } else if ms < 3_600_000 {
         let mins = ms / 60_000;
         let secs = (ms % 60_000) / 1_000;
