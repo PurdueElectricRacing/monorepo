@@ -47,7 +47,7 @@ void current_sense_periodic() {
     mux_select(sw->mux_id, sw->mux_addr);
     RTOS_delay_ms(MUX_SETTLE_DELAY_MS); // wait for mux to settle
 
-    uint16_t adc_value = (sw->mux_id == ANALOG_MUX1) ? PHAL_ADC_read(MUX1_OUT_PORT, MUX1_OUT_PIN) : PHAL_ADC_read(MUX2_OUT_PORT, MUX2_OUT_PIN);
+    uint16_t adc_value = (sw->mux_id == ANALOG_MUX1) ? PHAL_ADC_read(MUX1_OUT_ADC_PERIPH, MUX1_OUT_ADC_CHANNEL) : PHAL_ADC_read(MUX2_OUT_ADC_PERIPH, MUX2_OUT_ADC_CHANNEL);
     float current_ma = adc_to_current_ma(adc_value);
 
     bool is_switch_faulted = current_ma >= SWITCH_FAULT_CURRENT_THRESHOLD_MA;
