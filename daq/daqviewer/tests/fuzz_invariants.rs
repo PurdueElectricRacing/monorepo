@@ -1,38 +1,7 @@
 use std::{collections::HashSet, num, time};
 
-struct Rng(u64);
-
-impl Rng {
-    fn new(seed: u64) -> Self {
-        Self(seed)
-    }
-
-    fn next_u64(&mut self) -> u64 {
-        let mut x = self.0;
-        x ^= x << 13;
-        x ^= x >> 7;
-        x ^= x << 17;
-        self.0 = x;
-        x
-    }
-
-    fn usize(&mut self, bound: usize) -> usize {
-        (self.next_u64() as usize) % bound
-    }
-
-    fn i64_range(&mut self, lo: i64, hi: i64) -> i64 {
-        let span = (hi - lo).max(1) as u64;
-        lo + (self.next_u64() % span) as i64
-    }
-
-    fn f32_range(&mut self, lo: f32, hi: f32) -> f32 {
-        let unit = ((self.next_u64() >> 40) as f32) / ((1_u32 << 24) as f32);
-        lo + unit * (hi - lo)
-    }
-
-    fn bool(&mut self) -> bool {
-        self.next_u64() & 1 == 1
-    }
+fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
+    lo + rng.f32() * (hi - lo)
 }
 
 fn make_partition(
@@ -129,7 +98,7 @@ fn assert_model_invariants(viewer: &daqviewer::model::ViewerModel, step: usize) 
 
 #[test]
 fn fuzz_viewer_model_state_machine_invariants() {
-    let mut rng = Rng::new(0x5EED_0001_CAFE_BABE);
+    let mut rng = fastrand::Rng::with_seed(0x5EED_0001_CAFE_BABE);
     let (mut viewer, pane_ids) = seed_viewer();
     let mut in_flight = HashSet::new();
     let mut effects = Vec::new();
@@ -142,9 +111,9 @@ fn fuzz_viewer_model_state_machine_invariants() {
 
     for step in 0..1_000 {
         effects.clear();
-        match rng.usize(16) {
+        match rng.usize(0..16) {
             0 => {
-                let day = match rng.usize(3) {
+                let day = match rng.usize(0..3) {
                     0 => "day-1",
                     1 => "day-2",
                     _ => "day-unknown",
@@ -155,8 +124,8 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 );
             }
             1 => {
-                let a = rng.i64_range(-50_000, 300_000);
-                let b = rng.i64_range(-50_000, 300_000);
+                let a = rng.i64(-50_000..300_000);
+                let b = rng.i64(-50_000..300_000);
                 viewer.apply(
                     daqviewer::action::Action::SetViewport {
                         start_utc_ms: a,
@@ -166,7 +135,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 );
             }
             2 => {
-                let t = rng.i64_range(-100_000, 400_000);
+                let t = rng.i64(-100_000..400_000);
                 viewer.apply(daqviewer::action::Action::SetPlayhead(t), &mut effects);
             }
             3 => {
@@ -174,7 +143,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 viewer.apply(daqviewer::action::Action::SetPlaying(playing), &mut effects);
             }
             4 => {
-                let rate = match rng.usize(6) {
+                let rate = match rng.usize(0..6) {
                     0 => 0.0,
                     1 => -2.0,
                     2 => f32::NAN,
@@ -188,9 +157,9 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 );
             }
             5 => {
-                let pane_id = pane_ids[rng.usize(pane_ids.len())];
+                let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
                 let channel = daqviewer::action::ChannelSpec {
-                    signal: signals[rng.usize(signals.len())].clone(),
+                    signal: signals[rng.usize(0..signals.len())].clone(),
                     dashed: rng.bool(),
                 };
                 viewer.apply(
@@ -199,8 +168,8 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 );
             }
             6 => {
-                let pane_id = pane_ids[rng.usize(pane_ids.len())];
-                let channel_idx = rng.usize(4);
+                let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
+                let channel_idx = rng.usize(0..4);
                 viewer.apply(
                     daqviewer::action::Action::RemoveTrace {
                         pane_id,
@@ -210,7 +179,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 );
             }
             7 => {
-                let pane_id = pane_ids[rng.usize(pane_ids.len())];
+                let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
                 viewer.apply(daqviewer::action::Action::RemovePane(pane_id), &mut effects);
             }
             8 => {
@@ -222,13 +191,13 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 viewer.apply(daqviewer::action::Action::SetTheme(theme), &mut effects);
             }
             9 => {
-                let factor = match rng.usize(6) {
+                let factor = match rng.usize(0..6) {
                     0 => -1.0,
                     1 => 0.0,
                     2 => f32::NAN,
                     3 => f32::INFINITY,
                     4 => 5.0,
-                    _ => rng.f32_range(0.5, 2.5),
+                    _ => f32_range(&mut rng, 0.5, 2.5),
                 };
                 viewer.apply(
                     daqviewer::action::Action::SetZoomFactor(factor),
@@ -268,7 +237,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 }
             }
             13 => {
-                let signal = &signals[rng.usize(signals.len())];
+                let signal = &signals[rng.usize(0..signals.len())];
                 let _ =
                     viewer.query_signal(signal, daqcore::query::LodSelection::Auto, &mut effects);
                 for eff in &effects {
@@ -310,7 +279,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
 
 #[test]
 fn fuzz_egui_monkey_interaction_invariants() {
-    let mut rng = Rng::new(0x5EED_0002_DEAD_BEEF);
+    let mut rng = fastrand::Rng::with_seed(0x5EED_0002_DEAD_BEEF);
     let (mut viewer, _) = seed_viewer();
     let mut custom_host = daqviewer::host::NoopPaneHost;
     let mut effects = Vec::new();
@@ -324,13 +293,13 @@ fn fuzz_egui_monkey_interaction_invariants() {
     let mut pointer_down = false;
 
     for frame in 0..200 {
-        let width = rng.f32_range(360.0, 1280.0);
-        let height = rng.f32_range(280.0, 800.0);
+        let width = f32_range(&mut rng, 360.0, 1280.0);
+        let height = f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
 
-        match rng.usize(10) {
+        match rng.usize(0..10) {
             0 => {
-                let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(5)];
+                let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(0..5)];
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
             }
             1 => {
@@ -352,7 +321,10 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 });
             }
             3..=5 => {
-                let pos = egui::pos2(rng.f32_range(0.0, width), rng.f32_range(0.0, height));
+                let pos = egui::pos2(
+                    f32_range(&mut rng, 0.0, width),
+                    f32_range(&mut rng, 0.0, height),
+                );
                 events.push(egui::Event::PointerMoved(pos));
                 if rng.bool() {
                     pointer_down = !pointer_down;
@@ -365,7 +337,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 }
             }
             6..=7 => {
-                let pos = egui::pos2(rng.f32_range(0.0, width), height - 18.0);
+                let pos = egui::pos2(f32_range(&mut rng, 0.0, width), height - 18.0);
                 events.push(egui::Event::PointerMoved(pos));
                 events.push(egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Line,
@@ -392,7 +364,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
         let overlay_open_before = viewer.overlay.is_some();
         let viewport_before = (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms);
 
-        time += rng.f32_range(0.016, 0.5) as f64;
+        time += f32_range(&mut rng, 0.016, 0.5) as f64;
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
