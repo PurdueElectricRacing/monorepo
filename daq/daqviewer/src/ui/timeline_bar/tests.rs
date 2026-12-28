@@ -68,6 +68,28 @@ fn pointer_button(pos: egui::Pos2, pressed: bool) -> egui::Event {
     }
 }
 
+fn wheel_events(pos: egui::Pos2, dy: f32) -> Vec<egui::Event> {
+    vec![
+        egui::Event::PointerMoved(pos),
+        egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, dy),
+            modifiers: egui::Modifiers::NONE,
+        },
+    ]
+}
+
+fn click_track(ctx: &egui::Context, viewer: &mut model::ViewerModel, x: f32, time: f64) {
+    let pos = egui::pos2(x, TRACK_Y);
+    run_frame(
+        ctx,
+        viewer,
+        vec![egui::Event::PointerMoved(pos), pointer_button(pos, true)],
+        time,
+    );
+    run_frame(ctx, viewer, vec![pointer_button(pos, false)], time + 0.02);
+}
+
 #[test]
 fn drag_emits_single_undo_checkpoint_and_click_scrubs_playhead() {
     let mut viewer = viewer_with_day(0, 100_000, 20_000, 60_000);
@@ -75,10 +97,9 @@ fn drag_emits_single_undo_checkpoint_and_click_scrubs_playhead() {
     viewer.apply(action::Action::SetPlayhead(30_000), &mut effects);
     let ctx = egui::Context::default();
 
-    // Frame 0: lay out the timeline bar.
     run_frame(&ctx, &mut viewer, Vec::new(), 0.0);
 
-    // Drag inside the [20s, 60s] viewport window across 5 frames to pan right.
+    // Drag inside the [20s, 60s] viewport across 5 frames to pan right.
     let start_pos = egui::pos2(320.0, TRACK_Y);
     run_frame(
         &ctx,
@@ -97,60 +118,104 @@ fn drag_emits_single_undo_checkpoint_and_click_scrubs_playhead() {
             vec![egui::Event::PointerMoved(pos)],
             0.02 + (step as f64) * 0.02,
         );
-        // Domain viewport must not mutate until pointer release.
-        assert_eq!(viewer.timeline.start_utc_ms, 20_000);
-        assert_eq!(viewer.timeline.end_utc_ms, 60_000);
+        assert_eq!(
+            (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
+            (20_000, 60_000)
+        );
     }
 
-    let end_pos = egui::pos2(420.0, TRACK_Y);
     run_frame(
         &ctx,
         &mut viewer,
-        vec![pointer_button(end_pos, false)],
+        vec![pointer_button(egui::pos2(420.0, TRACK_Y), false)],
         0.20,
     );
-    assert!(
-        viewer.timeline.start_utc_ms > 25_000,
-        "releasing pan drag should commit shifted viewport (got {}..{})",
-        viewer.timeline.start_utc_ms,
-        viewer.timeline.end_utc_ms,
-    );
+    assert!(viewer.timeline.start_utc_ms > 25_000);
     assert_eq!(
         viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms,
-        40_000,
-        "panning should preserve viewport span"
+        40_000
     );
 
     // A single Undo must revert the entire multi-frame drag.
     viewer.apply(action::Action::Undo, &mut effects);
-    assert_eq!(viewer.timeline.start_utc_ms, 20_000);
-    assert_eq!(viewer.timeline.end_utc_ms, 60_000);
+    assert_eq!(
+        (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
+        (20_000, 60_000)
+    );
 
-    // Plain click (no drag) inside the viewport window should scrub playhead without polluting Undo.
-    let click_pos = egui::pos2(400.0, TRACK_Y);
+    // Plain click inside the viewport scrubs the playhead without shifting the viewport.
+    click_track(&ctx, &mut viewer, 400.0, 0.30);
+    assert!((viewer.timeline.playhead_utc_ms - 50_000).abs() < 3_000);
+    assert_eq!(
+        (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
+        (20_000, 60_000)
+    );
+}
+
+#[test]
+fn scrub_outside_viewport_recenters_and_inside_drag_preserves_viewport() {
+    let mut viewer = viewer_with_day(0, 100_000, 20_000, 60_000);
+    let mut effects = Vec::new();
+    viewer.apply(action::Action::SetPlayhead(30_000), &mut effects);
+    let ctx = egui::Context::default();
+
+    run_frame(&ctx, &mut viewer, Vec::new(), 0.0);
+
+    // Click at ~80s (outside [20s, 60s]) — playhead must reach ~80s.
+    click_track(&ctx, &mut viewer, 640.0, 0.02);
+    assert!(
+        (viewer.timeline.playhead_utc_ms - 80_000).abs() < 4_000,
+        "clicking outside viewport at ~80s should move playhead near 80s (got {})",
+        viewer.timeline.playhead_utc_ms,
+    );
+
+    // Reset to [20s, 60s], start a scrub drag outside at ~12.5s, and drag back inside to ~45s.
+    // Because the pointer is back inside the initial viewport, releasing must not recenter it.
+    viewer.apply(
+        action::Action::SetViewport {
+            start_utc_ms: 20_000,
+            end_utc_ms: 60_000,
+        },
+        &mut effects,
+    );
+    run_frame(&ctx, &mut viewer, Vec::new(), 0.10);
+
+    let outside_start = egui::pos2(100.0, TRACK_Y);
+    let outside_drag = egui::pos2(115.0, TRACK_Y);
+    let inside_pos = egui::pos2(360.0, TRACK_Y);
     run_frame(
         &ctx,
         &mut viewer,
         vec![
-            egui::Event::PointerMoved(click_pos),
-            pointer_button(click_pos, true),
+            egui::Event::PointerMoved(outside_start),
+            pointer_button(outside_start, true),
         ],
-        0.30,
+        0.12,
+    );
+    // Move slightly while still outside [20s, 60s] so egui begins a ScrubPlayhead drag.
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![egui::Event::PointerMoved(outside_drag)],
+        0.14,
     );
     run_frame(
         &ctx,
         &mut viewer,
-        vec![pointer_button(click_pos, false)],
-        0.32,
+        vec![egui::Event::PointerMoved(inside_pos)],
+        0.16,
     );
-    assert!(
-        (viewer.timeline.playhead_utc_ms - 50_000).abs() < 3_000,
-        "plain click inside viewport should scrub playhead near 50s (got {})",
-        viewer.timeline.playhead_utc_ms,
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![pointer_button(inside_pos, false)],
+        0.18,
     );
+
     assert_eq!(
-        viewer.timeline.start_utc_ms, 20_000,
-        "plain click should not change viewport"
+        (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
+        (20_000, 60_000),
+        "scrubbing back inside the initial viewport must not recenter it"
     );
 }
 
@@ -162,8 +227,8 @@ fn overlay_cancels_active_drag_and_blocks_wheel_zoom() {
 
     run_frame(&ctx, &mut viewer, Vec::new(), 0.0);
 
-    // Start dragging the viewport window right.
     let start_pos = egui::pos2(320.0, TRACK_Y);
+    let mid_pos = egui::pos2(420.0, TRACK_Y);
     run_frame(
         &ctx,
         &mut viewer,
@@ -173,7 +238,6 @@ fn overlay_cancels_active_drag_and_blocks_wheel_zoom() {
         ],
         0.02,
     );
-    let mid_pos = egui::pos2(420.0, TRACK_Y);
     run_frame(
         &ctx,
         &mut viewer,
@@ -181,7 +245,7 @@ fn overlay_cancels_active_drag_and_blocks_wheel_zoom() {
         0.04,
     );
 
-    // Open a modal mid-drag, then release pointer and scroll the mouse wheel.
+    // Open a modal mid-drag, then release pointer and scroll wheel.
     viewer.apply(
         action::Action::OpenOverlay(ui::overlay::Modal::Notice {
             title: "Busy".to_owned(),
@@ -195,19 +259,7 @@ fn overlay_cancels_active_drag_and_blocks_wheel_zoom() {
         vec![pointer_button(mid_pos, false)],
         0.06,
     );
-    run_frame(
-        &ctx,
-        &mut viewer,
-        vec![
-            egui::Event::PointerMoved(mid_pos),
-            egui::Event::MouseWheel {
-                unit: egui::MouseWheelUnit::Line,
-                delta: egui::vec2(0.0, 4.0),
-                modifiers: egui::Modifiers::NONE,
-            },
-        ],
-        0.08,
-    );
+    run_frame(&ctx, &mut viewer, wheel_events(mid_pos, 4.0), 0.08);
 
     assert_eq!(
         (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
@@ -217,116 +269,13 @@ fn overlay_cancels_active_drag_and_blocks_wheel_zoom() {
 }
 
 #[test]
-fn wheel_zoom_anchors_cursor_and_respects_bounds() {
-    let mut viewer = viewer_with_day(0, 100_000, 0, 100_000);
-    let ctx = egui::Context::default();
-
-    run_frame(&ctx, &mut viewer, Vec::new(), 0.0);
-
-    // Hover at 40% across the 800pt bar (~40s) and zoom in repeatedly.
-    let hover_pos = egui::pos2(320.0, TRACK_Y);
-    run_frame(
-        &ctx,
-        &mut viewer,
-        vec![egui::Event::PointerMoved(hover_pos)],
-        0.02,
-    );
-
-    for step in 1..=25 {
-        run_frame(
-            &ctx,
-            &mut viewer,
-            vec![
-                egui::Event::PointerMoved(hover_pos),
-                egui::Event::MouseWheel {
-                    unit: egui::MouseWheelUnit::Line,
-                    delta: egui::vec2(0.0, 2.0),
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ],
-            0.02 + (step as f64) * 0.02,
-        );
-    }
-
-    let zoomed_span = viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms;
-    assert!(
-        zoomed_span >= ui::timeline_bar::MIN_VIEWPORT_SPAN_MS,
-        "wheel zoom must never shrink below MIN_VIEWPORT_SPAN_MS (got {zoomed_span})"
-    );
-    assert!(
-        zoomed_span < 10_000,
-        "repeated wheel zoom-in should narrow viewport (got {zoomed_span})"
-    );
-    assert!(
-        viewer.timeline.start_utc_ms <= 42_000 && viewer.timeline.end_utc_ms >= 38_000,
-        "zooming around 40% cursor should keep ~40s inside viewport (got {}..{})",
-        viewer.timeline.start_utc_ms,
-        viewer.timeline.end_utc_ms,
-    );
-
-    // Zoom back out repeatedly — must never escape day bounds [0, 100_000].
-    for step in 1..=30 {
-        run_frame(
-            &ctx,
-            &mut viewer,
-            vec![
-                egui::Event::PointerMoved(hover_pos),
-                egui::Event::MouseWheel {
-                    unit: egui::MouseWheelUnit::Line,
-                    delta: egui::vec2(0.0, -2.0),
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ],
-            0.60 + (step as f64) * 0.02,
-        );
-    }
-
-    assert_eq!(viewer.timeline.start_utc_ms, 0);
-    assert_eq!(viewer.timeline.end_utc_ms, 100_000);
-}
-
-#[test]
-fn click_and_scrub_outside_viewport_moves_playhead_to_pointer() {
-    let mut viewer = viewer_with_day(0, 100_000, 20_000, 60_000);
-    let mut effects = Vec::new();
-    viewer.apply(action::Action::SetPlayhead(30_000), &mut effects);
-    let ctx = egui::Context::default();
-
-    run_frame(&ctx, &mut viewer, Vec::new(), 0.0);
-
-    // Click at 80% across the 800pt bar (~80s), outside the [20s, 60s] viewport.
-    let outside_pos = egui::pos2(640.0, TRACK_Y);
-    run_frame(
-        &ctx,
-        &mut viewer,
-        vec![
-            egui::Event::PointerMoved(outside_pos),
-            pointer_button(outside_pos, true),
-        ],
-        0.02,
-    );
-    run_frame(
-        &ctx,
-        &mut viewer,
-        vec![pointer_button(outside_pos, false)],
-        0.04,
-    );
-
-    assert!(
-        (viewer.timeline.playhead_utc_ms - 80_000).abs() < 4_000,
-        "clicking outside viewport [20s, 60s] at ~80s should move playhead near 80s (got {})",
-        viewer.timeline.playhead_utc_ms,
-    );
-}
-
-#[test]
-fn single_wheel_tick_zooms_once_and_does_not_flood_undo() {
+fn wheel_zoom_respects_single_tick_undo_anchoring_and_bounds() {
     let mut viewer = viewer_with_day(0, 100_000, 0, 100_000);
     viewer.undo.clear();
     let mut effects = Vec::new();
     let ctx = egui::Context::default();
 
-    let hover_pos = egui::pos2(400.0, TRACK_Y);
+    let hover_pos = egui::pos2(320.0, TRACK_Y);
     run_frame(
         &ctx,
         &mut viewer,
@@ -334,20 +283,8 @@ fn single_wheel_tick_zooms_once_and_does_not_flood_undo() {
         0.0,
     );
 
-    // Zooming out while already at full day bounds must not record a no-op undo entry.
-    run_frame(
-        &ctx,
-        &mut viewer,
-        vec![
-            egui::Event::PointerMoved(hover_pos),
-            egui::Event::MouseWheel {
-                unit: egui::MouseWheelUnit::Line,
-                delta: egui::vec2(0.0, -2.0),
-                modifiers: egui::Modifiers::NONE,
-            },
-        ],
-        0.02,
-    );
+    // No-op zoom out at full day bounds must not record an undo entry.
+    run_frame(&ctx, &mut viewer, wheel_events(hover_pos, -2.0), 0.02);
     for step in 1..=3 {
         run_frame(
             &ctx,
@@ -356,25 +293,10 @@ fn single_wheel_tick_zooms_once_and_does_not_flood_undo() {
             0.02 + (step as f64) * 0.016,
         );
     }
-    assert!(
-        !viewer.undo.can_undo(),
-        "no-op zoom out at full day bounds must not push an undo checkpoint"
-    );
+    assert!(!viewer.undo.can_undo(), "no-op zoom out must not push undo");
 
-    // A single zoom-in wheel tick followed by 5 idle frames should zoom once (~0.8x) and need 1 Undo.
-    run_frame(
-        &ctx,
-        &mut viewer,
-        vec![
-            egui::Event::PointerMoved(hover_pos),
-            egui::Event::MouseWheel {
-                unit: egui::MouseWheelUnit::Line,
-                delta: egui::vec2(0.0, 2.0),
-                modifiers: egui::Modifiers::NONE,
-            },
-        ],
-        0.20,
-    );
+    // A single wheel tick followed by 5 idle frames should zoom once and need 1 Undo.
+    run_frame(&ctx, &mut viewer, wheel_events(hover_pos, 2.0), 0.20);
     for step in 1..=5 {
         run_frame(
             &ctx,
@@ -383,17 +305,42 @@ fn single_wheel_tick_zooms_once_and_does_not_flood_undo() {
             0.20 + (step as f64) * 0.016,
         );
     }
-
-    let span = viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms;
+    let single_span = viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms;
     assert!(
-        (70_000..=90_000).contains(&span),
-        "a single wheel tick should zoom roughly once (~80s), not compound across decay frames (got {span}ms)"
+        (70_000..=90_000).contains(&single_span),
+        "single wheel tick should zoom once (~80s), not compound across frames (got {single_span}ms)"
     );
-
     viewer.apply(action::Action::Undo, &mut effects);
     assert_eq!(
         (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
-        (0, 100_000),
-        "a single Undo should revert a single wheel tick"
+        (0, 100_000)
+    );
+
+    // Repeated zoom-in around 40% (~40s) must narrow, stay anchored, and respect MIN_VIEWPORT_SPAN_MS.
+    for step in 1..=25 {
+        run_frame(
+            &ctx,
+            &mut viewer,
+            wheel_events(hover_pos, 2.0),
+            0.40 + (step as f64) * 0.02,
+        );
+    }
+    let zoomed_span = viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms;
+    assert!(zoomed_span >= ui::timeline_bar::MIN_VIEWPORT_SPAN_MS);
+    assert!(zoomed_span < 10_000);
+    assert!(viewer.timeline.start_utc_ms <= 42_000 && viewer.timeline.end_utc_ms >= 38_000);
+
+    // Repeated zoom-out must stop cleanly at day bounds [0, 100_000].
+    for step in 1..=30 {
+        run_frame(
+            &ctx,
+            &mut viewer,
+            wheel_events(hover_pos, -2.0),
+            1.0 + (step as f64) * 0.02,
+        );
+    }
+    assert_eq!(
+        (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
+        (0, 100_000)
     );
 }
