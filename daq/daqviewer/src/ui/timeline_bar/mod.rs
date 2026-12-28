@@ -746,3 +746,6 @@ fn format_rate_label(rate: f32) -> String {
         format!("{rate}x")
     }
 }
+
+#[cfg(test)]
+mod tests;
