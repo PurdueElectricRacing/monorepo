@@ -1,7 +1,7 @@
 use crate::{action, effect, host, pane, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
-    mem, num,
+    num,
 };
 
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
@@ -68,7 +68,7 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
-    timeline_bar: ui::timeline_bar::TimelineBarState,
+    timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -88,7 +88,7 @@ impl ViewerModel {
             theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
-            timeline_bar: ui::timeline_bar::TimelineBarState::default(),
+            timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
         }
@@ -327,9 +327,14 @@ impl ViewerModel {
         self.advance_playback(ctx);
 
         let mut pending_actions = Vec::new();
-        let mut timeline_bar = mem::take(&mut self.timeline_bar);
-        ui::timeline_bar::show(ctx, self, &mut timeline_bar, &mut pending_actions);
-        self.timeline_bar = timeline_bar;
+        let partitions = self.active_partition_summaries();
+        self.timeline_bar.show(
+            ctx,
+            &self.timeline,
+            self.theme,
+            &partitions,
+            &mut pending_actions,
+        );
 
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
