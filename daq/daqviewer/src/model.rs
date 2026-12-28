@@ -117,12 +117,12 @@ impl ViewerModel {
             }
         }
 
-        summaries.sort_by_key(|part| {
-            (
-                part.descriptor.start_utc_ms,
-                part.descriptor.end_utc_ms,
-                part.descriptor.partition_id.clone(),
-            )
+        summaries.sort_by(|a, b| {
+            a.descriptor
+                .start_utc_ms
+                .cmp(&b.descriptor.start_utc_ms)
+                .then_with(|| a.descriptor.end_utc_ms.cmp(&b.descriptor.end_utc_ms))
+                .then_with(|| a.descriptor.partition_id.cmp(&b.descriptor.partition_id))
         });
         summaries
     }

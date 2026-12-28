@@ -58,13 +58,20 @@ struct ActiveDrag {
 }
 
 /// Ephemeral pointer drag state kept out of UndoSnapshot.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Default)]
 pub struct TimelineBar {
     active_drag: Option<ActiveDrag>,
     drag_preview: Option<TimeRange>,
 }
 
 impl TimelineBar {
+    fn visible_range(&self, timeline: &model::TimelineViewport) -> TimeRange {
+        self.drag_preview.unwrap_or(TimeRange {
+            start: timeline.start_utc_ms,
+            end: timeline.end_utc_ms,
+        })
+    }
+
     pub fn show(
         &mut self,
         ctx: &egui::Context,
@@ -74,10 +81,7 @@ impl TimelineBar {
         pending_actions: &mut Vec<action::Action>,
     ) {
         let day_bounds = resolve_day_bounds(partitions, timeline);
-        let visible = self.drag_preview.unwrap_or(TimeRange {
-            start: timeline.start_utc_ms,
-            end: timeline.end_utc_ms,
-        });
+        let visible = self.visible_range(timeline);
 
         egui::TopBottomPanel::bottom("daqviewer_timeline_bar")
             .exact_height(TIMELINE_PANEL_HEIGHT)
@@ -104,10 +108,7 @@ impl TimelineBar {
         day_bounds: TimeRange,
         pending_actions: &mut Vec<action::Action>,
     ) {
-        let visible = self.drag_preview.unwrap_or(TimeRange {
-            start: timeline.start_utc_ms,
-            end: timeline.end_utc_ms,
-        });
+        let visible = self.visible_range(timeline);
         let (rect, response) = ui.allocate_exact_size(
             egui::vec2(ui.available_width().max(MIN_BAR_WIDTH), TRACK_LANE_HEIGHT),
             egui::Sense::click_and_drag(),
@@ -427,19 +428,18 @@ fn hit_test_track(projection: TimelineProjection, pointer_x: f32, visible: TimeR
 }
 
 fn compute_drag_range(drag: ActiveDrag, pointer_utc_ms: i64, bounds: TimeRange) -> TimeRange {
-    let max_end = bounds.end.max(bounds.start + MIN_VIEWPORT_SPAN_MS);
     match drag.kind {
         DragKind::ResizeLeft => {
             let max_start = (drag.initial.end - MIN_VIEWPORT_SPAN_MS).max(bounds.start);
             let start = pointer_utc_ms.clamp(bounds.start, max_start);
             TimeRange {
                 start,
-                end: drag.initial.end.clamp(start, max_end),
+                end: drag.initial.end.clamp(start, bounds.end),
             }
         }
         DragKind::ResizeRight => {
-            let min_end = (drag.initial.start + MIN_VIEWPORT_SPAN_MS).min(max_end);
-            let end = pointer_utc_ms.clamp(min_end, max_end);
+            let min_end = (drag.initial.start + MIN_VIEWPORT_SPAN_MS).min(bounds.end);
+            let end = pointer_utc_ms.clamp(min_end, bounds.end);
             TimeRange {
                 start: drag.initial.start.clamp(bounds.start, end),
                 end,
@@ -449,9 +449,9 @@ fn compute_drag_range(drag: ActiveDrag, pointer_utc_ms: i64, bounds: TimeRange) 
             let span = drag
                 .initial
                 .span()
-                .clamp(MIN_VIEWPORT_SPAN_MS, max_end - bounds.start);
+                .clamp(MIN_VIEWPORT_SPAN_MS, bounds.span());
             let delta = pointer_utc_ms - drag.anchor_utc_ms;
-            let max_start = (max_end - span).max(bounds.start);
+            let max_start = (bounds.end - span).max(bounds.start);
             let start = (drag.initial.start + delta).clamp(bounds.start, max_start);
             TimeRange {
                 start,
@@ -468,8 +468,7 @@ fn zoom_viewport_around(
     scale: f64,
     bounds: TimeRange,
 ) -> TimeRange {
-    let max_end = bounds.end.max(bounds.start + MIN_VIEWPORT_SPAN_MS);
-    let day_span = max_end - bounds.start;
+    let day_span = bounds.span();
     let current_span = visible.span().clamp(MIN_VIEWPORT_SPAN_MS, day_span);
     let target_span = ((current_span as f64) * scale)
         .round()
@@ -478,7 +477,7 @@ fn zoom_viewport_around(
     let anchor_ratio =
         ((anchor_utc_ms - visible.start) as f64 / current_span as f64).clamp(0.0, 1.0);
     let ideal_start = anchor_utc_ms - ((target_span as f64) * anchor_ratio).round() as i64;
-    let max_start = (max_end - target_span).max(bounds.start);
+    let max_start = (bounds.end - target_span).max(bounds.start);
     let start = ideal_start.clamp(bounds.start, max_start);
     TimeRange {
         start,
