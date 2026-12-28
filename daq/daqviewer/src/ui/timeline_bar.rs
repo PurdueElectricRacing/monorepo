@@ -659,7 +659,11 @@ fn compute_drag_range(drag: ActiveDrag, pointer_utc_ms: i64, bounds: TimeRange) 
             TimeRange::clamped_window(drag.initial.start + delta, span, bounds)
         }
         DragKind::ScrubPlayhead => {
-            TimeRange::centered_on(pointer_utc_ms, drag.initial.span(), bounds)
+            if drag.initial.contains(pointer_utc_ms) {
+                drag.initial
+            } else {
+                TimeRange::centered_on(pointer_utc_ms, drag.initial.span(), bounds)
+            }
         }
     }
 }
