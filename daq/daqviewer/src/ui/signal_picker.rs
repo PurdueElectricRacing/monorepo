@@ -5,6 +5,7 @@ use std::{
 };
 
 const MAX_RESULTS: usize = 200;
+const MIN_SEARCH_WIDTH: f32 = 80.0;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignalCandidate {
@@ -31,8 +32,8 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
     let mut databases = Vec::new();
 
     for part in viewer.active_partitions() {
-        if hashes.insert(part.superdbc_hash.clone())
-            && let Some(db) = viewer.query_engine.superdbcs.get(&part.superdbc_hash)
+        if let Some(db) = viewer.query_engine.superdbcs.get(&part.superdbc_hash)
+            && hashes.insert(part.superdbc_hash)
         {
             databases.push(db);
         }
@@ -82,7 +83,7 @@ impl SignalPicker {
     ) -> Option<SignalCandidate> {
         let search_response = ui.add(
             egui::TextEdit::singleline(&mut self.query)
-                .desired_width(ui.available_width().max(80.0))
+                .desired_width(ui.available_width().max(MIN_SEARCH_WIDTH))
                 .hint_text("Search msg.signal [unit]"),
         );
 
@@ -120,16 +121,11 @@ impl SignalPicker {
                 }
 
                 for cand in &matches[..visible] {
-                    let label = cand.display_label();
-                    let hover = match &cand.canonical {
-                        Some(canonical) => format!("{label}\ncanonical: {canonical}"),
-                        None => label.clone(),
-                    };
-                    if ui
-                        .add(egui::Button::new(label).wrap())
-                        .on_hover_text(hover)
-                        .clicked()
-                    {
+                    let mut response = ui.add(egui::Button::new(cand.display_label()).wrap());
+                    if let Some(canonical) = &cand.canonical {
+                        response = response.on_hover_text(format!("canonical: {canonical}"));
+                    }
+                    if response.clicked() {
                         picked = Some((*cand).clone());
                     }
                 }
