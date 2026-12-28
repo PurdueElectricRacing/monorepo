@@ -75,7 +75,7 @@ pub fn show(
             .hint_text("Search msg.signal [unit]"),
     );
 
-    let matches = filter_and_rank_signals(candidates, query);
+    let matches = filter_signals(candidates, query);
 
     let submit_top =
         search_response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
@@ -116,93 +116,28 @@ pub fn show(
     picked
 }
 
-fn filter_and_rank_signals<'a>(
-    candidates: &'a [SignalCandidate],
-    query: &str,
-) -> Vec<&'a SignalCandidate> {
+fn filter_signals<'a>(candidates: &'a [SignalCandidate], query: &str) -> Vec<&'a SignalCandidate> {
     let normalized = query.trim().to_lowercase();
     let tokens: Vec<&str> = normalized.split_whitespace().collect();
 
-    if tokens.is_empty() {
-        let mut results: Vec<&SignalCandidate> = candidates.iter().collect();
-        results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
-        results.truncate(MAX_RESULTS);
-        return results;
-    }
-
-    let mut scored: Vec<(u32, &SignalCandidate)> = candidates
+    let mut results: Vec<&SignalCandidate> = candidates
         .iter()
-        .filter_map(|cand| score_candidate(cand, &tokens).map(|score| (score, cand)))
+        .filter(|cand| {
+            if tokens.is_empty() {
+                return true;
+            }
+            let haystack = format!(
+                "{} {} {}",
+                cand.raw_name,
+                cand.unit,
+                cand.canonical.as_deref().unwrap_or_default()
+            )
+            .to_lowercase();
+            tokens.iter().all(|token| haystack.contains(token))
+        })
         .collect();
 
-    scored.sort_by(|(score_a, cand_a), (score_b, cand_b)| {
-        score_a
-            .cmp(score_b)
-            .then_with(|| cand_a.raw_name.cmp(&cand_b.raw_name))
-    });
-    scored.truncate(MAX_RESULTS);
-    scored.into_iter().map(|(_, cand)| cand).collect()
-}
-
-/// Lower score means a stronger match. Returns None if any token fails to match.
-fn score_candidate(candidate: &SignalCandidate, tokens: &[&str]) -> Option<u32> {
-    let raw_lower = candidate.raw_name.to_lowercase();
-    let unit_lower = candidate.unit.to_lowercase();
-    let canonical_lower = candidate
-        .canonical
-        .as_deref()
-        .map(str::to_lowercase)
-        .unwrap_or_default();
-
-    let mut total_score = 0_u32;
-    for token in tokens {
-        let best_token_score = [
-            score_field(&raw_lower, token, 0),
-            score_field(&canonical_lower, token, 20),
-            score_field(&unit_lower, token, 40),
-        ]
-        .into_iter()
-        .flatten()
-        .min()?;
-
-        total_score = total_score.saturating_add(best_token_score);
-    }
-    Some(total_score)
-}
-
-fn score_field(haystack: &str, needle: &str, field_penalty: u32) -> Option<u32> {
-    if haystack.is_empty() || needle.is_empty() {
-        return None;
-    }
-    if haystack == needle {
-        return Some(field_penalty);
-    }
-    if haystack.starts_with(needle) {
-        return Some(field_penalty + 2);
-    }
-    if let Some(pos) = haystack.find(needle) {
-        return Some(field_penalty + 10 + (pos.min(50) as u32));
-    }
-    subsequence_gap_penalty(haystack, needle).map(|gap| field_penalty + 100 + gap)
-}
-
-fn subsequence_gap_penalty(haystack: &str, needle: &str) -> Option<u32> {
-    let mut needle_chars = needle.chars();
-    let mut current = needle_chars.next()?;
-    let mut prev_match_idx: Option<usize> = None;
-    let mut total_gap = 0_u32;
-
-    for (idx, ch) in haystack.chars().enumerate() {
-        if ch == current {
-            if let Some(prev) = prev_match_idx {
-                total_gap = total_gap.saturating_add((idx - prev - 1) as u32);
-            }
-            prev_match_idx = Some(idx);
-            match needle_chars.next() {
-                Some(next) => current = next,
-                None => return Some(total_gap),
-            }
-        }
-    }
-    None
+    results.sort_by(|a, b| a.raw_name.cmp(&b.raw_name));
+    results.truncate(MAX_RESULTS);
+    results
 }
