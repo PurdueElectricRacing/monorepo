@@ -94,6 +94,16 @@ impl SignalPicker {
             return Some((*first).clone());
         }
 
+        let visible = matches.len().min(MAX_RESULTS);
+        let hidden = matches.len() - visible;
+        if hidden > 0 {
+            ui.label(
+                egui::RichText::new(format!("{hidden} more signals"))
+                    .italics()
+                    .weak(),
+            );
+        }
+
         let mut picked: Option<SignalCandidate> = None;
         egui::ScrollArea::vertical()
             .id_salt(id_salt)
@@ -109,9 +119,6 @@ impl SignalPicker {
                     return;
                 }
 
-                let visible = matches.len().min(MAX_RESULTS);
-                let hidden = matches.len() - visible;
-
                 for cand in &matches[..visible] {
                     let label = cand.display_label();
                     let hover = match &cand.canonical {
@@ -125,14 +132,6 @@ impl SignalPicker {
                     {
                         picked = Some((*cand).clone());
                     }
-                }
-
-                if hidden > 0 {
-                    ui.label(
-                        egui::RichText::new(format!("{hidden} more signals"))
-                            .italics()
-                            .weak(),
-                    );
                 }
             });
 
