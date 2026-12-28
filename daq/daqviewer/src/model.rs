@@ -7,6 +7,7 @@ use std::{
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
+const MAX_PLAYBACK_DT_SECS: f32 = 0.25;
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -155,6 +156,12 @@ impl ViewerModel {
                 self.needs_repaint = true;
             }
             action::Action::SetPlaying(playing) => {
+                if playing
+                    && self.timeline.end_utc_ms > self.timeline.start_utc_ms
+                    && self.timeline.playhead_utc_ms >= self.timeline.end_utc_ms
+                {
+                    self.timeline.playhead_utc_ms = self.timeline.start_utc_ms;
+                }
                 self.timeline.playing = playing;
                 self.needs_repaint = true;
             }
@@ -343,7 +350,9 @@ impl ViewerModel {
         if !self.timeline.playing || self.timeline.end_utc_ms <= self.timeline.start_utc_ms {
             return;
         }
-        let dt_secs = ctx.input(|input| input.stable_dt).clamp(0.0, 0.25);
+        let dt_secs = ctx
+            .input(|input| input.stable_dt)
+            .clamp(0.0, MAX_PLAYBACK_DT_SECS);
         let delta_ms =
             (f64::from(dt_secs) * 1_000.0 * f64::from(self.timeline.playback_rate)).round() as i64;
         if delta_ms <= 0 {
