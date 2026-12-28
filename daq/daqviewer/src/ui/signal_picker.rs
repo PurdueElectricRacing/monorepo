@@ -39,7 +39,9 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
     }
 
     if databases.is_empty() {
-        databases.extend(viewer.query_engine.superdbcs.values());
+        let mut fallback: Vec<_> = viewer.query_engine.superdbcs.iter().collect();
+        fallback.sort_by_key(|(hash, _)| *hash);
+        databases.extend(fallback.into_iter().map(|(_, db)| db));
     }
 
     let mut by_raw_name: BTreeMap<String, SignalCandidate> = BTreeMap::new();
