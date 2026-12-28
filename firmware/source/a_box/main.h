@@ -57,8 +57,12 @@
 // Analog current and voltage sense
 #define ISENSE_GPIO_PORT   (GPIOC)
 #define ISENSE_GPIO_PIN    (0)
+#define ISENSE_ADC_PERIPH  (ADC1)
+#define ISENSE_ADC_CHANNEL (6)
 #define VBATT_GPIO_PORT    (GPIOC)
 #define VBATT_GPIO_PIN     (1)
+#define VBATT_ADC_PERIPH   (ADC1)
+#define VBATT_ADC_CHANNEL  (7)
 
 // Input status pins
 #define CHARGER_CONNECTED_PORT      (GPIOA)
