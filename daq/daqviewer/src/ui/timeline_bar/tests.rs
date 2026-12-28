@@ -2,8 +2,9 @@ use crate::{action, effect, host, model, ui};
 use std::num;
 
 const SCREEN_SIZE: egui::Vec2 = egui::vec2(800.0, 600.0);
-// Bottom panel is 68pt tall and the track lane sits in its bottom 34pt.
-const TRACK_Y: f32 = 580.0;
+// Track lane sits at the top of the bottom timeline panel.
+const TRACK_Y: f32 = SCREEN_SIZE.y - ui::timeline_bar::TIMELINE_PANEL_HEIGHT
+    + ui::timeline_bar::TRACK_LANE_HEIGHT * 0.5;
 
 fn viewer_with_day(day_start: i64, day_end: i64, vp_start: i64, vp_end: i64) -> model::ViewerModel {
     let mut viewer = model::ViewerModel::new(
@@ -282,4 +283,117 @@ fn wheel_zoom_anchors_cursor_and_respects_bounds() {
 
     assert_eq!(viewer.timeline.start_utc_ms, 0);
     assert_eq!(viewer.timeline.end_utc_ms, 100_000);
+}
+
+#[test]
+fn click_and_scrub_outside_viewport_moves_playhead_to_pointer() {
+    let mut viewer = viewer_with_day(0, 100_000, 20_000, 60_000);
+    let mut effects = Vec::new();
+    viewer.apply(action::Action::SetPlayhead(30_000), &mut effects);
+    let ctx = egui::Context::default();
+
+    run_frame(&ctx, &mut viewer, Vec::new(), 0.0);
+
+    // Click at 80% across the 800pt bar (~80s), outside the [20s, 60s] viewport.
+    let outside_pos = egui::pos2(640.0, TRACK_Y);
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![
+            egui::Event::PointerMoved(outside_pos),
+            pointer_button(outside_pos, true),
+        ],
+        0.02,
+    );
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![pointer_button(outside_pos, false)],
+        0.04,
+    );
+
+    assert!(
+        (viewer.timeline.playhead_utc_ms - 80_000).abs() < 4_000,
+        "clicking outside viewport [20s, 60s] at ~80s should move playhead near 80s (got {})",
+        viewer.timeline.playhead_utc_ms,
+    );
+}
+
+#[test]
+fn single_wheel_tick_zooms_once_and_does_not_flood_undo() {
+    let mut viewer = viewer_with_day(0, 100_000, 0, 100_000);
+    viewer.undo.clear();
+    let mut effects = Vec::new();
+    let ctx = egui::Context::default();
+
+    let hover_pos = egui::pos2(400.0, TRACK_Y);
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![egui::Event::PointerMoved(hover_pos)],
+        0.0,
+    );
+
+    // Zooming out while already at full day bounds must not record a no-op undo entry.
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![
+            egui::Event::PointerMoved(hover_pos),
+            egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Line,
+                delta: egui::vec2(0.0, -2.0),
+                modifiers: egui::Modifiers::NONE,
+            },
+        ],
+        0.02,
+    );
+    for step in 1..=3 {
+        run_frame(
+            &ctx,
+            &mut viewer,
+            vec![egui::Event::PointerMoved(hover_pos)],
+            0.02 + (step as f64) * 0.016,
+        );
+    }
+    assert!(
+        !viewer.undo.can_undo(),
+        "no-op zoom out at full day bounds must not push an undo checkpoint"
+    );
+
+    // A single zoom-in wheel tick followed by 5 idle frames should zoom once (~0.8x) and need 1 Undo.
+    run_frame(
+        &ctx,
+        &mut viewer,
+        vec![
+            egui::Event::PointerMoved(hover_pos),
+            egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Line,
+                delta: egui::vec2(0.0, 2.0),
+                modifiers: egui::Modifiers::NONE,
+            },
+        ],
+        0.20,
+    );
+    for step in 1..=5 {
+        run_frame(
+            &ctx,
+            &mut viewer,
+            vec![egui::Event::PointerMoved(hover_pos)],
+            0.20 + (step as f64) * 0.016,
+        );
+    }
+
+    let span = viewer.timeline.end_utc_ms - viewer.timeline.start_utc_ms;
+    assert!(
+        (70_000..=90_000).contains(&span),
+        "a single wheel tick should zoom roughly once (~80s), not compound across decay frames (got {span}ms)"
+    );
+
+    viewer.apply(action::Action::Undo, &mut effects);
+    assert_eq!(
+        (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
+        (0, 100_000),
+        "a single Undo should revert a single wheel tick"
+    );
 }
