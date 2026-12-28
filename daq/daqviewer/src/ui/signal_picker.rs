@@ -113,10 +113,11 @@ impl SignalPicker {
                         Some(canonical) => format!("{label}\ncanonical: {canonical}"),
                         None => label.clone(),
                     };
-                    let button = egui::Button::new(label)
-                        .wrap_mode(egui::TextWrapMode::Truncate)
-                        .min_size(egui::vec2(ui.available_width().max(60.0), 0.0));
-                    if ui.add(button).on_hover_text(hover).clicked() {
+                    if ui
+                        .add(egui::Button::new(label).wrap())
+                        .on_hover_text(hover)
+                        .clicked()
+                    {
                         picked = Some(cand.clone());
                     }
                 }
