@@ -94,31 +94,46 @@ impl ViewerModel {
         }
     }
 
-    /// Collect partitions for the active day across local storage and any remote overlay.
-    /// Local partitions take precedence when the same partition id exists in both catalogs.
-    pub fn active_partitions(&self) -> Vec<daqcore::query::PartitionDescriptor> {
+    /// Collect partition summaries for the active day, with local entries taking precedence.
+    pub fn active_partition_summaries(&self) -> Vec<daqcore::catalog::PartitionSummary> {
         let Some(day_id) = self.active_day.as_deref() else {
             return Vec::new();
         };
 
         let mut seen = HashSet::new();
-        let mut partitions = Vec::new();
+        let mut summaries = Vec::new();
 
         for part in &self.local_catalog.partitions {
             if part.day_id == day_id && seen.insert(part.descriptor.partition_id.as_str()) {
-                partitions.push(part.descriptor.clone());
+                summaries.push(part.clone());
             }
         }
 
         if let Some(remote) = &self.remote_catalog {
             for part in &remote.partitions {
                 if part.day_id == day_id && seen.insert(part.descriptor.partition_id.as_str()) {
-                    partitions.push(part.descriptor.clone());
+                    summaries.push(part.clone());
                 }
             }
         }
 
-        partitions
+        summaries.sort_by_key(|part| {
+            (
+                part.descriptor.start_utc_ms,
+                part.descriptor.end_utc_ms,
+                part.descriptor.partition_id.clone(),
+            )
+        });
+        summaries
+    }
+
+    /// Collect partitions for the active day across local storage and any remote overlay.
+    /// Local partitions take precedence when the same partition id exists in both catalogs.
+    pub fn active_partitions(&self) -> Vec<daqcore::query::PartitionDescriptor> {
+        self.active_partition_summaries()
+            .into_iter()
+            .map(|part| part.descriptor)
+            .collect()
     }
 
     /// Consume any pending repaint flag for demand-driven rendering.

@@ -1,5 +1,4 @@
 use crate::{action, model, ui};
-use std::collections::HashSet;
 
 const MIN_VIEWPORT_SPAN_MS: i64 = 1_000;
 const TIMELINE_PANEL_HEIGHT: f32 = 68.0;
@@ -181,7 +180,7 @@ pub fn show(
     state: &mut TimelineBarState,
     pending_actions: &mut Vec<action::Action>,
 ) {
-    let partitions = active_partition_summaries(viewer);
+    let partitions = viewer.active_partition_summaries();
     let (day_min_ms, day_max_ms) = resolve_day_bounds(&partitions, &viewer.timeline);
     let (visible_start, visible_end) = state
         .drag_preview
@@ -515,31 +514,6 @@ fn handle_track_interaction(
             });
         }
     }
-}
-
-fn active_partition_summaries(
-    viewer: &model::ViewerModel,
-) -> Vec<daqcore::catalog::PartitionSummary> {
-    let Some(day_id) = viewer.active_day.as_deref() else {
-        return Vec::new();
-    };
-    let mut seen = HashSet::new();
-    let mut summaries = Vec::new();
-
-    for part in &viewer.local_catalog.partitions {
-        if part.day_id == day_id && seen.insert(part.descriptor.partition_id.as_str()) {
-            summaries.push(part.clone());
-        }
-    }
-    if let Some(remote) = &viewer.remote_catalog {
-        for part in &remote.partitions {
-            if part.day_id == day_id && seen.insert(part.descriptor.partition_id.as_str()) {
-                summaries.push(part.clone());
-            }
-        }
-    }
-    summaries.sort_by_key(|part| part.descriptor.start_utc_ms);
-    summaries
 }
 
 fn resolve_day_bounds(
