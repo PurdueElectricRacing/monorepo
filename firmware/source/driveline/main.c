@@ -35,13 +35,21 @@ PHAL_GPIO_InitConfig_t gpio_config[] = {
     // SCAN
     PHAL_PIN_DEFS_FDCAN1_RX_PA11,
     PHAL_PIN_DEFS_FDCAN1_TX_PA12,
+
+    // Shock Pots
+    PHAL_GPIO_INIT_ANALOG(SHOCKPOT_LEFT_GPIO_PORT, SHOCKPOT_LEFT_GPIO_PIN),
+    PHAL_GPIO_INIT_ANALOG(SHOCKPOT_RIGHT_GPIO_PORT, SHOCKPOT_RIGHT_GPIO_PIN),
+
+    // Oil temps
+    PHAL_GPIO_INIT_ANALOG(OIL_TEMP_L_GPIO_Port, OIL_TEMP_L_Pin),
+    PHAL_GPIO_INIT_ANALOG(OIL_TEMP_R_GPIO_Port, OIL_TEMP_R_Pin),
 };
 
 static const PHAL_ADC_InitConfig_t adc_config[] = {
-    PHAL_ADC_INIT(SHOCKPOT_LEFT_GPIO_PORT, SHOCKPOT_LEFT_GPIO_PIN),
-    PHAL_ADC_INIT(SHOCKPOT_RIGHT_GPIO_PORT, SHOCKPOT_RIGHT_GPIO_PIN),
-    PHAL_ADC_INIT(OIL_TEMP_L_GPIO_Port, OIL_TEMP_L_Pin),
-    PHAL_ADC_INIT(OIL_TEMP_R_GPIO_Port, OIL_TEMP_R_Pin),
+    PHAL_ADC_INIT(SHOCKPOT_LEFT_ADC_PERIPH, SHOCKPOT_LEFT_ADC_CHANNEL),
+    PHAL_ADC_INIT(SHOCKPOT_RIGHT_ADC_PERIPH, SHOCKPOT_RIGHT_ADC_CHANNEL),
+    PHAL_ADC_INIT(OIL_TEMP_L_ADC_PERIPH, OIL_TEMP_L_ADC_CHANNEL),
+    PHAL_ADC_INIT(OIL_TEMP_R_ADC_PERIPH, OIL_TEMP_R_ADC_CHANNEL),
 };
 
 extern void HardFault_Handler();
@@ -114,8 +122,8 @@ void shockpots_periodic() {
     static constexpr float FIXED_LENGTH_MM = 120.0f + 25.0f; // 120mm shock body + 25mm head
 
     // ! assumes that 4095 is fully compressed and 0 is fully extended
-    uint16_t inverted_shock_l = 4095 - PHAL_ADC_read(SHOCKPOT_LEFT_GPIO_PORT, SHOCKPOT_LEFT_GPIO_PIN);
-    uint16_t inverted_shock_r = 4095 - PHAL_ADC_read(SHOCKPOT_RIGHT_GPIO_PORT, SHOCKPOT_RIGHT_GPIO_PIN);
+    uint16_t inverted_shock_l = 4095 - PHAL_ADC_read(SHOCKPOT_LEFT_ADC_PERIPH, SHOCKPOT_LEFT_ADC_CHANNEL);
+    uint16_t inverted_shock_r = 4095 - PHAL_ADC_read(SHOCKPOT_RIGHT_ADC_PERIPH, SHOCKPOT_RIGHT_ADC_CHANNEL);
     float left_travel  = (inverted_shock_l / ADC_MAX) * STROKE_MM;
     float right_travel = (inverted_shock_r / ADC_MAX) * STROKE_MM;
 
@@ -143,8 +151,8 @@ void oil_temps_periodic() {
     static constexpr float ADC_TO_VOLTS = ADC_VREF / ADC_MAX;
     static constexpr float R1           = 220.0f;
 
-    float left_volts  = PHAL_ADC_read(OIL_TEMP_L_GPIO_Port, OIL_TEMP_L_Pin) * ADC_TO_VOLTS;
-    float right_volts = PHAL_ADC_read(OIL_TEMP_R_GPIO_Port, OIL_TEMP_R_Pin) * ADC_TO_VOLTS;
+    float left_volts  = PHAL_ADC_read(OIL_TEMP_L_ADC_PERIPH, OIL_TEMP_L_ADC_CHANNEL) * ADC_TO_VOLTS;
+    float right_volts = PHAL_ADC_read(OIL_TEMP_R_ADC_PERIPH, OIL_TEMP_R_ADC_CHANNEL) * ADC_TO_VOLTS;
 
     // R_thermistor = (V_out * R1) / (V_ref - V_out)
     float left_resistance  = (left_volts * R1) / (ADC_VREF - left_volts);
