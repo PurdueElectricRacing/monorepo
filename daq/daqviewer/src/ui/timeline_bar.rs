@@ -53,6 +53,10 @@ impl TimeRange {
         self.start + self.span() / 2
     }
 
+    fn contains(self, utc_ms: i64) -> bool {
+        utc_ms >= self.start && utc_ms <= self.end
+    }
+
     fn clamped_window(ideal_start: i64, span: i64, bounds: Self) -> Self {
         let max_start = (bounds.end - span).max(bounds.start);
         let start = ideal_start.clamp(bounds.start, max_start);
@@ -60,6 +64,14 @@ impl TimeRange {
             start,
             end: start + span,
         }
+    }
+
+    fn centered_on(center_utc_ms: i64, span: i64, bounds: Self) -> Self {
+        let clamped_span = span.clamp(
+            MIN_VIEWPORT_SPAN_MS,
+            bounds.span().max(MIN_VIEWPORT_SPAN_MS),
+        );
+        Self::clamped_window(center_utc_ms - clamped_span / 2, clamped_span, bounds)
     }
 
     fn into_action(self) -> action::Action {
@@ -85,19 +97,33 @@ struct ActiveDrag {
     initial: TimeRange,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct DragPreview {
+    range: TimeRange,
+    playhead_utc_ms: Option<i64>,
+}
+
 /// Ephemeral pointer drag state kept out of UndoSnapshot.
 #[derive(Debug, Default)]
 pub struct TimelineBar {
     active_drag: Option<ActiveDrag>,
-    drag_preview: Option<TimeRange>,
+    drag_preview: Option<DragPreview>,
 }
 
 impl TimelineBar {
     fn visible_range(&self, timeline: &model::TimelineViewport) -> TimeRange {
-        self.drag_preview.unwrap_or(TimeRange {
-            start: timeline.start_utc_ms,
-            end: timeline.end_utc_ms,
-        })
+        self.drag_preview
+            .map(|preview| preview.range)
+            .unwrap_or(TimeRange {
+                start: timeline.start_utc_ms,
+                end: timeline.end_utc_ms,
+            })
+    }
+
+    fn visible_playhead(&self, timeline: &model::TimelineViewport) -> i64 {
+        self.drag_preview
+            .and_then(|preview| preview.playhead_utc_ms)
+            .unwrap_or(timeline.playhead_utc_ms)
     }
 
     pub fn show(
@@ -123,8 +149,7 @@ impl TimelineBar {
                     day_bounds,
                     pending_actions,
                 );
-                let visible = self.visible_range(timeline);
-                show_transport_row(ui, timeline, palette, visible, day_bounds, pending_actions);
+                self.show_transport_row(ui, timeline, palette, day_bounds, pending_actions);
             });
     }
 
@@ -163,7 +188,7 @@ impl TimelineBar {
             self.drag_preview = None;
         }
 
-        let painted = self.drag_preview.unwrap_or(visible);
+        let painted = self.visible_range(timeline);
         let painter = ui.painter_at(outer_rect);
 
         painter.rect(
@@ -243,7 +268,7 @@ impl TimelineBar {
             palette.accent.gamma_multiply(VIEWPORT_STRIP_ALPHA),
         );
 
-        let playhead_x = projection.time_to_x(timeline.playhead_utc_ms);
+        let playhead_x = projection.time_to_x(self.visible_playhead(timeline));
         painter.line_segment(
             [
                 egui::pos2(playhead_x, lane_rect.top() + 1.0),
@@ -276,13 +301,17 @@ impl TimelineBar {
         {
             let kind = hit_test_track(projection, pos.x, visible);
             let anchor_utc_ms = projection.x_to_time(pos.x);
-            self.active_drag = Some(ActiveDrag {
+            let drag = ActiveDrag {
                 kind,
                 anchor_utc_ms,
                 initial: visible,
-            });
+            };
+            self.active_drag = Some(drag);
             if kind == DragKind::ScrubPlayhead {
-                pending_actions.push(action::Action::SetPlayhead(anchor_utc_ms));
+                self.drag_preview = Some(DragPreview {
+                    range: compute_drag_range(drag, anchor_utc_ms, projection.bounds),
+                    playhead_utc_ms: Some(anchor_utc_ms),
+                });
             }
         }
 
@@ -290,22 +319,34 @@ impl TimelineBar {
             && let (Some(drag), Some(pos)) = (self.active_drag, response.interact_pointer_pos())
         {
             let pointer_utc = projection.x_to_time(pos.x);
-            if drag.kind == DragKind::ScrubPlayhead {
-                pending_actions.push(action::Action::SetPlayhead(pointer_utc));
-            } else {
-                self.drag_preview = Some(compute_drag_range(drag, pointer_utc, projection.bounds));
-            }
+            self.drag_preview = Some(DragPreview {
+                range: compute_drag_range(drag, pointer_utc, projection.bounds),
+                playhead_utc_ms: (drag.kind == DragKind::ScrubPlayhead).then_some(pointer_utc),
+            });
         }
 
         if response.drag_stopped_by(egui::PointerButton::Primary) {
-            if let Some(range) = self.drag_preview.take() {
-                pending_actions.push(range.into_action());
+            let initial = self.active_drag.take().map(|drag| drag.initial);
+            if let Some(preview) = self.drag_preview.take() {
+                if initial != Some(preview.range) {
+                    pending_actions.push(preview.range.into_action());
+                }
+                if let Some(playhead_utc_ms) = preview.playhead_utc_ms {
+                    pending_actions.push(action::Action::SetPlayhead(playhead_utc_ms));
+                }
             }
-            self.active_drag = None;
         } else if response.clicked_by(egui::PointerButton::Primary)
             && let Some(pos) = response.interact_pointer_pos()
         {
-            pending_actions.push(action::Action::SetPlayhead(projection.x_to_time(pos.x)));
+            let target_utc = projection.x_to_time(pos.x);
+            if !visible.contains(target_utc) {
+                let recentered =
+                    TimeRange::centered_on(target_utc, visible.span(), projection.bounds);
+                if recentered != visible {
+                    pending_actions.push(recentered.into_action());
+                }
+            }
+            pending_actions.push(action::Action::SetPlayhead(target_utc));
         }
 
         if response.hovered() {
@@ -323,6 +364,76 @@ impl TimelineBar {
                 let zoomed = zoom_viewport_around(visible, anchor, scale, projection.bounds);
                 pending_actions.push(zoomed.into_action());
             }
+        }
+    }
+    fn show_transport_row(
+        &self,
+        ui: &mut egui::Ui,
+        timeline: &model::TimelineViewport,
+        palette: &ui::theme::Palette,
+        day_bounds: TimeRange,
+        pending_actions: &mut Vec<action::Action>,
+    ) {
+        let visible = self.visible_range(timeline);
+        let playhead_utc_ms = self.visible_playhead(timeline);
+        let has_span = day_bounds.is_non_empty();
+        let (row_rect, _) = ui.allocate_exact_size(
+            egui::vec2(
+                ui.available_width().max(MIN_BAR_WIDTH),
+                TRANSPORT_ROW_HEIGHT,
+            ),
+            egui::Sense::hover(),
+        );
+
+        let mut left_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(row_rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        let ts_text = if has_span {
+            format_utc_datetime_ms(playhead_utc_ms)
+        } else {
+            EMPTY_TIMESTAMP.to_owned()
+        };
+        egui::Frame::NONE
+            .fill(palette.plot_bg)
+            .stroke(egui::Stroke::new(1.0_f32, palette.grid_line))
+            .corner_radius(egui::CornerRadius::same(3))
+            .inner_margin(egui::Margin::symmetric(6, 2))
+            .show(&mut left_ui, |ui| {
+                ui.label(egui::RichText::new(ts_text).monospace().size(11.0).strong());
+            });
+
+        let center_width = CENTER_DECK_WIDTH.min(row_rect.width());
+        let center_rect = egui::Rect::from_center_size(
+            row_rect.center(),
+            egui::vec2(center_width, row_rect.height()),
+        );
+        let mut center_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(center_rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        show_center_transport(
+            &mut center_ui,
+            timeline,
+            palette,
+            visible,
+            day_bounds,
+            pending_actions,
+        );
+
+        let mut right_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(row_rect)
+                .layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        if right_ui
+            .add_enabled(has_span, egui::Button::new("Fit Day"))
+            .on_hover_text("Fit viewport to full track day")
+            .clicked()
+        {
+            pending_actions.push(day_bounds.into_action());
         }
     }
 }
@@ -359,75 +470,6 @@ impl TimelineProjection {
     }
 }
 
-fn show_transport_row(
-    ui: &mut egui::Ui,
-    timeline: &model::TimelineViewport,
-    palette: &ui::theme::Palette,
-    visible: TimeRange,
-    day_bounds: TimeRange,
-    pending_actions: &mut Vec<action::Action>,
-) {
-    let has_span = day_bounds.is_non_empty();
-    let (row_rect, _) = ui.allocate_exact_size(
-        egui::vec2(
-            ui.available_width().max(MIN_BAR_WIDTH),
-            TRANSPORT_ROW_HEIGHT,
-        ),
-        egui::Sense::hover(),
-    );
-
-    let mut left_ui = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(row_rect)
-            .layout(egui::Layout::left_to_right(egui::Align::Center)),
-    );
-    let ts_text = if has_span {
-        format_utc_datetime_ms(timeline.playhead_utc_ms)
-    } else {
-        EMPTY_TIMESTAMP.to_owned()
-    };
-    egui::Frame::NONE
-        .fill(palette.plot_bg)
-        .stroke(egui::Stroke::new(1.0_f32, palette.grid_line))
-        .corner_radius(egui::CornerRadius::same(3))
-        .inner_margin(egui::Margin::symmetric(6, 2))
-        .show(&mut left_ui, |ui| {
-            ui.label(egui::RichText::new(ts_text).monospace().size(11.0).strong());
-        });
-
-    let center_width = CENTER_DECK_WIDTH.min(row_rect.width());
-    let center_rect = egui::Rect::from_center_size(
-        row_rect.center(),
-        egui::vec2(center_width, row_rect.height()),
-    );
-    let mut center_ui = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(center_rect)
-            .layout(egui::Layout::left_to_right(egui::Align::Center)),
-    );
-    show_center_transport(
-        &mut center_ui,
-        timeline,
-        palette,
-        visible,
-        day_bounds,
-        pending_actions,
-    );
-
-    let mut right_ui = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(row_rect)
-            .layout(egui::Layout::right_to_left(egui::Align::Center)),
-    );
-    if right_ui
-        .add_enabled(has_span, egui::Button::new("Fit Day"))
-        .on_hover_text("Fit viewport to full track day")
-        .clicked()
-    {
-        pending_actions.push(day_bounds.into_action());
-    }
-}
-
 fn show_center_transport(
     ui: &mut egui::Ui,
     timeline: &model::TimelineViewport,
@@ -446,12 +488,8 @@ fn show_center_transport(
             for (label, preset_ms) in SPAN_PRESETS {
                 let selected = (visible.span() - preset_ms).abs() < 500;
                 if ui.selectable_label(selected, label).clicked() && has_span {
-                    let span = preset_ms.min(day_bounds.span().max(MIN_VIEWPORT_SPAN_MS));
-                    let range = TimeRange::clamped_window(
-                        timeline.playhead_utc_ms - span / 2,
-                        span,
-                        day_bounds,
-                    );
+                    let range =
+                        TimeRange::centered_on(timeline.playhead_utc_ms, preset_ms, day_bounds);
                     pending_actions.push(range.into_action());
                 }
             }
@@ -624,7 +662,9 @@ fn compute_drag_range(drag: ActiveDrag, pointer_utc_ms: i64, bounds: TimeRange) 
             let delta = pointer_utc_ms - drag.anchor_utc_ms;
             TimeRange::clamped_window(drag.initial.start + delta, span, bounds)
         }
-        DragKind::ScrubPlayhead => drag.initial,
+        DragKind::ScrubPlayhead => {
+            TimeRange::centered_on(pointer_utc_ms, drag.initial.span(), bounds)
+        }
     }
 }
 
