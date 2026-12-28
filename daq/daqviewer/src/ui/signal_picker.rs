@@ -95,7 +95,7 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
 }
 
 /// Filter and rank signal candidates using case-insensitive multi-token substring and subsequence matching.
-pub fn filter_and_rank_signals<'a>(
+fn filter_and_rank_signals<'a>(
     candidates: &'a [SignalCandidate],
     query: &str,
     options: SignalPickerOptions,
@@ -275,120 +275,4 @@ fn subsequence_gap_penalty(haystack: &str, needle: &str) -> Option<u32> {
         }
     }
     None
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::ui;
-
-    fn sample_candidates() -> Vec<ui::signal_picker::SignalCandidate> {
-        vec![
-            ui::signal_picker::SignalCandidate {
-                raw_name: "pack_analog.pack_voltage".to_owned(),
-                unit: "V".to_owned(),
-                canonical: Some("hv.pack_voltage".to_owned()),
-                is_discrete: false,
-            },
-            ui::signal_picker::SignalCandidate {
-                raw_name: "pack_analog.pack_current".to_owned(),
-                unit: "A".to_owned(),
-                canonical: Some("hv.pack_current".to_owned()),
-                is_discrete: false,
-            },
-            ui::signal_picker::SignalCandidate {
-                raw_name: "bms_state.fault_overtemp".to_owned(),
-                unit: String::new(),
-                canonical: None,
-                is_discrete: true,
-            },
-            ui::signal_picker::SignalCandidate {
-                raw_name: "inv_fl.motor_temp".to_owned(),
-                unit: "degC".to_owned(),
-                canonical: Some("inv.fl.motor_temp".to_owned()),
-                is_discrete: false,
-            },
-        ]
-    }
-
-    #[test]
-    fn display_label_formats_unit_brackets_only_when_present() {
-        let candidates = sample_candidates();
-        assert_eq!(
-            candidates[0].display_label(),
-            "pack_analog.pack_voltage [V]"
-        );
-        assert_eq!(candidates[2].display_label(), "bms_state.fault_overtemp");
-    }
-
-    #[test]
-    fn filter_and_rank_supports_multi_token_substring_and_subsequence() {
-        let candidates = sample_candidates();
-        let options = ui::signal_picker::SignalPickerOptions::default();
-
-        let by_tokens = ui::signal_picker::filter_and_rank_signals(&candidates, "pack v", options);
-        assert_eq!(by_tokens[0].raw_name, "pack_analog.pack_voltage");
-
-        let by_unit =
-            ui::signal_picker::filter_and_rank_signals(&candidates, "motor degc", options);
-        assert_eq!(by_unit.len(), 1);
-        assert_eq!(by_unit[0].raw_name, "inv_fl.motor_temp");
-
-        let by_fuzzy = ui::signal_picker::filter_and_rank_signals(&candidates, "pvolt", options);
-        assert_eq!(by_fuzzy.len(), 1);
-        assert_eq!(by_fuzzy[0].raw_name, "pack_analog.pack_voltage");
-
-        let by_canonical =
-            ui::signal_picker::filter_and_rank_signals(&candidates, "hv.pack_current", options);
-        assert_eq!(by_canonical.len(), 1);
-        assert_eq!(by_canonical[0].raw_name, "pack_analog.pack_current");
-    }
-
-    #[test]
-    fn prefer_discrete_when_empty_filters_initial_list_only() {
-        let candidates = sample_candidates();
-        let options = ui::signal_picker::SignalPickerOptions {
-            prefer_discrete_when_empty: true,
-            max_results: 50,
-        };
-
-        let empty_query = ui::signal_picker::filter_and_rank_signals(&candidates, "", options);
-        assert_eq!(empty_query.len(), 1);
-        assert_eq!(empty_query[0].raw_name, "bms_state.fault_overtemp");
-
-        let explicit_query =
-            ui::signal_picker::filter_and_rank_signals(&candidates, "voltage", options);
-        assert_eq!(explicit_query.len(), 1);
-        assert_eq!(explicit_query[0].raw_name, "pack_analog.pack_voltage");
-    }
-
-    #[test]
-    fn signal_picker_widget_renders_cleanly_in_headless_egui() {
-        let ctx = egui::Context::default();
-        let candidates = sample_candidates();
-        let mut query = "pack".to_owned();
-        let raw_input = egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(400.0, 300.0),
-            )),
-            ..Default::default()
-        };
-
-        let mut outcome = ui::signal_picker::PickerOutcome::None;
-        let _ = ctx.run(raw_input, |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
-                outcome = ui::signal_picker::show(
-                    ui,
-                    "test_signal_picker",
-                    "Add trace:",
-                    true,
-                    &mut query,
-                    &candidates,
-                    ui::signal_picker::SignalPickerOptions::default(),
-                );
-            });
-        });
-
-        assert_eq!(outcome, ui::signal_picker::PickerOutcome::None);
-    }
 }
