@@ -86,7 +86,7 @@ static bool run_adc_dac_test(void) {
 
         adc_test_actual = PHAL_ADC_read(ADC1, ADC_TEST_INPUT_CHANNEL);
         adc_test_error  = sample_error(adc_test_expected, adc_test_actual);
-        if (adc_test_actual == PHAL_ADC_INVALID_READING || adc_test_error > ADC_TEST_ALLOWED_ERROR) {
+        if (adc_test_error > ADC_TEST_ALLOWED_ERROR) {
             adc_test_failed_index = i;
             return false;
         }

@@ -15,7 +15,6 @@
 
 static constexpr uint8_t PHAL_ADC_MAX_CHANNEL_COUNT  = 16U;
 static constexpr uint8_t PHAL_ADC_MAX_CHANNEL_NUMBER = 18U;
-static constexpr uint16_t PHAL_ADC_INVALID_READING   = UINT16_MAX;
 
 typedef struct {
     ADC_TypeDef *periph; // ADC1-ADC4
@@ -36,7 +35,9 @@ bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len);
 
 /**
  * @brief Latest 12-bit sample (0-4095) for an ADC peripheral and channel
- * @return PHAL_ADC_INVALID_READING if uninitialized, invalid, or unconfigured
+ *
+ * Calls HardFault_Handler() if the driver is uninitialized or if (periph, channel)
+ * is invalid or was not configured in PHAL_ADC_init().
  */
 uint16_t PHAL_ADC_read(const ADC_TypeDef *periph, uint8_t channel);
 
