@@ -62,57 +62,68 @@ pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidat
     by_raw_name.into_values().collect()
 }
 
-pub fn show(
-    ui: &mut egui::Ui,
-    id_salt: impl hash::Hash,
-    query: &mut String,
-    candidates: &[SignalCandidate],
-) -> Option<SignalCandidate> {
-    let search_response = ui.add(
-        egui::TextEdit::singleline(query)
-            .desired_width(ui.available_width().max(80.0))
-            .hint_text("Search msg.signal [unit]"),
-    );
+#[derive(Clone, Debug, Default)]
+pub struct SignalPicker {
+    query: String,
+}
 
-    let matches = filter_signals(candidates, query);
-
-    let submit_top =
-        search_response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
-    if submit_top && let Some(first) = matches.first() {
-        return Some((*first).clone());
+impl SignalPicker {
+    pub fn clear(&mut self) {
+        self.query.clear();
     }
 
-    let mut picked: Option<SignalCandidate> = None;
-    egui::ScrollArea::vertical()
-        .id_salt(id_salt)
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            if matches.is_empty() {
-                let message = if candidates.is_empty() {
-                    "No signals loaded"
-                } else {
-                    "No matching signals"
-                };
-                ui.label(egui::RichText::new(message).italics().weak());
-                return;
-            }
+    pub fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        id_salt: impl hash::Hash,
+        candidates: &[SignalCandidate],
+    ) -> Option<SignalCandidate> {
+        let search_response = ui.add(
+            egui::TextEdit::singleline(&mut self.query)
+                .desired_width(ui.available_width().max(80.0))
+                .hint_text("Search msg.signal [unit]"),
+        );
 
-            for cand in matches {
-                let label = cand.display_label();
-                let hover = match &cand.canonical {
-                    Some(canonical) => format!("{label}\ncanonical: {canonical}"),
-                    None => label.clone(),
-                };
-                let button = egui::Button::new(label)
-                    .wrap_mode(egui::TextWrapMode::Truncate)
-                    .min_size(egui::vec2(ui.available_width().max(60.0), 0.0));
-                if ui.add(button).on_hover_text(hover).clicked() {
-                    picked = Some(cand.clone());
+        let matches = filter_signals(candidates, &self.query);
+
+        let submit_top =
+            search_response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
+        if submit_top && let Some(first) = matches.first() {
+            return Some((*first).clone());
+        }
+
+        let mut picked: Option<SignalCandidate> = None;
+        egui::ScrollArea::vertical()
+            .id_salt(id_salt)
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if matches.is_empty() {
+                    let message = if candidates.is_empty() {
+                        "No signals loaded"
+                    } else {
+                        "No matching signals"
+                    };
+                    ui.label(egui::RichText::new(message).italics().weak());
+                    return;
                 }
-            }
-        });
 
-    picked
+                for cand in matches {
+                    let label = cand.display_label();
+                    let hover = match &cand.canonical {
+                        Some(canonical) => format!("{label}\ncanonical: {canonical}"),
+                        None => label.clone(),
+                    };
+                    let button = egui::Button::new(label)
+                        .wrap_mode(egui::TextWrapMode::Truncate)
+                        .min_size(egui::vec2(ui.available_width().max(60.0), 0.0));
+                    if ui.add(button).on_hover_text(hover).clicked() {
+                        picked = Some(cand.clone());
+                    }
+                }
+            });
+
+        picked
+    }
 }
 
 fn filter_signals<'a>(candidates: &'a [SignalCandidate], query: &str) -> Vec<&'a SignalCandidate> {
