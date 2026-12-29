@@ -501,3 +501,6 @@ pub(crate) fn signal_ref_label(signal: &daqcore::query::SignalRef) -> &str {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
