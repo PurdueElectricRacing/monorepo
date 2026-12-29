@@ -212,7 +212,7 @@ fn show_trace_header(
 fn paint_trace_swatch(ui: &mut egui::Ui, color: egui::Color32, dashed: bool) {
     let (rect, _) = ui.allocate_exact_size(SWATCH_SIZE, egui::Sense::hover());
     let y = rect.center().y;
-    let stroke = egui::Stroke::new(2.0, color);
+    let stroke = egui::Stroke::new(2.0_f32, color);
     if dashed {
         let mid = rect.center().x;
         ui.painter().line_segment(
