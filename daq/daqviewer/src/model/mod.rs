@@ -233,9 +233,9 @@ impl ViewerModel {
                 pane_id,
                 channel_idx,
             } => {
-                if !self
+                if self
                     .pane_traces(pane_id)
-                    .is_some_and(|traces| channel_idx < traces.len())
+                    .is_none_or(|traces| channel_idx >= traces.len())
                 {
                     return;
                 }

@@ -343,7 +343,7 @@ fn nearest_value<T>(
     let left = idx.checked_sub(1).map(|i| extract(&items[i]));
     let right = items.get(idx).map(&extract);
 
-    let pick = match (left, right) {
+    match (left, right) {
         (Some((lt, lv)), Some((rt, rv))) => {
             let l_ok = lv.is_finite();
             let r_ok = rv.is_finite();
@@ -363,8 +363,7 @@ fn nearest_value<T>(
         (Some((_, lv)), None) if lv.is_finite() => Some(lv),
         (None, Some((_, rv))) if rv.is_finite() => Some(rv),
         _ => None,
-    };
-    pick
+    }
 }
 
 fn resolve_unit<'a>(
