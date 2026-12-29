@@ -529,7 +529,7 @@ impl ViewerModel {
     }
 }
 
-pub(crate) fn enqueue_missing_tiles(
+pub fn enqueue_missing_tiles(
     missing: &[daqcore::query::tile::TileKey],
     failed_tiles: &HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: &mut HashSet<daqcore::query::tile::TileKey>,
