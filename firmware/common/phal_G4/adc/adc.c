@@ -31,8 +31,10 @@ static adc_state_t g_adcs[] = {
 };
 
 static constexpr size_t ADC_COUNT = sizeof(g_adcs) / sizeof(g_adcs[0]);
-static bool g_initialized;
+static bool g_initialized = false;
 
+
+/// Return nullptr if not found
 static adc_state_t *adc_find(const ADC_TypeDef *periph) {
     for (size_t i = 0U; i < ADC_COUNT; i++) {
         if (g_adcs[i].periph == periph) {
