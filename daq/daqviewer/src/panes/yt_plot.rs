@@ -44,22 +44,6 @@ impl fmt::Debug for YtPlotState {
     }
 }
 
-fn is_setpoint_channel(channel: &action::ChannelSpec) -> bool {
-    if channel.dashed {
-        return true;
-    }
-    let name = signal_ref_label(&channel.signal);
-    let signal_part = name.rsplit('.').next().unwrap_or(name);
-    signal_part.split('_').any(|token| {
-        token.eq_ignore_ascii_case("setpoint")
-            || token.eq_ignore_ascii_case("request")
-            || token.eq_ignore_ascii_case("req")
-            || token.eq_ignore_ascii_case("cmd")
-            || token.eq_ignore_ascii_case("target")
-            || token.eq_ignore_ascii_case("sp")
-    })
-}
-
 pub fn show(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
@@ -108,7 +92,7 @@ pub fn show(
                     continue;
                 };
                 let color = palette.trace_color(idx);
-                let style = if is_setpoint_channel(trace) {
+                let style = if trace.dashed {
                     egui_plot::LineStyle::dashed_dense()
                 } else {
                     egui_plot::LineStyle::Solid
@@ -178,8 +162,7 @@ fn show_trace_header(
 
                 for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
                     let color = palette.trace_color(idx);
-                    let dashed = is_setpoint_channel(trace);
-                    paint_trace_swatch(ui, color, dashed);
+                    paint_trace_swatch(ui, color, trace.dashed);
 
                     let label = signal_ref_label(&trace.signal);
                     let unit =
