@@ -1,10 +1,14 @@
 use crate::{action, pane, ui};
+use std::{collections::HashMap, fmt};
 
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
 const TRACE_WIDTH: f32 = 1.6;
 const PLAYHEAD_WIDTH: f32 = 1.5;
 const MIN_PLOT_BINS: usize = 128;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
+const PICKER_WIDTH: f32 = 260.0;
+const PICKER_MAX_HEIGHT: f32 = 260.0;
+const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
 
 /// X-axis coordinate projection seam so future lap-distance overlays do not rewrite YtPlot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,8 +42,16 @@ pub(crate) struct EnvelopePoint {
     pub mean: f64,
 }
 
-#[derive(Default, Debug)]
-pub struct YtPlotState;
+#[derive(Default)]
+pub struct YtPlotState {
+    picker: ui::signal_picker::SignalPicker,
+}
+
+impl fmt::Debug for YtPlotState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("YtPlotState").finish_non_exhaustive()
+    }
+}
 
 pub fn is_setpoint_channel(channel: &action::ChannelSpec) -> bool {
     if channel.dashed {
@@ -63,15 +75,25 @@ pub fn show(
     traces: &[action::ChannelSpec],
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let _state = ctx.yt_plot_states.entry(tile_id).or_default();
     let palette = ctx.theme.palette();
-    let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
 
     let queried: Vec<_> = traces
         .iter()
         .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
         .collect();
+    let loading = queried.iter().any(|res| !res.missing_tiles.is_empty());
 
+    let units: Vec<String> = traces
+        .iter()
+        .map(|trace| {
+            resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs).to_owned()
+        })
+        .collect();
+
+    show_trace_header(ui, tile_id, traces, &queried, &units, loading, ctx);
+    ui.separator();
+
+    let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
     let origin_utc_ms = ctx.timeline.start_utc_ms;
     let domain = AxisDomain::TimeUtcMs { origin_utc_ms };
     let span_ms = ctx
@@ -122,6 +144,115 @@ pub fn show(
                 );
             }
         });
+}
+
+fn show_trace_header(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    traces: &[action::ChannelSpec],
+    queried: &[daqcore::query::QueryResult],
+    units: &[String],
+    loading: bool,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    let palette = ctx.theme.palette();
+    let state = ctx.yt_plot_states.entry(tile_id).or_default();
+    let popup_id = ui.make_persistent_id(("yt_plot_add_signal", tile_id));
+
+    egui::ScrollArea::horizontal()
+        .id_salt(("yt_plot_header", tile_id))
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                let add_response = ui.button("+ Add");
+                egui::Popup::from_toggle_button_response(&add_response)
+                    .id(popup_id)
+                    .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                    .show(|ui| {
+                        ui.set_min_width(PICKER_WIDTH);
+                        ui.set_max_width(PICKER_WIDTH);
+                        ui.set_max_height(PICKER_MAX_HEIGHT);
+                        if let Some(candidate) =
+                            state
+                                .picker
+                                .show(ui, ("yt_plot_picker_scroll", tile_id), ctx.signals)
+                        {
+                            let channel = match candidate.canonical {
+                                Some(canonical) => action::ChannelSpec::canonical(canonical),
+                                None => action::ChannelSpec::raw(candidate.raw_name),
+                            };
+                            ctx.pending_actions.push(action::Action::AddTrace {
+                                pane_id: tile_id,
+                                channel,
+                            });
+                            state.picker.clear();
+                            egui::Popup::close_id(ui.ctx(), popup_id);
+                        }
+                    });
+
+                for (idx, ((trace, result), unit)) in
+                    traces.iter().zip(queried).zip(units).enumerate()
+                {
+                    let color = palette.trace_color(idx);
+                    let dashed = is_setpoint_channel(trace);
+                    paint_trace_swatch(ui, color, dashed);
+
+                    let label = signal_ref_label(&trace.signal);
+                    let readout = result
+                        .series
+                        .as_ref()
+                        .and_then(|series| sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms))
+                        .map(|val| format_readout(val, unit));
+
+                    let chip_text = match readout {
+                        Some(val) => format!("{label} {val}"),
+                        None => label.to_owned(),
+                    };
+                    ui.label(egui::RichText::new(chip_text).monospace().small());
+
+                    if ui.small_button("×").on_hover_text("Remove trace").clicked() {
+                        ctx.pending_actions.push(action::Action::RemoveTrace {
+                            pane_id: tile_id,
+                            channel_idx: idx,
+                        });
+                    }
+                }
+
+                if loading {
+                    ui.label(egui::RichText::new("Loading...").italics().small().weak());
+                }
+            });
+        });
+}
+
+fn paint_trace_swatch(ui: &mut egui::Ui, color: egui::Color32, dashed: bool) {
+    let (rect, _) = ui.allocate_exact_size(SWATCH_SIZE, egui::Sense::hover());
+    let y = rect.center().y;
+    let stroke = egui::Stroke::new(2.0, color);
+    if dashed {
+        let mid = rect.center().x;
+        ui.painter().line_segment(
+            [egui::pos2(rect.left(), y), egui::pos2(mid - 1.5, y)],
+            stroke,
+        );
+        ui.painter().line_segment(
+            [egui::pos2(mid + 1.5, y), egui::pos2(rect.right(), y)],
+            stroke,
+        );
+    } else {
+        ui.painter().line_segment(
+            [egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)],
+            stroke,
+        );
+    }
+}
+
+fn format_readout(value: f64, unit: &str) -> String {
+    if unit.is_empty() {
+        format!("{value:.2}")
+    } else {
+        format!("{value:.2} {unit}")
+    }
 }
 
 fn draw_series(
@@ -185,6 +316,86 @@ fn draw_series(
             }
         }
         daqcore::series::SignalSeries::Discrete(_) => {}
+    }
+}
+
+pub(crate) fn sample_at_utc_ms(series: &daqcore::series::SignalSeries, utc_ms: i64) -> Option<f64> {
+    match series {
+        daqcore::series::SignalSeries::Raw(samples) => {
+            nearest_value(samples, utc_ms, |s| (s.utc_ms, s.value))
+        }
+        daqcore::series::SignalSeries::Envelope(buckets) => {
+            nearest_value(buckets, utc_ms, |b| (b.bucket_utc_ms, b.mean))
+        }
+        daqcore::series::SignalSeries::Discrete(_) => None,
+    }
+}
+
+fn nearest_value<T>(
+    items: &[T],
+    target_ms: i64,
+    extract: impl Fn(&T) -> (i64, f64),
+) -> Option<f64> {
+    if items.is_empty() {
+        return None;
+    }
+    let idx = items.partition_point(|item| extract(item).0 <= target_ms);
+    let left = idx.checked_sub(1).map(|i| extract(&items[i]));
+    let right = items.get(idx).map(&extract);
+
+    let pick = match (left, right) {
+        (Some((lt, lv)), Some((rt, rv))) => {
+            let l_ok = lv.is_finite();
+            let r_ok = rv.is_finite();
+            match (l_ok, r_ok) {
+                (true, true) => {
+                    if target_ms.abs_diff(lt) <= target_ms.abs_diff(rt) {
+                        Some(lv)
+                    } else {
+                        Some(rv)
+                    }
+                }
+                (true, false) => Some(lv),
+                (false, true) => Some(rv),
+                (false, false) => None,
+            }
+        }
+        (Some((_, lv)), None) if lv.is_finite() => Some(lv),
+        (None, Some((_, rv))) if rv.is_finite() => Some(rv),
+        _ => None,
+    };
+    pick
+}
+
+fn resolve_unit<'a>(
+    signal: &daqcore::query::SignalRef,
+    partitions: &[daqcore::query::PartitionDescriptor],
+    superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
+) -> &'a str {
+    for part in partitions {
+        if let Some(db) = superdbcs.get(&part.superdbc_hash)
+            && let Some(unit) = lookup_unit_in_db(db, signal)
+        {
+            return unit;
+        }
+    }
+    for db in superdbcs.values() {
+        if let Some(unit) = lookup_unit_in_db(db, signal) {
+            return unit;
+        }
+    }
+    ""
+}
+
+fn lookup_unit_in_db<'a>(
+    db: &'a daqcore::superdbc::database::Database,
+    signal: &daqcore::query::SignalRef,
+) -> Option<&'a str> {
+    match signal {
+        daqcore::query::SignalRef::Raw(raw) => db.signal_by_raw_name(raw).map(|sig| sig.unit()),
+        daqcore::query::SignalRef::Canonical(canonical) => {
+            db.signal_by_canonical(canonical).map(|sig| sig.unit())
+        }
     }
 }
 
