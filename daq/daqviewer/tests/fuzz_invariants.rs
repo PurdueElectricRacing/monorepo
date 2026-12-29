@@ -1,4 +1,4 @@
-use std::{collections::HashSet, num, time};
+use std::{num, time};
 
 fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
     lo + rng.f32() * (hi - lo)
@@ -100,7 +100,7 @@ fn assert_model_invariants(viewer: &daqviewer::model::ViewerModel, step: usize) 
 fn fuzz_viewer_model_state_machine_invariants() {
     let mut rng = fastrand::Rng::with_seed(0x5EED_0001_CAFE_BABE);
     let (mut viewer, pane_ids) = seed_viewer();
-    let mut in_flight = HashSet::new();
+    let mut in_flight = Vec::new();
     let mut effects = Vec::new();
 
     let signals = [
@@ -247,14 +247,16 @@ fn fuzz_viewer_model_state_machine_invariants() {
                         "step {step}: FetchTile emitted for already-failed tile {key:?}"
                     );
                     assert!(
-                        in_flight.insert(key.clone()),
+                        !in_flight.contains(key),
                         "step {step}: duplicate FetchTile emitted for in-flight tile {key:?}"
                     );
+                    in_flight.push(key.clone());
                 }
             }
             14 => {
-                if let Some(key) = in_flight.iter().next().cloned() {
-                    in_flight.remove(&key);
+                if !in_flight.is_empty() {
+                    let idx = rng.usize(0..in_flight.len());
+                    let key = in_flight.swap_remove(idx);
                     if rng.bool() {
                         viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded {
                             key,
