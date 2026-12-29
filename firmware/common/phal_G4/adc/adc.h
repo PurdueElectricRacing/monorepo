@@ -29,9 +29,9 @@ typedef struct {
  * Caller is responsible for configuring the corresponding GPIO pins to analog mode
  * (PHAL_GPIO_INIT_ANALOG) before sampling.
  *
- * @return false if already initialized, config is null/empty, a peripheral or
- *         channel is invalid, an entry is duplicated, an ADC exceeds 16 channels,
- *         or hardware/DMA setup fails
+ * @return false if config is null/empty, a peripheral or channel is invalid,
+ *         an entry is duplicated, an ADC exceeds 16 channels, or hardware/DMA
+ *         setup fails
  */
 bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len);
 
