@@ -1,5 +1,5 @@
 use crate::{action, pane, ui};
-use std::{collections::HashMap, fmt};
+use std::fmt;
 
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
 const TRACE_WIDTH: f32 = 1.6;
@@ -215,15 +215,17 @@ fn show_trace_chip(
     paint_trace_swatch(ui, color, trace.dashed);
 
     let label = signal_ref_label(&trace.signal);
-    let unit = resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs);
     let playhead = ctx.timeline.playhead_utc_ms;
-    let in_partition = ctx
+    let active_part = ctx
         .partitions
         .iter()
-        .any(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
-    let chip_text = match in_partition
-        .then_some(result.series.as_ref())
-        .flatten()
+        .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
+    let unit = active_part
+        .and_then(|part| ctx.query_engine.superdbcs.get(&part.superdbc_hash))
+        .and_then(|db| lookup_unit_in_db(db, &trace.signal))
+        .unwrap_or("");
+    let chip_text = match active_part
+        .and(result.series.as_ref())
         .and_then(|series| sample_at_utc_ms(series, playhead))
     {
         Some(val) if unit.is_empty() => format!("{label} {val:.2}"),
@@ -384,21 +386,6 @@ fn nearest_value<T>(
         (Some((_, val)), None) | (None, Some((_, val))) => Some(val),
         (None, None) => None,
     }
-}
-
-fn resolve_unit<'a>(
-    signal: &daqcore::query::SignalRef,
-    partitions: &[daqcore::query::PartitionDescriptor],
-    superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
-) -> &'a str {
-    for part in partitions {
-        if let Some(db) = superdbcs.get(&part.superdbc_hash)
-            && let Some(unit) = lookup_unit_in_db(db, signal)
-        {
-            return unit;
-        }
-    }
-    ""
 }
 
 fn lookup_unit_in_db<'a>(
