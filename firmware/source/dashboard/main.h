@@ -14,16 +14,6 @@
 #include "phal_G4/adc/adc.h"
 #include "phal_G4/gpio/gpio.h"
 
-typedef volatile struct {
-    uint16_t throttle1;
-    uint16_t throttle2;
-    uint16_t brake1_pressure;
-    uint16_t brake2_pressure;
-} raw_adc_values_t;
-extern volatile raw_adc_values_t raw_adc_values;
-
-extern PHAL_ADC_Handle_t adc_handle;
-
 // On-board Status LEDs
 #define HEARTBEAT_LED_PORT  (GPIOC)
 #define HEARTBEAT_LED_PIN   (7)
@@ -89,17 +79,13 @@ extern PHAL_ADC_Handle_t adc_handle;
 // Throttle
 #define THROTTLE1_PORT        (GPIOC) // THRTL_MCU
 #define THROTTLE1_PIN         (0)
-#define THROTTLE1_ADC_CHANNEL (6)
 #define THROTTLE2_PORT        (GPIOC) // THRTL_INV_MCU
 #define THROTTLE2_PIN         (1)
-#define THROTTLE2_ADC_CHANNEL (7)
 
 // Brake Pressure
 #define BRAKE1_PRESSURE_PORT        (GPIOC) // BRAKE1_MCU
 #define BRAKE1_PRESSURE_PIN         (2)
-#define BRAKE1_PRESSURE_ADC_CHANNEL (8)
 #define BRAKE2_PRESSURE_PORT        (GPIOC) // BRAKE2_MCU
 #define BRAKE2_PRESSURE_PIN         (3)
-#define BRAKE2_PRESSURE_ADC_CHANNEL (9)
 
 #endif // MAIN_H

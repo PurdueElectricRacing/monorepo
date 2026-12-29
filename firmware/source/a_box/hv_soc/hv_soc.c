@@ -20,7 +20,7 @@ soc_ukf_t soc_ukf = {0};
 static float get_cell_current() {
     static constexpr float PACK_PARALLEL = 2.0f;
 
-    uint16_t current_raw = adc1_dma_buffer.isense_raw;
+    uint16_t current_raw = PHAL_ADC_read(ISENSE_GPIO_PORT, ISENSE_GPIO_PIN);
     
     float pack_current = isense_to_current(current_raw);
     float cell_current = pack_current / (float)PACK_PARALLEL;
@@ -32,7 +32,7 @@ static float get_cell_voltage() {
     static constexpr float PACK_SERIES = 145.0f;
 
     // todo update off BMS
-    uint16_t voltage_raw = adc1_dma_buffer.vbatt_raw;
+    uint16_t voltage_raw = PHAL_ADC_read(VBATT_GPIO_PORT, VBATT_GPIO_PIN);
 
     float pack_voltage = vbatt_to_voltage(voltage_raw);
     float cell_voltage = pack_voltage / (float)PACK_SERIES;

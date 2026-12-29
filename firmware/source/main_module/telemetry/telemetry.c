@@ -10,6 +10,7 @@
 #include "can_library/generated/MAIN_MODULE.h"
 #include "can_library/generated/can_version.h"
 #include "bootloader/bootloader_common.h"
+#include "phal_G4/adc/adc.h"
 #include "main.h"
 #include "powertrain.h"
 
@@ -33,8 +34,8 @@ static inline float hv_adc_to_voltage(uint16_t adc_raw) {
  */
 static_assert(VBATT_VMC_PERIOD_MS == TELEMETRY_50HZ_PERIOD_MS);
 void report_telemetry_50hz(void) {
-    uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(raw_adc2_values.vbatt) * PACK_COEFF_VBATT_VMC_VBATT);
-    uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(raw_adc1_values.vmc) * PACK_COEFF_VBATT_VMC_VMC);
+    uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VBATT_PORT, VBATT_PIN)) * PACK_COEFF_VBATT_VMC_VBATT);
+    uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VMC_PORT, VMC_PIN)) * PACK_COEFF_VBATT_VMC_VMC);
     CAN_SEND_vbatt_vmc(vbatt, vmc);
 }
 

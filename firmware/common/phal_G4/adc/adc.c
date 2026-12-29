@@ -1,260 +1,350 @@
 /**
  * @file adc.c
- * @brief G4 ADC public API implementation. All register-level detail lives
- *        in adc_priv.c; this file only coordinates the ADC with its DMA channel.
- * @author Ronak Jain (jain717@purdue.edu)
+ * @brief G4 ADC driver: pin-to-channel mapping, ADC assignment, DMA setup.
+ * @author Daniel Proano (dproano@purdue.edu) && Ronak Jain (jain717@purdue.edu)
  */
 
 #include "phal_G4/adc/adc.h"
 
 #include "phal_G4/adc/adc_priv.h"
+#include "phal_G4/dma/dma.h"
+#include "phal_G4/gpio/gpio.h"
 
-// One active handle per ADC instance, so the DMA interrupt can find the
-// handle that owns the channel that fired.
-static PHAL_ADC_Handle_t *g_active_adc[4];
+static constexpr uint8_t ADC_NOT_WIRED = 0U;
 
+typedef enum : uint8_t {
+    ADC1_IDX,
+    ADC2_IDX,
+    ADC3_IDX,
+    ADC4_IDX,
+    ADC_COUNT,
+    ADC_NONE = UINT8_MAX,
+} adc_idx_t;
 
-// Forward declaration of the DMA callback handler for ADC completion
-static void adc_dma_callback(void *ctx);
+typedef struct {
+    GPIO_TypeDef *bank;
+    uint8_t pin;
+    uint8_t channel_on[ADC_COUNT];
+} adc_pin_t;
 
+typedef struct {
+    bool configured;
+    adc_idx_t adc;      // the ADC the pin is on
+    uint8_t rank;       // the pin's position in g_samples
+} adc_pin_state_t;
 
-/// Map a supported ADC instance to its zero-based active-handle slot.
-static uint8_t adc_instance_index(ADC_TypeDef *instance) {
-    if (instance == ADC1) {
-        return 0;
+#define ADC_PIN(gpio_bank, pin_num, ...)                                       \
+    {                                                                          \
+        .bank = gpio_bank,                                                     \
+        .pin = pin_num,                                                        \
+        .channel_on = {__VA_ARGS__}                                            \
     }
-    if (instance == ADC2) {
-        return 1;
+
+// References pg. 57 in DS12288 for the ADC mappings
+// References pg. 50 LQFP64 pinout for available pins
+static const adc_pin_t ADC_PINS[] = {
+    ADC_PIN(GPIOA, 0,  [ADC1_IDX] = 1,  [ADC2_IDX] = 1),
+    ADC_PIN(GPIOA, 1,  [ADC1_IDX] = 2,  [ADC2_IDX] = 2),
+    ADC_PIN(GPIOA, 2,  [ADC1_IDX] = 3),
+    ADC_PIN(GPIOA, 3,  [ADC1_IDX] = 4),
+    ADC_PIN(GPIOA, 4,  [ADC2_IDX] = 17),
+    ADC_PIN(GPIOA, 5,  [ADC2_IDX] = 13),
+    ADC_PIN(GPIOA, 6,  [ADC2_IDX] = 3),
+    ADC_PIN(GPIOA, 7,  [ADC2_IDX] = 4),
+    ADC_PIN(GPIOB, 0,  [ADC1_IDX] = 15, [ADC3_IDX] = 12),
+    ADC_PIN(GPIOB, 1,  [ADC1_IDX] = 12, [ADC3_IDX] = 1),
+    ADC_PIN(GPIOB, 2,  [ADC2_IDX] = 12),
+    ADC_PIN(GPIOB, 11, [ADC1_IDX] = 14, [ADC2_IDX] = 14),
+    ADC_PIN(GPIOB, 12, [ADC1_IDX] = 11, [ADC4_IDX] = 3),
+    ADC_PIN(GPIOB, 13, [ADC3_IDX] = 5),
+    ADC_PIN(GPIOB, 14, [ADC1_IDX] = 5,  [ADC4_IDX] = 4),
+    ADC_PIN(GPIOB, 15, [ADC2_IDX] = 15, [ADC4_IDX] = 5),
+    ADC_PIN(GPIOC, 0,  [ADC1_IDX] = 6,  [ADC2_IDX] = 6),
+    ADC_PIN(GPIOC, 1,  [ADC1_IDX] = 7,  [ADC2_IDX] = 7),
+    ADC_PIN(GPIOC, 2,  [ADC1_IDX] = 8,  [ADC2_IDX] = 8),
+    ADC_PIN(GPIOC, 3,  [ADC1_IDX] = 9,  [ADC2_IDX] = 9),
+    ADC_PIN(GPIOC, 4,  [ADC2_IDX] = 5),
+    ADC_PIN(GPIOC, 5,  [ADC2_IDX] = 11),
+    ADC_PIN(GPIOF, 0,  [ADC1_IDX] = 10),
+    ADC_PIN(GPIOF, 1,  [ADC2_IDX] = 10),
+};
+
+static constexpr size_t ADC_PIN_COUNT = sizeof(ADC_PINS) / sizeof(ADC_PINS[0]);
+static constexpr size_t ADC_PIN_NONE = SIZE_MAX;
+static ADC_TypeDef *const ADC_INSTANCES[ADC_COUNT] = {ADC1, ADC2, ADC3, ADC4};
+
+static const PHAL_DMA_Wiring_t *const ADC_DMA_WIRINGS[ADC_COUNT] = {
+    &ADC1_DMA_WIRING,
+    &ADC2_DMA_WIRING,
+    &ADC3_DMA_WIRING,
+    &ADC4_DMA_WIRING,
+};
+
+static volatile uint16_t g_samples[ADC_COUNT][PHAL_ADC_MAX_CHANNEL_COUNT];
+static PHAL_DMA_Handle_t g_dma[ADC_COUNT];
+static adc_pin_state_t g_pin_states[ADC_PIN_COUNT];
+static bool g_initialized;
+
+static size_t adc_find_pin_idx(const GPIO_TypeDef *bank, uint8_t pin) {
+    for (size_t i = 0U; i < ADC_PIN_COUNT; i++) {
+        if (ADC_PINS[i].bank == bank && ADC_PINS[i].pin == pin) {
+            return i;
+        }
     }
-    if (instance == ADC3) {
-        return 2;
-    }
-    return 3; // ADC4
+    return ADC_PIN_NONE;
 }
 
-/// Return the fixed DMA wiring assigned to an ADC instance.
-static const PHAL_DMA_Wiring_t *adc_dma_wiring(ADC_TypeDef *instance) {
-    switch (adc_instance_index(instance)) {
-        case 0: return &ADC1_DMA_WIRING;
-        case 1: return &ADC2_DMA_WIRING;
-        case 2: return &ADC3_DMA_WIRING;
-        default: return &ADC4_DMA_WIRING;
+static adc_idx_t adc_index_of(const ADC_TypeDef *instance) {
+    for (adc_idx_t adc = ADC1_IDX; adc < ADC_COUNT; adc++) {
+        if (ADC_INSTANCES[adc] == instance) {
+            return adc;
+        }
     }
+    return ADC_NONE;
 }
 
-/// Validate a public ADC configuration before touching hardware.
-static bool adc_config_is_valid(const PHAL_ADC_Config_t *config) {
-    if (config == nullptr || config->channels == nullptr) {
-        return false;
+static bool adc_is_wired(const adc_pin_t *pin, adc_idx_t adc) {
+    return pin->channel_on[adc] != ADC_NOT_WIRED;
+}
+
+// Used to map pins that cannot go on any other ADC channel
+static bool adc_pin_has_one_option(const adc_pin_t *pin) {
+    uint8_t count = 0U;
+    for (adc_idx_t adc = ADC1_IDX; adc < ADC_COUNT; adc++) {
+        if (adc_is_wired(pin, adc)) {
+            count++;
+        }
     }
-    if (!ADC_PRIV_instance_is_supported(config->instance)) {
-        return false;
+    return count == 1U;
+}
+
+// find adc with least load
+static adc_idx_t adc_least_loaded(const adc_pin_t *pin, const uint8_t load[]) {
+    adc_idx_t best = ADC_NONE;
+    for (adc_idx_t adc = ADC1_IDX; adc < ADC_COUNT; adc++) {
+        if (!adc_is_wired(pin, adc)) {
+            continue;
+        }
+        if (best == ADC_NONE || load[adc] < load[best]) {
+            best = adc;
+        }
     }
-    if (config->channel_count == 0U || config->channel_count > PHAL_ADC_MAX_CHANNEL_COUNT) {
-        return false;
+    return best;
+}
+
+// Ensure every configured pin exists exactly once
+static bool adc_validate_pins(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
+    bool seen[ADC_PIN_COUNT] = {0};
+    for (size_t i = 0U; i < config_len; i++) {
+        size_t pin_idx = adc_find_pin_idx(config[i].bank, config[i].pin);
+        if (pin_idx == ADC_PIN_NONE || seen[pin_idx]) {
+            return false;
+        }
+
+        seen[pin_idx]         = true;
+        g_pin_states[pin_idx] = (adc_pin_state_t){.adc = ADC_NONE};
     }
-    for (size_t i = 0U; i < config->channel_count; i++) {
-        uint8_t channel = config->channels[i].channel;
-        if (channel < 1U || channel > PHAL_ADC_MAX_CHANNEL_NUMBER) {
+    return true;
+}
+
+// Assign only pins that must be assigned
+static bool adc_assign_fixed_pins(
+    const PHAL_ADC_InitConfig_t config[],
+    size_t config_len,
+    uint8_t load[]
+) {
+    for (size_t i = 0U; i < config_len; i++) {
+        size_t pin_idx         = adc_find_pin_idx(config[i].bank, config[i].pin);
+        const adc_pin_t *pin   = &ADC_PINS[pin_idx];
+        adc_pin_state_t *state = &g_pin_states[pin_idx];
+
+        // for entries built with PHAL_ADC_INIT_ON, 
+        // explicitly assigning them to an ADC
+        if (config[i].instance != nullptr) {
+            adc_idx_t forced_adc_idx = adc_index_of(config[i].instance);
+            if (forced_adc_idx == ADC_NONE || !adc_is_wired(pin, forced_adc_idx)) {
+                return false;
+            }
+            state->adc = forced_adc_idx;
+        } else if (adc_pin_has_one_option(pin)) {
+            state->adc = adc_least_loaded(pin, load);
+        } else {
+            continue;   // with multiple ADC options for a pin, assign later
+        }
+        if (load[state->adc] >= PHAL_ADC_MAX_CHANNEL_COUNT) {
+            return false;
+        }
+        load[state->adc]++;
+    }
+    return true;
+}
+
+// Pins with multiple options go to least loaded pin,
+// with lowest pin number as the tie breaker
+static bool adc_assign_flexible_pins(
+    const PHAL_ADC_InitConfig_t config[],
+    size_t config_len,
+    uint8_t load[]
+) {
+    for (size_t i = 0U; i < config_len; i++) {
+        size_t pin_idx = adc_find_pin_idx(config[i].bank, config[i].pin);
+        adc_pin_state_t *state = &g_pin_states[pin_idx];
+        if (state->adc != ADC_NONE) {
+            continue;
+        }
+        state->adc = adc_least_loaded(&ADC_PINS[pin_idx], load);
+        if (load[state->adc] >= PHAL_ADC_MAX_CHANNEL_COUNT) {
+            return false;
+        }
+        load[state->adc]++;
+    }
+    return true;
+}
+
+static bool adc_set_pins_analog(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
+    for (size_t i = 0U; i < config_len; i++) {
+        PHAL_GPIO_InitConfig_t gpio = PHAL_GPIO_INIT_ANALOG(config[i].bank, config[i].pin);
+        if (!PHAL_GPIO_init(&gpio, 1U)) {
             return false;
         }
     }
     return true;
 }
 
-/// Return the NVIC interrupt assigned to an ADC instance's DMA channel.
-static IRQn_Type adc_dma_irqn(ADC_TypeDef *instance) {
-    const PHAL_DMA_Wiring_t *wiring = adc_dma_wiring(instance);
-    // DMA channel IRQ numbers are consecutive within each controller.
-    IRQn_Type base = (wiring->periph == DMA1) ? DMA1_Channel1_IRQn : DMA2_Channel1_IRQn;
-    return (IRQn_Type)(base + wiring->channel_idx - 1);
+// Built the list of channels per ADC
+static uint8_t adc_build_sequence(
+    adc_idx_t adc,
+    const PHAL_ADC_InitConfig_t config[],
+    size_t config_len,
+    uint8_t channels[]
+) {
+    uint8_t channel_count = 0U;
+    for (size_t i = 0U; i < config_len; i++) {
+        size_t pin_idx = adc_find_pin_idx(config[i].bank, config[i].pin);
+        adc_pin_state_t *state = &g_pin_states[pin_idx];
+        if (state->adc != adc) {
+            continue;
+        }
+        state->rank = channel_count;
+        channels[channel_count] = ADC_PINS[pin_idx].channel_on[adc];
+        channel_count++;
+    }
+    return channel_count;
 }
 
-// --- transfer plumbing -------------------------------------------------------
-
-/// Atomically claim transfer completion for either polling or interrupt code.
-static bool adc_claim_completion(PHAL_ADC_Handle_t *handle) {
-    uint32_t interrupt_state = __get_PRIMASK();
-    __disable_irq();
-    bool claimed = handle->busy;
-    handle->busy = false;
-    if (interrupt_state == 0U) {
-        __enable_irq();
-    }
-    return claimed;
-}
-
-/// Stop the ADC and DMA channel, then clear the DMA status flags.
-static void adc_teardown(PHAL_ADC_Handle_t *handle) {
-    ADC_PRIV_stop_conversion(handle->config->instance);
-    PHAL_DMA_stop(&handle->dma);
-    PHAL_DMA_clearFlags(&handle->dma);
-}
-
-bool PHAL_ADC_init(PHAL_ADC_Handle_t *handle, const PHAL_ADC_Config_t *config) {
-    if (handle == nullptr || !adc_config_is_valid(config)) {
-        return false;
-    }
-    uint8_t index = adc_instance_index(config->instance);
-    if (g_active_adc[index] != nullptr) {
-        return false; // instance already claimed by another handle
-    }
-
-    if (!ADC_PRIV_configure(config->instance, config->channels, config->channel_count)) {
-        return false;
-    }
-    if (!ADC_PRIV_enable(config->instance)) {
+// Configure ADC and DMA before starting them
+static bool adc_start(adc_idx_t adc, const uint8_t channels[], uint8_t channel_count) {
+    ADC_TypeDef *instance = ADC_INSTANCES[adc];
+    if (!ADC_PRIV_configure(instance, channels, channel_count)) {
         return false;
     }
 
-    handle->config         = config;
-    handle->busy           = false;
-    handle->transfer_error = false;
-    handle->dma.wiring     = adc_dma_wiring(config->instance);
-    handle->dma.params     = (PHAL_DMA_Params_t){
-        .mem_addr   = 0U,
-        .tx_size    = 0U,
-        .priority   = DMA_PRIORITY_HIGH,
-        .mode       = DMA_MODE_CIRCULAR,
-        .mem_inc    = true,
-        .tx_isr_en  = true, // transfer-complete interrupt drives the callback
+    if (!ADC_PRIV_enable(instance)) {
+        ADC_PRIV_disable(instance);
+        return false;
+    }
+
+    // DMA will copy a value that arrived to each ADC channel
+    PHAL_DMA_Handle_t *dma = &g_dma[adc];
+    dma->wiring = ADC_DMA_WIRINGS[adc];
+    dma->params = (PHAL_DMA_Params_t){
+        .mem_addr  = (uint32_t)&g_samples[adc][0],
+        .tx_size   = channel_count,
+        .priority  = DMA_PRIORITY_HIGH,
+        .mode      = DMA_MODE_CIRCULAR, // wraps around buffer after tx_size transfers
+        .mem_inc   = true,  // automatically advance to next memory address
+        .tx_isr_en = false,
     };
 
-    if (!PHAL_DMA_initWithCallback(&handle->dma, adc_dma_callback, handle)) {
-        ADC_PRIV_disable(config->instance);
-        handle->config = nullptr;
+    // Enable DMA before ADC
+    if (!PHAL_DMA_init(dma)) {
+        ADC_PRIV_disable(instance);
         return false;
     }
 
-    g_active_adc[index] = handle;
+    PHAL_DMA_start(dma);
+
+    ADC_PRIV_prepare_transfer(instance, true);
+    ADC_PRIV_start_conversion(instance);
     return true;
 }
 
-bool PHAL_ADC_readDMA(PHAL_ADC_Handle_t *handle, uint16_t *buffer, uint16_t length) {
-    if (handle == nullptr || handle->dma.channel == nullptr || buffer == nullptr) {
-        return false;
-    }
-    if (handle->busy || length == 0U || ((uint32_t)buffer & 1U) != 0U) {
-        return false;
-    }
-
-    // (Re)arm the DMA channel: fresh flags, new buffer/length, channel enabled
-    PHAL_DMA_stop(&handle->dma);
-    handle->dma.params.tx_size = length;
-    (void)PHAL_DMA_setMemAddress(&handle->dma, (uint32_t)buffer);
-
-    PHAL_DMA_restart(&handle->dma);
-
-    handle->busy           = true;
-    handle->transfer_error = false;
-    ADC_PRIV_prepare_transfer(handle->config->instance, true);
-    ADC_PRIV_start_conversion(handle->config->instance);
-    return true;
+static void adc_stop(adc_idx_t adc) {
+    ADC_PRIV_disable(ADC_INSTANCES[adc]);
+    PHAL_DMA_deinit(&g_dma[adc]);
 }
 
-bool PHAL_ADC_readBlocking(PHAL_ADC_Handle_t *handle, uint16_t *buffer, uint16_t length, uint32_t timeout) {
-    if (handle == nullptr || handle->config == nullptr || handle->dma.channel == nullptr) {
-        return false;
-    }
+// Start all specified ADCs
+static bool adc_start_all(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
+    bool started[ADC_COUNT] = {false};
 
-    // Keep completion in the caller's context. Any IRQ raised while polling is
-    // cleared after teardown, before restoring the channel's prior NVIC state.
-    IRQn_Type irqn = adc_dma_irqn(handle->config->instance);
-    bool irq_was_enabled = NVIC_GetEnableIRQ(irqn) != 0U;
-    NVIC_DisableIRQ(irqn);
-
-    if (!PHAL_ADC_readDMA(handle, buffer, length)) {
-        if (irq_was_enabled) {
-            NVIC_EnableIRQ(irqn);
+    for (adc_idx_t adc = ADC1_IDX; adc < ADC_COUNT; adc++) {
+        uint8_t channels[PHAL_ADC_MAX_CHANNEL_COUNT];
+        uint8_t channel_count = adc_build_sequence(adc, config, config_len, channels);
+        if (channel_count == 0U) {
+            continue;
         }
-        return false;
-    }
 
-    while (handle->busy && !PHAL_DMA_isComplete(&handle->dma)
-           && !PHAL_DMA_isError(&handle->dma) && timeout > 0U) {
-        timeout--;
-    }
-
-    bool claimed = adc_claim_completion(handle);
-    bool dma_error = claimed && PHAL_DMA_isError(&handle->dma);
-    bool complete = claimed && !dma_error && PHAL_DMA_isComplete(&handle->dma);
-    if (claimed) {
-        handle->transfer_error = dma_error;
-        adc_teardown(handle);
-    }
-
-    NVIC_ClearPendingIRQ(irqn);
-    if (irq_was_enabled) {
-        NVIC_EnableIRQ(irqn);
-    }
-
-    if (complete) {
-        PHAL_ADC_conversionCompleteCallback(handle);
-    }
-    return complete;
-}
-
-bool PHAL_ADC_stop(PHAL_ADC_Handle_t *handle) {
-    if (handle == nullptr || handle->dma.channel == nullptr) {
-        return false;
-    }
-
-    if (adc_claim_completion(handle)) {
-        adc_teardown(handle);
-        handle->transfer_error = false;
+        if (!adc_start(adc, channels, channel_count)) {
+            // ADC's are started in order, so on failure
+            // stop all previously started ADC's
+            for (adc_idx_t prev = ADC1_IDX; prev < adc; prev++) {
+                if (started[prev]) {
+                    adc_stop(prev);
+                }
+            }
+            return false;
+        }
+        started[adc] = true;
     }
     return true;
 }
 
-bool PHAL_ADC_busy(const PHAL_ADC_Handle_t *handle) {
-    if (handle == nullptr) {
+bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
+    if (g_initialized || config == nullptr || config_len == 0U) {
         return false;
     }
-    return handle->busy;
+
+    uint8_t load[ADC_COUNT] = {0};
+
+    // Ensure pins exist and setup globals
+    if (!adc_validate_pins(config, config_len)) {
+        return false;
+    }
+    
+    // Assign pins with only one possible ADC
+    if (!adc_assign_fixed_pins(config, config_len, load)) {
+        return false;
+    }
+
+    // Distribute remaining pins evenly across the ADCs
+    if (!adc_assign_flexible_pins(config, config_len, load)) {
+        return false;
+    }
+
+    if (!adc_set_pins_analog(config, config_len)) {
+        return false;
+    }
+
+    // Configure each ADC, enable them, and arms DMA for beginning of conversions
+    if (!adc_start_all(config, config_len)) {
+        return false;
+    }
+
+    // Mark each ADC that was configured as such, allowing a ADC_read
+    for (size_t i = 0U; i < config_len; i++) {
+        g_pin_states[adc_find_pin_idx(config[i].bank, config[i].pin)].configured = true;
+    }
+    g_initialized = true;
+    return true;
 }
 
-// --- interrupt handling --------------------------------------------------------
-
-/// Process DMA completion or error status for an ADC handle.
-static void adc_dma_irq_handler(PHAL_ADC_Handle_t *handle) {
-    if (handle == nullptr) {
-        return;
+uint16_t PHAL_ADC_read(const GPIO_TypeDef *bank, uint8_t pin) {
+    size_t pin_idx = adc_find_pin_idx(bank, pin);
+    if (pin_idx == ADC_PIN_NONE || !g_pin_states[pin_idx].configured) {
+        return PHAL_ADC_INVALID_READING;
     }
 
-    if (PHAL_DMA_isError(&handle->dma)) {
-        if (adc_claim_completion(handle)) {
-            handle->transfer_error = true;
-            adc_teardown(handle);
-            PHAL_ADC_conversionCompleteCallback(handle);
-        }
-        return;
-    }
-    if (!PHAL_DMA_isComplete(&handle->dma)) {
-        return;
-    }
-
-    if (handle->dma.params.mode == DMA_MODE_CIRCULAR) {
-        // Circular transfers remain active and report each completed buffer.
-        // Clear the status before invoking user code so the next wrap can
-        // raise a fresh interrupt.
-        PHAL_DMA_clearFlags(&handle->dma);
-        handle->transfer_error = false;
-        if (handle->busy) {
-            PHAL_ADC_conversionCompleteCallback(handle);
-        }
-        return;
-    }
-
-    if (adc_claim_completion(handle)) {
-        adc_teardown(handle);
-        PHAL_ADC_conversionCompleteCallback(handle);
-    }
-}
-
-static void adc_dma_callback(void *ctx) {
-    adc_dma_irq_handler((PHAL_ADC_Handle_t *)ctx);
-}
-
-[[gnu::weak]] void PHAL_ADC_conversionCompleteCallback(PHAL_ADC_Handle_t *handle) {
-    (void)handle;
+    const adc_pin_state_t *state = &g_pin_states[pin_idx];
+    return g_samples[state->adc][state->rank];
 }
