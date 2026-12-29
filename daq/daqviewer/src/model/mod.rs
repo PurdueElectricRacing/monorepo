@@ -1,4 +1,4 @@
-use crate::{action, effect, host, pane, ui, undo};
+use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -72,6 +72,7 @@ pub struct ViewerModel {
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     top_bar: ui::top_bar::TopBar,
+    yt_plot_states: HashMap<egui_tiles::TileId, panes::yt_plot::YtPlotState>,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -93,6 +94,7 @@ impl ViewerModel {
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             top_bar: ui::top_bar::TopBar::default(),
+            yt_plot_states: HashMap::new(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -252,6 +254,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.layout.remove_recursively(pane_id);
+                self.yt_plot_states.remove(&pane_id);
                 self.needs_repaint = true;
             }
             action::Action::OpenOverlay(modal) => {
@@ -335,11 +338,12 @@ impl ViewerModel {
             lod,
         };
         let result = self.query_engine.query(&partitions, &request);
-        for key in &result.missing_tiles {
-            if !self.failed_tiles.contains_key(key) && self.in_flight_tiles.insert(key.clone()) {
-                effects.push(effect::Effect::FetchTile(key.clone()));
-            }
-        }
+        enqueue_missing_tiles(
+            &result.missing_tiles,
+            &self.failed_tiles,
+            &mut self.in_flight_tiles,
+            effects,
+        );
         result
     }
 
@@ -379,6 +383,14 @@ impl ViewerModel {
             &mut pending_actions,
         );
 
+        let partition_descriptors: Vec<_> =
+            partitions.into_iter().map(|part| part.descriptor).collect();
+        let signals = if self.layout.is_empty() {
+            Vec::new()
+        } else {
+            ui::signal_picker::collect_active_signals(self)
+        };
+
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
@@ -388,7 +400,18 @@ impl ViewerModel {
             } else {
                 let mut behavior = pane::ViewerTileBehavior {
                     custom_host,
-                    pending_actions: &mut pending_actions,
+                    ctx: pane::PaneContext {
+                        timeline: &self.timeline,
+                        theme: self.theme,
+                        partitions: &partition_descriptors,
+                        signals: &signals,
+                        query_engine: &mut self.query_engine,
+                        in_flight_tiles: &mut self.in_flight_tiles,
+                        failed_tiles: &self.failed_tiles,
+                        yt_plot_states: &mut self.yt_plot_states,
+                        effects,
+                        pending_actions: &mut pending_actions,
+                    },
                 };
                 self.layout.ui(&mut behavior, ui);
             }
@@ -449,6 +472,8 @@ impl ViewerModel {
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
+        self.yt_plot_states
+            .retain(|id, _| self.layout.tiles.get(*id).is_some());
     }
 
     fn record_undo(&mut self) {
@@ -500,6 +525,19 @@ impl ViewerModel {
         }
         for (id, asset) in &self.local_catalog.assets {
             self.query_engine.assets.insert(id.clone(), asset.clone());
+        }
+    }
+}
+
+pub(crate) fn enqueue_missing_tiles(
+    missing: &[daqcore::query::tile::TileKey],
+    failed_tiles: &HashMap<daqcore::query::tile::TileKey, String>,
+    in_flight_tiles: &mut HashSet<daqcore::query::tile::TileKey>,
+    effects: &mut Vec<effect::Effect>,
+) {
+    for key in missing {
+        if !failed_tiles.contains_key(key) && in_flight_tiles.insert(key.clone()) {
+            effects.push(effect::Effect::FetchTile(key.clone()));
         }
     }
 }
