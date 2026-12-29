@@ -183,6 +183,8 @@ impl ViewerModel {
                 self.record_undo();
                 self.active_day = Some(day_id);
                 self.failed_tiles.clear();
+                self.timeline.playing = false;
+                self.timeline.set_range(0, 0);
                 self.timeline_needs_fit = true;
                 self.fit_timeline_to_active_day();
                 self.needs_repaint = true;
