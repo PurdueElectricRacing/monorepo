@@ -1,0 +1,9 @@
+<map id="adc_assign_flexible_pins" name="adc_assign_flexible_pins">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,31,170,56"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="221,5,337,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="170,30,205,25,206,30,170,35"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a1e9496c4d8e0c268114ac04c7a041848" title=" " alt="" coords="218,55,340,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="170,51,203,55,202,61,170,56"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a682f0ba1b38779dc8d06ecb3b8d59bf8" title=" " alt="" coords="388,55,485,80"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="341,65,373,65,373,70,341,70"/>
+</map>

@@ -98,146 +98,172 @@ $(function(){initNavTree('phal__G4_2adc_2adc_8c.html',''); initResizable(true); 
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#define-members">Macros</a> &#124;
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">adc.c File Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>G4 ADC public API implementation. All register-level detail lives in <a class="el" href="adc__priv_8c.html" title="Register-level implementation of the STM32G4 ADC PHAL.">adc_priv.c</a>; this file only coordinates the ADC with its DMA channel.  
+<p>G4 ADC driver: pin-to-channel mapping, ADC assignment, DMA setup.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="phal__G4_2adc_2adc_8h_source.html">phal_G4/adc/adc.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="adc__priv_8h_source.html">phal_G4/adc/adc_priv.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="phal__G4_2dma_2dma_8h_source.html">phal_G4/dma/dma.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="phal__G4_2gpio_2gpio_8h_source.html">phal_G4/gpio/gpio.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for adc.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c__incl.svg" width="491" height="420"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c__incl.svg" width="100%" height="504"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structadc__pin__t.html">adc_pin_t</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structadc__pin__state__t.html">adc_pin_state_t</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:aa4d73ce55c9590f8469da6f30cf05238" id="r_aa4d73ce55c9590f8469da6f30cf05238"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(gpio_bank,  pin_num, ...)</td></tr>
+<tr class="separator:aa4d73ce55c9590f8469da6f30cf05238"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a71e968fe5c833c2ec75502e1ff8af4a9" id="r_a71e968fe5c833c2ec75502e1ff8af4a9"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>
+, <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>
+, <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf">ADC3_IDX</a>
+, <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982">ADC4_IDX</a>
+, <br />
+&#160;&#160;<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>
+, <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a941aadeabd65041eaab5706aab2ec64c">ADC_NONE</a> = UINT8_MAX
+<br />
+ }</td></tr>
+<tr class="separator:a71e968fe5c833c2ec75502e1ff8af4a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ab1d3e1e78099bd0f30e345ce46dd626a" id="r_ab1d3e1e78099bd0f30e345ce46dd626a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1d3e1e78099bd0f30e345ce46dd626a">adc_dma_callback</a> (void *ctx)</td></tr>
-<tr class="separator:ab1d3e1e78099bd0f30e345ce46dd626a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9225d89f89aa3f074fe94e2b7061e864" id="r_a9225d89f89aa3f074fe94e2b7061e864"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9225d89f89aa3f074fe94e2b7061e864">adc_instance_index</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a9225d89f89aa3f074fe94e2b7061e864"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map a supported ADC instance to its zero-based active-handle slot.  <br /></td></tr>
-<tr class="separator:a9225d89f89aa3f074fe94e2b7061e864"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab758a7dfb798e8808f5ae938b7637aa6" id="r_ab758a7dfb798e8808f5ae938b7637aa6"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="structPHAL__DMA__Wiring__t.html">PHAL_DMA_Wiring_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab758a7dfb798e8808f5ae938b7637aa6">adc_dma_wiring</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:ab758a7dfb798e8808f5ae938b7637aa6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the fixed DMA wiring assigned to an ADC instance.  <br /></td></tr>
-<tr class="separator:ab758a7dfb798e8808f5ae938b7637aa6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7357125fd70536c9c0c03a30377d93cc" id="r_a7357125fd70536c9c0c03a30377d93cc"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7357125fd70536c9c0c03a30377d93cc">adc_config_is_valid</a> (const <a class="el" href="structPHAL__ADC__Config__t.html">PHAL_ADC_Config_t</a> *<a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>)</td></tr>
-<tr class="memdesc:a7357125fd70536c9c0c03a30377d93cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate a public ADC configuration before touching hardware.  <br /></td></tr>
-<tr class="separator:a7357125fd70536c9c0c03a30377d93cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a673448506d450deed0ef83eaf02abbf1" id="r_a673448506d450deed0ef83eaf02abbf1"><td class="memItemLeft" align="right" valign="top">static IRQn_Type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a673448506d450deed0ef83eaf02abbf1">adc_dma_irqn</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a673448506d450deed0ef83eaf02abbf1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the NVIC interrupt assigned to an ADC instance's DMA channel.  <br /></td></tr>
-<tr class="separator:a673448506d450deed0ef83eaf02abbf1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af6cce18a4976eccdba32230d0d21fdfd" id="r_af6cce18a4976eccdba32230d0d21fdfd"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6cce18a4976eccdba32230d0d21fdfd">adc_claim_completion</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle)</td></tr>
-<tr class="memdesc:af6cce18a4976eccdba32230d0d21fdfd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomically claim transfer completion for either polling or interrupt code.  <br /></td></tr>
-<tr class="separator:af6cce18a4976eccdba32230d0d21fdfd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a125ced4dc8f5f9e7dee7cbbefcd125b7" id="r_a125ced4dc8f5f9e7dee7cbbefcd125b7"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a125ced4dc8f5f9e7dee7cbbefcd125b7">adc_teardown</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle)</td></tr>
-<tr class="memdesc:a125ced4dc8f5f9e7dee7cbbefcd125b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop the ADC and DMA channel, then clear the DMA status flags.  <br /></td></tr>
-<tr class="separator:a125ced4dc8f5f9e7dee7cbbefcd125b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adf65563b732ce6a236058dc45a5c04a1" id="r_adf65563b732ce6a236058dc45a5c04a1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf65563b732ce6a236058dc45a5c04a1">PHAL_ADC_init</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle, const <a class="el" href="structPHAL__ADC__Config__t.html">PHAL_ADC_Config_t</a> *<a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>)</td></tr>
-<tr class="memdesc:adf65563b732ce6a236058dc45a5c04a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure an ADC instance and its DMA channel.  <br /></td></tr>
-<tr class="separator:adf65563b732ce6a236058dc45a5c04a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a429677cda7cd755ee9c4148b73159e76" id="r_a429677cda7cd755ee9c4148b73159e76"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a429677cda7cd755ee9c4148b73159e76">PHAL_ADC_readDMA</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle, uint16_t *buffer, uint16_t length)</td></tr>
-<tr class="memdesc:a429677cda7cd755ee9c4148b73159e76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start an asynchronous circular-DMA conversion into <code>buffer</code>  <br /></td></tr>
-<tr class="separator:a429677cda7cd755ee9c4148b73159e76"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a182c3e08bcff1970109448d9c24cb39c" id="r_a182c3e08bcff1970109448d9c24cb39c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a182c3e08bcff1970109448d9c24cb39c">PHAL_ADC_readBlocking</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle, uint16_t *buffer, uint16_t length, uint32_t timeout)</td></tr>
-<tr class="memdesc:a182c3e08bcff1970109448d9c24cb39c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronous one-buffer conversion using the DMA engine.  <br /></td></tr>
-<tr class="separator:a182c3e08bcff1970109448d9c24cb39c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a293b748ece5364814af3ba56e3572f06" id="r_a293b748ece5364814af3ba56e3572f06"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a293b748ece5364814af3ba56e3572f06">PHAL_ADC_stop</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle)</td></tr>
-<tr class="memdesc:a293b748ece5364814af3ba56e3572f06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Abort any transfer in flight and leave the ADC idle.  <br /></td></tr>
-<tr class="separator:a293b748ece5364814af3ba56e3572f06"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af74d13f706d39525417c09dcf697d948" id="r_af74d13f706d39525417c09dcf697d948"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af74d13f706d39525417c09dcf697d948">PHAL_ADC_busy</a> (const <a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle)</td></tr>
-<tr class="memdesc:af74d13f706d39525417c09dcf697d948"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a transfer is currently in flight.  <br /></td></tr>
-<tr class="separator:af74d13f706d39525417c09dcf697d948"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a88783c4b103049de64fc356c016ccae2" id="r_a88783c4b103049de64fc356c016ccae2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88783c4b103049de64fc356c016ccae2">adc_dma_irq_handler</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle)</td></tr>
-<tr class="memdesc:a88783c4b103049de64fc356c016ccae2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process DMA completion or error status for an ADC handle.  <br /></td></tr>
-<tr class="separator:a88783c4b103049de64fc356c016ccae2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a556d456a145f5c43b8a05caed0ce6ff0" id="r_a556d456a145f5c43b8a05caed0ce6ff0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a556d456a145f5c43b8a05caed0ce6ff0">PHAL_ADC_conversionCompleteCallback</a> (<a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *handle)</td></tr>
-<tr class="memdesc:a556d456a145f5c43b8a05caed0ce6ff0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Weak callback fired once per completed DMA buffer.  <br /></td></tr>
-<tr class="separator:a556d456a145f5c43b8a05caed0ce6ff0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a98d1fd78de61460e403cfd79a8600d83" id="r_a98d1fd78de61460e403cfd79a8600d83"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98d1fd78de61460e403cfd79a8600d83">adc_find_pin_idx</a> (const GPIO_TypeDef *bank, uint8_t pin)</td></tr>
+<tr class="separator:a98d1fd78de61460e403cfd79a8600d83"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abf4fe8cfda9c10bae6343d0ec6629d79" id="r_abf4fe8cfda9c10bae6343d0ec6629d79"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf4fe8cfda9c10bae6343d0ec6629d79">adc_index_of</a> (const ADC_TypeDef *instance)</td></tr>
+<tr class="separator:abf4fe8cfda9c10bae6343d0ec6629d79"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a682f0ba1b38779dc8d06ecb3b8d59bf8" id="r_a682f0ba1b38779dc8d06ecb3b8d59bf8"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a682f0ba1b38779dc8d06ecb3b8d59bf8">adc_is_wired</a> (const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> *pin, <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> adc)</td></tr>
+<tr class="separator:a682f0ba1b38779dc8d06ecb3b8d59bf8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a98173884a9787a21be8fc57c8b8ebe3d" id="r_a98173884a9787a21be8fc57c8b8ebe3d"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98173884a9787a21be8fc57c8b8ebe3d">adc_pin_has_one_option</a> (const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> *pin)</td></tr>
+<tr class="separator:a98173884a9787a21be8fc57c8b8ebe3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e9496c4d8e0c268114ac04c7a041848" id="r_a1e9496c4d8e0c268114ac04c7a041848"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e9496c4d8e0c268114ac04c7a041848">adc_least_loaded</a> (const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> *pin, const uint8_t load[])</td></tr>
+<tr class="separator:a1e9496c4d8e0c268114ac04c7a041848"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adba142a083b2e2a0651a4b66fcbadacc" id="r_adba142a083b2e2a0651a4b66fcbadacc"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adba142a083b2e2a0651a4b66fcbadacc">adc_validate_pins</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len)</td></tr>
+<tr class="separator:adba142a083b2e2a0651a4b66fcbadacc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2952d2f92e31a98f2a6bb6ea850c292c" id="r_a2952d2f92e31a98f2a6bb6ea850c292c"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2952d2f92e31a98f2a6bb6ea850c292c">adc_assign_fixed_pins</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len, uint8_t load[])</td></tr>
+<tr class="separator:a2952d2f92e31a98f2a6bb6ea850c292c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aad40a3330a8e0b61d32f558d94fdd140" id="r_aad40a3330a8e0b61d32f558d94fdd140"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad40a3330a8e0b61d32f558d94fdd140">adc_assign_flexible_pins</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len, uint8_t load[])</td></tr>
+<tr class="separator:aad40a3330a8e0b61d32f558d94fdd140"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2b1b613592097c858780e3e510ad8ae7" id="r_a2b1b613592097c858780e3e510ad8ae7"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b1b613592097c858780e3e510ad8ae7">adc_set_pins_analog</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len)</td></tr>
+<tr class="separator:a2b1b613592097c858780e3e510ad8ae7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a48f850adbe0d44554e69b9c84ab26462" id="r_a48f850adbe0d44554e69b9c84ab26462"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48f850adbe0d44554e69b9c84ab26462">adc_build_sequence</a> (<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> adc, const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len, uint8_t channels[])</td></tr>
+<tr class="separator:a48f850adbe0d44554e69b9c84ab26462"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a13445aae378d5c81588a55d9c045a4e4" id="r_a13445aae378d5c81588a55d9c045a4e4"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13445aae378d5c81588a55d9c045a4e4">adc_start</a> (<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> adc, const uint8_t channels[], uint8_t channel_count)</td></tr>
+<tr class="separator:a13445aae378d5c81588a55d9c045a4e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3f45bd14ba400d504fe086c2837e22f4" id="r_a3f45bd14ba400d504fe086c2837e22f4"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f45bd14ba400d504fe086c2837e22f4">adc_stop</a> (<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> adc)</td></tr>
+<tr class="separator:a3f45bd14ba400d504fe086c2837e22f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23d3143fecd6d3cc07e190385b444cdc" id="r_a23d3143fecd6d3cc07e190385b444cdc"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23d3143fecd6d3cc07e190385b444cdc">adc_start_all</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len)</td></tr>
+<tr class="separator:a23d3143fecd6d3cc07e190385b444cdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae8bcea68832f9aac7b15f7bfae5860bf" id="r_ae8bcea68832f9aac7b15f7bfae5860bf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8bcea68832f9aac7b15f7bfae5860bf">PHAL_ADC_init</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len)</td></tr>
+<tr class="memdesc:ae8bcea68832f9aac7b15f7bfae5860bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set pins to analog, assign each to an ADC, and start continuous sampling.  <br /></td></tr>
+<tr class="separator:ae8bcea68832f9aac7b15f7bfae5860bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7cee62e7c63eeebdf9ed4a07edf1d361" id="r_a7cee62e7c63eeebdf9ed4a07edf1d361"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7cee62e7c63eeebdf9ed4a07edf1d361">PHAL_ADC_read</a> (const GPIO_TypeDef *bank, uint8_t pin)</td></tr>
+<tr class="memdesc:a7cee62e7c63eeebdf9ed4a07edf1d361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest 12-bit sample (0-4095) for a pin.  <br /></td></tr>
+<tr class="separator:a7cee62e7c63eeebdf9ed4a07edf1d361"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a2677668645f2130a28459226cdc395c3" id="r_a2677668645f2130a28459226cdc395c3"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2677668645f2130a28459226cdc395c3">g_active_adc</a> [4]</td></tr>
-<tr class="separator:a2677668645f2130a28459226cdc395c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ac5e0b50163de99e9b1d33f7f2839b7" id="r_a6ac5e0b50163de99e9b1d33f7f2839b7"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ac5e0b50163de99e9b1d33f7f2839b7">ADC_NOT_WIRED</a> = 0U</td></tr>
+<tr class="separator:a6ac5e0b50163de99e9b1d33f7f2839b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac90b4a14280ccb7bd8acd22abba17f5c" id="r_ac90b4a14280ccb7bd8acd22abba17f5c"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="structadc__pin__t.html">adc_pin_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac90b4a14280ccb7bd8acd22abba17f5c">ADC_PINS</a> []</td></tr>
+<tr class="separator:ac90b4a14280ccb7bd8acd22abba17f5c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a815e531e510678b9183ef82868204c06" id="r_a815e531e510678b9183ef82868204c06"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a815e531e510678b9183ef82868204c06">ADC_PIN_COUNT</a> = sizeof(<a class="el" href="#ac90b4a14280ccb7bd8acd22abba17f5c">ADC_PINS</a>) / sizeof(<a class="el" href="#ac90b4a14280ccb7bd8acd22abba17f5c">ADC_PINS</a>[0])</td></tr>
+<tr class="separator:a815e531e510678b9183ef82868204c06"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af33872b2e1bdc421170e1673e12e3a3d" id="r_af33872b2e1bdc421170e1673e12e3a3d"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af33872b2e1bdc421170e1673e12e3a3d">ADC_PIN_NONE</a> = SIZE_MAX</td></tr>
+<tr class="separator:af33872b2e1bdc421170e1673e12e3a3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acac0e5b3771734fa19d92923cccbc7b7" id="r_acac0e5b3771734fa19d92923cccbc7b7"><td class="memItemLeft" align="right" valign="top">static ADC_TypeDef *const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acac0e5b3771734fa19d92923cccbc7b7">ADC_INSTANCES</a> [<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>] = {ADC1, ADC2, ADC3, ADC4}</td></tr>
+<tr class="separator:acac0e5b3771734fa19d92923cccbc7b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a52390d9ecf7c6f89ef40616c50f988eb" id="r_a52390d9ecf7c6f89ef40616c50f988eb"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="structPHAL__DMA__Wiring__t.html">PHAL_DMA_Wiring_t</a> *const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52390d9ecf7c6f89ef40616c50f988eb">ADC_DMA_WIRINGS</a> [<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>]</td></tr>
+<tr class="separator:a52390d9ecf7c6f89ef40616c50f988eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aabb28f269dbb00f375d800cfc3e039c0" id="r_aabb28f269dbb00f375d800cfc3e039c0"><td class="memItemLeft" align="right" valign="top">static volatile uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabb28f269dbb00f375d800cfc3e039c0">g_samples</a> [<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>][<a class="el" href="phal__G4_2adc_2adc_8h.html#a42e1eab94781db1c494b6ac05a2db4ea">PHAL_ADC_MAX_CHANNEL_COUNT</a>]</td></tr>
+<tr class="separator:aabb28f269dbb00f375d800cfc3e039c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a93cdbc657213d3c1d9580d0a5666722f" id="r_a93cdbc657213d3c1d9580d0a5666722f"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93cdbc657213d3c1d9580d0a5666722f">g_dma</a> [<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>]</td></tr>
+<tr class="separator:a93cdbc657213d3c1d9580d0a5666722f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb7809d7f1d74ed421419874ec323322" id="r_acb7809d7f1d74ed421419874ec323322"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structadc__pin__state__t.html">adc_pin_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb7809d7f1d74ed421419874ec323322">g_pin_states</a> [<a class="el" href="#a815e531e510678b9183ef82868204c06">ADC_PIN_COUNT</a>]</td></tr>
+<tr class="separator:acb7809d7f1d74ed421419874ec323322"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae51dbc7e8f836d942c158d75aa6e345b" id="r_ae51dbc7e8f836d942c158d75aa6e345b"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae51dbc7e8f836d942c158d75aa6e345b">g_initialized</a></td></tr>
+<tr class="separator:ae51dbc7e8f836d942c158d75aa6e345b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>G4 ADC public API implementation. All register-level detail lives in <a class="el" href="adc__priv_8c.html" title="Register-level implementation of the STM32G4 ADC PHAL.">adc_priv.c</a>; this file only coordinates the ADC with its DMA channel. </p>
-<dl class="section author"><dt>Author</dt><dd>Ronak Jain (<a href="#" onclick="location.href='mai'+'lto:'+'jai'+'n7'+'17@'+'pu'+'rdu'+'e.'+'edu'; return false;">jain7<span class="obfuscator">.nosp@m.</span>17@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
-</div><h2 class="groupheader">Function Documentation</h2>
-<a id="af6cce18a4976eccdba32230d0d21fdfd" name="af6cce18a4976eccdba32230d0d21fdfd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af6cce18a4976eccdba32230d0d21fdfd">&#9670;&#160;</a></span>adc_claim_completion()</h2>
+<div class="textblock"><p>G4 ADC driver: pin-to-channel mapping, ADC assignment, DMA setup. </p>
+<dl class="section author"><dt>Author</dt><dd>Daniel Proano (<a href="#" onclick="location.href='mai'+'lto:'+'dpr'+'oa'+'no@'+'pu'+'rdu'+'e.'+'edu'; return false;">dproa<span class="obfuscator">.nosp@m.</span>no@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) &amp;&amp; Ronak Jain (<a href="#" onclick="location.href='mai'+'lto:'+'jai'+'n7'+'17@'+'pu'+'rdu'+'e.'+'edu'; return false;">jain7<span class="obfuscator">.nosp@m.</span>17@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="aa4d73ce55c9590f8469da6f30cf05238" name="aa4d73ce55c9590f8469da6f30cf05238"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4d73ce55c9590f8469da6f30cf05238">&#9670;&#160;</a></span>ADC_PIN</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static bool adc_claim_completion </td>
+          <td class="memname">#define ADC_PIN</td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>gpio_bank</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pin_num</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em></em></span>...&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
-
-<p>Atomically claim transfer completion for either polling or interrupt code. </p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_af6cce18a4976eccdba32230d0d21fdfd_icgraph.svg" width="100%" height="420"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
+<b>Value:</b><div class="fragment"><div class="line">    {                                                                          \</div>
+<div class="line">        .bank = gpio_bank,                                                     \</div>
+<div class="line">        .pin = pin_num,                                                        \</div>
+<div class="line">        .channel_on = {__VA_ARGS__}                                            \</div>
+<div class="line">    }</div>
+</div><!-- fragment -->
 </div>
 </div>
-<a id="a7357125fd70536c9c0c03a30377d93cc" name="a7357125fd70536c9c0c03a30377d93cc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7357125fd70536c9c0c03a30377d93cc">&#9670;&#160;</a></span>adc_config_is_valid()</h2>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="a71e968fe5c833c2ec75502e1ff8af4a9" name="a71e968fe5c833c2ec75502e1ff8af4a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71e968fe5c833c2ec75502e1ff8af4a9">&#9670;&#160;</a></span>adc_idx_t</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static bool adc_config_is_valid </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="structPHAL__ADC__Config__t.html">PHAL_ADC_Config_t</a> *</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
-          <td></td>
+          <td class="memname">enum <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> : uint8_t</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
-
-<p>Validate a public ADC configuration before touching hardware. </p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a7357125fd70536c9c0c03a30377d93cc_cgraph.svg" width="352" height="52"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a7357125fd70536c9c0c03a30377d93cc_icgraph.svg" width="406" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce" name="a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce"></a>ADC1_IDX&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39" name="a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39"></a>ADC2_IDX&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf" name="a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf"></a>ADC3_IDX&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982" name="a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982"></a>ADC4_IDX&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0" name="a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0"></a>ADC_COUNT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a71e968fe5c833c2ec75502e1ff8af4a9a941aadeabd65041eaab5706aab2ec64c" name="a71e968fe5c833c2ec75502e1ff8af4a9a941aadeabd65041eaab5706aab2ec64c"></a>ADC_NONE&#160;</td><td class="fielddoc"></td></tr>
+</table>
 
 </div>
 </div>
-<a id="ab1d3e1e78099bd0f30e345ce46dd626a" name="ab1d3e1e78099bd0f30e345ce46dd626a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab1d3e1e78099bd0f30e345ce46dd626a">&#9670;&#160;</a></span>adc_dma_callback()</h2>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="a2952d2f92e31a98f2a6bb6ea850c292c" name="a2952d2f92e31a98f2a6bb6ea850c292c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2952d2f92e31a98f2a6bb6ea850c292c">&#9670;&#160;</a></span>adc_assign_fixed_pins()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -246,10 +272,19 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static void adc_dma_callback </td>
+          <td class="memname">static bool adc_assign_fixed_pins </td>
           <td>(</td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>load</em></span>[]&#160;)</td>
         </tr>
       </table>
   </td>
@@ -261,18 +296,18 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_ab1d3e1e78099bd0f30e345ce46dd626a_cgraph.svg" width="100%" height="525"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a2952d2f92e31a98f2a6bb6ea850c292c_cgraph.svg" width="520" height="236"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_ab1d3e1e78099bd0f30e345ce46dd626a_icgraph.svg" width="402" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a2952d2f92e31a98f2a6bb6ea850c292c_icgraph.svg" width="423" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a88783c4b103049de64fc356c016ccae2" name="a88783c4b103049de64fc356c016ccae2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a88783c4b103049de64fc356c016ccae2">&#9670;&#160;</a></span>adc_dma_irq_handler()</h2>
+<a id="aad40a3330a8e0b61d32f558d94fdd140" name="aad40a3330a8e0b61d32f558d94fdd140"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad40a3330a8e0b61d32f558d94fdd140">&#9670;&#160;</a></span>adc_assign_flexible_pins()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -281,10 +316,19 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static void adc_dma_irq_handler </td>
+          <td class="memname">static bool adc_assign_flexible_pins </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>load</em></span>[]&#160;)</td>
         </tr>
       </table>
   </td>
@@ -293,23 +337,21 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Process DMA completion or error status for an ADC handle. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a88783c4b103049de64fc356c016ccae2_cgraph.svg" width="100%" height="525"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_aad40a3330a8e0b61d32f558d94fdd140_cgraph.svg" width="491" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a88783c4b103049de64fc356c016ccae2_icgraph.svg" width="594" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_aad40a3330a8e0b61d32f558d94fdd140_icgraph.svg" width="436" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a673448506d450deed0ef83eaf02abbf1" name="a673448506d450deed0ef83eaf02abbf1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a673448506d450deed0ef83eaf02abbf1">&#9670;&#160;</a></span>adc_dma_irqn()</h2>
+<a id="a48f850adbe0d44554e69b9c84ab26462" name="a48f850adbe0d44554e69b9c84ab26462"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48f850adbe0d44554e69b9c84ab26462">&#9670;&#160;</a></span>adc_build_sequence()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -318,10 +360,24 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static IRQn_Type adc_dma_irqn </td>
+          <td class="memname">static uint8_t adc_build_sequence </td>
           <td>(</td>
-          <td class="paramtype">ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a></td>          <td class="paramname"><span class="paramname"><em>adc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>[]&#160;)</td>
         </tr>
       </table>
   </td>
@@ -330,23 +386,21 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Return the NVIC interrupt assigned to an ADC instance's DMA channel. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a673448506d450deed0ef83eaf02abbf1_cgraph.svg" width="460" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a48f850adbe0d44554e69b9c84ab26462_cgraph.svg" width="315" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a673448506d450deed0ef83eaf02abbf1_icgraph.svg" width="335" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a48f850adbe0d44554e69b9c84ab26462_icgraph.svg" width="555" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="ab758a7dfb798e8808f5ae938b7637aa6" name="ab758a7dfb798e8808f5ae938b7637aa6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab758a7dfb798e8808f5ae938b7637aa6">&#9670;&#160;</a></span>adc_dma_wiring()</h2>
+<a id="a98d1fd78de61460e403cfd79a8600d83" name="a98d1fd78de61460e403cfd79a8600d83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98d1fd78de61460e403cfd79a8600d83">&#9670;&#160;</a></span>adc_find_pin_idx()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -355,9 +409,43 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static const <a class="el" href="structPHAL__DMA__Wiring__t.html">PHAL_DMA_Wiring_t</a> * adc_dma_wiring </td>
+          <td class="memname">static size_t adc_find_pin_idx </td>
           <td>(</td>
-          <td class="paramtype">ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
+          <td class="paramtype">const GPIO_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>bank</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a98d1fd78de61460e403cfd79a8600d83_icgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+
+</div>
+</div>
+<a id="abf4fe8cfda9c10bae6343d0ec6629d79" name="abf4fe8cfda9c10bae6343d0ec6629d79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf4fe8cfda9c10bae6343d0ec6629d79">&#9670;&#160;</a></span>adc_index_of()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> adc_index_of </td>
+          <td>(</td>
+          <td class="paramtype">const ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -367,23 +455,89 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_abf4fe8cfda9c10bae6343d0ec6629d79_icgraph.svg" width="568" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 
-<p>Return the fixed DMA wiring assigned to an ADC instance. </p>
+</div>
+</div>
+<a id="a682f0ba1b38779dc8d06ecb3b8d59bf8" name="a682f0ba1b38779dc8d06ecb3b8d59bf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a682f0ba1b38779dc8d06ecb3b8d59bf8">&#9670;&#160;</a></span>adc_is_wired()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool adc_is_wired </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> *</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a></td>          <td class="paramname"><span class="paramname"><em>adc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a682f0ba1b38779dc8d06ecb3b8d59bf8_icgraph.svg" width="100%" height="378"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+
+</div>
+</div>
+<a id="a1e9496c4d8e0c268114ac04c7a041848" name="a1e9496c4d8e0c268114ac04c7a041848"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e9496c4d8e0c268114ac04c7a041848">&#9670;&#160;</a></span>adc_least_loaded()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a> adc_least_loaded </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> *</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t</td>          <td class="paramname"><span class="paramname"><em>load</em></span>[]&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_ab758a7dfb798e8808f5ae938b7637aa6_cgraph.svg" width="310" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a1e9496c4d8e0c268114ac04c7a041848_cgraph.svg" width="279" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_ab758a7dfb798e8808f5ae938b7637aa6_icgraph.svg" width="511" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a1e9496c4d8e0c268114ac04c7a041848_icgraph.svg" width="607" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a9225d89f89aa3f074fe94e2b7061e864" name="a9225d89f89aa3f074fe94e2b7061e864"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9225d89f89aa3f074fe94e2b7061e864">&#9670;&#160;</a></span>adc_instance_index()</h2>
+<a id="a98173884a9787a21be8fc57c8b8ebe3d" name="a98173884a9787a21be8fc57c8b8ebe3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98173884a9787a21be8fc57c8b8ebe3d">&#9670;&#160;</a></span>adc_pin_has_one_option()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -392,9 +546,9 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static uint8_t adc_instance_index </td>
+          <td class="memname">static bool adc_pin_has_one_option </td>
           <td>(</td>
-          <td class="paramtype">ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> *</td>          <td class="paramname"><span class="paramname"><em>pin</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -404,112 +558,217 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Map a supported ADC instance to its zero-based active-handle slot. </p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a9225d89f89aa3f074fe94e2b7061e864_icgraph.svg" width="100%" height="401"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
-</div>
-</div>
-<a id="a125ced4dc8f5f9e7dee7cbbefcd125b7" name="a125ced4dc8f5f9e7dee7cbbefcd125b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a125ced4dc8f5f9e7dee7cbbefcd125b7">&#9670;&#160;</a></span>adc_teardown()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">static void adc_teardown </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Stop the ADC and DMA channel, then clear the DMA status flags. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a125ced4dc8f5f9e7dee7cbbefcd125b7_cgraph.svg" width="614" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a98173884a9787a21be8fc57c8b8ebe3d_cgraph.svg" width="320" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a125ced4dc8f5f9e7dee7cbbefcd125b7_icgraph.svg" width="100%" height="420"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a98173884a9787a21be8fc57c8b8ebe3d_icgraph.svg" width="635" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="af74d13f706d39525417c09dcf697d948" name="af74d13f706d39525417c09dcf697d948"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af74d13f706d39525417c09dcf697d948">&#9670;&#160;</a></span>PHAL_ADC_busy()</h2>
+<a id="a2b1b613592097c858780e3e510ad8ae7" name="a2b1b613592097c858780e3e510ad8ae7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b1b613592097c858780e3e510ad8ae7">&#9670;&#160;</a></span>adc_set_pins_analog()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool PHAL_ADC_busy </td>
+          <td class="memname">static bool adc_set_pins_analog </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
-          <td></td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
         </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Check whether a transfer is currently in flight. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">handle</td><td>initialized handle </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>true while a <a class="el" href="phal__G4_2adc_2adc_8h.html#a429677cda7cd755ee9c4148b73159e76" title="Start an asynchronous circular-DMA conversion into buffer">PHAL_ADC_readDMA()</a> transfer is running </dd></dl>
-
-</div>
-</div>
-<a id="a556d456a145f5c43b8a05caed0ce6ff0" name="a556d456a145f5c43b8a05caed0ce6ff0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a556d456a145f5c43b8a05caed0ce6ff0">&#9670;&#160;</a></span>PHAL_ADC_conversionCompleteCallback()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
         <tr>
-          <td class="memname">void PHAL_ADC_conversionCompleteCallback </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>&#160;)</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
-
-<p>Weak callback fired once per completed DMA buffer. </p>
-<p>Called from the DMA interrupt context after each asynchronous circular-DMA buffer completes, and from the caller's context at the end of a successful <a class="el" href="phal__G4_2adc_2adc_8h.html#a182c3e08bcff1970109448d9c24cb39c" title="Synchronous one-buffer conversion using the DMA engine.">PHAL_ADC_readBlocking()</a>. On a DMA error, <code>handle-&gt;transfer_error</code> is true. Keep it short; the default implementation does nothing.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">handle</td><td>the handle whose transfer just completed </td></tr>
-  </table>
-  </dd>
-</dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a2b1b613592097c858780e3e510ad8ae7_cgraph.svg" width="100%" height="573"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a556d456a145f5c43b8a05caed0ce6ff0_icgraph.svg" width="100%" height="383"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a2b1b613592097c858780e3e510ad8ae7_icgraph.svg" width="415" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="adf65563b732ce6a236058dc45a5c04a1" name="adf65563b732ce6a236058dc45a5c04a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adf65563b732ce6a236058dc45a5c04a1">&#9670;&#160;</a></span>PHAL_ADC_init()</h2>
+<a id="a13445aae378d5c81588a55d9c045a4e4" name="a13445aae378d5c81588a55d9c045a4e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13445aae378d5c81588a55d9c045a4e4">&#9670;&#160;</a></span>adc_start()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool adc_start </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a></td>          <td class="paramname"><span class="paramname"><em>adc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>channel_count</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a13445aae378d5c81588a55d9c045a4e4_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a13445aae378d5c81588a55d9c045a4e4_icgraph.svg" width="491" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a23d3143fecd6d3cc07e190385b444cdc" name="a23d3143fecd6d3cc07e190385b444cdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23d3143fecd6d3cc07e190385b444cdc">&#9670;&#160;</a></span>adc_start_all()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool adc_start_all </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a23d3143fecd6d3cc07e190385b444cdc_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a23d3143fecd6d3cc07e190385b444cdc_icgraph.svg" width="367" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a3f45bd14ba400d504fe086c2837e22f4" name="a3f45bd14ba400d504fe086c2837e22f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f45bd14ba400d504fe086c2837e22f4">&#9670;&#160;</a></span>adc_stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void adc_stop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9">adc_idx_t</a></td>          <td class="paramname"><span class="paramname"><em>adc</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a3f45bd14ba400d504fe086c2837e22f4_cgraph.svg" width="100%" height="477"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a3f45bd14ba400d504fe086c2837e22f4_icgraph.svg" width="490" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="adba142a083b2e2a0651a4b66fcbadacc" name="adba142a083b2e2a0651a4b66fcbadacc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adba142a083b2e2a0651a4b66fcbadacc">&#9670;&#160;</a></span>adc_validate_pins()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool adc_validate_pins </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_adba142a083b2e2a0651a4b66fcbadacc_cgraph.svg" width="300" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_adba142a083b2e2a0651a4b66fcbadacc_icgraph.svg" width="398" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ae8bcea68832f9aac7b15f7bfae5860bf" name="ae8bcea68832f9aac7b15f7bfae5860bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8bcea68832f9aac7b15f7bfae5860bf">&#9670;&#160;</a></span>PHAL_ADC_init()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -517,183 +776,69 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">bool PHAL_ADC_init </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>[], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structPHAL__ADC__Config__t.html">PHAL_ADC_Config_t</a> *</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>config_len</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Configure an ADC instance and its DMA channel. </p>
-<p>What this does, in order:</p><ol type="1">
-<li>Enables the ADC (and DMA) clocks</li>
-<li>Runs the ADC hardware calibration</li>
-<li>Configures the conversion sequence, sample times, and fixed conversion options (12-bit, right-aligned, continuous, DMA-enabled, no oversampling)</li>
-<li>Enables the ADC and waits until it reports ready</li>
-<li>Claims the ADC's dedicated DMA channel and enables its interrupt</li>
-</ol>
-<p>The DMA channel is fixed per instance (ADC1 -&gt; DMA1 ch1, ADC2 -&gt; DMA2 ch1, ADC3 -&gt; DMA2 ch2, ADC4 -&gt; DMA2 ch3). Only one handle may claim each ADC instance; handles remain claimed for the lifetime of the application.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">handle</td><td>zero-initialized handle to populate </td></tr>
-    <tr><td class="paramname">config</td><td>static configuration to use; must stay valid for the lifetime of the handle </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>true on success, false if the config is invalid, the instance is already claimed, calibration fails, or the DMA channel is taken </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>Initialization configures the ADC and DMA but does not start sampling; call <a class="el" href="phal__G4_2adc_2adc_8h.html#a429677cda7cd755ee9c4148b73159e76" title="Start an asynchronous circular-DMA conversion into buffer">PHAL_ADC_readDMA()</a> once after initialization to start background acquisition. </dd></dl>
+<p>Set pins to analog, assign each to an ADC, and start continuous sampling. </p>
+<p>Auto-assigned pins go to their least loaded wired ADC after forced and single-ADC pins are placed.</p>
+<dl class="section return"><dt>Returns</dt><dd>false if already initialized, config is empty, a pin is unmapped or duplicated, a forced ADC isn't wired to its pin, or hardware setup fails </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_adf65563b732ce6a236058dc45a5c04a1_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_ae8bcea68832f9aac7b15f7bfae5860bf_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_adf65563b732ce6a236058dc45a5c04a1_icgraph.svg" width="224" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_ae8bcea68832f9aac7b15f7bfae5860bf_icgraph.svg" width="224" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a182c3e08bcff1970109448d9c24cb39c" name="a182c3e08bcff1970109448d9c24cb39c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a182c3e08bcff1970109448d9c24cb39c">&#9670;&#160;</a></span>PHAL_ADC_readBlocking()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool PHAL_ADC_readBlocking </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>buffer</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>timeout</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Synchronous one-buffer conversion using the DMA engine. </p>
-<p>Starts the circular acquisition, blocks until one buffer has completed, then stops the acquisition. A successful transfer fires <code><a class="el" href="phal__G4_2adc_2adc_8h.html#a556d456a145f5c43b8a05caed0ce6ff0" title="Weak callback fired once per completed DMA buffer.">PHAL_ADC_conversionCompleteCallback()</a></code> before returning.</p>
-<p>Note: <code>timeout</code> is a count of busy-wait iterations, not a wall-clock time. At 16 MHz one iteration is a handful of CPU cycles; the ADC itself takes roughly (640.5 + 12.5) / fADC seconds per sample (about 163 us at 4 MHz fADC).</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">handle</td><td>initialized handle </td></tr>
-    <tr><td class="paramname">buffer</td><td>destination for the samples </td></tr>
-    <tr><td class="paramname">length</td><td>number of 16-bit samples to collect </td></tr>
-    <tr><td class="paramname">timeout</td><td>busy-wait iteration budget (0 = return immediately) </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>true if all samples were collected, false on timeout or DMA error </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a182c3e08bcff1970109448d9c24cb39c_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
-</div>
-</div>
-<a id="a429677cda7cd755ee9c4148b73159e76" name="a429677cda7cd755ee9c4148b73159e76"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a429677cda7cd755ee9c4148b73159e76">&#9670;&#160;</a></span>PHAL_ADC_readDMA()</h2>
+<a id="a7cee62e7c63eeebdf9ed4a07edf1d361" name="a7cee62e7c63eeebdf9ed4a07edf1d361"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7cee62e7c63eeebdf9ed4a07edf1d361">&#9670;&#160;</a></span>PHAL_ADC_read()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool PHAL_ADC_readDMA </td>
+          <td class="memname">uint16_t PHAL_ADC_read </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span>, </td>
+          <td class="paramtype">const GPIO_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>bank</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>buffer</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>&#160;)</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Start an asynchronous circular-DMA conversion into <code>buffer</code> </p>
-<p>The ADC continuously refreshes <code>buffer</code> and remains active until <a class="el" href="phal__G4_2adc_2adc_8h.html#a293b748ece5364814af3ba56e3572f06" title="Abort any transfer in flight and leave the ADC idle.">PHAL_ADC_stop()</a> is called. <code><a class="el" href="phal__G4_2adc_2adc_8h.html#a556d456a145f5c43b8a05caed0ce6ff0" title="Weak callback fired once per completed DMA buffer.">PHAL_ADC_conversionCompleteCallback()</a></code> fires (from the DMA interrupt context) after each buffer wrap.</p>
-<p>If <code>length</code> is not a multiple of the sequence length, the final burst is a partial sequence (still one sample per conversion).</p>
-<p>Fails without starting anything if a transfer is already in flight, the handle was never initialized, <code>buffer</code> is null or not halfword-aligned, or <code>length</code> is zero.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">handle</td><td>initialized handle </td></tr>
-    <tr><td class="paramname">buffer</td><td>destination, must stay valid until <a class="el" href="phal__G4_2adc_2adc_8h.html#a293b748ece5364814af3ba56e3572f06" title="Abort any transfer in flight and leave the ADC idle.">PHAL_ADC_stop()</a> is called </td></tr>
-    <tr><td class="paramname">length</td><td>number of 16-bit samples to collect (1 - 65535) </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>true if the transfer was started, false otherwise </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>Only one background transfer may be active for a handle. </dd></dl>
+<p>Latest 12-bit sample (0-4095) for a pin. </p>
+<dl class="section return"><dt>Returns</dt><dd>PHAL_ADC_INVALID_READING on failure </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a429677cda7cd755ee9c4148b73159e76_cgraph.svg" width="100%" height="475"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a7cee62e7c63eeebdf9ed4a07edf1d361_cgraph.svg" width="299" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a429677cda7cd755ee9c4148b73159e76_icgraph.svg" width="384" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a293b748ece5364814af3ba56e3572f06" name="a293b748ece5364814af3ba56e3572f06"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a293b748ece5364814af3ba56e3572f06">&#9670;&#160;</a></span>PHAL_ADC_stop()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool PHAL_ADC_stop </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a> *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Abort any transfer in flight and leave the ADC idle. </p>
-<p>Safe to call at any time, even with no transfer running (it is then a no-op). Does not fire the completion callback.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">handle</td><td>initialized handle </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>true if the handle is initialized, false otherwise </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a293b748ece5364814af3ba56e3572f06_cgraph.svg" width="100%" height="401"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8c_a7cee62e7c63eeebdf9ed4a07edf1d361_icgraph.svg" width="639" height="598"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
 <h2 class="groupheader">Variable Documentation</h2>
-<a id="a2677668645f2130a28459226cdc395c3" name="a2677668645f2130a28459226cdc395c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2677668645f2130a28459226cdc395c3">&#9670;&#160;</a></span>g_active_adc</h2>
+<a id="a52390d9ecf7c6f89ef40616c50f988eb" name="a52390d9ecf7c6f89ef40616c50f988eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52390d9ecf7c6f89ef40616c50f988eb">&#9670;&#160;</a></span>ADC_DMA_WIRINGS</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -702,7 +847,246 @@ Here is the call graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structPHAL__ADC__Handle__t.html">PHAL_ADC_Handle_t</a>* g_active_adc[4]</td>
+          <td class="memname">const <a class="el" href="structPHAL__DMA__Wiring__t.html">PHAL_DMA_Wiring_t</a>* const ADC_DMA_WIRINGS[<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">    &amp;<a class="code hl_variable" href="dma__wiring_8h.html#a51c3230d7e90389602ccd9497e297b10">ADC1_DMA_WIRING</a>,</div>
+<div class="line">    &amp;<a class="code hl_variable" href="dma__wiring_8h.html#a52ccab6b19709690cf18623e0f74ef51">ADC2_DMA_WIRING</a>,</div>
+<div class="line">    &amp;<a class="code hl_variable" href="dma__wiring_8h.html#a44224c107d458831ae296a632dff5e42">ADC3_DMA_WIRING</a>,</div>
+<div class="line">    &amp;<a class="code hl_variable" href="dma__wiring_8h.html#a13b365bb92a4c627f592966a123aad95">ADC4_DMA_WIRING</a>,</div>
+<div class="line">}</div>
+<div class="ttc" id="adma__wiring_8h_html_a13b365bb92a4c627f592966a123aad95"><div class="ttname"><a href="dma__wiring_8h.html#a13b365bb92a4c627f592966a123aad95">ADC4_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t ADC4_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:219</div></div>
+<div class="ttc" id="adma__wiring_8h_html_a44224c107d458831ae296a632dff5e42"><div class="ttname"><a href="dma__wiring_8h.html#a44224c107d458831ae296a632dff5e42">ADC3_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t ADC3_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:210</div></div>
+<div class="ttc" id="adma__wiring_8h_html_a51c3230d7e90389602ccd9497e297b10"><div class="ttname"><a href="dma__wiring_8h.html#a51c3230d7e90389602ccd9497e297b10">ADC1_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t ADC1_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:192</div></div>
+<div class="ttc" id="adma__wiring_8h_html_a52ccab6b19709690cf18623e0f74ef51"><div class="ttname"><a href="dma__wiring_8h.html#a52ccab6b19709690cf18623e0f74ef51">ADC2_DMA_WIRING</a></div><div class="ttdeci">static const PHAL_DMA_Wiring_t ADC2_DMA_WIRING</div><div class="ttdef"><b>Definition</b> dma_wiring.h:201</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="acac0e5b3771734fa19d92923cccbc7b7" name="acac0e5b3771734fa19d92923cccbc7b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acac0e5b3771734fa19d92923cccbc7b7">&#9670;&#160;</a></span>ADC_INSTANCES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ADC_TypeDef* const ADC_INSTANCES[<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>] = {ADC1, ADC2, ADC3, ADC4}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6ac5e0b50163de99e9b1d33f7f2839b7" name="a6ac5e0b50163de99e9b1d33f7f2839b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ac5e0b50163de99e9b1d33f7f2839b7">&#9670;&#160;</a></span>ADC_NOT_WIRED</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t ADC_NOT_WIRED = 0U</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a815e531e510678b9183ef82868204c06" name="a815e531e510678b9183ef82868204c06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a815e531e510678b9183ef82868204c06">&#9670;&#160;</a></span>ADC_PIN_COUNT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t ADC_PIN_COUNT = sizeof(<a class="el" href="#ac90b4a14280ccb7bd8acd22abba17f5c">ADC_PINS</a>) / sizeof(<a class="el" href="#ac90b4a14280ccb7bd8acd22abba17f5c">ADC_PINS</a>[0])</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af33872b2e1bdc421170e1673e12e3a3d" name="af33872b2e1bdc421170e1673e12e3a3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af33872b2e1bdc421170e1673e12e3a3d">&#9670;&#160;</a></span>ADC_PIN_NONE</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t ADC_PIN_NONE = SIZE_MAX</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac90b4a14280ccb7bd8acd22abba17f5c" name="ac90b4a14280ccb7bd8acd22abba17f5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac90b4a14280ccb7bd8acd22abba17f5c">&#9670;&#160;</a></span>ADC_PINS</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structadc__pin__t.html">adc_pin_t</a> ADC_PINS[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 0,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 1,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 1),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 1,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 2,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 2),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 2,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 3),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 3,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 4),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 4,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 17),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 5,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 13),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 6,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 3),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOA, 7,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 4),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 0,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 15, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf">ADC3_IDX</a>] = 12),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 1,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 12, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf">ADC3_IDX</a>] = 1),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 2,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 12),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 11, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 14, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 14),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 12, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 11, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982">ADC4_IDX</a>] = 3),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 13, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf">ADC3_IDX</a>] = 5),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 14, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 5,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982">ADC4_IDX</a>] = 4),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOB, 15, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 15, [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982">ADC4_IDX</a>] = 5),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOC, 0,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 6,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 6),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOC, 1,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 7,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 7),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOC, 2,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 8,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 8),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOC, 3,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 9,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 9),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOC, 4,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 5),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOC, 5,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 11),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOF, 0,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a>] = 10),</div>
+<div class="line">    <a class="code hl_define" href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a>(GPIOF, 1,  [<a class="code hl_enumvalue" href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a>] = 10),</div>
+<div class="line">}</div>
+<div class="ttc" id="aphal__G4_2adc_2adc_8c_html_a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982"><div class="ttname"><a href="#a71e968fe5c833c2ec75502e1ff8af4a9a0ee4cf23bc229abcb2f47c79feb36982">ADC4_IDX</a></div><div class="ttdeci">@ ADC4_IDX</div><div class="ttdef"><b>Definition</b> adc.c:19</div></div>
+<div class="ttc" id="aphal__G4_2adc_2adc_8c_html_a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf"><div class="ttname"><a href="#a71e968fe5c833c2ec75502e1ff8af4a9a54b09161754556ed1f4af0b602f55abf">ADC3_IDX</a></div><div class="ttdeci">@ ADC3_IDX</div><div class="ttdef"><b>Definition</b> adc.c:18</div></div>
+<div class="ttc" id="aphal__G4_2adc_2adc_8c_html_a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce"><div class="ttname"><a href="#a71e968fe5c833c2ec75502e1ff8af4a9aacbd783420e57f0690266723acc83fce">ADC1_IDX</a></div><div class="ttdeci">@ ADC1_IDX</div><div class="ttdef"><b>Definition</b> adc.c:16</div></div>
+<div class="ttc" id="aphal__G4_2adc_2adc_8c_html_a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39"><div class="ttname"><a href="#a71e968fe5c833c2ec75502e1ff8af4a9afedf1817857a0ca09fc8c557fdd3eb39">ADC2_IDX</a></div><div class="ttdeci">@ ADC2_IDX</div><div class="ttdef"><b>Definition</b> adc.c:17</div></div>
+<div class="ttc" id="aphal__G4_2adc_2adc_8c_html_aa4d73ce55c9590f8469da6f30cf05238"><div class="ttname"><a href="#aa4d73ce55c9590f8469da6f30cf05238">ADC_PIN</a></div><div class="ttdeci">#define ADC_PIN(gpio_bank, pin_num,...)</div><div class="ttdef"><b>Definition</b> adc.c:36</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a93cdbc657213d3c1d9580d0a5666722f" name="a93cdbc657213d3c1d9580d0a5666722f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93cdbc657213d3c1d9580d0a5666722f">&#9670;&#160;</a></span>g_dma</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPHAL__DMA__Handle__t.html">PHAL_DMA_Handle_t</a> g_dma[<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae51dbc7e8f836d942c158d75aa6e345b" name="ae51dbc7e8f836d942c158d75aa6e345b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae51dbc7e8f836d942c158d75aa6e345b">&#9670;&#160;</a></span>g_initialized</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool g_initialized</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acb7809d7f1d74ed421419874ec323322" name="acb7809d7f1d74ed421419874ec323322"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb7809d7f1d74ed421419874ec323322">&#9670;&#160;</a></span>g_pin_states</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structadc__pin__state__t.html">adc_pin_state_t</a> g_pin_states[<a class="el" href="#a815e531e510678b9183ef82868204c06">ADC_PIN_COUNT</a>]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aabb28f269dbb00f375d800cfc3e039c0" name="aabb28f269dbb00f375d800cfc3e039c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabb28f269dbb00f375d800cfc3e039c0">&#9670;&#160;</a></span>g_samples</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">volatile uint16_t g_samples[<a class="el" href="#a71e968fe5c833c2ec75502e1ff8af4a9a922f608698e7c1143a286ef4bac1b2a0">ADC_COUNT</a>][<a class="el" href="phal__G4_2adc_2adc_8h.html#a42e1eab94781db1c494b6ac05a2db4ea">PHAL_ADC_MAX_CHANNEL_COUNT</a>]</td>
         </tr>
       </table>
   </td>

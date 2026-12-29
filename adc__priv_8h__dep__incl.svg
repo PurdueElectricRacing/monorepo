@@ -22,7 +22,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Private register&#45;level API for the STM32G4 ADC PHAL.">
+<g id="a_Node000001"><a xlink:title="G4 ADC register&#45;level helpers, used only by adc.c.">
 <polygon fill="#999999" stroke="#666666" points="180.25,-97 66,-97 66,-66.5 180.25,-66.5 180.25,-97"/>
 <text text-anchor="start" x="74" y="-83.5" font-family="Helvetica,sans-Serif" font-size="10.00">firmware/common/phal</text>
 <text text-anchor="middle" x="123.12" y="-72.25" font-family="Helvetica,sans-Serif" font-size="10.00">_G4/adc/adc_priv.h</text>
@@ -32,7 +32,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="phal__G4_2adc_2adc_8c.html" target="_top" xlink:title="G4 ADC public API implementation. All register&#45;level detail lives in adc_priv.c; this file only coord...">
+<g id="a_Node000002"><a xlink:href="phal__G4_2adc_2adc_8c.html" target="_top" xlink:title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup.">
 <polygon fill="white" stroke="#666666" points="114.25,-30.5 0,-30.5 0,0 114.25,0 114.25,-30.5"/>
 <text text-anchor="start" x="8" y="-17" font-family="Helvetica,sans-Serif" font-size="10.00">firmware/common/phal</text>
 <text text-anchor="middle" x="57.12" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">_G4/adc/adc.c</text>
@@ -51,7 +51,7 @@
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="adc__priv_8c.html" target="_top" xlink:title="Register&#45;level implementation of the STM32G4 ADC PHAL.">
+<g id="a_Node000003"><a xlink:href="adc__priv_8c.html" target="_top" xlink:title="G4 ADC register&#45;level helpers.">
 <polygon fill="white" stroke="#666666" points="246.25,-30.5 132,-30.5 132,0 246.25,0 246.25,-30.5"/>
 <text text-anchor="start" x="140" y="-17" font-family="Helvetica,sans-Serif" font-size="10.00">firmware/common/phal</text>
 <text text-anchor="middle" x="189.12" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">_G4/adc/adc_priv.c</text>

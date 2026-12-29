@@ -1,12 +1,9 @@
 var dashboard_2main_8h =
 [
-    [ "raw_adc_values_t", "structraw__adc__values__t.html", "structraw__adc__values__t" ],
     [ "BMS_LED_PIN", "dashboard_2main_8h.html#a1cd82a844570bac369ee02804ceb670f", null ],
     [ "BMS_LED_PORT", "dashboard_2main_8h.html#ad1b535ef0fb5e2372f01d19de020fe74", null ],
-    [ "BRAKE1_PRESSURE_ADC_CHANNEL", "dashboard_2main_8h.html#a06a0629f97e5fe14c4b5107d33449038", null ],
     [ "BRAKE1_PRESSURE_PIN", "dashboard_2main_8h.html#a7da205acaa89e46cdc0c70760f5ee4f6", null ],
     [ "BRAKE1_PRESSURE_PORT", "dashboard_2main_8h.html#a55908561fe9e0cc8eaa88886b4151250", null ],
-    [ "BRAKE2_PRESSURE_ADC_CHANNEL", "dashboard_2main_8h.html#add589bc27a19caa3ad522fcce67289ba", null ],
     [ "BRAKE2_PRESSURE_PIN", "dashboard_2main_8h.html#a45ecf27cb237c2fdfc5bf51981081ff0", null ],
     [ "BRAKE2_PRESSURE_PORT", "dashboard_2main_8h.html#a0ca56a8302d15d272f23e0f47c5cf746", null ],
     [ "BUTTON_1_PIN", "dashboard_2main_8h.html#a0411f64ff1b702c2b2e6e721f032f750", null ],
@@ -53,16 +50,12 @@ var dashboard_2main_8h =
     [ "SELECT_BUTTON_PORT", "dashboard_2main_8h.html#a636a8047167ffb246bc6e7af2ea67094", null ],
     [ "START_BUTTON_PIN", "dashboard_2main_8h.html#af727d34dc72e3f32bd32754111724a0b", null ],
     [ "START_BUTTON_PORT", "dashboard_2main_8h.html#a09e189758b3c4107df2b48ecd1466897", null ],
-    [ "THROTTLE1_ADC_CHANNEL", "dashboard_2main_8h.html#a04b9b836a648c2f855d71ef9bede3498", null ],
     [ "THROTTLE1_PIN", "dashboard_2main_8h.html#a95de3cc5f90fd66607b1cf8c3ff3d6d1", null ],
     [ "THROTTLE1_PORT", "dashboard_2main_8h.html#a89d94e572a8ebeb83a341d190e6a6997", null ],
-    [ "THROTTLE2_ADC_CHANNEL", "dashboard_2main_8h.html#a6b0a548cd0fd6e43aed5cf067948ba87", null ],
     [ "THROTTLE2_PIN", "dashboard_2main_8h.html#ad9f3f902584d110bd59f142068f4502b", null ],
     [ "THROTTLE2_PORT", "dashboard_2main_8h.html#abb76b313bd4051960417f6437a41df9d", null ],
     [ "TV1_MINUS_PIN", "dashboard_2main_8h.html#a066756c6be4dea791982891445aa58ad", null ],
     [ "TV1_MINUS_PORT", "dashboard_2main_8h.html#a7c58c4c4eab42860bb3ba131bdb36d8c", null ],
     [ "UP_BUTTON_PIN", "dashboard_2main_8h.html#afd52094c7589001b63f550f3bbbaf513", null ],
-    [ "UP_BUTTON_PORT", "dashboard_2main_8h.html#a7094449ce96efd626936b33389e21395", null ],
-    [ "adc_handle", "dashboard_2main_8h.html#ae13307269d9ab97e7be91b0569eca21b", null ],
-    [ "raw_adc_values", "dashboard_2main_8h.html#a29bc293670e53a11d854f35bca555254", null ]
+    [ "UP_BUTTON_PORT", "dashboard_2main_8h.html#a7094449ce96efd626936b33389e21395", null ]
 ];

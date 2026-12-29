@@ -1,0 +1,9 @@
+<map id="adc_start_all" name="adc_start_all">
+<area shape="rect" id="Node000001" title=" " alt="" coords="266,31,361,56"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,31,218,56"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="250,46,219,46,219,41,250,41"/>
+<area shape="rect" id="Node000003" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="87,32,55,26,56,20,88,27"/>
+<area shape="rect" id="Node000004" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="88,60,56,66,55,60,87,54"/>
+</map>

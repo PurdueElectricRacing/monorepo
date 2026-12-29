@@ -1,17 +1,5 @@
 <map id="PHAL_DMA_isError" name="PHAL_DMA_isError">
-<area shape="rect" id="Node000001" title="Check whether the channel reported a transfer error (TE flag set)" alt="" coords="720,80,857,106"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a88783c4b103049de64fc356c016ccae2" title="Process DMA completion or error status for an ADC handle." alt="" coords="485,31,630,56"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="711,79,671,70,622,59,623,54,672,65,712,74"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#a182c3e08bcff1970109448d9c24cb39c" title="Synchronous one&#45;buffer conversion using the DMA engine." alt="" coords="471,80,644,106"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="704,96,645,96,645,90,704,90"/>
-<area shape="rect" id="Node000008" href="$spi__priv_8c.html#a3e96e7e3bd320ca9791c8d7b10ee9e7d" title="Handle DMA transmit&#45;complete interrupts." alt="" coords="443,129,672,155"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="712,112,672,121,623,131,622,126,671,116,711,107"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#ab1d3e1e78099bd0f30e345ce46dd626a" title=" " alt="" coords="266,31,395,56"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="470,46,396,46,396,41,470,41"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="103,31,218,56"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="250,46,218,46,218,41,250,41"/>
-<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,32,55,26,56,20,88,27"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="88,60,56,66,55,60,87,54"/>
+<area shape="rect" id="Node000001" title="Check whether the channel reported a transfer error (TE flag set)" alt="" coords="282,5,419,31"/>
+<area shape="rect" id="Node000002" href="$spi__priv_8c.html#a3e96e7e3bd320ca9791c8d7b10ee9e7d" title="Handle DMA transmit&#45;complete interrupts." alt="" coords="5,5,234,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="266,21,234,21,234,16,266,16"/>
 </map>

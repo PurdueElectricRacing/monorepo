@@ -1,0 +1,15 @@
+<map id="adc_assign_fixed_pins" name="adc_assign_fixed_pins">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,105,157,131"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="229,5,345,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,102,145,72,204,40,217,34,219,39,206,45,148,76,102,107"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#abf4fe8cfda9c10bae6343d0ec6629d79" title=" " alt="" coords="238,55,336,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="136,102,222,81,223,86,137,107"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a682f0ba1b38779dc8d06ecb3b8d59bf8" title=" " alt="" coords="417,156,514,182"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="157,119,258,126,369,141,406,149,405,154,369,146,258,132,157,124"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a1e9496c4d8e0c268114ac04c7a041848" title=" " alt="" coords="226,156,348,182"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="137,129,218,149,216,154,136,134"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2adc_2adc_8c.html#a98173884a9787a21be8fc57c8b8ebe3d" title=" " alt="" coords="205,205,369,231"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="102,129,148,160,206,192,219,197,217,202,204,197,145,165,99,134"/>
+<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="348,166,402,166,402,172,348,172"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="336,202,402,184,403,189,337,207"/>
+</map>

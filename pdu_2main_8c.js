@@ -12,17 +12,6 @@ var pdu_2main_8c =
     [ "RTOS_DEFINE_TASK", "pdu_2main_8c.html#a3d2894aeca382d5cbd2eba3ed3fb3576", null ],
     [ "RTOS_DEFINE_TASK", "pdu_2main_8c.html#a82fe837997b54030e3e2773da5e6dba5", null ],
     [ "RTOS_DEFINE_TASK", "pdu_2main_8c.html#a6bc9944bd0dbe5e9d730f154924bbfda", null ],
-    [ "adc1_channels", "pdu_2main_8c.html#a855cda75692c284e6b359fc369d129a9", null ],
-    [ "adc1_config", "pdu_2main_8c.html#a3c930f9fe2623c01b2a1309966bfb741", null ],
-    [ "adc1_handle", "pdu_2main_8c.html#aad78a3228b1d1bb22091448347f62037", null ],
-    [ "adc2_channels", "pdu_2main_8c.html#a3f7f0ba1b5300ae13674ea48c86e5100", null ],
-    [ "adc2_config", "pdu_2main_8c.html#acccaad749d649b4093401ef4de67b1c2", null ],
-    [ "adc2_handle", "pdu_2main_8c.html#ab04b65ae60b4c8cc8846e7041d60c5bf", null ],
-    [ "adc3_channels", "pdu_2main_8c.html#a54189ae0fa484979190c92e2dd63852d", null ],
-    [ "adc3_config", "pdu_2main_8c.html#a7cae68378cdaaa9ae3b8b4cd86bb5ae0", null ],
-    [ "adc3_handle", "pdu_2main_8c.html#ae7923c1281c8cb27ee0dce1a80af8162", null ],
-    [ "gpio_config", "pdu_2main_8c.html#a0445edd8b78aacc940a1a3848a9b9166", null ],
-    [ "raw_adc1_values", "pdu_2main_8c.html#a459a3946cf810b4181a32657c4baf0ef", null ],
-    [ "raw_adc2_values", "pdu_2main_8c.html#a3232d72901f67e1ba6bc7b722d6c3499", null ],
-    [ "raw_adc3_values", "pdu_2main_8c.html#a4c055faade567356fd6e5eb9a7c802ee", null ]
+    [ "adc_config", "pdu_2main_8c.html#a8c0b5ff7245732c8fa7355208417ce3a", null ],
+    [ "gpio_config", "pdu_2main_8c.html#a0445edd8b78aacc940a1a3848a9b9166", null ]
 ];

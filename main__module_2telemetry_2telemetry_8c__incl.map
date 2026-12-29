@@ -1,24 +1,33 @@
 <map id="firmware/source/main_module/telemetry/telemetry.c" name="firmware/source/main_module/telemetry/telemetry.c">
-<area shape="rect" id="Node000001" title="MAIN MODULE telemetry task implementations." alt="" coords="223,5,417,46"/>
-<area shape="rect" id="Node000002" href="$main__module_2telemetry_2telemetry_8h.html" title="MAIN MODULE telemetry task implementations." alt="" coords="70,190,154,216"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="223,38,160,46,98,58,47,75,28,85,15,96,9,107,9,118,21,141,45,162,74,180,71,185,42,166,17,144,3,119,4,106,11,92,25,80,44,70,97,53,159,41,222,33"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="25,94,169,135"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="270,49,163,90,161,85,268,44"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="193,94,337,135"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="310,48,288,82,283,79,305,45"/>
-<area shape="rect" id="Node000006" href="$bootloader__common_8h.html" title=" " alt="" coords="290,183,435,223"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="332,45,352,93,359,131,363,167,358,168,354,132,346,95,328,47"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="411,102,471,127"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="349,44,413,90,410,94,346,49"/>
-<area shape="rect" id="Node000008" href="$powertrain_8h.html" title="Powertrain implementation." alt="" coords="495,102,587,127"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="371,44,497,93,495,98,369,49"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="363,279,426,304"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="152,214,348,274,347,279,151,219"/>
-<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="372,223,387,263,382,265,367,225"/>
-<area shape="poly" id="edge9_Node000008_Node000003" title=" " alt="" coords="533,129,416,269,412,265,529,126"/>
-<area shape="rect" id="Node000009" href="$common_2amk_2amk_8h.html" title="Modernized AMK driver." alt="" coords="510,190,596,216"/>
-<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="545,127,552,175,547,175,540,128"/>
-<area shape="poly" id="edge12_Node000009_Node000003" title=" " alt="" coords="532,219,431,273,429,269,529,214"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="481,271,625,312"/>
-<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="556,216,556,256,550,256,550,216"/>
+<area shape="rect" id="Node000001" title="MAIN MODULE telemetry task implementations." alt="" coords="293,5,487,46"/>
+<area shape="rect" id="Node000002" href="$main__module_2telemetry_2telemetry_8h.html" title="MAIN MODULE telemetry task implementations." alt="" coords="5,190,90,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="293,34,216,41,138,53,72,71,47,82,31,96,22,114,22,135,27,156,35,175,30,177,22,157,17,135,17,113,27,92,44,78,70,66,137,48,216,36,292,29"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="41,94,185,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="328,49,191,92,189,87,326,44"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="209,94,353,135"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="367,49,319,86,316,82,364,44"/>
+<area shape="rect" id="Node000006" href="$bootloader__common_8h.html" title=" " alt="" coords="148,183,294,223"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="393,47,388,90,380,115,367,136,340,161,309,179,307,174,337,156,363,133,375,112,383,89,388,46"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="428,102,558,127"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="415,44,469,90,466,94,412,49"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="582,102,641,127"/>
+<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="446,44,570,92,572,93,570,97,568,96,444,49"/>
+<area shape="rect" id="Node000012" href="$powertrain_8h.html" title="Powertrain implementation." alt="" coords="666,102,757,127"/>
+<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="473,44,654,91,662,94,661,99,652,97,472,49"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="300,279,363,304"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="88,214,286,274,284,279,87,219"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="248,222,306,267,303,271,244,226"/>
+<area shape="poly" id="edge10_Node000007_Node000003" title=" " alt="" coords="446,130,399,151,378,166,359,184,348,203,341,223,334,264,329,263,335,222,343,200,355,181,374,162,397,146,444,125"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="370,190,443,216"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="483,130,430,181,427,178,479,126"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="467,190,534,216"/>
+<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="497,127,501,175,496,175,491,128"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="559,190,666,216"/>
+<area shape="poly" id="edge11_Node000007_Node000010" title=" " alt="" coords="511,125,586,179,582,183,508,130"/>
+<area shape="poly" id="edge14_Node000012_Node000003" title=" " alt="" coords="714,128,708,175,697,202,680,225,657,239,626,251,544,270,455,283,379,290,378,284,454,277,543,265,624,246,655,235,676,221,693,200,703,174,709,127"/>
+<area shape="rect" id="Node000013" href="$common_2amk_2amk_8h.html" title="Modernized AMK driver." alt="" coords="741,190,826,216"/>
+<area shape="poly" id="edge15_Node000012_Node000013" title=" " alt="" coords="724,126,766,177,762,180,719,129"/>
+<area shape="poly" id="edge17_Node000013_Node000003" title=" " alt="" coords="748,219,723,226,533,264,379,287,378,282,532,258,722,221,747,214"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="711,271,856,312"/>
+<area shape="poly" id="edge16_Node000013_Node000014" title=" " alt="" coords="786,216,786,256,781,256,781,216"/>
 </map>

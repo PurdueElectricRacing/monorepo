@@ -1,25 +1,13 @@
 <map id="PHAL_DMA_isComplete" name="PHAL_DMA_isComplete">
-<area shape="rect" id="Node000001" title="Check whether the channel has finished its transfer (TC flag set)" alt="" coords="763,104,928,130"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a88783c4b103049de64fc356c016ccae2" title="Process DMA completion or error status for an ADC handle." alt="" coords="528,29,673,55"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="799,100,714,69,673,58,674,53,715,64,801,95"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#a182c3e08bcff1970109448d9c24cb39c" title="Synchronous one&#45;buffer conversion using the DMA engine." alt="" coords="514,79,687,104"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="747,109,687,103,688,98,747,104"/>
-<area shape="rect" id="Node000008" href="$spi__priv_8c.html#a3e96e7e3bd320ca9791c8d7b10ee9e7d" title="Handle DMA transmit&#45;complete interrupts." alt="" coords="486,128,715,154"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="747,129,715,132,715,127,747,124"/>
-<area shape="rect" id="Node000009" href="$phal__G4_2usart_2usart_8c.html#a52698641ece10b0458377d015a3a07e7" title=" " alt="" coords="537,177,664,203"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="800,138,715,169,665,181,664,176,714,164,798,133"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#ab1d3e1e78099bd0f30e345ce46dd626a" title=" " alt="" coords="296,29,426,55"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="513,45,426,45,426,40,513,40"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="112,29,227,55"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="281,45,227,45,227,40,281,40"/>
-<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="96,32,55,25,56,20,97,27"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="97,58,56,66,55,60,96,53"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2usart_2usart_8c.html#a43e252bd62d3d5e76f2e50ebc399abe5" title=" " alt="" coords="284,177,438,203"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="521,193,439,193,439,188,521,188"/>
-<area shape="rect" id="Node000011" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="103,177,236,203"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="268,193,236,193,236,188,268,188"/>
-<area shape="rect" id="Node000012" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,177,55,203"/>
-<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="87,193,55,193,55,188,87,188"/>
+<area shape="rect" id="Node000001" title="Check whether the channel has finished its transfer (TC flag set)" alt="" coords="763,31,928,56"/>
+<area shape="rect" id="Node000002" href="$spi__priv_8c.html#a3e96e7e3bd320ca9791c8d7b10ee9e7d" title="Handle DMA transmit&#45;complete interrupts." alt="" coords="486,5,715,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="747,36,715,33,715,27,747,31"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2usart_2usart_8c.html#a52698641ece10b0458377d015a3a07e7" title=" " alt="" coords="537,55,664,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="747,56,665,64,664,59,747,50"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2usart_2usart_8c.html#a43e252bd62d3d5e76f2e50ebc399abe5" title=" " alt="" coords="284,55,438,80"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="521,70,439,70,439,65,521,65"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="103,55,236,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="268,70,236,70,236,65,268,65"/>
+<area shape="rect" id="Node000006" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="87,70,55,70,55,65,87,65"/>
 </map>

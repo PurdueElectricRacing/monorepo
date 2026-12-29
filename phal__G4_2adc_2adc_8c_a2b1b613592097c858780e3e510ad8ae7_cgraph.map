@@ -1,0 +1,27 @@
+<map id="adc_set_pins_analog" name="adc_set_pins_analog">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,169,149,194"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="197,169,318,194"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="149,179,181,179,181,184,149,184"/>
+<area shape="rect" id="Node000003" href="$gpio__priv_8c.html#ae367e35f3d88f9cb2d1caee61e78d63f" title="Disable UCPD1 dead&#45;battery ~5.1k pull&#45;down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1)." alt="" coords="366,5,606,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="264,167,302,113,331,82,365,55,372,51,375,55,367,60,335,86,306,116,268,170"/>
+<area shape="rect" id="Node000004" href="$gpio__priv_8c.html#ac9a1d8411608b7f8b53d5348601ce43e" title="Enable the AHB2 clock for bank&#39;s port (GPIOA&#45;GPIOG)." alt="" coords="384,70,588,96"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="272,166,312,135,365,105,382,98,384,103,367,109,315,139,275,170"/>
+<area shape="rect" id="Node000005" href="$gpio__priv_8c.html#a396ed356814413b8113510a00d0bf88f" title="Set AFR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="378,120,594,145"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="314,166,365,154,401,146,402,151,367,159,315,171"/>
+<area shape="rect" id="Node000006" href="$gpio__priv_8c.html#acb06a5a664412ca862f34d9ee58ddc4d" title="Set MODER&#39;s field for pin to type. Caller must have validated pin &lt;= 15." alt="" coords="395,169,577,194"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="318,179,379,179,379,184,318,184"/>
+<area shape="rect" id="Node000008" href="$gpio__priv_8c.html#aaeae1cf9d29181e47f0fca4dcbaf4d98" title="Set OSPEEDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="392,219,581,259"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="312,193,388,212,387,217,311,198"/>
+<area shape="rect" id="Node000010" href="$gpio__priv_8c.html#adf74462d771e41ca4d8373790d1ea8d7" title="Set OTYPER&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="378,284,595,309"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="272,193,312,231,338,252,367,269,384,276,382,281,365,273,335,256,308,235,269,197"/>
+<area shape="rect" id="Node000012" href="$gpio__priv_8c.html#a5356a96ea085671fbdaa7521a08fbc6b" title="Set PUPDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="400,333,572,358"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="267,194,303,255,332,290,367,319,387,329,384,334,365,324,329,294,299,258,262,196"/>
+<area shape="rect" id="Node000007" href="$gpio__priv_8c.html#a0c907ce193b55b7b744a4763218d14f4" title="Get the bit pattern for a pin&#39;s MODER field from its type." alt="" coords="656,169,768,194"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="578,179,641,179,641,184,578,184"/>
+<area shape="rect" id="Node000009" href="$gpio__priv_8c.html#a44cc6c129f8a36940f86366078bf68a5" title="Get the bit pattern for a pin&#39;s OSPEEDR field from its speed." alt="" coords="654,226,770,252"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="581,236,639,236,639,242,581,242"/>
+<area shape="rect" id="Node000011" href="$gpio__priv_8c.html#a90e78e8eb05b4cb35e422fe0cc03fe11" title="Get the bit pattern for a pin&#39;s OTYPER field from its output type." alt="" coords="656,284,768,309"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="595,294,641,294,641,299,595,299"/>
+<area shape="rect" id="Node000013" href="$gpio__priv_8c.html#ab327360b29d2588b06a0687aa036e314" title="Get the bit pattern for a pin&#39;s PUPDR field from its pull selection." alt="" coords="662,333,762,358"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="573,343,646,343,646,348,573,348"/>
+</map>

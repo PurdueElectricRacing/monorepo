@@ -1,8 +1,5 @@
 var pdu_2main_8h =
 [
-    [ "raw_adc1_values_t", "structraw__adc1__values__t.html", "structraw__adc1__values__t" ],
-    [ "raw_adc2_values_t", "structraw__adc2__values__t.html", "structraw__adc2__values__t" ],
-    [ "raw_adc3_values_t", "structraw__adc3__values__t.html", "structraw__adc3__values__t" ],
     [ "CONNECTION_LED_PIN", "pdu_2main_8h.html#a8437cdc43b488d816a5e56f7b6457b86", null ],
     [ "CONNECTION_LED_PORT", "pdu_2main_8h.html#aa5bf4e4a187f66b98a273bb051ec3877", null ],
     [ "CTRL10_PIN", "pdu_2main_8h.html#a2a0c6a814bb29b4dbab7f2aa5fb63e9f", null ],
@@ -49,10 +46,8 @@ var pdu_2main_8h =
     [ "ERROR_LED_PORT", "pdu_2main_8h.html#a84357dafca10c0bedd27ddf562ec038f", null ],
     [ "HEARTBEAT_LED_PIN", "pdu_2main_8h.html#a5e9e4203b861d671cdcd3bf5f08655a3", null ],
     [ "HEARTBEAT_LED_PORT", "pdu_2main_8h.html#a8a762e1254b034eba6b4993ae11cee50", null ],
-    [ "LVBATT_CS_ADC_CHANNEL", "pdu_2main_8h.html#aab2eab179be33a20258710d82cf42df3", null ],
     [ "LVBATT_CS_PIN", "pdu_2main_8h.html#a9dab260bb70a7bafd110401babb098b4", null ],
     [ "LVBATT_CS_PORT", "pdu_2main_8h.html#ab33bcd8c91a0fbb55c6fa2ed2b3663ed", null ],
-    [ "LVBATT_VS_ADC_CHANNEL", "pdu_2main_8h.html#a392689fc90e9b28dc75fb1a14ae8dc39", null ],
     [ "LVBATT_VS_PIN", "pdu_2main_8h.html#a8b589d55123348492e6d66ab4c7f310a", null ],
     [ "LVBATT_VS_PORT", "pdu_2main_8h.html#a44c867b37b10bb2f6ba9c363a013cdba", null ],
     [ "MUX1_CTRL_A_PIN", "pdu_2main_8h.html#a1d0a07b45216552db97e20f3371d1fba", null ],
@@ -61,7 +56,6 @@ var pdu_2main_8h =
     [ "MUX1_CTRL_B_PORT", "pdu_2main_8h.html#a48f52c8bfad4f76d91c382d24400108c", null ],
     [ "MUX1_CTRL_C_PIN", "pdu_2main_8h.html#a55b1dff7e6dbea4f0a4f8d113c999dd6", null ],
     [ "MUX1_CTRL_C_PORT", "pdu_2main_8h.html#a31af1846adc4df40ca6007a5e799b6e0", null ],
-    [ "MUX1_OUT_ADC_CHANNEL", "pdu_2main_8h.html#ae97cb73e2c108fce0282eb4ccebd2736", null ],
     [ "MUX1_OUT_PIN", "pdu_2main_8h.html#a18cafc02d9c41fed935d5cab554f93a0", null ],
     [ "MUX1_OUT_PORT", "pdu_2main_8h.html#a93548e89ed87e72eae68f6fe6eaa39d6", null ],
     [ "MUX2_CTRL_A_PIN", "pdu_2main_8h.html#ac7b08563036db518a009ba01b7c633dc", null ],
@@ -72,12 +66,8 @@ var pdu_2main_8h =
     [ "MUX2_CTRL_C_PORT", "pdu_2main_8h.html#ad3a8ac7c813610ef486f042343e50bd2", null ],
     [ "MUX2_CTRL_D_PIN", "pdu_2main_8h.html#a62e3998cb2527c3d7f2e4deb88f34e8a", null ],
     [ "MUX2_CTRL_D_PORT", "pdu_2main_8h.html#a0d9deba58709a9a382eefbbd1ca712f7", null ],
-    [ "MUX2_OUT_ADC_CHANNEL", "pdu_2main_8h.html#ac1530238b4a1ad91e84ec5e69846d63c", null ],
     [ "MUX2_OUT_PIN", "pdu_2main_8h.html#a9f2b18df68926bbd46a44e98f70998d3", null ],
     [ "MUX2_OUT_PORT", "pdu_2main_8h.html#af62dfd8d2d6b2762ee912df7801b41fa", null ],
     [ "ADC_MAX_COUNTS", "pdu_2main_8h.html#ae52068ab1eb59e1566befd5397b9c6de", null ],
-    [ "ADC_VREF_V", "pdu_2main_8h.html#a38e2a4d6499d0401c10f147cb7ef3db3", null ],
-    [ "raw_adc1_values", "pdu_2main_8h.html#a459a3946cf810b4181a32657c4baf0ef", null ],
-    [ "raw_adc2_values", "pdu_2main_8h.html#a3232d72901f67e1ba6bc7b722d6c3499", null ],
-    [ "raw_adc3_values", "pdu_2main_8h.html#a4c055faade567356fd6e5eb9a7c802ee", null ]
+    [ "ADC_VREF_V", "pdu_2main_8h.html#a38e2a4d6499d0401c10f147cb7ef3db3", null ]
 ];

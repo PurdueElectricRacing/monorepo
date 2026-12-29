@@ -1,26 +1,27 @@
 <map id="firmware/common/phal_G4/adc/adc.h" name="firmware/common/phal_G4/adc/adc.h">
-<area shape="rect" id="Node000001" title="G4 ADC public API. DMA&#45;only, DMA&#45;first conversions." alt="" coords="471,5,623,46"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC public API implementation. All register&#45;level detail lives in adc_priv.c; this file only coord..." alt="" coords="5,183,158,223"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="455,33,363,40,265,52,178,70,144,82,121,96,105,115,94,138,85,183,80,182,89,136,100,112,117,92,142,77,176,65,264,46,363,34,455,28"/>
-<area shape="rect" id="Node000003" href="$adc__priv_8h.html" title="Private register&#45;level API for the STM32G4 ADC PHAL." alt="" coords="131,94,283,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="456,53,284,96,283,91,455,48"/>
-<area shape="rect" id="Node000005" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="358,183,509,223"/>
-<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="456,36,426,44,396,56,369,73,348,96,342,107,342,118,353,141,375,162,400,180,397,185,371,166,349,144,337,119,337,106,343,92,366,69,394,51,424,39,455,31"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8h.html" title="&quot;Abox&quot; node source code" alt="" coords="358,94,509,135"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="511,58,461,96,458,91,508,53"/>
-<area shape="rect" id="Node000007" href="$dashboard_2main_8c.html" title="&quot;Dashboard&quot; node source code" alt="" coords="558,183,736,223"/>
-<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="553,61,561,97,576,133,596,159,620,180,617,184,592,163,571,136,556,99,548,62"/>
-<area shape="rect" id="Node000008" href="$dashboard_2main_8h.html" title=" " alt="" coords="585,94,762,135"/>
-<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="589,53,646,91,643,96,586,57"/>
-<area shape="rect" id="Node000009" href="$driveline_2main_8c.html" title="&quot;Driveline&quot; node source code" alt="" coords="787,94,952,135"/>
-<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="636,48,797,91,796,96,634,53"/>
-<area shape="rect" id="Node000010" href="$main__module_2main_8c.html" title="&quot;Main Module&quot; node source code" alt="" coords="977,94,1122,135"/>
-<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="639,37,792,61,965,91,977,94,976,99,964,97,791,66,638,43"/>
-<area shape="rect" id="Node000011" href="$pdu_2main_8c.html" title="&quot;PDU&quot; node source code" alt="" coords="1146,94,1284,135"/>
-<area shape="poly" id="edge13_Node000001_Node000011" title=" " alt="" coords="639,31,865,54,1000,70,1135,91,1146,93,1145,99,1134,97,1000,76,864,59,638,37"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="168,146,111,184,108,180,165,141"/>
-<area shape="rect" id="Node000004" href="$adc__priv_8c.html" title="Register&#45;level implementation of the STM32G4 ADC PHAL." alt="" coords="181,183,334,223"/>
-<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="228,147,248,181,244,184,224,150"/>
-<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="436,150,436,182,431,182,431,150"/>
-<area shape="poly" id="edge10_Node000008_Node000007" title=" " alt="" coords="666,150,655,183,650,181,660,149"/>
+<area shape="rect" id="Node000001" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="668,5,820,46"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup." alt="" coords="5,94,158,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="653,38,435,62,177,97,158,100,157,94,176,91,435,56,652,33"/>
+<area shape="rect" id="Node000003" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="186,183,337,223"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="653,35,529,44,394,57,280,75,242,85,222,96,216,105,214,115,218,138,230,161,245,180,241,184,226,163,213,140,209,115,211,103,218,92,240,80,279,70,393,52,529,39,652,30"/>
+<area shape="rect" id="Node000004" href="$a__box_2main_8h.html" title="&quot;Abox&quot; node source code" alt="" coords="232,94,384,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="653,47,403,97,385,100,384,95,402,91,652,42"/>
+<area shape="rect" id="Node000005" href="$dashboard_2main_8c.html" title="&quot;Dashboard&quot; node source code" alt="" coords="380,183,557,223"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="653,38,592,47,531,59,481,75,463,85,450,96,442,116,442,138,449,161,459,181,454,183,444,163,437,139,436,115,446,92,460,81,479,70,530,54,591,41,652,33"/>
+<area shape="rect" id="Node000006" href="$dashboard_2main_8h.html" title=" " alt="" coords="460,94,637,135"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="687,55,594,96,592,91,685,50"/>
+<area shape="rect" id="Node000007" href="$driveline_2main_8c.html" title="&quot;Driveline&quot; node source code" alt="" coords="662,94,827,135"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="747,62,747,94,742,94,742,62"/>
+<area shape="rect" id="Node000008" href="$main__module_2main_8c.html" title="&quot;Main Module&quot; node source code" alt="" coords="852,94,997,135"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="800,51,885,91,882,96,798,55"/>
+<area shape="rect" id="Node000009" href="$main__module_2telemetry_2telemetry_8c.html" title="MAIN MODULE telemetry task implementations." alt="" coords="1020,94,1215,135"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="836,45,1033,91,1032,96,835,51"/>
+<area shape="rect" id="Node000010" href="$pdu_2main_8c.html" title="&quot;PDU&quot; node source code" alt="" coords="1239,94,1377,135"/>
+<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="836,35,1017,58,1227,91,1239,94,1238,99,1226,97,1017,63,835,40"/>
+<area shape="rect" id="Node000011" href="$current__sense_8c.html" title="current sensing" alt="" coords="1402,94,1558,135"/>
+<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="836,31,1087,53,1238,70,1390,91,1402,93,1401,99,1389,97,1238,76,1086,59,836,36"/>
+<area shape="rect" id="Node000012" href="$lv__batt_8c.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="1583,94,1721,135"/>
+<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="836,27,1162,46,1366,65,1571,91,1583,93,1582,99,1570,97,1366,70,1161,51,836,33"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="293,150,274,184,270,181,288,147"/>
+<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="522,148,488,184,484,180,518,144"/>
 </map>

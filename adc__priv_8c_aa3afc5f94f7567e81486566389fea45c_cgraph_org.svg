@@ -11,7 +11,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Stop and disable an ADC instance.">
+<g id="a_Node000001"><a xlink:title="Stop conversions and disable.">
 <polygon fill="#999999" stroke="#666666" points="100.75,-19.25 0,-19.25 0,0 100.75,0 100.75,-19.25"/>
 <text text-anchor="middle" x="50.38" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">ADC_PRIV_disable</text>
 </a>
@@ -20,7 +20,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="adc__priv_8c.html#a01d9929d1c92f9a3ad55a90edd7ffa04" target="_top" xlink:title="Stop an active regular conversion sequence.">
+<g id="a_Node000002"><a xlink:href="adc__priv_8c.html#a01d9929d1c92f9a3ad55a90edd7ffa04" target="_top" xlink:title="Set ADSTP and wait for ADSTART to clear.">
 <polygon fill="white" stroke="#666666" points="278,-38.25 136.75,-38.25 136.75,-19 278,-19 278,-38.25"/>
 <text text-anchor="middle" x="207.38" y="-24.75" font-family="Helvetica,sans-Serif" font-size="10.00">ADC_PRIV_stop_conversion</text>
 </a>
@@ -38,7 +38,7 @@
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="adc__priv_8c.html#ad76bcc9338ec2464412b8e0fcd2bd1b3" target="_top" xlink:title="Wait for masked register bits to reach the requested state.">
+<g id="a_Node000003"><a xlink:href="adc__priv_8c.html#ad76bcc9338ec2464412b8e0fcd2bd1b3" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="423,-19.25 314,-19.25 314,0 423,0 423,-19.25"/>
 <text text-anchor="middle" x="368.5" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">adc_wait_for_register</text>
 </a>

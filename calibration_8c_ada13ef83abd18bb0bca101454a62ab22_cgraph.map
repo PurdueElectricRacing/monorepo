@@ -1,19 +1,23 @@
 <map id="calibration_telemetry_update" name="calibration_telemetry_update">
-<area shape="rect" id="Node000001" title="Updates the LCD display with current pedal telemetry data when on CALIBRATION page." alt="" coords="5,72,146,113"/>
+<area shape="rect" id="Node000001" title="Updates the LCD display with current pedal telemetry data when on CALIBRATION page." alt="" coords="5,96,146,137"/>
 <area shape="rect" id="Node000002" href="$faults__common_8h.html#a34304ae5ca942d0605c4f3c030a71eb3" title=" " alt="" coords="232,5,312,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,69,193,40,217,31,218,36,195,45,123,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,94,144,66,193,40,216,30,218,35,195,45,147,71,106,98"/>
 <area shape="rect" id="Node000003" href="$nextion_8c.html#af603b7d431ae4f94d55bf04b2034a8cc" title="Sets the font color of a specified object on the Nextion display." alt="" coords="208,55,337,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="145,81,192,75,193,80,146,86"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="145,97,203,82,204,87,146,102"/>
 <area shape="rect" id="Node000006" href="$nextion_8c.html#ab2a89fd8e292338a6e570a41a698ad3a" title="Sets the text of a Nextion display object." alt="" coords="223,104,322,130"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="146,99,209,106,208,112,146,104"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="146,114,208,114,208,120,146,120"/>
 <area shape="rect" id="Node000007" href="$nextion_8c.html#a8af8629d8160abf996231ff267e43564" title="Sets the text of a Nextion display object using printf&#45;style formatting." alt="" coords="194,153,351,179"/>
-<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="125,111,195,140,212,146,210,151,193,145,123,116"/>
-<area shape="rect" id="Node000004" href="$strbuf_8c.html#a15380dc153a462b38a9b54f274c9c3b5" title="Appends raw data to the buffer. If the data exceeds the buffer size, no data is appended." alt="" coords="399,80,502,106"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="338,74,384,81,383,86,337,79"/>
-<area shape="rect" id="Node000005" href="$strbuf_8c.html#a52ce36e86451c208f1846411e1f67dcf" title="Appends formatted data to the buffer using printf&#45;style formatting. !" alt="" coords="406,129,496,155"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="323,78,352,89,400,116,408,120,406,125,398,121,350,94,322,83"/>
-<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="322,108,383,99,384,104,322,113"/>
-<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="323,121,391,131,390,136,322,126"/>
-<area shape="poly" id="edge9_Node000007_Node000004" title=" " alt="" coords="321,150,350,140,398,114,406,110,409,115,400,119,352,145,323,155"/>
-<area shape="poly" id="edge10_Node000007_Node000005" title=" " alt="" coords="351,153,389,148,390,153,352,158"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="146,132,204,146,203,152,145,137"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="211,203,334,228"/>
+<area shape="poly" id="edge11_Node000001_Node000008" title=" " alt="" coords="106,136,147,163,195,189,208,194,206,199,193,194,144,167,103,140"/>
+<area shape="rect" id="Node000004" href="$strbuf_8c.html#a15380dc153a462b38a9b54f274c9c3b5" title="Appends raw data to the buffer. If the data exceeds the buffer size, no data is appended." alt="" coords="406,129,509,155"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="323,78,352,89,400,116,410,120,408,125,398,121,350,94,322,83"/>
+<area shape="rect" id="Node000005" href="$strbuf_8c.html#a52ce36e86451c208f1846411e1f67dcf" title="Appends formatted data to the buffer using printf&#45;style formatting. !" alt="" coords="412,80,502,106"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="338,74,397,82,396,87,337,79"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="322,121,391,130,390,136,322,126"/>
+<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="322,108,396,98,397,103,322,113"/>
+<area shape="poly" id="edge9_Node000007_Node000004" title=" " alt="" coords="351,153,390,148,391,153,352,159"/>
+<area shape="poly" id="edge10_Node000007_Node000005" title=" " alt="" coords="321,150,350,140,398,114,408,110,410,115,400,119,352,145,323,155"/>
+<area shape="rect" id="Node000009" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="399,203,515,228"/>
+<area shape="poly" id="edge12_Node000008_Node000009" title=" " alt="" coords="334,213,383,213,383,218,334,218"/>
 </map>

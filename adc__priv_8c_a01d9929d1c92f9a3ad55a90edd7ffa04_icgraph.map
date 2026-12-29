@@ -1,25 +1,21 @@
 <map id="ADC_PRIV_stop_conversion" name="ADC_PRIV_stop_conversion">
-<area shape="rect" id="Node000001" title="Stop an active regular conversion sequence." alt="" coords="831,105,1019,131"/>
-<area shape="rect" id="Node000002" href="$adc__priv_8c.html#aa3afc5f94f7567e81486566389fea45c" title="Stop and disable an ADC instance." alt="" coords="479,56,613,82"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="815,107,613,80,614,75,816,101"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#a125ced4dc8f5f9e7dee7cbbefcd125b7" title="Stop the ADC and DMA channel, then clear the DMA status flags." alt="" coords="681,131,783,156"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="816,135,784,139,783,134,815,130"/>
-<area shape="rect" id="Node000003" href="$adc__priv_8c.html#a868732f1ad2fa5633d69573ed92e68d7" title="Configure and calibrate a disabled ADC instance." alt="" coords="266,5,411,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="475,54,394,34,395,29,476,49"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="103,56,218,82"/>
-<area shape="poly" id="edge6_Node000002_Node000004" title=" " alt="" coords="463,72,218,72,218,66,463,66"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="277,38,209,58,207,53,276,33"/>
-<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,31,55,56"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,57,55,51,56,46,88,52"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,80,55,106"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="88,85,56,91,55,86,87,80"/>
-<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#a88783c4b103049de64fc356c016ccae2" title="Process DMA completion or error status for an ADC handle." alt="" coords="474,105,618,131"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="665,137,618,131,619,125,666,132"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2adc_2adc_8c.html#a182c3e08bcff1970109448d9c24cb39c" title="Synchronous one&#45;buffer conversion using the DMA engine." alt="" coords="459,155,633,180"/>
-<area shape="poly" id="edge11_Node000007_Node000010" title=" " alt="" coords="666,155,634,159,633,154,665,149"/>
-<area shape="rect" id="Node000011" href="$phal__G4_2adc_2adc_8c.html#a293b748ece5364814af3ba56e3572f06" title="Abort any transfer in flight and leave the ADC idle." alt="" coords="484,204,608,230"/>
-<area shape="poly" id="edge12_Node000007_Node000011" title=" " alt="" coords="695,167,634,195,602,206,600,201,632,190,692,162"/>
-<area shape="rect" id="Node000009" href="$phal__G4_2adc_2adc_8c.html#ab1d3e1e78099bd0f30e345ce46dd626a" title=" " alt="" coords="274,107,403,132"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="458,121,404,122,404,116,458,116"/>
-<area shape="poly" id="edge10_Node000009_Node000004" title=" " alt="" coords="276,104,207,85,209,80,277,99"/>
+<area shape="rect" id="Node000001" title="Set ADSTP and wait for ADSTART to clear." alt="" coords="908,56,1097,82"/>
+<area shape="rect" id="Node000002" href="$adc__priv_8c.html#aa3afc5f94f7567e81486566389fea45c" title="Stop conversions and disable." alt="" coords="726,56,860,82"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="893,72,860,72,860,66,893,66"/>
+<area shape="rect" id="Node000003" href="$adc__priv_8c.html#a826ac7ced6ea4fc6241873b3617018d6" title="Clock, calibrate, and program the sequence; leaves the ADC disabled." alt="" coords="533,5,678,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="727,54,655,34,656,29,729,49"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="409,56,485,82"/>
+<area shape="poly" id="edge8_Node000002_Node000004" title=" " alt="" coords="710,72,485,72,485,66,710,66"/>
+<area shape="rect" id="Node000009" href="$phal__G4_2adc_2adc_8c.html#a3f45bd14ba400d504fe086c2837e22f4" title=" " alt="" coords="410,105,484,131"/>
+<area shape="poly" id="edge9_Node000002_Node000009" title=" " alt="" coords="711,83,485,116,484,110,710,78"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="549,39,486,59,484,54,548,34"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="266,81,361,107"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="394,81,362,88,361,82,393,76"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,81,218,107"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="250,97,219,97,219,92,250,92"/>
+<area shape="rect" id="Node000007" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,56,55,82"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="87,83,55,76,56,71,88,77"/>
+<area shape="rect" id="Node000008" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,105,55,131"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="88,110,56,116,55,111,87,105"/>
+<area shape="poly" id="edge10_Node000009_Node000005" title=" " alt="" coords="394,111,361,105,362,100,395,106"/>
 </map>

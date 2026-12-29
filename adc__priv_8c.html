@@ -104,76 +104,63 @@ $(function(){initNavTree('adc__priv_8c.html',''); initResizable(true); });
 </div><!--header-->
 <div class="contents">
 
-<p>Register-level implementation of the STM32G4 ADC PHAL.  
+<p>G4 ADC register-level helpers.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="adc__priv_8h_source.html">phal_G4/adc/adc_priv.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for adc_priv.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c__incl.svg" width="492" height="420"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c__incl.svg" width="395" height="199"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aa9a612b40213f953aa4169c1f6a0b6f2" id="r_aa9a612b40213f953aa4169c1f6a0b6f2"><td class="memItemLeft" align="right" valign="top">static ADC_Common_TypeDef *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9a612b40213f953aa4169c1f6a0b6f2">adc_common_registers</a> (const ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:aa9a612b40213f953aa4169c1f6a0b6f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the common register bank containing an ADC instance.  <br /></td></tr>
 <tr class="separator:aa9a612b40213f953aa4169c1f6a0b6f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab48aaf81821ed3c52caa0bc5060d61b7" id="r_ab48aaf81821ed3c52caa0bc5060d61b7"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab48aaf81821ed3c52caa0bc5060d61b7">adc_enable_clock</a> (const ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:ab48aaf81821ed3c52caa0bc5060d61b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable and synchronize the peripheral clock for an ADC instance.  <br /></td></tr>
 <tr class="separator:ab48aaf81821ed3c52caa0bc5060d61b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0f0f05de0cffac36f6034d0091ac79c4" id="r_a0f0f05de0cffac36f6034d0091ac79c4"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f0f05de0cffac36f6034d0091ac79c4">adc_configure_clock</a> (const ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a0f0f05de0cffac36f6034d0091ac79c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select the synchronous HCLK/4 ADC clock if it is not already configured.  <br /></td></tr>
+<tr class="memdesc:a0f0f05de0cffac36f6034d0091ac79c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">CKMODE = HCLK/4; skipped if set, since a sibling ADC may already be enabled.  <br /></td></tr>
 <tr class="separator:a0f0f05de0cffac36f6034d0091ac79c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad76bcc9338ec2464412b8e0fcd2bd1b3" id="r_ad76bcc9338ec2464412b8e0fcd2bd1b3"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad76bcc9338ec2464412b8e0fcd2bd1b3">adc_wait_for_register</a> (const volatile uint32_t *reg, uint32_t mask, bool expected_set)</td></tr>
-<tr class="memdesc:ad76bcc9338ec2464412b8e0fcd2bd1b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wait for masked register bits to reach the requested state.  <br /></td></tr>
 <tr class="separator:ad76bcc9338ec2464412b8e0fcd2bd1b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaae9006c12e90aa9625c64017e059c75" id="r_aaae9006c12e90aa9625c64017e059c75"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaae9006c12e90aa9625c64017e059c75">adc_regulator_delay</a> (void)</td></tr>
-<tr class="memdesc:aaae9006c12e90aa9625c64017e059c75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wait at least the ADC regulator startup interval.  <br /></td></tr>
+<tr class="memdesc:aaae9006c12e90aa9625c64017e059c75"><td class="mdescLeft">&#160;</td><td class="mdescRight">&gt;= 20 us regulator startup (t_ADCVREG_STUP)  <br /></td></tr>
 <tr class="separator:aaae9006c12e90aa9625c64017e059c75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abb339aec852af2c290ce96fafcea1d0e" id="r_abb339aec852af2c290ce96fafcea1d0e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb339aec852af2c290ce96fafcea1d0e">adc_set_sequence_slot</a> (ADC_TypeDef *instance, uint8_t rank, uint8_t channel)</td></tr>
-<tr class="memdesc:abb339aec852af2c290ce96fafcea1d0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Program one channel into a regular conversion sequence rank.  <br /></td></tr>
 <tr class="separator:abb339aec852af2c290ce96fafcea1d0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a570d40baf00864172f3ff6de188c556f" id="r_a570d40baf00864172f3ff6de188c556f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a570d40baf00864172f3ff6de188c556f">adc_set_sample_time</a> (ADC_TypeDef *instance, uint8_t channel)</td></tr>
-<tr class="memdesc:a570d40baf00864172f3ff6de188c556f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set one channel to the driver's fixed maximum sampling time.  <br /></td></tr>
 <tr class="separator:a570d40baf00864172f3ff6de188c556f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a54285aeb010313cf359e3ceee0e47f93" id="r_a54285aeb010313cf359e3ceee0e47f93"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54285aeb010313cf359e3ceee0e47f93">adc_configure_sequence</a> (ADC_TypeDef *instance, const <a class="el" href="structPHAL__ADC__ChannelConfig__t.html">PHAL_ADC_ChannelConfig_t</a> *channels, size_t channel_count)</td></tr>
-<tr class="memdesc:a54285aeb010313cf359e3ceee0e47f93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Program the configured channel order and sampling times.  <br /></td></tr>
-<tr class="separator:a54285aeb010313cf359e3ceee0e47f93"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c50a15e3f2fa4911f40bf80f67cf1c0" id="r_a7c50a15e3f2fa4911f40bf80f67cf1c0"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c50a15e3f2fa4911f40bf80f67cf1c0">adc_configure_sequence</a> (ADC_TypeDef *instance, const uint8_t *channels, size_t channel_count)</td></tr>
+<tr class="separator:a7c50a15e3f2fa4911f40bf80f67cf1c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ace7087980070b4763edf77c577fb91bb" id="r_ace7087980070b4763edf77c577fb91bb"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace7087980070b4763edf77c577fb91bb">adc_configure_conversion</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:ace7087980070b4763edf77c577fb91bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply the driver's fixed resolution, trigger, and DMA conversion settings.  <br /></td></tr>
+<tr class="memdesc:ace7087980070b4763edf77c577fb91bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">12-bit, right-aligned, software trigger, continuous, circular DMA, no oversampling  <br /></td></tr>
 <tr class="separator:ace7087980070b4763edf77c577fb91bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa9f503d5c4306dfcbeebd828b786b0c4" id="r_aa9f503d5c4306dfcbeebd828b786b0c4"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9f503d5c4306dfcbeebd828b786b0c4">adc_calibrate</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:aa9f503d5c4306dfcbeebd828b786b0c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run single-ended ADC calibration and wait for completion.  <br /></td></tr>
 <tr class="separator:aa9f503d5c4306dfcbeebd828b786b0c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4dfd17ae40b5131a2f5e4c92814dafad" id="r_a4dfd17ae40b5131a2f5e4c92814dafad"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4dfd17ae40b5131a2f5e4c92814dafad">ADC_PRIV_instance_is_supported</a> (const ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a4dfd17ae40b5131a2f5e4c92814dafad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return whether an ADC instance is supported by this driver.  <br /></td></tr>
-<tr class="separator:a4dfd17ae40b5131a2f5e4c92814dafad"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a868732f1ad2fa5633d69573ed92e68d7" id="r_a868732f1ad2fa5633d69573ed92e68d7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a868732f1ad2fa5633d69573ed92e68d7">ADC_PRIV_configure</a> (ADC_TypeDef *instance, const <a class="el" href="structPHAL__ADC__ChannelConfig__t.html">PHAL_ADC_ChannelConfig_t</a> *channels, size_t channel_count)</td></tr>
-<tr class="memdesc:a868732f1ad2fa5633d69573ed92e68d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure and calibrate a disabled ADC instance.  <br /></td></tr>
-<tr class="separator:a868732f1ad2fa5633d69573ed92e68d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a826ac7ced6ea4fc6241873b3617018d6" id="r_a826ac7ced6ea4fc6241873b3617018d6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a826ac7ced6ea4fc6241873b3617018d6">ADC_PRIV_configure</a> (ADC_TypeDef *instance, const uint8_t *channels, size_t channel_count)</td></tr>
+<tr class="memdesc:a826ac7ced6ea4fc6241873b3617018d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clock, calibrate, and program the sequence; leaves the ADC disabled.  <br /></td></tr>
+<tr class="separator:a826ac7ced6ea4fc6241873b3617018d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e85a281e3dedc7c442e4f95a9d2be3c" id="r_a8e85a281e3dedc7c442e4f95a9d2be3c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e85a281e3dedc7c442e4f95a9d2be3c">ADC_PRIV_enable</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a8e85a281e3dedc7c442e4f95a9d2be3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable an ADC instance and wait for it to become ready.  <br /></td></tr>
+<tr class="memdesc:a8e85a281e3dedc7c442e4f95a9d2be3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable and wait for ADRDY.  <br /></td></tr>
 <tr class="separator:a8e85a281e3dedc7c442e4f95a9d2be3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa3afc5f94f7567e81486566389fea45c" id="r_aa3afc5f94f7567e81486566389fea45c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3afc5f94f7567e81486566389fea45c">ADC_PRIV_disable</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:aa3afc5f94f7567e81486566389fea45c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop and disable an ADC instance.  <br /></td></tr>
+<tr class="memdesc:aa3afc5f94f7567e81486566389fea45c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop conversions and disable.  <br /></td></tr>
 <tr class="separator:aa3afc5f94f7567e81486566389fea45c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8f1af918ea73a480d44a440f0b80f787" id="r_a8f1af918ea73a480d44a440f0b80f787"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f1af918ea73a480d44a440f0b80f787">ADC_PRIV_is_ready</a> (const ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a8f1af918ea73a480d44a440f0b80f787"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return whether an ADC instance is enabled and ready.  <br /></td></tr>
-<tr class="separator:a8f1af918ea73a480d44a440f0b80f787"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aee9cc80f61cd1c4aee4bc2df006f29e3" id="r_aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee9cc80f61cd1c4aee4bc2df006f29e3">ADC_PRIV_prepare_transfer</a> (ADC_TypeDef *instance, bool continuous)</td></tr>
-<tr class="memdesc:aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear transfer flags and select single or continuous DMA requests.  <br /></td></tr>
+<tr class="memdesc:aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear flags; select continuous or one-shot DMA requests.  <br /></td></tr>
 <tr class="separator:aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaf23796e92dc20c862ddd81a578f5275" id="r_aaf23796e92dc20c862ddd81a578f5275"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf23796e92dc20c862ddd81a578f5275">ADC_PRIV_start_conversion</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:aaf23796e92dc20c862ddd81a578f5275"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start the configured regular conversion sequence.  <br /></td></tr>
+<tr class="memdesc:aaf23796e92dc20c862ddd81a578f5275"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ADSTART.  <br /></td></tr>
 <tr class="separator:aaf23796e92dc20c862ddd81a578f5275"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a01d9929d1c92f9a3ad55a90edd7ffa04" id="r_a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01d9929d1c92f9a3ad55a90edd7ffa04">ADC_PRIV_stop_conversion</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop an active regular conversion sequence.  <br /></td></tr>
+<tr class="memdesc:a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ADSTP and wait for ADSTART to clear.  <br /></td></tr>
 <tr class="separator:a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a84c38a3d5743118a99d3a3880c6e4456" id="r_a84c38a3d5743118a99d3a3880c6e4456"><td class="memItemLeft" align="right" valign="top">static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c38a3d5743118a99d3a3880c6e4456">ADC_PRIV_HSI_CLOCK_RATE_HZ</a> = 16'000'000U</td></tr>
-<tr class="memdesc:a84c38a3d5743118a99d3a3880c6e4456"><td class="mdescLeft">&#160;</td><td class="mdescRight">HSI16 rate, used only as a fallback when SystemCoreClock is unset.  <br /></td></tr>
+<tr class="memdesc:a84c38a3d5743118a99d3a3880c6e4456"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback when SystemCoreClock is unset.  <br /></td></tr>
 <tr class="separator:a84c38a3d5743118a99d3a3880c6e4456"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a909732f0f8cd11fed62eaf39083c5c79" id="r_a909732f0f8cd11fed62eaf39083c5c79"><td class="memItemLeft" align="right" valign="top">static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a909732f0f8cd11fed62eaf39083c5c79">ADC_PRIV_WAIT_ITERATIONS</a> = 100'000U</td></tr>
 <tr class="separator:a909732f0f8cd11fed62eaf39083c5c79"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -181,8 +168,8 @@ Variables</h2></td></tr>
 <tr class="separator:a483368b3d67b55c5c08176e083ed5c32"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Register-level implementation of the STM32G4 ADC PHAL. </p>
-<p>All direct ADC register manipulation lives here so the public layer only coordinates the ADC with its DMA channel. Covers clocking, calibration, sequence and sampling-time programming, and bounded busy-wait start/stop helpers. </p><dl class="section author"><dt>Author</dt><dd>Ronak Jain (<a href="#" onclick="location.href='mai'+'lto:'+'jai'+'n7'+'17@'+'pu'+'rdu'+'e.'+'edu'; return false;">jain7<span class="obfuscator">.nosp@m.</span>17@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
+<div class="textblock"><p>G4 ADC register-level helpers. </p>
+<dl class="section author"><dt>Author</dt><dd>Ronak Jain (<a href="#" onclick="location.href='mai'+'lto:'+'jai'+'n7'+'17@'+'pu'+'rdu'+'e.'+'edu'; return false;">jain7<span class="obfuscator">.nosp@m.</span>17@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
 </div><h2 class="groupheader">Function Documentation</h2>
 <a id="aa9f503d5c4306dfcbeebd828b786b0c4" name="aa9f503d5c4306dfcbeebd828b786b0c4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa9f503d5c4306dfcbeebd828b786b0c4">&#9670;&#160;</a></span>adc_calibrate()</h2>
@@ -206,8 +193,6 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Run single-ended ADC calibration and wait for completion. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -216,7 +201,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aa9f503d5c4306dfcbeebd828b786b0c4_icgraph.svg" width="563" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aa9f503d5c4306dfcbeebd828b786b0c4_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -243,8 +228,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Return the common register bank containing an ADC instance. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -276,7 +259,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Select the synchronous HCLK/4 ADC clock if it is not already configured. </p>
+<p>CKMODE = HCLK/4; skipped if set, since a sibling ADC may already be enabled. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -285,7 +268,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a0f0f05de0cffac36f6034d0091ac79c4_icgraph.svg" width="604" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a0f0f05de0cffac36f6034d0091ac79c4_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -313,17 +296,17 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Apply the driver's fixed resolution, trigger, and DMA conversion settings. </p>
+<p>12-bit, right-aligned, software trigger, continuous, circular DMA, no oversampling </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_ace7087980070b4763edf77c577fb91bb_icgraph.svg" width="636" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_ace7087980070b4763edf77c577fb91bb_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
-<a id="a54285aeb010313cf359e3ceee0e47f93" name="a54285aeb010313cf359e3ceee0e47f93"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a54285aeb010313cf359e3ceee0e47f93">&#9670;&#160;</a></span>adc_configure_sequence()</h2>
+<a id="a7c50a15e3f2fa4911f40bf80f67cf1c0" name="a7c50a15e3f2fa4911f40bf80f67cf1c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c50a15e3f2fa4911f40bf80f67cf1c0">&#9670;&#160;</a></span>adc_configure_sequence()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -339,7 +322,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structPHAL__ADC__ChannelConfig__t.html">PHAL_ADC_ChannelConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>, </td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -353,17 +336,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Program the configured channel order and sampling times. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a54285aeb010313cf359e3ceee0e47f93_cgraph.svg" width="382" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a7c50a15e3f2fa4911f40bf80f67cf1c0_cgraph.svg" width="382" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a54285aeb010313cf359e3ceee0e47f93_icgraph.svg" width="630" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a7c50a15e3f2fa4911f40bf80f67cf1c0_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -390,18 +371,16 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Enable and synchronize the peripheral clock for an ADC instance. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_ab48aaf81821ed3c52caa0bc5060d61b7_icgraph.svg" width="591" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_ab48aaf81821ed3c52caa0bc5060d61b7_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
-<a id="a868732f1ad2fa5633d69573ed92e68d7" name="a868732f1ad2fa5633d69573ed92e68d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a868732f1ad2fa5633d69573ed92e68d7">&#9670;&#160;</a></span>ADC_PRIV_configure()</h2>
+<a id="a826ac7ced6ea4fc6241873b3617018d6" name="a826ac7ced6ea4fc6241873b3617018d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a826ac7ced6ea4fc6241873b3617018d6">&#9670;&#160;</a></span>ADC_PRIV_configure()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -414,7 +393,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structPHAL__ADC__ChannelConfig__t.html">PHAL_ADC_ChannelConfig_t</a> *</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>, </td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -424,16 +403,16 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Configure and calibrate a disabled ADC instance. </p>
+<p>Clock, calibrate, and program the sequence; leaves the ADC disabled. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a868732f1ad2fa5633d69573ed92e68d7_cgraph.svg" width="100%" height="549"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a826ac7ced6ea4fc6241873b3617018d6_cgraph.svg" width="100%" height="549"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a868732f1ad2fa5633d69573ed92e68d7_icgraph.svg" width="418" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a826ac7ced6ea4fc6241873b3617018d6_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -453,7 +432,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Stop and disable an ADC instance. </p>
+<p>Stop conversions and disable. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -462,7 +441,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aa3afc5f94f7567e81486566389fea45c_icgraph.svg" width="599" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aa3afc5f94f7567e81486566389fea45c_icgraph.svg" width="100%" height="402"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -482,7 +461,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Enable an ADC instance and wait for it to become ready. </p>
+<p>Enable and wait for ADRDY. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -491,51 +470,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a8e85a281e3dedc7c442e4f95a9d2be3c_icgraph.svg" width="403" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a8e85a281e3dedc7c442e4f95a9d2be3c_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
-
-</div>
-</div>
-<a id="a4dfd17ae40b5131a2f5e4c92814dafad" name="a4dfd17ae40b5131a2f5e4c92814dafad"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4dfd17ae40b5131a2f5e4c92814dafad">&#9670;&#160;</a></span>ADC_PRIV_instance_is_supported()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool ADC_PRIV_instance_is_supported </td>
-          <td>(</td>
-          <td class="paramtype">const ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Return whether an ADC instance is supported by this driver. </p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a4dfd17ae40b5131a2f5e4c92814dafad_icgraph.svg" width="614" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a8f1af918ea73a480d44a440f0b80f787" name="a8f1af918ea73a480d44a440f0b80f787"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8f1af918ea73a480d44a440f0b80f787">&#9670;&#160;</a></span>ADC_PRIV_is_ready()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool ADC_PRIV_is_ready </td>
-          <td>(</td>
-          <td class="paramtype">const ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Return whether an ADC instance is enabled and ready. </p>
 
 </div>
 </div>
@@ -558,11 +494,11 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Clear transfer flags and select single or continuous DMA requests. </p>
+<p>Clear flags; select continuous or one-shot DMA requests. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aee9cc80f61cd1c4aee4bc2df006f29e3_icgraph.svg" width="620" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aee9cc80f61cd1c4aee4bc2df006f29e3_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -582,11 +518,11 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Start the configured regular conversion sequence. </p>
+<p>Set ADSTART. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aaf23796e92dc20c862ddd81a578f5275_icgraph.svg" width="622" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aaf23796e92dc20c862ddd81a578f5275_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -606,7 +542,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Stop an active regular conversion sequence. </p>
+<p>Set ADSTP and wait for ADSTART to clear. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -615,7 +551,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a01d9929d1c92f9a3ad55a90edd7ffa04_icgraph.svg" width="100%" height="476"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_a01d9929d1c92f9a3ad55a90edd7ffa04_icgraph.svg" width="100%" height="402"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -643,11 +579,11 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Wait at least the ADC regulator startup interval. </p>
+<p>&gt;= 20 us regulator startup (t_ADCVREG_STUP) </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aaae9006c12e90aa9625c64017e059c75_icgraph.svg" width="602" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_aaae9006c12e90aa9625c64017e059c75_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -678,8 +614,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Set one channel to the driver's fixed maximum sampling time. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -719,8 +653,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Program one channel into a regular conversion sequence rank. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -760,12 +692,10 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Wait for masked register bits to reach the requested state. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_ad76bcc9338ec2464412b8e0fcd2bd1b3_icgraph.svg" width="100%" height="492"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8c_ad76bcc9338ec2464412b8e0fcd2bd1b3_icgraph.svg" width="100%" height="421"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -791,7 +721,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>HSI16 rate, used only as a fallback when SystemCoreClock is unset. </p>
+<p>Fallback when SystemCoreClock is unset. </p>
 
 </div>
 </div>

@@ -1,0 +1,18 @@
+<map id="adc_stop" name="adc_stop">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,105,80,131"/>
+<area shape="rect" id="Node000002" href="$adc__priv_8c.html#aa3afc5f94f7567e81486566389fea45c" title="Stop conversions and disable." alt="" coords="128,56,262,82"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="79,104,138,84,139,90,81,109"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2dma_2dma_8c.html#a6f4a9683baae2eb24b6b4a9ccc05da2b" title="Disable the channel and release its claim/handle so another handle can use the periph/channel_idx aft..." alt="" coords="129,131,260,156"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="81,122,114,127,114,133,80,127"/>
+<area shape="rect" id="Node000003" href="$adc__priv_8c.html#a01d9929d1c92f9a3ad55a90edd7ffa04" title="Set ADSTP and wait for ADSTART to clear." alt="" coords="324,5,512,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="254,53,343,32,344,38,255,58"/>
+<area shape="rect" id="Node000004" href="$adc__priv_8c.html#ad76bcc9338ec2464412b8e0fcd2bd1b3" title=" " alt="" coords="574,31,720,56"/>
+<area shape="poly" id="edge4_Node000002_Node000004" title=" " alt="" coords="262,62,559,46,559,51,263,68"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="513,26,559,31,559,36,512,31"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2dma_2dma_8c.html#ae1601cda89ed5dd23e8e6e085c74be32" title=" " alt="" coords="334,107,502,132"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="260,134,318,128,319,133,261,139"/>
+<area shape="rect" id="Node000007" href="$dma__priv_8c.html#a5120208650c6c1774fe79c46127ea4c2" title="Disable a channel and block until hardware confirms it is off." alt="" coords="310,156,526,182"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="261,148,295,152,294,157,260,154"/>
+<area shape="rect" id="Node000008" href="$dma__priv_8c.html#a73f7770b98ebe2b4ca15995393187782" title=" " alt="" coords="330,205,506,231"/>
+<area shape="poly" id="edge8_Node000005_Node000008" title=" " alt="" coords="223,154,264,173,311,192,334,199,333,204,309,197,262,178,221,159"/>
+</map>

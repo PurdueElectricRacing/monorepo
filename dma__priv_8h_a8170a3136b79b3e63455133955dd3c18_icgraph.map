@@ -1,21 +1,25 @@
 <map id="PHAL_DMA_priv_enableClock" name="PHAL_DMA_priv_enableClock">
-<area shape="rect" id="Node000001" title="Enable DMAMUX1&#39;s clock plus the given DMA peripheral&#39;s clock." alt="" coords="691,55,890,80"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params." alt="" coords="525,55,643,80"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="675,70,643,70,643,65,675,65"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2dma_2dma_8c.html#a113bf99c3b1cc73c92d466d94ea88dad" title="Setup DMA callback then call PHAL_DMA_init()" alt="" coords="284,55,477,80"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="510,70,478,70,478,65,510,65"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="114,5,224,31"/>
-<area shape="poly" id="edge9_Node000002_Node000007" title=" " alt="" coords="519,53,477,45,341,29,225,22,225,17,341,24,478,40,520,48"/>
-<area shape="rect" id="Node000008" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="103,104,236,130"/>
-<area shape="poly" id="edge10_Node000002_Node000008" title=" " alt="" coords="520,87,478,95,349,110,236,117,236,112,349,105,477,90,519,82"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="112,55,227,80"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="269,70,227,70,227,65,269,65"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="307,53,224,34,226,28,308,48"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="308,87,228,106,227,101,307,82"/>
-<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="96,70,55,70,55,65,96,65"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="116,51,54,29,56,24,117,46"/>
-<area shape="rect" id="Node000009" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,104,55,130"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="87,120,55,120,55,114,87,114"/>
+<area shape="rect" id="Node000001" title="Enable DMAMUX1&#39;s clock plus the given DMA peripheral&#39;s clock." alt="" coords="854,105,1053,131"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params." alt="" coords="689,105,806,131"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="838,121,806,121,806,116,838,116"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="506,29,582,55"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="701,101,640,77,581,56,583,51,642,72,703,96"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2dma_2dma_8c.html#a113bf99c3b1cc73c92d466d94ea88dad" title="Setup DMA callback then call PHAL_DMA_init()" alt="" coords="447,131,641,156"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="674,130,641,134,641,129,673,125"/>
+<area shape="rect" id="Node000009" href="$phal__G4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="278,107,388,132"/>
+<area shape="poly" id="edge11_Node000002_Node000009" title=" " alt="" coords="673,121,447,121,388,121,388,116,447,116,673,115"/>
+<area shape="rect" id="Node000010" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="266,156,399,182"/>
+<area shape="poly" id="edge12_Node000002_Node000010" title=" " alt="" coords="714,141,680,158,641,171,578,181,513,185,399,180,400,175,513,180,577,176,640,166,678,154,711,137"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="285,29,380,55"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="491,45,381,45,381,40,491,40"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,29,218,55"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="270,45,219,45,219,40,270,40"/>
+<area shape="rect" id="Node000006" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="87,31,55,25,56,20,88,26"/>
+<area shape="rect" id="Node000007" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="88,59,56,65,55,60,87,54"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="431,133,388,128,389,123,432,128"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="432,160,400,163,400,158,432,154"/>
+<area shape="rect" id="Node000011" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="136,156,185,182"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="251,172,186,172,186,166,251,166"/>
 </map>

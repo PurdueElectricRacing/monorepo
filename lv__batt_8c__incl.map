@@ -1,30 +1,38 @@
 <map id="firmware/source/pdu/power/lv_batt.c" name="firmware/source/pdu/power/lv_batt.c">
-<area shape="rect" id="Node000001" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="375,5,513,46"/>
-<area shape="rect" id="Node000002" href="$lv__batt_8h.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="481,94,551,120"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="464,45,497,80,493,84,460,48"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="494,175,554,201"/>
-<area shape="poly" id="edge15_Node000001_Node000004" title=" " alt="" coords="450,46,458,81,472,118,487,142,504,162,500,166,482,145,467,121,452,82,444,47"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="577,168,722,208"/>
-<area shape="poly" id="edge16_Node000001_Node000005" title=" " alt="" coords="487,44,526,65,564,92,598,122,627,154,623,157,594,126,561,96,523,70,484,49"/>
+<area shape="rect" id="Node000001" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="574,5,712,46"/>
+<area shape="rect" id="Node000002" href="$lv__batt_8h.html" title="LV battery voltage, current, and state of charge monitoring." alt="" coords="670,94,741,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="660,45,689,80,684,83,656,48"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="773,175,832,201"/>
+<area shape="poly" id="edge15_Node000001_Node000004" title=" " alt="" coords="687,44,721,65,754,92,778,126,795,159,791,162,774,128,750,96,718,69,684,49"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="856,168,1000,208"/>
+<area shape="poly" id="edge21_Node000001_Node000005" title=" " alt="" coords="687,44,781,92,888,157,885,161,779,96,684,49"/>
 <area shape="rect" id="Node000006" href="$linear__algebra_8h.html" title="Basic floating point vector and matrix types and operations." alt="" coords="5,256,142,297"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="375,37,307,50,232,75,195,92,160,114,128,139,101,169,84,204,77,241,72,240,79,203,97,166,124,135,156,109,192,88,230,70,306,45,374,32"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="574,38,452,55,310,83,241,101,181,121,133,144,101,169,90,186,83,204,76,241,71,240,78,203,86,183,97,166,130,140,179,116,240,96,309,78,451,50,573,32"/>
 <area shape="rect" id="Node000007" href="$soc__ukf_8h.html" title="Unscented Kalman filter for state of charge estimation." alt="" coords="111,175,238,201"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="375,46,317,66,260,96,222,129,193,164,189,161,219,126,257,92,315,62,373,41"/>
-<area shape="rect" id="Node000009" href="$clamp_8h.html" title="Utility header to clamp a value to a bounded range." alt="" coords="625,94,719,120"/>
-<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="502,44,623,86,622,91,500,49"/>
-<area shape="rect" id="Node000010" href="$lv__soc__params_8h.html" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="271,94,390,120"/>
-<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="418,49,362,87,359,83,415,44"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="407,175,470,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="506,122,463,166,459,162,503,118"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="520,120,524,159,519,160,515,120"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="538,118,605,157,602,162,535,122"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="574,38,456,58,391,75,328,96,259,131,204,168,201,164,257,127,326,92,390,70,455,53,573,32"/>
+<area shape="rect" id="Node000009" href="$clamp_8h.html" title="Utility header to clamp a value to a bounded range." alt="" coords="865,94,959,120"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="711,44,857,87,855,92,709,49"/>
+<area shape="rect" id="Node000010" href="$lv__soc__params_8h.html" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="339,94,458,120"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="583,49,452,91,450,86,581,44"/>
+<area shape="rect" id="Node000013" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="517,94,646,120"/>
+<area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="630,48,602,83,598,80,626,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="635,175,698,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="702,121,682,162,677,160,697,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="722,118,778,163,775,167,719,122"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="741,118,859,160,858,165,739,123"/>
 <area shape="poly" id="edge8_Node000007_Node000006" title=" " alt="" coords="162,203,109,248,106,244,159,199"/>
 <area shape="rect" id="Node000008" title=" " alt="" coords="166,264,226,290"/>
 <area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="180,201,192,248,187,249,175,202"/>
-<area shape="poly" id="edge11_Node000010_Node000003" title=" " alt="" coords="349,118,412,164,409,168,346,122"/>
-<area shape="poly" id="edge14_Node000010_Node000007" title=" " alt="" coords="308,123,213,170,211,166,306,118"/>
+<area shape="poly" id="edge11_Node000010_Node000003" title=" " alt="" coords="454,118,535,138,624,165,628,167,626,172,622,170,533,143,453,123"/>
+<area shape="poly" id="edge14_Node000010_Node000007" title=" " alt="" coords="365,123,224,172,223,167,363,118"/>
 <area shape="rect" id="Node000011" href="$lerp__lut_8h.html" title="Linear interpolation lookup table (LUT)." alt="" coords="263,175,382,201"/>
-<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="332,120,328,160,323,159,327,120"/>
-<area shape="rect" id="Node000012" title=" " alt="" coords="289,264,356,290"/>
-<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="326,201,326,248,320,248,320,201"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="389,122,347,166,343,162,385,118"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="496,264,563,290"/>
+<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="353,199,488,255,486,260,351,204"/>
+<area shape="poly" id="edge19_Node000013_Node000003" title=" " alt="" coords="596,118,645,163,641,166,593,122"/>
+<area shape="poly" id="edge18_Node000013_Node000012" title=" " alt="" coords="642,118,681,136,699,149,713,166,721,188,713,210,685,238,651,257,614,268,579,275,578,270,612,263,649,252,682,233,709,207,716,188,709,169,695,153,679,140,640,123"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="406,175,480,201"/>
+<area shape="poly" id="edge17_Node000013_Node000014" title=" " alt="" coords="562,122,478,170,476,165,559,118"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="504,175,611,201"/>
+<area shape="poly" id="edge20_Node000013_Node000015" title=" " alt="" coords="580,121,568,161,563,159,575,119"/>
 </map>

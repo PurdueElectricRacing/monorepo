@@ -1,0 +1,68 @@
+<map id="adc_find_pin_idx" name="adc_find_pin_idx">
+<area shape="rect" id="Node000001" title=" " alt="" coords="921,132,1037,158"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a2952d2f92e31a98f2a6bb6ea850c292c" title=" " alt="" coords="509,5,661,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="957,122,920,85,897,67,872,53,819,34,764,23,710,18,661,17,661,12,710,13,765,18,821,29,874,48,900,62,924,81,961,119"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="326,81,441,107"/>
+<area shape="poly" id="edge12_Node000001_Node000003" title=" " alt="" coords="942,126,909,110,872,97,814,85,754,78,635,74,527,79,442,88,441,83,526,74,635,69,755,73,815,80,874,92,911,105,945,121"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2adc_2adc_8c.html#aad40a3330a8e0b61d32f558d94fdd140" title=" " alt="" coords="709,107,873,132"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="905,138,873,133,874,128,906,132"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#a48f850adbe0d44554e69b9c84ab26462" title=" " alt="" coords="721,157,860,183"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="906,157,861,163,860,158,905,152"/>
+<area shape="rect" id="Node000009" href="$phal__G4_2adc_2adc_8c.html#adba142a083b2e2a0651a4b66fcbadacc" title=" " alt="" coords="728,207,854,232"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="941,168,874,198,843,209,841,204,872,193,939,163"/>
+<area shape="rect" id="Node000010" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="523,393,647,419"/>
+<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="958,171,920,208,875,247,805,294,733,336,617,395,614,390,730,331,802,290,871,243,917,204,954,167"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="536,39,421,83,419,78,534,34"/>
+<area shape="rect" id="Node000004" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="156,221,205,247"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="319,116,307,122,272,146,241,174,195,223,191,219,237,170,269,142,305,117,316,111"/>
+<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,369,55,395"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="311,109,260,123,205,144,152,173,105,211,75,251,55,296,43,338,36,370,31,368,37,337,50,294,71,248,101,207,149,168,203,139,259,118,310,104"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="693,116,441,100,442,95,693,111"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="537,157,633,183"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="706,173,633,173,633,168,706,168"/>
+<area shape="poly" id="edge9_Node000008_Node000003" title=" " alt="" coords="539,154,460,122,426,110,428,105,462,117,541,149"/>
+<area shape="poly" id="edge11_Node000009_Node000003" title=" " alt="" coords="713,233,664,235,611,231,558,220,508,198,490,180,482,160,475,140,460,122,439,110,442,105,463,117,480,138,487,158,494,177,511,193,559,215,612,226,664,230,713,228"/>
+<area shape="rect" id="Node000011" href="$calibration_8c.html#ada13ef83abd18bb0bca101454a62ab22" title="Updates the LCD display with current pedal telemetry data when on CALIBRATION page." alt="" coords="314,131,454,172"/>
+<area shape="poly" id="edge14_Node000010_Node000011" title=" " alt="" coords="573,380,557,338,533,286,501,233,460,185,444,174,447,170,463,182,505,229,538,283,562,336,578,378"/>
+<area shape="rect" id="Node000012" href="$current__sense_8c.html#ad25eae622b200363d4025160b032c656" title=" " alt="" coords="306,196,461,222"/>
+<area shape="poly" id="edge15_Node000010_Node000012" title=" " alt="" coords="569,381,527,308,497,269,460,235,441,225,444,220,463,231,500,265,532,305,574,378"/>
+<area shape="rect" id="Node000013" href="$hv__soc_8c.html#a4cceca706651a83b1883ea3dd1952ae3" title=" " alt="" coords="327,344,440,370"/>
+<area shape="poly" id="edge17_Node000010_Node000013" title=" " alt="" coords="514,392,439,373,440,368,515,386"/>
+<area shape="rect" id="Node000015" href="$hv__soc_8c.html#ae0d503a101a12040863015e0daf84423" title=" " alt="" coords="326,393,441,419"/>
+<area shape="poly" id="edge20_Node000010_Node000015" title=" " alt="" coords="508,409,442,409,442,404,508,404"/>
+<area shape="rect" id="Node000017" href="$lv__batt_8c.html#aa31dd72ff4478653e793f7c68e8494e0" title=" " alt="" coords="342,245,426,271"/>
+<area shape="poly" id="edge24_Node000010_Node000017" title=" " alt="" coords="563,383,519,333,491,307,460,284,425,270,427,265,463,280,494,303,523,329,567,379"/>
+<area shape="rect" id="Node000018" href="$lv__batt_8c.html#a5e3787ca4f1e3ed18be2a49ece82bb02" title=" " alt="" coords="328,295,440,320"/>
+<area shape="poly" id="edge26_Node000010_Node000018" title=" " alt="" coords="551,386,509,360,460,334,433,323,435,319,462,329,511,355,554,382"/>
+<area shape="rect" id="Node000019" href="$driveline_2main_8c.html#a9e053dc8eaef5ac3ca08188c1a766309" title=" " alt="" coords="319,443,448,468"/>
+<area shape="poly" id="edge28_Node000010_Node000019" title=" " alt="" coords="515,426,440,445,439,439,514,421"/>
+<area shape="rect" id="Node000021" href="$pedals_8c.html#a87b6cf4ba55de2c1523397cc21bbf501" title="Processes pedal sensor readings and sets faults as necessary." alt="" coords="328,541,439,567"/>
+<area shape="poly" id="edge30_Node000010_Node000021" title=" " alt="" coords="567,433,523,483,494,510,463,532,441,543,438,538,460,528,491,506,519,480,563,430"/>
+<area shape="rect" id="Node000023" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,628,258,654"/>
+<area shape="poly" id="edge32_Node000010_Node000023" title=" " alt="" coords="580,435,567,480,544,534,510,588,488,612,463,631,436,645,408,654,349,663,292,663,241,657,242,652,292,658,349,658,407,649,434,640,460,627,485,608,506,585,539,532,562,478,575,433"/>
+<area shape="rect" id="Node000024" href="$dashboard_2telemetry_2telemetry_8c.html#a3a415946b37ab8a337c020a53dd8e7d1" title="Reports telemetry data at 25 Hz rate Includes: Brake pressure." alt="" coords="310,591,458,616"/>
+<area shape="poly" id="edge34_Node000010_Node000024" title=" " alt="" coords="574,434,532,507,500,547,463,582,444,592,441,588,460,577,497,544,527,504,569,432"/>
+<area shape="rect" id="Node000025" href="$main__module_2telemetry_2telemetry_8c.html#a14fa998ab27981c4409143eae0bde0e1" title="Reports telemetry data at 50 Hz rate Includes: VBATT and VMC HV voltages." alt="" coords="310,692,458,718"/>
+<area shape="poly" id="edge36_Node000010_Node000025" title=" " alt="" coords="581,435,567,485,544,549,510,616,488,647,463,675,434,694,431,689,460,671,484,643,505,613,539,547,562,484,575,433"/>
+<area shape="rect" id="Node000027" href="$driveline_2main_8c.html#a972a003dd5f5a651601a8e19a6f58262" title=" " alt="" coords="317,492,450,518"/>
+<area shape="poly" id="edge38_Node000010_Node000027" title=" " alt="" coords="554,430,511,457,462,483,435,494,433,489,460,478,509,453,551,426"/>
+<area shape="poly" id="edge16_Node000012_Node000004" title=" " alt="" coords="291,223,206,234,205,229,291,218"/>
+<area shape="rect" id="Node000014" href="$hv__soc_8c.html#aa3f1976eeba2a82f11f7c4e115d51eab" title=" " alt="" coords="123,344,238,370"/>
+<area shape="poly" id="edge18_Node000013_Node000014" title=" " alt="" coords="311,360,239,360,239,354,311,354"/>
+<area shape="poly" id="edge19_Node000014_Node000005" title=" " alt="" coords="108,372,56,381,55,375,107,366"/>
+<area shape="poly" id="edge23_Node000015_Node000014" title=" " alt="" coords="312,392,236,373,237,368,313,386"/>
+<area shape="rect" id="Node000016" href="$hv__soc_8c.html#a857c59ccd18545af13ec2e639750bdda" title=" " alt="" coords="137,393,224,419"/>
+<area shape="poly" id="edge21_Node000015_Node000016" title=" " alt="" coords="310,409,224,409,224,404,310,404"/>
+<area shape="poly" id="edge22_Node000016_Node000005" title=" " alt="" coords="121,399,55,389,56,383,122,394"/>
+<area shape="poly" id="edge25_Node000017_Node000004" title=" " alt="" coords="326,254,205,240,205,234,326,249"/>
+<area shape="poly" id="edge27_Node000018_Node000004" title=" " alt="" coords="322,292,305,286,204,247,206,242,307,281,324,287"/>
+<area shape="rect" id="Node000020" href="$driveline_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="156,468,205,494"/>
+<area shape="poly" id="edge29_Node000019_Node000020" title=" " alt="" coords="304,468,206,480,205,475,304,463"/>
+<area shape="rect" id="Node000022" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="156,553,205,579"/>
+<area shape="poly" id="edge31_Node000021_Node000022" title=" " alt="" coords="313,561,206,567,205,562,312,556"/>
+<area shape="poly" id="edge33_Node000023_Node000005" title=" " alt="" coords="135,622,116,609,101,593,69,541,49,484,36,433,30,396,35,395,41,432,54,482,74,538,105,590,120,605,138,618"/>
+<area shape="poly" id="edge35_Node000024_Node000022" title=" " alt="" coords="295,590,205,573,206,568,296,585"/>
+<area shape="rect" id="Node000026" href="$main__module_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="156,692,205,718"/>
+<area shape="poly" id="edge37_Node000025_Node000026" title=" " alt="" coords="294,708,206,708,206,702,294,702"/>
+<area shape="poly" id="edge39_Node000027_Node000020" title=" " alt="" coords="301,498,205,486,206,481,302,493"/>
+</map>

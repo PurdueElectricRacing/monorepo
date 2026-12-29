@@ -1,0 +1,115 @@
+<map id="PHAL_ADC_init" name="PHAL_ADC_init">
+<area shape="rect" id="Node000001" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="5,309,121,335"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a2952d2f92e31a98f2a6bb6ea850c292c" title=" " alt="" coords="175,108,326,133"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="75,307,225,143,229,147,78,310"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="655,230,772,256"/>
+<area shape="poly" id="edge12_Node000001_Node000003" title=" " alt="" coords="121,322,220,324,333,319,440,308,545,283,593,265,640,253,641,258,594,270,546,288,441,313,333,324,220,329,121,327"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#aad40a3330a8e0b61d32f558d94fdd140" title=" " alt="" coords="169,233,333,259"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="88,306,168,269,187,261,189,266,170,274,90,311"/>
+<area shape="rect" id="Node000009" href="$phal__G4_2adc_2adc_8c.html#a2b1b613592097c858780e3e510ad8ae7" title=" " alt="" coords="179,409,322,435"/>
+<area shape="poly" id="edge13_Node000001_Node000009" title=" " alt="" coords="91,333,213,399,211,404,88,338"/>
+<area shape="rect" id="Node000022" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="203,565,298,591"/>
+<area shape="poly" id="edge26_Node000001_Node000022" title=" " alt="" coords="76,334,233,551,229,554,72,337"/>
+<area shape="rect" id="Node000059" href="$phal__G4_2adc_2adc_8c.html#adba142a083b2e2a0651a4b66fcbadacc" title=" " alt="" coords="188,284,314,309"/>
+<area shape="poly" id="edge62_Node000001_Node000059" title=" " alt="" coords="121,311,173,304,173,310,121,317"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="284,131,382,167,519,203,641,228,640,233,518,208,380,172,283,136"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#abf4fe8cfda9c10bae6343d0ec6629d79" title=" " alt="" coords="414,33,512,59"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="283,104,380,67,399,61,400,66,382,72,285,109"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a682f0ba1b38779dc8d06ecb3b8d59bf8" title=" " alt="" coords="665,82,762,108"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="262,105,309,60,343,36,380,18,425,6,462,3,500,8,546,18,582,28,618,42,678,72,676,77,616,47,581,33,545,23,499,13,462,9,426,11,382,23,346,40,313,64,265,109"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2adc_2adc_8c.html#a1e9496c4d8e0c268114ac04c7a041848" title=" " alt="" coords="402,132,524,157"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="327,126,386,133,386,138,326,132"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#a98173884a9787a21be8fc57c8b8ebe3d" title=" " alt="" coords="381,82,545,108"/>
+<area shape="poly" id="edge7_Node000002_Node000007" title=" " alt="" coords="326,109,365,104,366,109,327,114"/>
+<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="524,130,649,105,650,110,525,135"/>
+<area shape="poly" id="edge8_Node000007_Node000005" title=" " alt="" coords="546,92,649,92,649,98,546,98"/>
+<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="333,243,640,241,640,246,333,248"/>
+<area shape="poly" id="edge11_Node000008_Node000006" title=" " alt="" coords="279,230,420,162,422,167,281,235"/>
+<area shape="rect" id="Node000010" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="402,442,524,468"/>
+<area shape="poly" id="edge14_Node000009_Node000010" title=" " alt="" coords="324,430,388,441,387,446,323,436"/>
+<area shape="rect" id="Node000011" href="$gpio__priv_8c.html#ae367e35f3d88f9cb2d1caee61e78d63f" title="Disable UCPD1 dead&#45;battery ~5.1k pull&#45;down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1)." alt="" coords="593,493,834,534"/>
+<area shape="poly" id="edge15_Node000010_Node000011" title=" " alt="" coords="522,466,610,487,608,492,521,471"/>
+<area shape="rect" id="Node000012" href="$gpio__priv_8c.html#ac9a1d8411608b7f8b53d5348601ce43e" title="Enable the AHB2 clock for bank&#39;s port (GPIOA&#45;GPIOG)." alt="" coords="612,558,815,584"/>
+<area shape="poly" id="edge16_Node000010_Node000012" title=" " alt="" coords="481,466,529,505,561,526,594,543,615,551,613,556,592,548,558,530,526,509,477,471"/>
+<area shape="rect" id="Node000013" href="$gpio__priv_8c.html#a396ed356814413b8113510a00d0bf88f" title="Set AFR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="605,608,822,633"/>
+<area shape="poly" id="edge17_Node000010_Node000013" title=" " alt="" coords="475,467,520,529,555,565,595,594,604,599,602,604,592,599,551,569,516,533,470,470"/>
+<area shape="rect" id="Node000014" href="$gpio__priv_8c.html#acb06a5a664412ca862f34d9ee58ddc4d" title="Set MODER&#39;s field for pin to type. Caller must have validated pin &lt;= 15." alt="" coords="622,280,805,305"/>
+<area shape="poly" id="edge18_Node000010_Node000014" title=" " alt="" coords="519,439,544,424,555,411,561,398,566,370,572,343,579,329,592,316,606,306,609,311,595,320,583,332,577,344,571,371,566,399,559,414,547,428,521,444"/>
+<area shape="rect" id="Node000016" href="$gpio__priv_8c.html#aaeae1cf9d29181e47f0fca4dcbaf4d98" title="Set OSPEEDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="619,329,808,370"/>
+<area shape="poly" id="edge20_Node000010_Node000016" title=" " alt="" coords="510,439,544,424,558,413,567,402,577,390,592,380,603,374,606,379,595,384,580,394,571,405,562,416,547,428,512,444"/>
+<area shape="rect" id="Node000018" href="$gpio__priv_8c.html#adf74462d771e41ca4d8373790d1ea8d7" title="Set OTYPER&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="605,394,822,420"/>
+<area shape="poly" id="edge22_Node000010_Node000018" title=" " alt="" coords="524,441,627,421,628,426,525,446"/>
+<area shape="rect" id="Node000020" href="$gpio__priv_8c.html#a5356a96ea085671fbdaa7521a08fbc6b" title="Set PUPDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="627,444,800,469"/>
+<area shape="poly" id="edge24_Node000010_Node000020" title=" " alt="" coords="524,453,612,453,612,459,524,458"/>
+<area shape="rect" id="Node000015" href="$gpio__priv_8c.html#a0c907ce193b55b7b744a4763218d14f4" title="Get the bit pattern for a pin&#39;s MODER field from its type." alt="" coords="934,280,1046,305"/>
+<area shape="poly" id="edge19_Node000014_Node000015" title=" " alt="" coords="805,290,918,290,918,295,805,295"/>
+<area shape="rect" id="Node000017" href="$gpio__priv_8c.html#a44cc6c129f8a36940f86366078bf68a5" title="Get the bit pattern for a pin&#39;s OSPEEDR field from its speed." alt="" coords="932,337,1048,363"/>
+<area shape="poly" id="edge21_Node000016_Node000017" title=" " alt="" coords="809,347,916,347,916,352,809,352"/>
+<area shape="rect" id="Node000019" href="$gpio__priv_8c.html#a90e78e8eb05b4cb35e422fe0cc03fe11" title="Get the bit pattern for a pin&#39;s OTYPER field from its output type." alt="" coords="934,394,1046,420"/>
+<area shape="poly" id="edge23_Node000018_Node000019" title=" " alt="" coords="823,404,918,404,918,410,823,410"/>
+<area shape="rect" id="Node000021" href="$gpio__priv_8c.html#ab327360b29d2588b06a0687aa036e314" title="Get the bit pattern for a pin&#39;s PUPDR field from its pull selection." alt="" coords="940,444,1040,469"/>
+<area shape="poly" id="edge25_Node000020_Node000021" title=" " alt="" coords="800,454,924,454,924,459,800,459"/>
+<area shape="rect" id="Node000023" href="$phal__G4_2adc_2adc_8c.html#a48f850adbe0d44554e69b9c84ab26462" title=" " alt="" coords="394,388,533,413"/>
+<area shape="poly" id="edge27_Node000022_Node000023" title=" " alt="" coords="258,563,305,499,339,461,379,428,397,417,400,422,383,432,343,465,309,502,263,566"/>
+<area shape="rect" id="Node000024" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="426,1076,501,1101"/>
+<area shape="poly" id="edge29_Node000022_Node000024" title=" " alt="" coords="260,590,453,1060,448,1062,255,592"/>
+<area shape="rect" id="Node000057" href="$phal__G4_2adc_2adc_8c.html#a3f45bd14ba400d504fe086c2837e22f4" title=" " alt="" coords="426,657,500,683"/>
+<area shape="poly" id="edge57_Node000022_Node000057" title=" " alt="" coords="284,589,418,648,416,653,282,594"/>
+<area shape="poly" id="edge28_Node000023_Node000003" title=" " alt="" coords="510,385,528,376,543,364,554,352,560,339,566,314,572,289,580,277,592,265,615,252,640,244,641,249,617,257,595,269,584,280,577,291,571,316,565,341,558,355,547,368,531,380,512,389"/>
+<area shape="rect" id="Node000025" href="$adc__priv_8c.html#a826ac7ced6ea4fc6241873b3617018d6" title="Clock, calibrate, and program the sequence; leaves the ADC disabled." alt="" coords="641,1101,786,1127"/>
+<area shape="poly" id="edge30_Node000024_Node000025" title=" " alt="" coords="501,1090,626,1102,626,1108,501,1095"/>
+<area shape="rect" id="Node000035" href="$adc__priv_8c.html#aa3afc5f94f7567e81486566389fea45c" title="Stop conversions and disable." alt="" coords="923,953,1057,979"/>
+<area shape="poly" id="edge42_Node000024_Node000035" title=" " alt="" coords="494,1073,540,1054,593,1037,676,1016,760,998,907,974,908,979,761,1003,677,1021,594,1042,542,1059,496,1078"/>
+<area shape="rect" id="Node000038" href="$adc__priv_8c.html#a8e85a281e3dedc7c442e4f95a9d2be3c" title="Enable and wait for ADRDY." alt="" coords="1174,1257,1306,1283"/>
+<area shape="poly" id="edge43_Node000024_Node000038" title=" " alt="" coords="485,1099,548,1140,643,1194,759,1247,820,1270,882,1287,956,1298,1031,1298,1102,1292,1163,1283,1164,1289,1103,1298,1031,1304,956,1303,881,1292,819,1275,757,1252,641,1198,545,1144,482,1104"/>
+<area shape="rect" id="Node000039" href="$adc__priv_8c.html#aee9cc80f61cd1c4aee4bc2df006f29e3" title="Clear flags; select continuous or one&#45;shot DMA requests." alt="" coords="620,1353,807,1379"/>
+<area shape="poly" id="edge45_Node000024_Node000039" title=" " alt="" coords="470,1101,483,1145,506,1208,544,1275,567,1305,595,1332,615,1344,612,1349,592,1336,563,1309,539,1278,502,1210,477,1147,465,1102"/>
+<area shape="rect" id="Node000040" href="$adc__priv_8c.html#aaf23796e92dc20c862ddd81a578f5275" title="Set ADSTART." alt="" coords="619,1402,808,1428"/>
+<area shape="poly" id="edge46_Node000024_Node000040" title=" " alt="" coords="469,1102,477,1156,498,1234,515,1277,536,1318,563,1356,595,1389,606,1397,603,1401,592,1393,558,1360,531,1321,510,1279,493,1236,472,1157,463,1102"/>
+<area shape="rect" id="Node000041" href="$phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params." alt="" coords="655,756,772,781"/>
+<area shape="poly" id="edge47_Node000024_Node000041" title=" " alt="" coords="473,1073,690,792,695,796,477,1077"/>
+<area shape="rect" id="Node000055" href="$phal__G4_2dma_2dma_8c.html#aa3d40041988a21c34b66e9d32b67dee6" title="Enable the channel, starting the transfer configured by PHAL_DMA_init()" alt="" coords="650,1052,777,1077"/>
+<area shape="poly" id="edge56_Node000024_Node000055" title=" " alt="" coords="501,1082,635,1069,636,1075,501,1088"/>
+<area shape="rect" id="Node000026" href="$adc__priv_8c.html#aa9f503d5c4306dfcbeebd828b786b0c4" title=" " alt="" coords="1191,1182,1289,1208"/>
+<area shape="poly" id="edge31_Node000025_Node000026" title=" " alt="" coords="738,1125,802,1158,841,1174,882,1186,960,1198,1040,1203,1176,1199,1176,1204,1039,1208,960,1203,881,1191,839,1179,799,1162,736,1130"/>
+<area shape="rect" id="Node000028" href="$adc__priv_8c.html#a0f0f05de0cffac36f6034d0091ac79c4" title="CKMODE = HCLK/4; skipped if set, since a sibling ADC may already be enabled." alt="" coords="920,1252,1060,1277"/>
+<area shape="poly" id="edge33_Node000025_Node000028" title=" " alt="" coords="732,1125,795,1176,838,1205,883,1230,918,1244,916,1249,881,1235,835,1209,792,1180,728,1129"/>
+<area shape="rect" id="Node000030" href="$adc__priv_8c.html#ace7087980070b4763edf77c577fb91bb" title="12&#45;bit, right&#45;aligned, software trigger, continuous, circular DMA, no oversampling" alt="" coords="904,1002,1076,1028"/>
+<area shape="poly" id="edge34_Node000025_Node000030" title=" " alt="" coords="786,1104,832,1087,847,1076,856,1063,865,1050,880,1037,890,1032,893,1037,883,1041,869,1053,860,1066,851,1079,835,1092,787,1109"/>
+<area shape="rect" id="Node000031" href="$adc__priv_8c.html#a7c50a15e3f2fa4911f40bf80f67cf1c0" title=" " alt="" coords="908,1052,1072,1077"/>
+<area shape="poly" id="edge35_Node000025_Node000031" title=" " alt="" coords="786,1098,899,1078,899,1083,787,1103"/>
+<area shape="rect" id="Node000034" href="$adc__priv_8c.html#ab48aaf81821ed3c52caa0bc5060d61b7" title=" " alt="" coords="927,1101,1052,1127"/>
+<area shape="poly" id="edge36_Node000025_Node000034" title=" " alt="" coords="787,1111,912,1111,912,1116,787,1116"/>
+<area shape="poly" id="edge37_Node000025_Node000035" title=" " alt="" coords="786,1108,810,1100,832,1088,843,1076,850,1065,855,1039,861,1013,868,1000,880,988,907,973,909,978,883,992,872,1003,866,1015,860,1041,855,1067,847,1080,835,1092,812,1105,787,1113"/>
+<area shape="rect" id="Node000037" href="$adc__priv_8c.html#aaae9006c12e90aa9625c64017e059c75" title="&gt;= 20 us regulator startup (t_ADCVREG_STUP)" alt="" coords="922,1150,1058,1176"/>
+<area shape="poly" id="edge41_Node000025_Node000037" title=" " alt="" coords="787,1124,907,1146,906,1151,786,1129"/>
+<area shape="rect" id="Node000027" href="$adc__priv_8c.html#ad76bcc9338ec2464412b8e0fcd2bd1b3" title=" " alt="" coords="1382,1158,1528,1184"/>
+<area shape="poly" id="edge32_Node000026_Node000027" title=" " alt="" coords="1289,1187,1367,1178,1367,1184,1290,1192"/>
+<area shape="poly" id="edge40_Node000035_Node000027" title=" " alt="" coords="1058,968,1119,976,1191,990,1265,1012,1336,1045,1367,1067,1395,1093,1438,1144,1434,1147,1392,1097,1364,1071,1333,1049,1263,1017,1189,995,1118,981,1057,973"/>
+<area shape="rect" id="Node000036" href="$adc__priv_8c.html#a01d9929d1c92f9a3ad55a90edd7ffa04" title="Set ADSTP and wait for ADSTART to clear." alt="" coords="1146,1060,1334,1085"/>
+<area shape="poly" id="edge38_Node000035_Node000036" title=" " alt="" coords="1058,975,1099,987,1159,1017,1209,1048,1206,1053,1156,1021,1097,992,1056,980"/>
+<area shape="poly" id="edge39_Node000036_Node000027" title=" " alt="" coords="1271,1083,1412,1149,1410,1154,1269,1088"/>
+<area shape="poly" id="edge44_Node000038_Node000027" title=" " alt="" coords="1269,1254,1410,1189,1412,1193,1271,1259"/>
+<area shape="rect" id="Node000042" href="$phal__G4_2dma_2dma_8c.html#ae1601cda89ed5dd23e8e6e085c74be32" title=" " alt="" coords="906,558,1074,584"/>
+<area shape="poly" id="edge48_Node000041_Node000042" title=" " alt="" coords="745,753,789,728,832,693,847,667,853,642,860,617,880,593,890,586,893,591,883,597,865,620,858,644,852,669,836,697,792,733,748,757"/>
+<area shape="rect" id="Node000043" href="$phal__G4_2dma_2dma_8c.html#a3355394f66e080a191644b3aa05bb7e6" title=" " alt="" coords="921,657,1059,683"/>
+<area shape="poly" id="edge49_Node000041_Node000043" title=" " alt="" coords="739,753,803,722,881,691,905,684,906,689,883,696,805,727,741,758"/>
+<area shape="rect" id="Node000044" href="$dma__priv_8c.html#af2abd80aa58bd274ede649605c608987" title="Clear every latched status flag (global/complete/half/error) for one channel." alt="" coords="896,706,1084,732"/>
+<area shape="poly" id="edge50_Node000041_Node000044" title=" " alt="" coords="772,755,899,733,899,738,773,761"/>
+<area shape="rect" id="Node000045" href="$dma__priv_8c.html#a3f0c9d4036cc06c7b22d99ca7f542d2b" title="Configure CCR (data sizes, priority, increment modes, mode, ISR enables) from wiring+params." alt="" coords="885,756,1094,781"/>
+<area shape="poly" id="edge51_Node000041_Node000045" title=" " alt="" coords="772,766,870,766,870,771,772,771"/>
+<area shape="rect" id="Node000047" href="$dma__priv_8c.html#a8587b5521d3115d25b6bfe0bdca3848b" title="Route wiring&#45;&gt;mux_request to (periph, channel_idx)&#39;s DMAMUX channel." alt="" coords="897,805,1083,831"/>
+<area shape="poly" id="edge52_Node000041_Node000047" title=" " alt="" coords="773,776,899,799,899,804,772,781"/>
+<area shape="rect" id="Node000048" href="$dma__priv_8c.html#a5120208650c6c1774fe79c46127ea4c2" title="Disable a channel and block until hardware confirms it is off." alt="" coords="882,608,1098,633"/>
+<area shape="poly" id="edge53_Node000041_Node000048" title=" " alt="" coords="739,753,784,727,832,693,845,679,854,667,864,654,880,642,890,637,893,642,883,647,868,658,859,670,850,683,835,697,787,731,742,757"/>
+<area shape="rect" id="Node000049" href="$dma__priv_8c.html#a8170a3136b79b3e63455133955dd3c18" title="Enable DMAMUX1&#39;s clock plus the given DMA peripheral&#39;s clock." alt="" coords="890,854,1090,880"/>
+<area shape="poly" id="edge54_Node000041_Node000049" title=" " alt="" coords="741,779,805,810,883,841,905,847,903,852,881,846,803,815,739,784"/>
+<area shape="rect" id="Node000050" href="$dma__priv_8c.html#a28c2eff8a85e591630df54f2fa239c0d" title="Look up the channel instance for (periph, channel_idx). channel_idx must be 1&#45;8." alt="" coords="893,904,1086,929"/>
+<area shape="poly" id="edge55_Node000041_Node000050" title=" " alt="" coords="733,780,817,843,883,890,897,896,895,901,880,895,814,848,730,784"/>
+<area shape="poly" id="edge58_Node000057_Node000035" title=" " alt="" coords="478,681,526,733,595,792,670,843,732,878,797,907,883,939,908,947,907,952,881,944,795,912,729,883,667,848,592,796,523,737,474,685"/>
+<area shape="rect" id="Node000058" href="$phal__G4_2dma_2dma_8c.html#a6f4a9683baae2eb24b6b4a9ccc05da2b" title="Disable the channel and release its claim/handle so another handle can use the periph/channel_idx aft..." alt="" coords="648,657,779,683"/>
+<area shape="poly" id="edge59_Node000057_Node000058" title=" " alt="" coords="501,667,632,667,632,672,501,672"/>
+<area shape="poly" id="edge60_Node000058_Node000042" title=" " alt="" coords="779,661,807,654,832,643,847,632,856,619,865,606,880,593,890,588,893,593,883,597,869,609,860,622,851,635,835,648,808,660,780,667"/>
+<area shape="poly" id="edge61_Node000058_Node000048" title=" " alt="" coords="779,655,899,634,900,639,780,661"/>
+<area shape="poly" id="edge63_Node000059_Node000003" title=" " alt="" coords="313,287,640,249,640,254,314,292"/>
+</map>

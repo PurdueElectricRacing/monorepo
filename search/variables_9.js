@@ -45,7 +45,7 @@ var searchData=
   ['info_5fid_42',['info_id',['../structBLTransportConfig__t.html#a9c897dbeefda473429863a40197abfd3',1,'BLTransportConfig_t']]],
   ['innovation_43',['innovation',['../structsoc__ukf__t.html#acee98059ac030b59422003b8e92d4e14',1,'soc_ukf_t']]],
   ['input_44',['input',['../structPHAL__GPIO__InitConfig__t.html#a54a9f75bea75d3f9bd7c073f29f90b71',1,'PHAL_GPIO_InitConfig_t']]],
-  ['instance_45',['instance',['../structPHAL__ADC__Config__t.html#a246ca3a7688dcb311e90ef171e167dd4',1,'PHAL_ADC_Config_t']]],
+  ['instance_45',['instance',['../structPHAL__ADC__InitConfig__t.html#a5dbf52b34498899c045b34fea2c41a62',1,'PHAL_ADC_InitConfig_t']]],
   ['instruction_5fcache_5fenabled_46',['instruction_cache_enabled',['../structflash__operation__context__t.html#a9ffb56cfa4cc97133c5f704a97f23b32',1,'flash_operation_context_t']]],
   ['interrupt_5fdebounce_5fms_47',['INTERRUPT_DEBOUNCE_MS',['../driver__interface_8c.html#a8de3739e9dce51b304975ce41606129e',1,'driver_interface.c']]],
   ['inv_5ft_48',['INV_T',['../structyVCU__struct.html#a2b9dd657ebfe23db96d73be2788d652f',1,'yVCU_struct']]],
@@ -65,8 +65,7 @@ var searchData=
   ['is_5fon_62',['is_on',['../structbangbang__t.html#a7a2ed2a3d6a4d3e1d5a9fe9a39bca3ab',1,'bangbang_t']]],
   ['is_5fregen_5fenabled_63',['is_regen_enabled',['../control__loop_8c.html#a9d19203fbf83e42a08b57132c6906b0b',1,'control_loop.c']]],
   ['is_5ftv_5fenabled_64',['is_tv_enabled',['../control__loop_8c.html#a955c29aae1047ed8861dfee226e2a5c3',1,'control_loop.c']]],
-  ['isense_5fraw_65',['isense_raw',['../structadc1__dma__buffer__t.html#a785c6883cfac53c137c26a3da346c488',1,'adc1_dma_buffer_t']]],
-  ['item_5fcount_66',['item_count',['../structRTOS__queue__params__t.html#a92b328b02aa36e4967e74b9b7511b296',1,'RTOS_queue_params_t']]],
-  ['item_5fsize_67',['item_size',['../structRTOS__queue__params__t.html#a38a73c764681e25d7124ec58901517e5',1,'RTOS_queue_params_t']]],
-  ['itow_68',['iTOW',['../structNAV__PVT__payload__t.html#a518d473630fe01a0db89f650474893b7',1,'NAV_PVT_payload_t::iTOW'],['../structNAV__RELPOSNED__payload__t.html#a28773a1657a976e3432ea8cc47407bd4',1,'NAV_RELPOSNED_payload_t::iTOW']]]
+  ['item_5fcount_65',['item_count',['../structRTOS__queue__params__t.html#a92b328b02aa36e4967e74b9b7511b296',1,'RTOS_queue_params_t']]],
+  ['item_5fsize_66',['item_size',['../structRTOS__queue__params__t.html#a38a73c764681e25d7124ec58901517e5',1,'RTOS_queue_params_t']]],
+  ['itow_67',['iTOW',['../structNAV__PVT__payload__t.html#a518d473630fe01a0db89f650474893b7',1,'NAV_PVT_payload_t::iTOW'],['../structNAV__RELPOSNED__payload__t.html#a28773a1657a976e3432ea8cc47407bd4',1,'NAV_RELPOSNED_payload_t::iTOW']]]
 ];

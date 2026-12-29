@@ -1,6 +1,5 @@
 var a__box_2main_8h =
 [
-    [ "adc1_dma_buffer_t", "structadc1__dma__buffer__t.html", "structadc1__dma__buffer__t" ],
     [ "BMS_SDC_CTRL_PIN", "a__box_2main_8h.html#a03794fcb7f7f5ed394bdef300e5dd77a", null ],
     [ "BMS_SDC_CTRL_PORT", "a__box_2main_8h.html#ad4eb8ea445cf0597fcdb8bc13ed7b8f2", null ],
     [ "BMS_STATUS_IND_1_PIN", "a__box_2main_8h.html#a49219e54ea82ce774a160ca0d837cf99", null ],
@@ -26,7 +25,6 @@ var a__box_2main_8h =
     [ "IMD_PWM_LS_TIM", "a__box_2main_8h.html#a4373fa65d27b56ce6c56af3b2755aa67", null ],
     [ "IMD_STATUS_PIN", "a__box_2main_8h.html#a9634f4be56e46322a109da06b685cc80", null ],
     [ "IMD_STATUS_PORT", "a__box_2main_8h.html#a63c5dfcebf98eaef1ce043bb0b2ecdb4", null ],
-    [ "ISENSE_ADC_CHANNEL", "a__box_2main_8h.html#a7e6064902708f4ae2c216ce0a2f8686c", null ],
     [ "ISENSE_GPIO_PIN", "a__box_2main_8h.html#abc6a7ba90261fb9feda4ef1623bd9ab8", null ],
     [ "ISENSE_GPIO_PORT", "a__box_2main_8h.html#a407e835f0bf84d6b20450ec50407a309", null ],
     [ "NOT_PRECHARGE_COMPLETE_PIN", "a__box_2main_8h.html#a4f567293e7d15d3bbcc1f0ac6642b0ed", null ],
@@ -47,10 +45,7 @@ var a__box_2main_8h =
     [ "SPI2_MOSI_PORT", "a__box_2main_8h.html#abaa78e10b18db23c75f474ffc6b8cbf8", null ],
     [ "SPI2_SCK_PIN", "a__box_2main_8h.html#abb8a14c9d62c7e1a830ed36232fbb715", null ],
     [ "SPI2_SCK_PORT", "a__box_2main_8h.html#adc75a626cee0c3b96b3c0bd6e9bfec58", null ],
-    [ "VBATT_ADC_CHANNEL", "a__box_2main_8h.html#a49b5271295c0b89fbc6d9f7f0c3bf8e0", null ],
     [ "VBATT_GPIO_PIN", "a__box_2main_8h.html#abdaa3e7d170ea80d239400ff9e90e021", null ],
     [ "VBATT_GPIO_PORT", "a__box_2main_8h.html#a802fb40a654626a5c82ce20086596cae", null ],
-    [ "adc1_dma_buffer", "a__box_2main_8h.html#ae25b2d4ee7535b3161795c5914bbd1d1", null ],
-    [ "adc_handle", "a__box_2main_8h.html#ae13307269d9ab97e7be91b0569eca21b", null ],
     [ "g_bms", "a__box_2main_8h.html#a54910fb29db8c9eac2409cc73cc828c5", null ]
 ];

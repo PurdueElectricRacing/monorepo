@@ -46,7 +46,5 @@ var searchData=
   ['lv_5fsoc_5focv_5fto_5fsoc_5fsize_43',['LV_SOC_OCV_TO_SOC_SIZE',['../lv__soc__params_8h.html#a9ffa71c07af7c1a7cf9d846c9c9685a8',1,'lv_soc_params.h']]],
   ['lv_5fsoc_5fparams_44',['LV_SOC_PARAMS',['../lv__soc__params_8h.html#acd2945d00391526b58fe46501d221f87',1,'lv_soc_params.h']]],
   ['lv_5fsoc_5fparams_5fperiod_5fms_45',['LV_SOC_PARAMS_PERIOD_MS',['../lv__soc__params_8h.html#aed88bc2015f6290b3f0ae8abc11658d2',1,'lv_soc_params.h']]],
-  ['lv_5fsoc_5fukf_46',['lv_soc_ukf',['../lv__batt_8c.html#a10312895bd7edeb32179bd95c78592b9',1,'lv_batt.c']]],
-  ['lvbatt_5fcs_47',['lvbatt_cs',['../structraw__adc3__values__t.html#a0a8438773f98b33c5dd31cdc2e482b9f',1,'raw_adc3_values_t']]],
-  ['lvbatt_5fvs_48',['lvbatt_vs',['../structraw__adc1__values__t.html#a978691770eb95a310d6f60103e3f5137',1,'raw_adc1_values_t']]]
+  ['lv_5fsoc_5fukf_46',['lv_soc_ukf',['../lv__batt_8c.html#a10312895bd7edeb32179bd95c78592b9',1,'lv_batt.c']]]
 ];

@@ -1,12 +1,19 @@
 <map id="ADC_PRIV_disable" name="ADC_PRIV_disable">
-<area shape="rect" id="Node000001" title="Stop and disable an ADC instance." alt="" coords="459,31,594,56"/>
-<area shape="rect" id="Node000002" href="$adc__priv_8c.html#a868732f1ad2fa5633d69573ed92e68d7" title="Configure and calibrate a disabled ADC instance." alt="" coords="266,5,411,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="443,35,411,31,412,25,444,30"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="103,31,218,56"/>
-<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="444,46,219,46,219,41,444,41"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="251,33,219,38,218,33,250,28"/>
-<area shape="rect" id="Node000004" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="87,32,55,26,56,20,88,27"/>
-<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="88,60,56,66,55,60,87,54"/>
+<area shape="rect" id="Node000001" title="Stop conversions and disable." alt="" coords="726,56,860,82"/>
+<area shape="rect" id="Node000002" href="$adc__priv_8c.html#a826ac7ced6ea4fc6241873b3617018d6" title="Clock, calibrate, and program the sequence; leaves the ADC disabled." alt="" coords="533,5,678,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="727,54,655,34,656,29,729,49"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="409,56,485,82"/>
+<area shape="poly" id="edge7_Node000001_Node000003" title=" " alt="" coords="710,72,485,72,485,66,710,66"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#a3f45bd14ba400d504fe086c2837e22f4" title=" " alt="" coords="410,105,484,131"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="711,83,485,116,484,110,710,78"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="549,39,486,59,484,54,548,34"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="266,81,361,107"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="394,81,362,88,361,82,393,76"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,81,218,107"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="250,97,219,97,219,92,250,92"/>
+<area shape="rect" id="Node000006" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,56,55,82"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="87,83,55,76,56,71,88,77"/>
+<area shape="rect" id="Node000007" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,105,55,131"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="88,110,56,116,55,111,87,105"/>
+<area shape="poly" id="edge9_Node000008_Node000004" title=" " alt="" coords="394,111,361,105,362,100,395,106"/>
 </map>

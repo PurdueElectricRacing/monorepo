@@ -1,13 +1,17 @@
 <map id="lv_batt_init" name="lv_batt_init">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,55,90,80"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,80,90,106"/>
 <area shape="rect" id="Node000002" href="$lerp__lut_8c.html#aa6730914e04aa912dcb777e28f9e4004" title="Lookup a value in a linear interpolation lookup table (LUT)." alt="" coords="175,5,256,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,53,160,32,161,37,91,58"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="68,77,137,40,159,31,161,36,139,45,71,82"/>
 <area shape="rect" id="Node000003" href="$lv__batt_8h.html#a66e644b5af599a91624ae54be5e2e4b5" title=" " alt="" coords="138,55,293,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="90,65,122,65,122,70,90,70"/>
-<area shape="rect" id="Node000004" href="$soc__ukf_8c.html#aab4effae1fe0b3b59d00e1378edd1722" title="Initialize the SoC filter." alt="" coords="162,104,269,130"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="91,77,156,97,154,102,89,82"/>
-<area shape="rect" id="Node000005" href="$soc__ukf_8c.html#a14e47bc4c7b950cd5a484eba88e83768" title=" " alt="" coords="352,67,505,108"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="269,107,336,97,337,103,270,112"/>
-<area shape="rect" id="Node000006" href="$soc__ukf_8c.html#a81daf6080cdd1960a74d18e13e650f44" title=" " alt="" coords="341,132,515,158"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="270,121,326,129,325,134,269,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="90,84,122,79,123,84,90,89"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="154,104,277,130"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="90,96,139,103,138,108,90,101"/>
+<area shape="rect" id="Node000006" href="$soc__ukf_8c.html#aab4effae1fe0b3b59d00e1378edd1722" title="Initialize the SoC filter." alt="" coords="162,157,269,183"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="72,104,139,140,161,149,159,154,137,145,69,109"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="370,100,486,126"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="277,113,354,112,354,117,278,118"/>
+<area shape="rect" id="Node000007" href="$soc__ukf_8c.html#a14e47bc4c7b950cd5a484eba88e83768" title=" " alt="" coords="352,150,505,190"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="269,168,336,168,336,173,269,173"/>
+<area shape="rect" id="Node000008" href="$soc__ukf_8c.html#a81daf6080cdd1960a74d18e13e650f44" title=" " alt="" coords="341,215,515,240"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="267,181,363,207,362,213,265,186"/>
 </map>

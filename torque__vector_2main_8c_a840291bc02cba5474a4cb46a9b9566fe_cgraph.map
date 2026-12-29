@@ -30,10 +30,10 @@
 <area shape="poly" id="edge47_Node000001_Node000094" title=" " alt="" coords="36,1050,58,1185,79,1261,91,1290,105,1310,119,1320,116,1324,101,1313,87,1293,74,1262,53,1186,30,1050"/>
 <area shape="rect" id="Node000095" href="$dashboard_2telemetry_2telemetry_8c.html#a3a415946b37ab8a337c020a53dd8e7d1" title="Reports telemetry data at 25 Hz rate Includes: Brake pressure." alt="" coords="128,1372,276,1398"/>
 <area shape="poly" id="edge48_Node000001_Node000095" title=" " alt="" coords="35,1050,42,1115,55,1208,76,1300,89,1335,105,1359,116,1368,113,1372,101,1363,85,1338,71,1301,50,1209,36,1116,30,1050"/>
-<area shape="rect" id="Node000097" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="147,1421,258,1447"/>
-<area shape="poly" id="edge49_Node000001_Node000097" title=" " alt="" coords="35,1050,40,1124,52,1232,73,1339,88,1381,105,1408,117,1418,133,1425,131,1430,115,1423,101,1412,83,1383,68,1340,47,1233,35,1124,29,1050"/>
-<area shape="rect" id="Node000098" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="164,1471,240,1496"/>
-<area shape="poly" id="edge50_Node000001_Node000098" title=" " alt="" coords="34,1050,38,1132,49,1255,58,1319,70,1378,86,1426,105,1458,125,1472,149,1479,148,1484,123,1477,101,1461,81,1428,65,1379,53,1320,44,1256,33,1133,29,1050"/>
+<area shape="rect" id="Node000099" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="147,1421,258,1447"/>
+<area shape="poly" id="edge49_Node000001_Node000099" title=" " alt="" coords="35,1050,40,1124,52,1232,73,1339,88,1381,105,1408,117,1418,133,1425,131,1430,115,1423,101,1412,83,1383,68,1340,47,1233,35,1124,29,1050"/>
+<area shape="rect" id="Node000100" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="164,1471,240,1496"/>
+<area shape="poly" id="edge50_Node000001_Node000100" title=" " alt="" coords="34,1050,38,1132,49,1255,58,1319,70,1378,86,1426,105,1458,125,1472,149,1479,148,1484,123,1477,101,1461,81,1428,65,1379,53,1320,44,1256,33,1133,29,1050"/>
 <area shape="rect" id="Node000003" href="$can__init_8c.html#a8f52e08219489a941feaacbd258da0d2" title=" " alt="" coords="414,5,526,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="224,101,279,70,349,40,399,26,400,31,351,45,282,75,226,106"/>
 <area shape="rect" id="Node000004" href="$can__init_8c.html#ac02deb396ce5c9f7ded85fc8263edf2a" title=" " alt="" coords="420,55,521,80"/>

@@ -1,0 +1,20 @@
+<map id="adc_is_wired" name="adc_is_wired">
+<area shape="rect" id="Node000001" title=" " alt="" coords="691,24,788,50"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a2952d2f92e31a98f2a6bb6ea850c292c" title=" " alt="" coords="272,24,424,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="682,22,642,14,561,8,479,14,406,26,405,21,478,9,561,3,643,9,683,17"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2adc_2adc_8c.html#a1e9496c4d8e0c268114ac04c7a041848" title=" " alt="" coords="499,74,622,99"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="676,57,610,76,609,71,675,52"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#a98173884a9787a21be8fc57c8b8ebe3d" title=" " alt="" coords="478,24,643,50"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="675,40,643,40,643,34,675,34"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,50,218,75"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="258,52,219,57,218,52,257,47"/>
+<area shape="rect" id="Node000004" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,24,55,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="87,51,55,45,56,39,88,46"/>
+<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,74,55,99"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="88,79,56,85,55,79,87,73"/>
+<area shape="poly" id="edge6_Node000006_Node000002" title=" " alt="" coords="487,72,406,53,407,48,488,67"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#aad40a3330a8e0b61d32f558d94fdd140" title=" " alt="" coords="266,74,430,99"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="484,89,431,89,431,84,484,84"/>
+<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="250,77,218,72,219,67,251,71"/>
+<area shape="poly" id="edge10_Node000008_Node000002" title=" " alt="" coords="463,40,424,40,424,34,463,34"/>
+</map>

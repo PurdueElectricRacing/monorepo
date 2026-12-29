@@ -1,7 +1,11 @@
 <map id="oil_temps_periodic" name="oil_temps_periodic">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,135,31"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,31,135,56"/>
 <area shape="rect" id="Node000002" href="$oil__temps__table_8h.html#ab321eaf5c7269d88b721a81a7ae97389" title=" " alt="" coords="183,5,309,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="135,16,168,16,168,21,135,21"/>
-<area shape="rect" id="Node000003" href="$lerp__lut_8c.html#aa6730914e04aa912dcb777e28f9e4004" title="Lookup a value in a linear interpolation lookup table (LUT)." alt="" coords="357,5,437,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="309,16,341,16,341,21,309,21"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="135,32,167,27,168,32,136,37"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="184,55,308,80"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="136,50,169,54,168,60,135,55"/>
+<area shape="rect" id="Node000003" href="$lerp__lut_8c.html#aa6730914e04aa912dcb777e28f9e4004" title="Lookup a value in a linear interpolation lookup table (LUT)." alt="" coords="375,5,455,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="309,16,359,16,359,21,309,21"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="357,55,473,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="308,65,342,65,342,70,308,70"/>
 </map>

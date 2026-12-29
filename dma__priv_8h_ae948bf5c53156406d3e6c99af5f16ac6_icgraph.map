@@ -1,41 +1,43 @@
 <map id="PHAL_DMA_priv_enableChannel" name="PHAL_DMA_priv_enableChannel">
-<area shape="rect" id="Node000001" title="Enable a channel, starting its transfer." alt="" coords="923,228,1136,254"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8c.html#a6f7660cdfc7790e503aedb99a5e2f126" title="Reload the transfer count from handle&#45;&gt;params.tx_size and start again." alt="" coords="738,203,875,228"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="907,230,875,226,875,221,908,224"/>
-<area shape="rect" id="Node000020" href="$phal__G4_2dma_2dma_8c.html#aa3d40041988a21c34b66e9d32b67dee6" title="Enable the channel, starting the transfer configured by PHAL_DMA_init()" alt="" coords="743,252,870,278"/>
-<area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="908,257,870,261,869,255,907,251"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a429677cda7cd755ee9c4148b73159e76" title="Start an asynchronous circular&#45;DMA conversion into buffer" alt="" coords="537,80,690,106"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="771,196,688,143,634,109,637,104,691,139,774,192"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2spi_2spi_8c.html#abaa77fcece18637807ca0650e8eb5961" title="Start a DMA&#45;backed SPI transfer." alt="" coords="545,153,682,179"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="738,201,666,182,667,177,739,196"/>
-<area shape="rect" id="Node000008" href="$phal__G4_2usart_2usart_8c.html#a0e754ee2f497cea8b6df31d13e5e1365" title="Start a DMA&#45;based reception, completed on the IDLE line." alt="" coords="550,203,677,228"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="722,218,677,218,677,213,722,213"/>
-<area shape="rect" id="Node000011" href="$phal__G4_2usart_2usart_8c.html#a8ebdece2db12916cdbf6bc22f9ae52de" title="Start a DMA&#45;based transmission." alt="" coords="550,252,677,278"/>
-<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="739,235,667,254,666,249,738,230"/>
-<area shape="rect" id="Node000016" href="$phal__G4_2usart_2usart_8c.html#a2d95d4283889fd97f020c1cbe8cb4b00" title=" " alt="" coords="555,375,672,400"/>
-<area shape="poly" id="edge15_Node000002_Node000016" title=" " alt="" coords="745,238,739,242,688,299,627,376,623,373,684,296,736,237,742,234"/>
-<area shape="rect" id="Node000004" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="376,5,426,31"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="568,76,488,45,426,26,427,21,490,40,570,71"/>
-<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="376,55,426,80"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="522,85,426,73,427,68,523,79"/>
-<area shape="rect" id="Node000006" href="$phal__G4_2adc_2adc_8c.html#a182c3e08bcff1970109448d9c24cb39c" title="Synchronous one&#45;buffer conversion using the DMA engine." alt="" coords="314,104,488,130"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="522,106,489,110,488,104,522,100"/>
-<area shape="rect" id="Node000009" href="$torque__vector_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="376,153,426,179"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="539,201,426,174,427,169,541,196"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2usart_2usart_8c.html#ad68b1ee17b4dc08e9070bf93e9f20e00" title="Receive data, blocking until a one&#45;shot reception completes." alt="" coords="313,203,489,228"/>
-<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="535,218,490,218,490,213,535,213"/>
-<area shape="rect" id="Node000012" href="$lcd_8c.html#ab1da20573be93be73a9d5e72e133b7e9" title="Called periodically to send commands to the Nextion LCD display via USART." alt="" coords="346,252,456,278"/>
-<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="535,268,457,268,457,262,535,262"/>
-<area shape="rect" id="Node000015" href="$phal__G4_2usart_2usart_8c.html#a0cab3e67136e4026131605acf63593c8" title="Transmit data, blocking until the transfer completes." alt="" coords="313,301,489,327"/>
-<area shape="poly" id="edge14_Node000011_Node000015" title=" " alt="" coords="541,284,460,303,459,298,540,279"/>
-<area shape="rect" id="Node000013" href="$driver__interface_8c.html#ac599c66976c348cb0287266b60aa49c5" title=" " alt="" coords="103,252,265,278"/>
-<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="331,268,265,268,265,262,331,262"/>
-<area shape="rect" id="Node000014" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,252,55,278"/>
-<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="87,268,55,268,55,262,87,262"/>
-<area shape="rect" id="Node000017" href="$phal__G4_2usart_2usart_8c.html#a7139cd4baabbbcbab0c1fe6d7d4ae1cc" title=" " alt="" coords="327,351,475,376"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="540,382,476,375,476,369,540,377"/>
-<area shape="rect" id="Node000018" href="$phal__G4_2usart_2usart_8c.html#a0ca6fd0e6f77921dd1123539857ba0a8" title=" " alt="" coords="327,400,475,426"/>
-<area shape="poly" id="edge17_Node000016_Node000018" title=" " alt="" coords="540,399,476,407,476,401,540,394"/>
-<area shape="rect" id="Node000019" href="$phal__G4_2usart_2usart_8c.html#a0d108a3468b2051548183ee5ca2158a0" title=" " alt="" coords="327,449,475,475"/>
-<area shape="poly" id="edge18_Node000016_Node000019" title=" " alt="" coords="570,409,490,441,456,451,454,446,488,436,568,404"/>
+<area shape="rect" id="Node000001" title="Enable a channel, starting its transfer." alt="" coords="908,191,1121,216"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8c.html#a6f7660cdfc7790e503aedb99a5e2f126" title="Reload the transfer count from handle&#45;&gt;params.tx_size and start again." alt="" coords="723,141,860,167"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="938,189,852,170,853,165,939,184"/>
+<area shape="rect" id="Node000016" href="$phal__G4_2dma_2dma_8c.html#aa3d40041988a21c34b66e9d32b67dee6" title="Enable the channel, starting the transfer configured by PHAL_DMA_init()" alt="" coords="728,215,854,240"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="893,219,855,223,854,218,892,214"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2spi_2spi_8c.html#abaa77fcece18637807ca0650e8eb5961" title="Start a DMA&#45;backed SPI transfer." alt="" coords="537,24,675,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="764,132,723,97,673,63,651,53,653,48,676,59,726,93,767,128"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2usart_2usart_8c.html#a0e754ee2f497cea8b6df31d13e5e1365" title="Start a DMA&#45;based reception, completed on the IDLE line." alt="" coords="543,73,669,99"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="739,138,642,102,644,97,741,133"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2usart_2usart_8c.html#a8ebdece2db12916cdbf6bc22f9ae52de" title="Start a DMA&#45;based transmission." alt="" coords="543,141,669,167"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="707,157,670,157,670,152,707,152"/>
+<area shape="rect" id="Node000012" href="$phal__G4_2usart_2usart_8c.html#a2d95d4283889fd97f020c1cbe8cb4b00" title=" " alt="" coords="548,215,664,240"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="744,176,642,217,640,212,742,171"/>
+<area shape="rect" id="Node000005" href="$torque__vector_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="376,5,426,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="551,70,536,65,488,45,426,26,427,21,490,40,538,60,552,65"/>
+<area shape="rect" id="Node000006" href="$phal__G4_2usart_2usart_8c.html#ad68b1ee17b4dc08e9070bf93e9f20e00" title="Receive data, blocking until a one&#45;shot reception completes." alt="" coords="313,55,489,80"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="527,82,490,78,490,73,527,76"/>
+<area shape="rect" id="Node000008" href="$lcd_8c.html#ab1da20573be93be73a9d5e72e133b7e9" title="Called periodically to send commands to the Nextion LCD display via USART." alt="" coords="346,104,456,130"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="527,143,456,129,457,124,528,137"/>
+<area shape="rect" id="Node000011" href="$phal__G4_2usart_2usart_8c.html#a0cab3e67136e4026131605acf63593c8" title="Transmit data, blocking until the transfer completes." alt="" coords="313,153,489,179"/>
+<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="527,161,490,164,490,158,527,156"/>
+<area shape="rect" id="Node000009" href="$driver__interface_8c.html#ac599c66976c348cb0287266b60aa49c5" title=" " alt="" coords="103,104,265,130"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="331,120,265,120,265,114,331,114"/>
+<area shape="rect" id="Node000010" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,104,55,130"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="87,120,55,120,55,114,87,114"/>
+<area shape="rect" id="Node000013" href="$phal__G4_2usart_2usart_8c.html#a7139cd4baabbbcbab0c1fe6d7d4ae1cc" title=" " alt="" coords="327,203,475,228"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="532,226,476,223,476,217,532,221"/>
+<area shape="rect" id="Node000014" href="$phal__G4_2usart_2usart_8c.html#a0ca6fd0e6f77921dd1123539857ba0a8" title=" " alt="" coords="327,252,475,278"/>
+<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="533,244,476,254,475,249,532,238"/>
+<area shape="rect" id="Node000015" href="$phal__G4_2usart_2usart_8c.html#a0d108a3468b2051548183ee5ca2158a0" title=" " alt="" coords="327,301,475,327"/>
+<area shape="poly" id="edge14_Node000012_Node000015" title=" " alt="" coords="572,251,534,272,490,293,459,303,457,298,488,288,531,268,570,246"/>
+<area shape="rect" id="Node000017" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="568,313,644,339"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="753,250,633,315,631,310,751,246"/>
+<area shape="rect" id="Node000018" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="354,351,449,376"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="554,338,450,358,449,352,553,333"/>
+<area shape="rect" id="Node000019" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="126,351,242,376"/>
+<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="338,366,242,366,242,361,338,361"/>
+<area shape="rect" id="Node000020" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,325,55,351"/>
+<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="111,354,55,345,56,340,112,349"/>
+<area shape="rect" id="Node000021" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,375,55,400"/>
+<area shape="poly" id="edge20_Node000019_Node000021" title=" " alt="" coords="112,377,56,386,55,381,111,372"/>
 </map>

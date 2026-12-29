@@ -1,13 +1,20 @@
 <map id="PHAL_GPIO_priv_setOutputSpeed" name="PHAL_GPIO_priv_setOutputSpeed">
-<area shape="rect" id="Node000001" title="Set OSPEEDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="382,47,572,88"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="213,55,334,80"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="367,70,334,70,334,65,367,65"/>
-<area shape="rect" id="Node000003" href="$bootloader_8c.html#a0e6fcac4f931dc8811b83333d9eaa780" title="Configure the node&#45;specific transport and announce readiness." alt="" coords="103,5,165,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="220,52,164,31,166,26,222,47"/>
-<area shape="rect" id="Node000005" href="$cannector_2main_8c.html#acdef7a1fd863a6d3770c1268cb06add3" title=" " alt="" coords="109,55,158,80"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="197,70,159,70,159,65,197,65"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="109,104,158,130"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="222,89,160,111,158,106,220,84"/>
-<area shape="rect" id="Node000004" href="$bootloader_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="87,21,55,21,55,16,87,16"/>
+<area shape="rect" id="Node000001" title="Set OSPEEDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="627,74,816,114"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="457,81,579,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="611,97,579,97,579,92,611,92"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a2b1b613592097c858780e3e510ad8ae7" title=" " alt="" coords="266,5,409,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="470,77,369,34,371,29,473,72"/>
+<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge9_Node000002_Node000006" title=" " alt="" coords="441,93,55,71,55,66,442,87"/>
+<area shape="rect" id="Node000007" href="$bootloader_8c.html#a0e6fcac4f931dc8811b83333d9eaa780" title="Configure the node&#45;specific transport and announce readiness." alt="" coords="306,107,369,132"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="442,107,370,118,369,113,441,102"/>
+<area shape="rect" id="Node000009" href="$blinky_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="313,156,362,182"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="478,117,410,147,364,164,362,159,408,142,476,112"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,5,218,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="251,21,219,21,219,16,251,16"/>
+<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,21,55,21,55,16,87,16"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="111,40,56,61,54,56,109,35"/>
+<area shape="rect" id="Node000008" href="$bootloader_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="136,107,185,132"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="291,122,186,122,186,117,291,117"/>
 </map>

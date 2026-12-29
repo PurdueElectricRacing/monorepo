@@ -1,30 +1,13 @@
 <map id="PHAL_DMA_clearFlags" name="PHAL_DMA_clearFlags">
-<area shape="rect" id="Node000001" title="Clear every latched status flag (complete/error/global) for the channel, so a finished transfer can b..." alt="" coords="945,104,1105,130"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a88783c4b103049de64fc356c016ccae2" title="Process DMA completion or error status for an ADC handle." alt="" coords="462,29,606,55"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="983,99,942,82,896,69,820,55,742,47,607,43,607,38,742,42,821,50,898,64,943,77,985,95"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8c.html#a125ced4dc8f5f9e7dee7cbbefcd125b7" title="Stop the ADC and DMA channel, then clear the DMA status flags." alt="" coords="732,79,834,104"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="929,110,834,99,835,94,930,104"/>
-<area shape="rect" id="Node000010" href="$spi__priv_8c.html#a3e96e7e3bd320ca9791c8d7b10ee9e7d" title="Handle DMA transmit&#45;complete interrupts." alt="" coords="669,128,897,154"/>
-<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="930,129,898,132,897,127,929,124"/>
-<area shape="rect" id="Node000011" href="$phal__G4_2usart_2usart_8c.html#a52698641ece10b0458377d015a3a07e7" title=" " alt="" coords="719,177,846,203"/>
-<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="980,139,898,169,847,181,846,176,896,164,979,134"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#ab1d3e1e78099bd0f30e345ce46dd626a" title=" " alt="" coords="268,29,397,55"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="447,45,397,45,397,40,447,40"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#adf65563b732ce6a236058dc45a5c04a1" title="Configure an ADC instance and its DMA channel." alt="" coords="103,29,218,55"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="253,45,218,45,218,40,253,40"/>
-<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,31,55,25,56,20,88,26"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="88,59,56,65,55,60,87,54"/>
-<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="716,81,602,58,603,53,717,76"/>
-<area shape="rect" id="Node000008" href="$phal__G4_2adc_2adc_8c.html#a182c3e08bcff1970109448d9c24cb39c" title="Synchronous one&#45;buffer conversion using the DMA engine." alt="" coords="447,79,621,104"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="716,94,621,94,621,89,716,89"/>
-<area shape="rect" id="Node000009" href="$phal__G4_2adc_2adc_8c.html#a293b748ece5364814af3ba56e3572f06" title="Abort any transfer in flight and leave the ADC idle." alt="" coords="472,128,596,154"/>
-<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="717,107,597,131,596,126,716,102"/>
-<area shape="rect" id="Node000012" href="$phal__G4_2usart_2usart_8c.html#a43e252bd62d3d5e76f2e50ebc399abe5" title=" " alt="" coords="457,177,611,203"/>
-<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="704,193,612,193,612,188,704,188"/>
-<area shape="rect" id="Node000013" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="266,177,399,203"/>
-<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="441,193,400,193,400,188,441,188"/>
-<area shape="rect" id="Node000014" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="136,177,185,203"/>
-<area shape="poly" id="edge14_Node000013_Node000014" title=" " alt="" coords="251,193,186,193,186,188,251,188"/>
+<area shape="rect" id="Node000001" title="Clear every latched status flag (complete/error/global) for the channel, so a finished transfer can b..." alt="" coords="763,31,923,56"/>
+<area shape="rect" id="Node000002" href="$spi__priv_8c.html#a3e96e7e3bd320ca9791c8d7b10ee9e7d" title="Handle DMA transmit&#45;complete interrupts." alt="" coords="486,5,715,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="747,36,715,33,715,27,747,31"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2usart_2usart_8c.html#a52698641ece10b0458377d015a3a07e7" title=" " alt="" coords="537,55,664,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="747,56,665,64,664,59,747,50"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2usart_2usart_8c.html#a43e252bd62d3d5e76f2e50ebc399abe5" title=" " alt="" coords="284,55,438,80"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="521,70,439,70,439,65,521,65"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="103,55,236,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="268,70,236,70,236,65,268,65"/>
+<area shape="rect" id="Node000006" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="87,70,55,70,55,65,87,65"/>
 </map>
