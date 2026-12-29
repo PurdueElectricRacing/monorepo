@@ -87,10 +87,6 @@ impl MergedTrackDay {
         }
     }
 
-    fn partition_count(&self) -> usize {
-        self.gps_count + self.manual_count
-    }
-
     fn display_label(&self) -> String {
         format_day_label(&self.day_id, &self.date_iso, &self.title)
     }
@@ -504,9 +500,7 @@ impl TopBar {
                         }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             show_badge(ui, label, color, tooltip);
-                            let meta =
-                                format!("{} · {}r", day.origin.label(), day.partition_count());
-                            ui.label(egui::RichText::new(meta).small().weak());
+                            ui.label(egui::RichText::new(day.origin.label()).small().weak());
                         });
                     });
                 }
