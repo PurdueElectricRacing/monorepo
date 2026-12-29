@@ -12,11 +12,16 @@
 #include "phal_G4/dma/dma.h"
 
 typedef struct {
+    bool configured;
+    uint8_t val;
+} adc_rank_t;
+
+typedef struct {
     ADC_TypeDef *const periph;
     const PHAL_DMA_Wiring_t *const dma_wiring;
     PHAL_DMA_Handle_t dma;
     volatile uint16_t samples[PHAL_ADC_MAX_CHANNEL_COUNT];
-    uint8_t rank_plus_one[PHAL_ADC_MAX_CHANNEL_NUMBER + 1U]; // 0 = unconfigured, 1-16 = rank + 1
+    adc_rank_t rank[PHAL_ADC_MAX_CHANNEL_NUMBER + 1U];
 } adc_state_t;
 
 static adc_state_t g_adcs[] = {
@@ -89,13 +94,13 @@ bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
         }
 
         size_t idx = (size_t)(adc - g_adcs);
-        if (adc->rank_plus_one[ch] != 0U || channel_counts[idx] >= PHAL_ADC_MAX_CHANNEL_COUNT) {
+        if (adc->rank[ch].configured || channel_counts[idx] >= PHAL_ADC_MAX_CHANNEL_COUNT) {
             return false;
         }
 
-        uint8_t rank          = channel_counts[idx]++;
-        channels[idx][rank]   = ch;
-        adc->rank_plus_one[ch] = rank + 1U;
+        uint8_t rank        = channel_counts[idx]++;
+        channels[idx][rank] = ch;
+        adc->rank[ch]       = (adc_rank_t){.configured = true, .val = rank};
     }
 
     for (size_t i = 0U; i < ADC_COUNT; i++) {
@@ -113,10 +118,10 @@ uint16_t PHAL_ADC_read(const ADC_TypeDef *periph, uint8_t channel) {
         __builtin_trap();
     }
 
-    uint8_t rank_plus_one = adc->rank_plus_one[channel];
-    if (rank_plus_one == 0U) {
+    adc_rank_t rank = adc->rank[channel];
+    if (!rank.configured) {
         __builtin_trap();
     }
 
-    return adc->samples[rank_plus_one - 1U];
+    return adc->samples[rank.val];
 }
