@@ -50,20 +50,28 @@ pub fn show(
     traces: &[action::ChannelSpec],
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let palette = ctx.theme.palette();
-
     let queried: Vec<_> = traces
         .iter()
         .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
         .collect();
-    let loading = queried.iter().any(|res| !res.missing_tiles.is_empty());
 
-    show_trace_header(ui, tile_id, traces, &queried, loading, ctx);
+    show_trace_header(ui, tile_id, traces, &queried, ctx);
     ui.separator();
+    show_plot(ui, tile_id, traces, &queried, ctx);
+}
 
+fn show_plot(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    traces: &[action::ChannelSpec],
+    queried: &[daqcore::query::QueryResult],
+    ctx: &pane::PaneContext<'_>,
+) {
+    let palette = ctx.theme.palette();
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
-    let origin_utc_ms = ctx.timeline.start_utc_ms;
-    let domain = AxisDomain::TimeUtcMs { origin_utc_ms };
+    let domain = AxisDomain::TimeUtcMs {
+        origin_utc_ms: ctx.timeline.start_utc_ms,
+    };
     let span_ms = ctx
         .timeline
         .end_utc_ms
@@ -87,7 +95,7 @@ pub fn show(
         .show(ui, |plot_ui| {
             plot_ui.set_plot_bounds_x(0.0..=span_s);
 
-            for (idx, (trace, result)) in traces.iter().zip(&queried).enumerate() {
+            for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
                 let Some(series) = &result.series else {
                     continue;
                 };
@@ -118,71 +126,19 @@ fn show_trace_header(
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
-    loading: bool,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let palette = ctx.theme.palette();
-    let state = ctx.yt_plot_states.entry(tile_id).or_default();
-    let popup_id = ui.make_persistent_id(("yt_plot_add_signal", tile_id));
+    let loading = queried.iter().any(|res| !res.missing_tiles.is_empty());
 
     egui::ScrollArea::horizontal()
         .id_salt(("yt_plot_header", tile_id))
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                let add_response = ui.button("+ Add");
-                egui::Popup::from_toggle_button_response(&add_response)
-                    .id(popup_id)
-                    .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-                    .show(|ui| {
-                        ui.set_min_width(PICKER_WIDTH);
-                        ui.set_max_width(PICKER_WIDTH);
-                        ui.set_max_height(PICKER_MAX_HEIGHT);
-                        let candidates = ui::signal_picker::collect_signals(
-                            ctx.partitions,
-                            &ctx.query_engine.superdbcs,
-                        );
-                        if let Some(candidate) =
-                            state
-                                .picker
-                                .show(ui, ("yt_plot_picker_scroll", tile_id), &candidates)
-                        {
-                            let channel = match candidate.canonical {
-                                Some(canonical) => action::ChannelSpec::canonical(canonical),
-                                None => action::ChannelSpec::raw(candidate.raw_name),
-                            };
-                            ctx.pending_actions.push(action::Action::AddTrace {
-                                pane_id: tile_id,
-                                channel,
-                            });
-                            state.picker.clear();
-                            egui::Popup::close_id(ui.ctx(), popup_id);
-                        }
-                    });
+                show_add_trace_button(ui, tile_id, ctx);
 
                 for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                    let color = palette.trace_color(idx);
-                    paint_trace_swatch(ui, color, trace.dashed);
-
-                    let label = signal_ref_label(&trace.signal);
-                    let unit =
-                        resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs);
-                    let chip_text =
-                        match result.series.as_ref().and_then(|series| {
-                            sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms)
-                        }) {
-                            Some(val) if unit.is_empty() => format!("{label} {val:.2}"),
-                            Some(val) => format!("{label} {val:.2} {unit}"),
-                            None => label.to_owned(),
-                        };
-                    ui.label(egui::RichText::new(chip_text).monospace().small());
-
-                    if ui.small_button("×").on_hover_text("Remove trace").clicked() {
-                        ctx.pending_actions.push(action::Action::RemoveTrace {
-                            pane_id: tile_id,
-                            channel_idx: idx,
-                        });
-                    }
+                    show_trace_chip(ui, tile_id, idx, trace, result, ctx);
                 }
 
                 if loading {
@@ -190,6 +146,75 @@ fn show_trace_header(
                 }
             });
         });
+}
+
+fn show_add_trace_button(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    let state = ctx.yt_plot_states.entry(tile_id).or_default();
+    let popup_id = ui.make_persistent_id(("yt_plot_add_signal", tile_id));
+    let add_response = ui.button("+ Add");
+
+    egui::Popup::from_toggle_button_response(&add_response)
+        .id(popup_id)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_min_width(PICKER_WIDTH);
+            ui.set_max_width(PICKER_WIDTH);
+            ui.set_max_height(PICKER_MAX_HEIGHT);
+            let candidates =
+                ui::signal_picker::collect_signals(ctx.partitions, &ctx.query_engine.superdbcs);
+            if let Some(candidate) =
+                state
+                    .picker
+                    .show(ui, ("yt_plot_picker_scroll", tile_id), &candidates)
+            {
+                let channel = match candidate.canonical {
+                    Some(canonical) => action::ChannelSpec::canonical(canonical),
+                    None => action::ChannelSpec::raw(candidate.raw_name),
+                };
+                ctx.pending_actions.push(action::Action::AddTrace {
+                    pane_id: tile_id,
+                    channel,
+                });
+                state.picker.clear();
+                egui::Popup::close_id(ui.ctx(), popup_id);
+            }
+        });
+}
+
+fn show_trace_chip(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    idx: usize,
+    trace: &action::ChannelSpec,
+    result: &daqcore::query::QueryResult,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    let color = ctx.theme.palette().trace_color(idx);
+    paint_trace_swatch(ui, color, trace.dashed);
+
+    let label = signal_ref_label(&trace.signal);
+    let unit = resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs);
+    let chip_text = match result
+        .series
+        .as_ref()
+        .and_then(|series| sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms))
+    {
+        Some(val) if unit.is_empty() => format!("{label} {val:.2}"),
+        Some(val) => format!("{label} {val:.2} {unit}"),
+        None => label.to_owned(),
+    };
+    ui.label(egui::RichText::new(chip_text).monospace().small());
+
+    if ui.small_button("×").on_hover_text("Remove trace").clicked() {
+        ctx.pending_actions.push(action::Action::RemoveTrace {
+            pane_id: tile_id,
+            channel_idx: idx,
+        });
+    }
 }
 
 fn paint_trace_swatch(ui: &mut egui::Ui, color: egui::Color32, dashed: bool) {
@@ -236,55 +261,65 @@ fn draw_series(
             );
         }
         daqcore::series::SignalSeries::Envelope(buckets) => {
-            let fill = color.gamma_multiply(ENVELOPE_FILL_ALPHA);
-            let is_finite = |bucket: &daqcore::series::EnvelopeBucket| {
-                bucket.min.is_finite() && bucket.max.is_finite() && bucket.mean.is_finite()
-            };
-
-            for run in buckets.split(|bucket| !is_finite(bucket)) {
-                if run.is_empty() {
-                    continue;
-                }
-                // egui_plot::Polygon renders via Shape::convex_polygon, so emit one convex
-                // trapezoid per adjacent pair rather than a single concave envelope polygon.
-                for pair in run.windows(2) {
-                    let left = pair[0];
-                    let right = pair[1];
-                    if (left.max - left.min).abs() < 1e-12 && (right.max - right.min).abs() < 1e-12
-                    {
-                        continue;
-                    }
-                    let lx = domain.project_ms(left.bucket_utc_ms);
-                    let rx = domain.project_ms(right.bucket_utc_ms);
-                    plot_ui.polygon(
-                        egui_plot::Polygon::new(
-                            "",
-                            vec![
-                                [lx, left.max],
-                                [rx, right.max],
-                                [rx, right.min],
-                                [lx, left.min],
-                            ],
-                        )
-                        .fill_color(fill)
-                        .stroke(egui::Stroke::NONE)
-                        .allow_hover(false),
-                    );
-                }
-
-                let mean_points: Vec<[f64; 2]> = run
-                    .iter()
-                    .map(|bucket| [domain.project_ms(bucket.bucket_utc_ms), bucket.mean])
-                    .collect();
-                plot_ui.line(
-                    egui_plot::Line::new(label, mean_points)
-                        .color(color)
-                        .width(TRACE_WIDTH)
-                        .style(style),
-                );
-            }
+            draw_envelope_series(plot_ui, buckets, domain, label, color, style);
         }
         daqcore::series::SignalSeries::Discrete(_) => {}
+    }
+}
+
+fn draw_envelope_series(
+    plot_ui: &mut egui_plot::PlotUi<'_>,
+    buckets: &[daqcore::series::EnvelopeBucket],
+    domain: AxisDomain,
+    label: &str,
+    color: egui::Color32,
+    style: egui_plot::LineStyle,
+) {
+    let fill = color.gamma_multiply(ENVELOPE_FILL_ALPHA);
+    let is_finite = |bucket: &daqcore::series::EnvelopeBucket| {
+        bucket.min.is_finite() && bucket.max.is_finite() && bucket.mean.is_finite()
+    };
+
+    for run in buckets.split(|bucket| !is_finite(bucket)) {
+        if run.is_empty() {
+            continue;
+        }
+        // egui_plot::Polygon renders via Shape::convex_polygon, so emit one convex
+        // trapezoid per adjacent pair rather than a single concave envelope polygon.
+        for pair in run.windows(2) {
+            let left = pair[0];
+            let right = pair[1];
+            if (left.max - left.min).abs() < 1e-12 && (right.max - right.min).abs() < 1e-12 {
+                continue;
+            }
+            let lx = domain.project_ms(left.bucket_utc_ms);
+            let rx = domain.project_ms(right.bucket_utc_ms);
+            plot_ui.polygon(
+                egui_plot::Polygon::new(
+                    "",
+                    vec![
+                        [lx, left.max],
+                        [rx, right.max],
+                        [rx, right.min],
+                        [lx, left.min],
+                    ],
+                )
+                .fill_color(fill)
+                .stroke(egui::Stroke::NONE)
+                .allow_hover(false),
+            );
+        }
+
+        let mean_points: Vec<[f64; 2]> = run
+            .iter()
+            .map(|bucket| [domain.project_ms(bucket.bucket_utc_ms), bucket.mean])
+            .collect();
+        plot_ui.line(
+            egui_plot::Line::new(label, mean_points)
+                .color(color)
+                .width(TRACE_WIDTH)
+                .style(style),
+        );
     }
 }
 
