@@ -4,7 +4,6 @@ use std::{collections::HashMap, fmt};
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
 const TRACE_WIDTH: f32 = 1.6;
 const PLAYHEAD_WIDTH: f32 = 1.5;
-const MIN_PLOT_BINS: usize = 128;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 const PICKER_WIDTH: f32 = 260.0;
 const PICKER_MAX_HEIGHT: f32 = 260.0;
@@ -32,14 +31,6 @@ impl AxisDomain {
             }
         }
     }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct EnvelopePoint {
-    x: f64,
-    min: f64,
-    max: f64,
-    mean: f64,
 }
 
 #[derive(Default)]
@@ -83,14 +74,7 @@ pub fn show(
         .collect();
     let loading = queried.iter().any(|res| !res.missing_tiles.is_empty());
 
-    let units: Vec<String> = traces
-        .iter()
-        .map(|trace| {
-            resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs).to_owned()
-        })
-        .collect();
-
-    show_trace_header(ui, tile_id, traces, &queried, &units, loading, ctx);
+    show_trace_header(ui, tile_id, traces, &queried, loading, ctx);
     ui.separator();
 
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
@@ -101,7 +85,6 @@ pub fn show(
         .end_utc_ms
         .saturating_sub(ctx.timeline.start_utc_ms);
     let span_s = (span_ms.max(1) as f64) / 1_000.0;
-    let max_bins = ((ui.available_width().max(64.0) * 2.0) as usize).max(MIN_PLOT_BINS);
 
     let x_axis = egui_plot::AxisHints::new_x()
         .formatter(move |mark, _| format_x_tick(domain, mark.value, mark.step_size));
@@ -131,7 +114,7 @@ pub fn show(
                     egui_plot::LineStyle::Solid
                 };
                 let label = signal_ref_label(&trace.signal);
-                draw_series(plot_ui, series, domain, label, color, style, max_bins);
+                draw_series(plot_ui, series, domain, label, color, style);
             }
 
             if span_ms > 0 {
@@ -151,7 +134,6 @@ fn show_trace_header(
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
-    units: &[String],
     loading: bool,
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -172,10 +154,14 @@ fn show_trace_header(
                         ui.set_min_width(PICKER_WIDTH);
                         ui.set_max_width(PICKER_WIDTH);
                         ui.set_max_height(PICKER_MAX_HEIGHT);
+                        let candidates = ui::signal_picker::collect_signals(
+                            ctx.partitions,
+                            &ctx.query_engine.superdbcs,
+                        );
                         if let Some(candidate) =
                             state
                                 .picker
-                                .show(ui, ("yt_plot_picker_scroll", tile_id), ctx.signals)
+                                .show(ui, ("yt_plot_picker_scroll", tile_id), &candidates)
                         {
                             let channel = match candidate.canonical {
                                 Some(canonical) => action::ChannelSpec::canonical(canonical),
@@ -190,24 +176,22 @@ fn show_trace_header(
                         }
                     });
 
-                for (idx, ((trace, result), unit)) in
-                    traces.iter().zip(queried).zip(units).enumerate()
-                {
+                for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
                     let color = palette.trace_color(idx);
                     let dashed = is_setpoint_channel(trace);
                     paint_trace_swatch(ui, color, dashed);
 
                     let label = signal_ref_label(&trace.signal);
-                    let readout = result
-                        .series
-                        .as_ref()
-                        .and_then(|series| sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms))
-                        .map(|val| format_readout(val, unit));
-
-                    let chip_text = match readout {
-                        Some(val) => format!("{label} {val}"),
-                        None => label.to_owned(),
-                    };
+                    let unit =
+                        resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs);
+                    let chip_text =
+                        match result.series.as_ref().and_then(|series| {
+                            sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms)
+                        }) {
+                            Some(val) if unit.is_empty() => format!("{label} {val:.2}"),
+                            Some(val) => format!("{label} {val:.2} {unit}"),
+                            None => label.to_owned(),
+                        };
                     ui.label(egui::RichText::new(chip_text).monospace().small());
 
                     if ui.small_button("×").on_hover_text("Remove trace").clicked() {
@@ -247,14 +231,6 @@ fn paint_trace_swatch(ui: &mut egui::Ui, color: egui::Color32, dashed: bool) {
     }
 }
 
-fn format_readout(value: f64, unit: &str) -> String {
-    if unit.is_empty() {
-        format!("{value:.2}")
-    } else {
-        format!("{value:.2} {unit}")
-    }
-}
-
 fn draw_series(
     plot_ui: &mut egui_plot::PlotUi<'_>,
     series: &daqcore::series::SignalSeries,
@@ -262,7 +238,6 @@ fn draw_series(
     label: &str,
     color: egui::Color32,
     style: egui_plot::LineStyle,
-    max_bins: usize,
 ) {
     match series {
         daqcore::series::SignalSeries::Raw(samples) => {
@@ -279,8 +254,14 @@ fn draw_series(
         }
         daqcore::series::SignalSeries::Envelope(buckets) => {
             let fill = color.gamma_multiply(ENVELOPE_FILL_ALPHA);
-            let runs = coalesce_envelope_runs(buckets, domain, max_bins);
-            for run in runs {
+            let is_finite = |bucket: &daqcore::series::EnvelopeBucket| {
+                bucket.min.is_finite() && bucket.max.is_finite() && bucket.mean.is_finite()
+            };
+
+            for run in buckets.split(|bucket| !is_finite(bucket)) {
+                if run.is_empty() {
+                    continue;
+                }
                 // egui_plot::Polygon renders via Shape::convex_polygon, so emit one convex
                 // trapezoid per adjacent pair rather than a single concave envelope polygon.
                 for pair in run.windows(2) {
@@ -290,14 +271,16 @@ fn draw_series(
                     {
                         continue;
                     }
+                    let lx = domain.project_ms(left.bucket_utc_ms);
+                    let rx = domain.project_ms(right.bucket_utc_ms);
                     plot_ui.polygon(
                         egui_plot::Polygon::new(
                             "",
                             vec![
-                                [left.x, left.max],
-                                [right.x, right.max],
-                                [right.x, right.min],
-                                [left.x, left.min],
+                                [lx, left.max],
+                                [rx, right.max],
+                                [rx, right.min],
+                                [lx, left.min],
                             ],
                         )
                         .fill_color(fill)
@@ -306,7 +289,10 @@ fn draw_series(
                     );
                 }
 
-                let mean_points: Vec<[f64; 2]> = run.iter().map(|pt| [pt.x, pt.mean]).collect();
+                let mean_points: Vec<[f64; 2]> = run
+                    .iter()
+                    .map(|bucket| [domain.project_ms(bucket.bucket_utc_ms), bucket.mean])
+                    .collect();
                 plot_ui.line(
                     egui_plot::Line::new(label, mean_points)
                         .color(color)
@@ -336,33 +322,26 @@ fn nearest_value<T>(
     target_ms: i64,
     extract: impl Fn(&T) -> (i64, f64),
 ) -> Option<f64> {
-    if items.is_empty() {
-        return None;
-    }
     let idx = items.partition_point(|item| extract(item).0 <= target_ms);
-    let left = idx.checked_sub(1).map(|i| extract(&items[i]));
-    let right = items.get(idx).map(&extract);
+    let left = idx
+        .checked_sub(1)
+        .map(|i| extract(&items[i]))
+        .filter(|(_, val)| val.is_finite());
+    let right = items
+        .get(idx)
+        .map(&extract)
+        .filter(|(_, val)| val.is_finite());
 
     match (left, right) {
         (Some((lt, lv)), Some((rt, rv))) => {
-            let l_ok = lv.is_finite();
-            let r_ok = rv.is_finite();
-            match (l_ok, r_ok) {
-                (true, true) => {
-                    if target_ms.abs_diff(lt) <= target_ms.abs_diff(rt) {
-                        Some(lv)
-                    } else {
-                        Some(rv)
-                    }
-                }
-                (true, false) => Some(lv),
-                (false, true) => Some(rv),
-                (false, false) => None,
-            }
+            Some(if target_ms.abs_diff(lt) <= target_ms.abs_diff(rt) {
+                lv
+            } else {
+                rv
+            })
         }
-        (Some((_, lv)), None) if lv.is_finite() => Some(lv),
-        (None, Some((_, rv))) if rv.is_finite() => Some(rv),
-        _ => None,
+        (Some((_, val)), None) | (None, Some((_, val))) => Some(val),
+        (None, None) => None,
     }
 }
 
@@ -396,74 +375,6 @@ fn lookup_unit_in_db<'a>(
             db.signal_by_canonical(canonical).map(|sig| sig.unit())
         }
     }
-}
-
-fn coalesce_envelope_runs(
-    buckets: &[daqcore::series::EnvelopeBucket],
-    domain: AxisDomain,
-    max_bins: usize,
-) -> Vec<Vec<EnvelopePoint>> {
-    let max_bins = max_bins.max(1);
-    let mut runs = Vec::new();
-    let mut current: Vec<&daqcore::series::EnvelopeBucket> = Vec::new();
-
-    for bucket in buckets {
-        if bucket.min.is_finite() && bucket.max.is_finite() && bucket.mean.is_finite() {
-            current.push(bucket);
-        } else if !current.is_empty() {
-            runs.push(coalesce_contiguous_run(&current, domain, max_bins));
-            current.clear();
-        }
-    }
-    if !current.is_empty() {
-        runs.push(coalesce_contiguous_run(&current, domain, max_bins));
-    }
-    runs
-}
-
-fn coalesce_contiguous_run(
-    run: &[&daqcore::series::EnvelopeBucket],
-    domain: AxisDomain,
-    max_bins: usize,
-) -> Vec<EnvelopePoint> {
-    if run.len() <= max_bins {
-        return run
-            .iter()
-            .map(|bucket| EnvelopePoint {
-                x: domain.project_ms(bucket.bucket_utc_ms),
-                min: bucket.min,
-                max: bucket.max,
-                mean: bucket.mean,
-            })
-            .collect();
-    }
-
-    let mut out = Vec::with_capacity(max_bins);
-    for bin_idx in 0..max_bins {
-        let start = bin_idx * run.len() / max_bins;
-        let end = ((bin_idx + 1) * run.len() / max_bins).max(start + 1);
-        let slice = &run[start..end.min(run.len())];
-        if slice.is_empty() {
-            continue;
-        }
-        let mut min_val = f64::INFINITY;
-        let mut max_val = f64::NEG_INFINITY;
-        let mut mean_sum = 0.0;
-        for bucket in slice {
-            min_val = min_val.min(bucket.min);
-            max_val = max_val.max(bucket.max);
-            mean_sum += bucket.mean;
-        }
-        let x0 = domain.project_ms(slice[0].bucket_utc_ms);
-        let x1 = domain.project_ms(slice[slice.len() - 1].bucket_utc_ms);
-        out.push(EnvelopePoint {
-            x: 0.5 * (x0 + x1),
-            min: min_val,
-            max: max_val,
-            mean: mean_sum / slice.len() as f64,
-        });
-    }
-    out
 }
 
 fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {

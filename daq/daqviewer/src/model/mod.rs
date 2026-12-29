@@ -385,11 +385,6 @@ impl ViewerModel {
 
         let partition_descriptors: Vec<_> =
             partitions.into_iter().map(|part| part.descriptor).collect();
-        let signals = if self.layout.is_empty() {
-            Vec::new()
-        } else {
-            ui::signal_picker::collect_active_signals(self)
-        };
 
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
@@ -404,7 +399,6 @@ impl ViewerModel {
                         timeline: &self.timeline,
                         theme: self.theme,
                         partitions: &partition_descriptors,
-                        signals: &signals,
                         query_engine: &mut self.query_engine,
                         in_flight_tiles: &mut self.in_flight_tiles,
                         failed_tiles: &self.failed_tiles,

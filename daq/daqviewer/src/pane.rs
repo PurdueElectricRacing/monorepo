@@ -27,7 +27,6 @@ pub struct PaneContext<'a> {
     pub timeline: &'a model::TimelineViewport,
     pub theme: ui::theme::Theme,
     pub partitions: &'a [daqcore::query::PartitionDescriptor],
-    pub signals: &'a [ui::signal_picker::SignalCandidate],
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
     pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
     pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
