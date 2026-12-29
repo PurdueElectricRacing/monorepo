@@ -461,3 +461,6 @@ impl ViewerModel {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
