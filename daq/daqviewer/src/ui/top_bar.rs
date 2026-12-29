@@ -6,7 +6,9 @@ const TOP_BAR_HEIGHT: f32 = 32.0;
 const CALENDAR_POPUP_WIDTH: f32 = 280.0;
 const CALENDAR_HEADER_HEIGHT: f32 = 22.0;
 const DAY_LIST_MAX_HEIGHT: f32 = 220.0;
-const BADGE_FILL_ALPHA: f32 = 0.16;
+const BADGE_FILL_ALPHA: f32 = 0.10;
+const BADGE_STROKE_ALPHA: f32 = 0.55;
+const ICON_BUTTON_SIZE: egui::Vec2 = egui::vec2(20.0, 18.0);
 const ZOOM_STEP: f32 = 0.1;
 const WEEKDAY_LABELS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const DEFAULT_YEAR: i32 = 2027;
@@ -93,13 +95,13 @@ fn format_day_label(day_id: &str, date_iso: &str, title: &str) -> String {
     if title.is_empty() || title == base {
         base.to_owned()
     } else {
-        format!("{base} - {title}")
+        format!("{base} ({title})")
     }
 }
 
 fn active_day_button_label(input: TopBarInput<'_>) -> String {
     let Some(day_id) = input.active_day else {
-        return "Select Track Day   ".to_owned();
+        return "Select Track Day".to_owned();
     };
     let day = input
         .local_catalog
@@ -112,11 +114,8 @@ fn active_day_button_label(input: TopBarInput<'_>) -> String {
                 .and_then(|remote| remote.days.iter().find(|day| day.day_id == day_id))
         });
     match day {
-        Some(day) => format!(
-            "{}   ",
-            format_day_label(&day.day_id, &day.date_iso, &day.title)
-        ),
-        None => format!("{day_id}   "),
+        Some(day) => format_day_label(&day.day_id, &day.date_iso, &day.title),
+        None => day_id.to_owned(),
     }
 }
 
@@ -300,7 +299,7 @@ impl TopBar {
                     show_badge(ui, badge);
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        show_right_controls(ui, input, pending_actions);
+                        show_right_controls(ui, input, palette, pending_actions);
                     });
                 });
             });
@@ -315,7 +314,10 @@ impl TopBar {
     ) {
         let button_text = active_day_button_label(input);
         let toggle_response = ui
-            .add(egui::Button::new(egui::RichText::new(button_text).strong()))
+            .add(
+                egui::Button::new(egui::RichText::new(button_text).small().strong())
+                    .right_text("  "),
+            )
             .on_hover_text("Browse track days across local storage and cloud catalog");
         paint_dropdown_arrow(ui, toggle_response.rect, palette.axis_text);
 
@@ -505,6 +507,7 @@ fn show_day_list(
 fn show_right_controls(
     ui: &mut egui::Ui,
     input: TopBarInput<'_>,
+    palette: &ui::theme::Palette,
     pending_actions: &mut Vec<action::Action>,
 ) {
     let (next_theme, theme_label) = match input.theme {
@@ -538,20 +541,68 @@ fn show_right_controls(
 
     ui.separator();
 
-    if ui
-        .add_enabled(input.can_redo, egui::Button::new("Redo").small())
-        .on_hover_text("Redo last action")
-        .clicked()
-    {
+    if history_icon_button(ui, true, input.can_redo, palette, "Redo (Ctrl+Shift+Z)") {
         pending_actions.push(action::Action::Redo);
     }
-    if ui
-        .add_enabled(input.can_undo, egui::Button::new("Undo").small())
-        .on_hover_text("Undo last action")
-        .clicked()
-    {
+    if history_icon_button(ui, false, input.can_undo, palette, "Undo (Ctrl+Z)") {
         pending_actions.push(action::Action::Undo);
     }
+}
+
+fn history_icon_button(
+    ui: &mut egui::Ui,
+    is_redo: bool,
+    enabled: bool,
+    palette: &ui::theme::Palette,
+    tooltip: &str,
+) -> bool {
+    let sense = if enabled {
+        egui::Sense::click()
+    } else {
+        egui::Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(ICON_BUTTON_SIZE, sense);
+    let color = if !enabled {
+        palette.muted_text.gamma_multiply(0.35)
+    } else if response.hovered() {
+        palette.axis_text
+    } else {
+        palette.muted_text
+    };
+    if enabled && response.hovered() {
+        ui.painter()
+            .rect_filled(rect, 3.0, palette.accent.gamma_multiply(0.14));
+        ui.painter().rect_stroke(
+            rect,
+            3.0,
+            egui::Stroke::new(1.0_f32, palette.accent.gamma_multiply(0.65)),
+            egui::StrokeKind::Inside,
+        );
+    }
+    let dir = if is_redo { 1.0_f32 } else { -1.0_f32 };
+    let c = rect.center();
+    let stroke = egui::Stroke::new(1.4_f32, color);
+    let tip = c + egui::vec2(dir * 5.0, -2.5);
+    let points = vec![
+        tip,
+        c + egui::vec2(-dir * 1.5, -2.5),
+        c + egui::vec2(-dir * 4.5, -0.5),
+        c + egui::vec2(-dir * 4.5, 2.5),
+        c + egui::vec2(-dir * 1.5, 4.0),
+        c + egui::vec2(dir * 2.5, 4.0),
+    ];
+    ui.painter().add(egui::Shape::line(points, stroke));
+    ui.painter()
+        .line_segment([tip, tip + egui::vec2(-dir * 2.8, -2.5)], stroke);
+    ui.painter()
+        .line_segment([tip, tip + egui::vec2(-dir * 2.8, 2.5)], stroke);
+
+    let response = if enabled {
+        response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        response
+    };
+    response.on_hover_text(tooltip).clicked()
 }
 
 fn paint_dropdown_arrow(ui: &egui::Ui, rect: egui::Rect, color: egui::Color32) {
@@ -569,6 +620,7 @@ fn paint_dropdown_arrow(ui: &egui::Ui, rect: egui::Rect, color: egui::Color32) {
 
 fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
     let fill = badge.color.gamma_multiply(BADGE_FILL_ALPHA);
+    let stroke = badge.color.gamma_multiply(BADGE_STROKE_ALPHA);
     ui.add(
         egui::Button::new(
             egui::RichText::new(badge.label)
@@ -577,7 +629,7 @@ fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
                 .color(badge.color),
         )
         .fill(fill)
-        .stroke(egui::Stroke::new(1.0_f32, badge.color))
+        .stroke(egui::Stroke::new(1.0_f32, stroke))
         .corner_radius(3.0)
         .sense(egui::Sense::hover()),
     )
