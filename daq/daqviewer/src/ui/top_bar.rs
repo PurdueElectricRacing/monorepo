@@ -198,12 +198,11 @@ fn merge_track_days(
     let mut days: BTreeMap<String, MergedTrackDay> = BTreeMap::new();
     let mut seen_partitions: HashSet<(&str, &str)> = HashSet::new();
 
-    // Local runs before remote so local metadata and clock provenance win on duplicates.
-    let catalogs = [(local, true)]
-        .into_iter()
-        .chain(remote.map(|catalog| (catalog, false)));
+    // Process all TrackDay metadata before partitions so real titles/dates from either
+    // catalog always win over partition-only placeholders, with local taking precedence.
+    let catalogs = [Some((local, true)), remote.map(|catalog| (catalog, false))];
 
-    for (catalog, is_local) in catalogs {
+    for (catalog, is_local) in catalogs.into_iter().flatten() {
         for day in &catalog.days {
             days.entry(day.day_id.clone())
                 .and_modify(|entry| entry.origin = entry.origin.merged_with(is_local))
@@ -216,7 +215,9 @@ fn merge_track_days(
                     )
                 });
         }
+    }
 
+    for (catalog, is_local) in catalogs.into_iter().flatten() {
         for part in &catalog.partitions {
             let entry = days.entry(part.day_id.clone()).or_insert_with(|| {
                 MergedTrackDay::new(
