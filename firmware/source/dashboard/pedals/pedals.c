@@ -47,9 +47,9 @@ volatile pedals_data_t pedal_values = {
 
 void pedals_periodic(void) {
     // snapshot ADC values into local memory
-    uint16_t throttle1 = PHAL_ADC_read(THROTTLE1_PORT, THROTTLE1_PIN);
-    uint16_t throttle2 = 4095 - PHAL_ADC_read(THROTTLE2_PORT, THROTTLE2_PIN); // Invert value for t2 (pull-up resistor)
-    uint16_t brake1 = PHAL_ADC_read(BRAKE1_PRESSURE_PORT, BRAKE1_PRESSURE_PIN);
+    uint16_t throttle1 = PHAL_ADC_read(THROTTLE1_ADC_PERIPH, THROTTLE1_ADC_CHANNEL);
+    uint16_t throttle2 = 4095 - PHAL_ADC_read(THROTTLE2_ADC_PERIPH, THROTTLE2_ADC_CHANNEL); // Invert value for t2 (pull-up resistor)
+    uint16_t brake1 = PHAL_ADC_read(BRAKE1_PRESSURE_ADC_PERIPH, BRAKE1_PRESSURE_ADC_CHANNEL);
 
     // FSAE 2026 T.4.2.10: throttle open/short circuit detection
     update_fault(FAULT_ID_APPS_WIRING_T1, throttle1);

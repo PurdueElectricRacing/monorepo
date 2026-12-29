@@ -63,12 +63,20 @@
 // Analog inputs
 #define LVBATT_VS_PORT        (GPIOA)
 #define LVBATT_VS_PIN         (3)
+#define LVBATT_VS_ADC_PERIPH  (ADC1)
+#define LVBATT_VS_ADC_CHANNEL (4)
 #define LVBATT_CS_PORT        (GPIOB)
 #define LVBATT_CS_PIN         (0)
+#define LVBATT_CS_ADC_PERIPH  (ADC3)
+#define LVBATT_CS_ADC_CHANNEL (12)
 #define MUX1_OUT_PORT         (GPIOC)
 #define MUX1_OUT_PIN          (4)
+#define MUX1_OUT_ADC_PERIPH   (ADC2)
+#define MUX1_OUT_ADC_CHANNEL  (5)
 #define MUX2_OUT_PORT         (GPIOA)
 #define MUX2_OUT_PIN          (4)
+#define MUX2_OUT_ADC_PERIPH   (ADC2)
+#define MUX2_OUT_ADC_CHANNEL  (17)
 
 // Analog multiplexer controls
 #define MUX1_CTRL_A_PORT (GPIOA)

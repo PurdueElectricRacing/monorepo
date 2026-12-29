@@ -26,13 +26,10 @@ bool ADC_PRIV_enable(ADC_TypeDef *instance);
 /// Stop conversions and disable
 bool ADC_PRIV_disable(ADC_TypeDef *instance);
 
-/// Clear flags; select continuous or one-shot DMA requests
-void ADC_PRIV_prepare_transfer(ADC_TypeDef *instance, bool continuous);
+/// Clear flags and enable continuous circular DMA requests
+void ADC_PRIV_prepare_transfer(ADC_TypeDef *instance);
 
 /// Set ADSTART
 void ADC_PRIV_start_conversion(ADC_TypeDef *instance);
-
-/// Set ADSTP and wait for ADSTART to clear
-bool ADC_PRIV_stop_conversion(ADC_TypeDef *instance);
 
 #endif // PHAL_G4_ADC_PRIV_H

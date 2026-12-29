@@ -26,17 +26,19 @@
  * red LED indicates an initialization or conversion failure.
  */
 
-static constexpr uint32_t ADC_TEST_DAC_SETTLE_CYCLES  = 10'000U;
-static constexpr uint16_t ADC_TEST_ALLOWED_ERROR      = 48U;
+static constexpr uint32_t ADC_TEST_DAC_SETTLE_CYCLES = 10'000U;
+static constexpr uint16_t ADC_TEST_ALLOWED_ERROR     = 48U;
+static constexpr uint8_t ADC_TEST_INPUT_CHANNEL      = 1U;
 
 static PHAL_GPIO_InitConfig_t gpio_config[] = {
+    PHAL_GPIO_INIT_ANALOG(GPIOA, 0),
     PHAL_GPIO_INIT_ANALOG(GPIOA, 4),
     PHAL_GPIO_INIT_OUTPUT(LED_GREEN_PORT, LED_GREEN_PIN, GPIO_OUTPUT_LOW_SPEED),
     PHAL_GPIO_INIT_OUTPUT(LED_RED_PORT, LED_RED_PIN, GPIO_OUTPUT_LOW_SPEED),
 };
 
 static const PHAL_ADC_InitConfig_t adc_config[] = {
-    PHAL_ADC_INIT_ON(GPIOA, 0, ADC1),
+    PHAL_ADC_INIT(ADC1, ADC_TEST_INPUT_CHANNEL),
 };
 
 static const uint16_t dac_test_codes[] = {
@@ -52,8 +54,6 @@ volatile uint16_t adc_test_actual;
 volatile uint16_t adc_test_error;
 volatile uint32_t adc_test_failed_index = UINT32_MAX;
 volatile bool adc_test_passed;
-
-void HardFault_Handler(void);
 
 static void dac_init(void) {
     RCC->AHB2ENR |= RCC_AHB2ENR_DAC1EN;
@@ -82,9 +82,9 @@ static bool run_adc_dac_test(void) {
         adc_test_expected = dac_test_codes[i];
         dac_write(adc_test_expected);
 
-        adc_test_actual = PHAL_ADC_read(GPIOA, 0);
+        adc_test_actual = PHAL_ADC_read(ADC1, ADC_TEST_INPUT_CHANNEL);
         adc_test_error  = sample_error(adc_test_expected, adc_test_actual);
-        if (adc_test_actual == PHAL_ADC_INVALID_READING || adc_test_error > ADC_TEST_ALLOWED_ERROR) {
+        if (adc_test_error > ADC_TEST_ALLOWED_ERROR) {
             adc_test_failed_index = i;
             return false;
         }

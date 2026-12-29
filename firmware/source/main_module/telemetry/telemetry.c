@@ -34,8 +34,8 @@ static inline float hv_adc_to_voltage(uint16_t adc_raw) {
  */
 static_assert(VBATT_VMC_PERIOD_MS == TELEMETRY_50HZ_PERIOD_MS);
 void report_telemetry_50hz(void) {
-    uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VBATT_PORT, VBATT_PIN)) * PACK_COEFF_VBATT_VMC_VBATT);
-    uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VMC_PORT, VMC_PIN)) * PACK_COEFF_VBATT_VMC_VMC);
+    uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VBATT_ADC_PERIPH, VBATT_ADC_CHANNEL)) * PACK_COEFF_VBATT_VMC_VBATT);
+    uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VMC_ADC_PERIPH, VMC_ADC_CHANNEL)) * PACK_COEFF_VBATT_VMC_VMC);
     CAN_SEND_vbatt_vmc(vbatt, vmc);
 }
 

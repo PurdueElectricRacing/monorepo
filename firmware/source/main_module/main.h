@@ -54,9 +54,13 @@
 #define NOT_PRECHARGE_COMPLETE_PORT (GPIOC)
 #define NOT_PRECHARGE_COMPLETE_PIN  (4)
 // Analog voltage sense
-#define VMC_PORT   (GPIOA)
-#define VMC_PIN    (3)
-#define VBATT_PORT (GPIOA)
-#define VBATT_PIN  (4)
+#define VMC_PORT          (GPIOA)
+#define VMC_PIN           (3)
+#define VMC_ADC_PERIPH    (ADC1)
+#define VMC_ADC_CHANNEL   (4)
+#define VBATT_PORT        (GPIOA)
+#define VBATT_PIN         (4)
+#define VBATT_ADC_PERIPH  (ADC2)
+#define VBATT_ADC_CHANNEL (17)
 
 #endif // MAIN_H

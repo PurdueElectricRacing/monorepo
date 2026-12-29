@@ -1,7 +1,9 @@
 /**
  * @file adc.h
- * @brief G4 ADC driver: pin-based config, continuous circular-DMA sampling.
- * @author Daniel Proano (dproano@purdue.edu) && Ronak Jain (jain717@purdue.edu)
+ * @brief G4 ADC HAL public API implementation.
+ * @author Ronak Jain (jain717@purdue.edu)
+ * @author Daniel Proano (dproano@purdue.edu)
+ * @author Millan Kumar (kumar798@purdue.edu)
  */
 
 #ifndef PHAL_G4_ADC_H
@@ -13,45 +15,38 @@
 
 #include "stm32g474xx.h"
 
-static constexpr uint8_t PHAL_ADC_MAX_CHANNEL_COUNT = 16U;
-static constexpr uint16_t PHAL_ADC_INVALID_READING = UINT16_MAX;
+static constexpr uint8_t PHAL_ADC_MAX_CHANNEL_COUNT  = 16U;
+static constexpr uint8_t PHAL_ADC_MAX_CHANNEL_NUMBER = 18U;
 
 typedef struct {
-    GPIO_TypeDef *bank;     // GPIO port
-    uint8_t pin;            // 0-15
-    ADC_TypeDef *instance;  // ADC1-ADC4, or nullptr
+    ADC_TypeDef *periph; // ADC1-ADC4
+    uint8_t channel;     // 1-18
 } PHAL_ADC_InitConfig_t;
 
 /**
- * @brief Set pins to analog, assign each to an ADC, and start continuous sampling
+ * @brief Configure requested ADC channels and start continuous circular-DMA sampling.
  *
- * Auto-assigned pins go to their least loaded wired ADC after forced and single-ADC
- * pins are placed.
+ * Caller is responsible for configuring the corresponding GPIO pins to analog mode
+ * (PHAL_GPIO_INIT_ANALOG) before sampling.
  *
- * @return false if already initialized, config is empty, a pin is unmapped or
- *         duplicated, a forced ADC isn't wired to its pin, or hardware setup fails
+ * @return false if config is null/empty, a peripheral or channel is invalid,
+ *         an entry is duplicated, an ADC exceeds 16 channels, or hardware/DMA
+ *         setup fails
  */
 bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len);
 
 /**
- * @brief Latest 12-bit sample (0-4095) for a pin
- * @return PHAL_ADC_INVALID_READING on failure
+ * @brief Latest 12-bit sample (0-4095) for an ADC peripheral and channel
+ *
+ * Traps (triggers a HardFault) if the driver is uninitialized or if
+ * (periph, channel) is invalid or was not configured in PHAL_ADC_init().
  */
-uint16_t PHAL_ADC_read(const GPIO_TypeDef *bank, uint8_t pin);
+uint16_t PHAL_ADC_read(const ADC_TypeDef *periph, uint8_t channel);
 
-#define PHAL_ADC_INIT(gpio_bank, pin_num)                                      \
+#define PHAL_ADC_INIT(adc_periph, adc_channel)                                 \
     {                                                                          \
-        .bank = gpio_bank,                                                     \
-        .pin = pin_num,                                                        \
-        .instance = nullptr                                                    \
-    }
-
-// Analog pin on a specific ADC, which must be wired to the pin
-#define PHAL_ADC_INIT_ON(gpio_bank, pin_num, adc_instance)                     \
-    {                                                                          \
-        .bank = gpio_bank,                                                     \
-        .pin = pin_num,                                                        \
-        .instance = adc_instance                                               \
+        .periph  = adc_periph,                                                 \
+        .channel = adc_channel,                                                \
     }
 
 #endif // PHAL_G4_ADC_H
