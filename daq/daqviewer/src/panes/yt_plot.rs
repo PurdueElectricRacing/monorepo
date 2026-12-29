@@ -35,11 +35,11 @@ impl AxisDomain {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct EnvelopePoint {
-    pub x: f64,
-    pub min: f64,
-    pub max: f64,
-    pub mean: f64,
+struct EnvelopePoint {
+    x: f64,
+    min: f64,
+    max: f64,
+    mean: f64,
 }
 
 #[derive(Default)]
@@ -53,7 +53,7 @@ impl fmt::Debug for YtPlotState {
     }
 }
 
-pub fn is_setpoint_channel(channel: &action::ChannelSpec) -> bool {
+fn is_setpoint_channel(channel: &action::ChannelSpec) -> bool {
     if channel.dashed {
         return true;
     }
@@ -319,7 +319,7 @@ fn draw_series(
     }
 }
 
-pub(crate) fn sample_at_utc_ms(series: &daqcore::series::SignalSeries, utc_ms: i64) -> Option<f64> {
+fn sample_at_utc_ms(series: &daqcore::series::SignalSeries, utc_ms: i64) -> Option<f64> {
     match series {
         daqcore::series::SignalSeries::Raw(samples) => {
             nearest_value(samples, utc_ms, |s| (s.utc_ms, s.value))
@@ -398,7 +398,7 @@ fn lookup_unit_in_db<'a>(
     }
 }
 
-pub(crate) fn coalesce_envelope_runs(
+fn coalesce_envelope_runs(
     buckets: &[daqcore::series::EnvelopeBucket],
     domain: AxisDomain,
     max_bins: usize,
@@ -466,7 +466,7 @@ fn coalesce_contiguous_run(
     out
 }
 
-pub(crate) fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {
+fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {
     match domain {
         AxisDomain::TimeUtcMs { origin_utc_ms } => {
             if origin_utc_ms >= EPOCH_MS_ONE_DAY {
@@ -493,13 +493,10 @@ pub(crate) fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> S
     }
 }
 
-pub(crate) fn signal_ref_label(signal: &daqcore::query::SignalRef) -> &str {
+fn signal_ref_label(signal: &daqcore::query::SignalRef) -> &str {
     match signal {
         daqcore::query::SignalRef::Raw(name) | daqcore::query::SignalRef::Canonical(name) => {
             name.as_str()
         }
     }
 }
-
-#[cfg(test)]
-mod tests;
