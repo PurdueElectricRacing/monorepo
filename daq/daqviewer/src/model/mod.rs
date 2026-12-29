@@ -68,6 +68,7 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    top_bar: ui::top_bar::TopBar,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -88,6 +89,7 @@ impl ViewerModel {
             theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
+            top_bar: ui::top_bar::TopBar::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -134,6 +136,29 @@ impl ViewerModel {
             .into_iter()
             .map(|part| part.descriptor)
             .collect()
+    }
+
+    pub fn clock_confidence_at(
+        &self,
+        utc_ms: i64,
+    ) -> Option<daqcore::ingest::clock::ClockConfidence> {
+        let day_id = self.active_day.as_deref()?;
+        let matches = |part: &&daqcore::catalog::PartitionSummary| {
+            part.day_id == day_id
+                && part.descriptor.start_utc_ms <= utc_ms
+                && utc_ms <= part.descriptor.end_utc_ms
+        };
+        // Check local first so local provenance wins over remote on duplicate partition IDs.
+        self.local_catalog
+            .partitions
+            .iter()
+            .find(matches)
+            .or_else(|| {
+                self.remote_catalog
+                    .as_ref()
+                    .and_then(|remote| remote.partitions.iter().find(matches))
+            })
+            .map(|part| part.clock_confidence)
     }
 
     /// Consume any pending repaint flag for demand-driven rendering.
@@ -331,6 +356,18 @@ impl ViewerModel {
         self.advance_playback(ctx);
 
         let mut pending_actions = Vec::new();
+        let top_bar_input = ui::top_bar::TopBarInput {
+            active_day: self.active_day.as_deref(),
+            local_catalog: &self.local_catalog,
+            remote_catalog: self.remote_catalog.as_ref(),
+            playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
+            theme: self.theme,
+            zoom_factor: self.zoom_factor,
+            can_undo: self.undo.can_undo(),
+            can_redo: self.undo.can_redo(),
+        };
+        self.top_bar.show(ctx, top_bar_input, &mut pending_actions);
+
         let partitions = self.active_partition_summaries();
         self.timeline_bar.show(
             ctx,
