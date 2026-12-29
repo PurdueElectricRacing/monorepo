@@ -153,7 +153,8 @@ fn show_trace_header(
 
                 if loading {
                     ui.label(egui::RichText::new("Loading...").italics().small().weak());
-                } else if has_failed {
+                }
+                if has_failed {
                     ui.label(
                         egui::RichText::new("Tile load failed")
                             .italics()
