@@ -43,6 +43,18 @@ impl DayOrigin {
             Self::Both => "Local + Cloud",
         }
     }
+
+    const fn from_local_flag(is_local: bool) -> Self {
+        if is_local { Self::Local } else { Self::Remote }
+    }
+
+    const fn merged_with(self, is_local: bool) -> Self {
+        match (self, is_local) {
+            (Self::Local, true) => Self::Local,
+            (Self::Remote, false) => Self::Remote,
+            _ => Self::Both,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,16 +78,43 @@ struct MergedTrackDay {
 
 impl MergedTrackDay {
     fn display_label(&self) -> String {
-        let base = if self.date_iso.is_empty() {
-            self.day_id.as_str()
-        } else {
-            self.date_iso.as_str()
-        };
-        if self.title.is_empty() || self.title == base {
-            base.to_owned()
-        } else {
-            format!("{base} — {}", self.title)
-        }
+        format_day_label(&self.day_id, &self.date_iso, &self.title)
+    }
+}
+
+fn format_day_label(day_id: &str, date_iso: &str, title: &str) -> String {
+    let base = if date_iso.is_empty() {
+        day_id
+    } else {
+        date_iso
+    };
+    if title.is_empty() || title == base {
+        base.to_owned()
+    } else {
+        format!("{base} — {title}")
+    }
+}
+
+fn active_day_button_label(input: TopBarInput<'_>) -> String {
+    let Some(day_id) = input.active_day else {
+        return "Select Track Day ▾".to_owned();
+    };
+    let day = input
+        .local_catalog
+        .days
+        .iter()
+        .find(|day| day.day_id == day_id)
+        .or_else(|| {
+            input
+                .remote_catalog
+                .and_then(|remote| remote.days.iter().find(|day| day.day_id == day_id))
+        });
+    match day {
+        Some(day) => format!(
+            "{} ▾",
+            format_day_label(&day.day_id, &day.date_iso, &day.title)
+        ),
+        None => format!("{day_id} ▾"),
     }
 }
 
@@ -145,115 +184,82 @@ fn day_clock_badge(summary: DayClockSummary, palette: &ui::theme::Palette) -> Cl
     }
 }
 
+struct DayEntry {
+    date_iso: String,
+    title: String,
+    origin: DayOrigin,
+    seen_partitions: HashSet<String>,
+    gps_count: usize,
+    manual_count: usize,
+}
+
+impl DayEntry {
+    fn new(date_iso: String, title: String, is_local: bool) -> Self {
+        Self {
+            date_iso,
+            title,
+            origin: DayOrigin::from_local_flag(is_local),
+            seen_partitions: HashSet::new(),
+            gps_count: 0,
+            manual_count: 0,
+        }
+    }
+}
+
 /// Merge local and remote track days with local metadata taking precedence, sorted newest-first.
 fn merge_track_days(
     local: &daqcore::catalog::CatalogSnapshot,
     remote: Option<&daqcore::catalog::CatalogSnapshot>,
 ) -> Vec<MergedTrackDay> {
-    struct DayAccumulator {
-        date_iso: String,
-        title: String,
-        has_local: bool,
-        has_remote: bool,
-        seen_partitions: HashSet<String>,
-        gps_count: usize,
-        manual_count: usize,
-    }
+    let mut days: BTreeMap<String, DayEntry> = BTreeMap::new();
 
-    let mut days: BTreeMap<String, DayAccumulator> = BTreeMap::new();
+    // Local runs before remote so local metadata and clock provenance win on duplicates.
+    let catalogs = [(local, true)]
+        .into_iter()
+        .chain(remote.map(|catalog| (catalog, false)));
 
-    for day in &local.days {
-        days.insert(
-            day.day_id.clone(),
-            DayAccumulator {
-                date_iso: day.date_iso.clone(),
-                title: day.title.clone(),
-                has_local: true,
-                has_remote: false,
-                seen_partitions: HashSet::new(),
-                gps_count: 0,
-                manual_count: 0,
-            },
-        );
-    }
-
-    if let Some(remote) = remote {
-        for day in &remote.days {
+    for (catalog, is_local) in catalogs {
+        for day in &catalog.days {
             days.entry(day.day_id.clone())
-                .and_modify(|acc| {
-                    acc.has_remote = true;
-                })
-                .or_insert_with(|| DayAccumulator {
-                    date_iso: day.date_iso.clone(),
-                    title: day.title.clone(),
-                    has_local: false,
-                    has_remote: true,
-                    seen_partitions: HashSet::new(),
-                    gps_count: 0,
-                    manual_count: 0,
+                .and_modify(|entry| entry.origin = entry.origin.merged_with(is_local))
+                .or_insert_with(|| {
+                    DayEntry::new(day.date_iso.clone(), day.title.clone(), is_local)
                 });
         }
-    }
 
-    let mut ingest_partitions = |partitions: &[daqcore::catalog::PartitionSummary],
-                                 is_local: bool| {
-        for part in partitions {
-            let acc = days
+        for part in &catalog.partitions {
+            let entry = days
                 .entry(part.day_id.clone())
-                .or_insert_with(|| DayAccumulator {
-                    date_iso: part.day_id.clone(),
-                    title: String::new(),
-                    has_local: is_local,
-                    has_remote: !is_local,
-                    seen_partitions: HashSet::new(),
-                    gps_count: 0,
-                    manual_count: 0,
-                });
-            if is_local {
-                acc.has_local = true;
-            } else {
-                acc.has_remote = true;
-            }
-            if acc
+                .or_insert_with(|| DayEntry::new(part.day_id.clone(), String::new(), is_local));
+            entry.origin = entry.origin.merged_with(is_local);
+            if entry
                 .seen_partitions
                 .insert(part.descriptor.partition_id.clone())
             {
                 match part.clock_confidence {
-                    daqcore::ingest::clock::ClockConfidence::GpsSynced => acc.gps_count += 1,
-                    daqcore::ingest::clock::ClockConfidence::Manual => acc.manual_count += 1,
+                    daqcore::ingest::clock::ClockConfidence::GpsSynced => entry.gps_count += 1,
+                    daqcore::ingest::clock::ClockConfidence::Manual => entry.manual_count += 1,
                 }
             }
         }
-    };
-
-    // Process local partitions before remote so local clock provenance wins on duplicate IDs.
-    ingest_partitions(&local.partitions, true);
-    if let Some(remote) = remote {
-        ingest_partitions(&remote.partitions, false);
     }
 
     let mut merged: Vec<MergedTrackDay> = days
         .into_iter()
-        .map(|(day_id, acc)| {
-            let origin = match (acc.has_local, acc.has_remote) {
-                (true, true) => DayOrigin::Both,
-                (true, false) => DayOrigin::Local,
-                (false, true) => DayOrigin::Remote,
-                (false, false) => DayOrigin::Local,
-            };
-            let clock_summary = match (acc.gps_count, acc.manual_count) {
+        .map(|(day_id, entry)| {
+            let clock_summary = match (entry.gps_count, entry.manual_count) {
                 (0, 0) => DayClockSummary::Empty,
                 (_, 0) => DayClockSummary::AllGpsSynced,
                 (0, _) => DayClockSummary::ManualOnly,
                 (_, _) => DayClockSummary::Mixed,
             };
-            let parsed_date = parse_iso_date(&acc.date_iso).or_else(|| parse_iso_date(&day_id));
+            let parsed_date = parse_iso_date(&entry.date_iso).or_else(|| parse_iso_date(&day_id));
             MergedTrackDay {
                 day_id,
-                date_iso: acc.date_iso,
-                title: acc.title,
-                origin,
-                partition_count: acc.seen_partitions.len(),
+                date_iso: entry.date_iso,
+                title: entry.title,
+                origin: entry.origin,
+                partition_count: entry.seen_partitions.len(),
                 clock_summary,
                 parsed_date,
             }
@@ -281,23 +287,12 @@ impl TopBar {
         pending_actions: &mut Vec<action::Action>,
     ) {
         let palette = input.theme.palette();
-        let merged_days = merge_track_days(input.local_catalog, input.remote_catalog);
-        let active_day = input
-            .active_day
-            .and_then(|id| merged_days.iter().find(|day| day.day_id == id));
 
         egui::TopBottomPanel::top("daqviewer_top_bar")
             .exact_height(TOP_BAR_HEIGHT)
             .show(ctx, |ui| {
                 ui.horizontal_centered(|ui| {
-                    self.show_day_navigator(
-                        ui,
-                        input.active_day,
-                        &merged_days,
-                        active_day,
-                        palette,
-                        pending_actions,
-                    );
+                    self.show_day_navigator(ui, input, palette, pending_actions);
 
                     let badge = playhead_clock_badge(input.playhead_confidence, palette);
                     show_badge(ui, badge);
@@ -312,19 +307,11 @@ impl TopBar {
     fn show_day_navigator(
         &mut self,
         ui: &mut egui::Ui,
-        active_day_id: Option<&str>,
-        merged_days: &[MergedTrackDay],
-        active_day: Option<&MergedTrackDay>,
+        input: TopBarInput<'_>,
         palette: &ui::theme::Palette,
         pending_actions: &mut Vec<action::Action>,
     ) {
-        let button_text = match active_day {
-            Some(day) => format!("{} ▾", day.display_label()),
-            None => match active_day_id {
-                Some(day_id) => format!("{day_id} ▾"),
-                None => "Select Track Day ▾".to_owned(),
-            },
-        };
+        let button_text = active_day_button_label(input);
         let toggle_response = ui
             .add(egui::Button::new(egui::RichText::new(button_text).strong()))
             .on_hover_text("Browse track days across local storage and cloud catalog");
@@ -335,15 +322,20 @@ impl TopBar {
                 ui.set_min_width(CALENDAR_POPUP_WIDTH);
                 ui.set_max_width(CALENDAR_POPUP_WIDTH);
 
+                let merged_days = merge_track_days(input.local_catalog, input.remote_catalog);
+                let active_day = input
+                    .active_day
+                    .and_then(|id| merged_days.iter().find(|day| day.day_id == id));
+
                 self.show_calendar_grid(
                     ui,
-                    active_day_id,
-                    merged_days,
+                    input.active_day,
+                    &merged_days,
                     active_day,
                     pending_actions,
                 );
                 ui.separator();
-                show_day_list(ui, active_day_id, merged_days, palette, pending_actions);
+                show_day_list(ui, input.active_day, &merged_days, palette, pending_actions);
             });
     }
 
