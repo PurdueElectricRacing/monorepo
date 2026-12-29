@@ -61,28 +61,65 @@ impl DayOrigin {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum DayClockSummary {
-    AllGpsSynced,
-    Mixed,
-    ManualOnly,
-    Empty,
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct MergedTrackDay {
     day_id: String,
     date_iso: String,
     title: String,
     origin: DayOrigin,
-    partition_count: usize,
-    clock_summary: DayClockSummary,
+    gps_count: usize,
+    manual_count: usize,
     parsed_date: Option<chrono::NaiveDate>,
 }
 
 impl MergedTrackDay {
+    fn new(day_id: String, date_iso: String, title: String, is_local: bool) -> Self {
+        let parsed_date = parse_iso_date(&date_iso).or_else(|| parse_iso_date(&day_id));
+        Self {
+            day_id,
+            date_iso,
+            title,
+            origin: DayOrigin::from_local_flag(is_local),
+            gps_count: 0,
+            manual_count: 0,
+            parsed_date,
+        }
+    }
+
+    fn partition_count(&self) -> usize {
+        self.gps_count + self.manual_count
+    }
+
     fn display_label(&self) -> String {
         format_day_label(&self.day_id, &self.date_iso, &self.title)
+    }
+
+    fn clock_badge(
+        &self,
+        palette: &ui::theme::Palette,
+    ) -> (&'static str, egui::Color32, &'static str) {
+        match (self.gps_count, self.manual_count) {
+            (0, 0) => (
+                "No Runs",
+                palette.muted_text,
+                "No partitions recorded for this track day",
+            ),
+            (_, 0) => (
+                "GPS",
+                palette.success,
+                "All partitions in this track day are GPS synced",
+            ),
+            (0, _) => (
+                "Manual",
+                palette.fault_warn,
+                "All partitions in this track day use manual clock anchors",
+            ),
+            (_, _) => (
+                "GPS + Manual",
+                palette.fault_info,
+                "Contains both GPS-synced and manually anchored partitions",
+            ),
+        }
     }
 }
 
@@ -130,80 +167,26 @@ fn days_in_month(first_of_month: chrono::NaiveDate) -> u32 {
         .unwrap_or(31)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct ClockBadge {
-    label: &'static str,
-    color: egui::Color32,
-    tooltip: &'static str,
-}
-
 fn playhead_clock_badge(
     confidence: Option<daqcore::ingest::clock::ClockConfidence>,
     palette: &ui::theme::Palette,
-) -> ClockBadge {
+) -> (&'static str, egui::Color32, &'static str) {
     match confidence {
-        Some(daqcore::ingest::clock::ClockConfidence::GpsSynced) => ClockBadge {
-            label: "GPS Synced",
-            color: palette.success,
-            tooltip: "Canonical SD partition aligned to GPS time frames",
-        },
-        Some(daqcore::ingest::clock::ClockConfidence::Manual) => ClockBadge {
-            label: "Manual Clock",
-            color: palette.fault_warn,
-            tooltip: "Canonical SD partition anchored from a manual start timestamp",
-        },
-        None => ClockBadge {
-            label: "Unlogged",
-            color: palette.muted_text,
-            tooltip: "Playhead is over an unlogged gap or no track day is active",
-        },
-    }
-}
-
-fn day_clock_badge(summary: DayClockSummary, palette: &ui::theme::Palette) -> ClockBadge {
-    match summary {
-        DayClockSummary::AllGpsSynced => ClockBadge {
-            label: "GPS",
-            color: palette.success,
-            tooltip: "All partitions in this track day are GPS synced",
-        },
-        DayClockSummary::Mixed => ClockBadge {
-            label: "GPS + Manual",
-            color: palette.fault_info,
-            tooltip: "Contains both GPS-synced and manually anchored partitions",
-        },
-        DayClockSummary::ManualOnly => ClockBadge {
-            label: "Manual",
-            color: palette.fault_warn,
-            tooltip: "All partitions in this track day use manual clock anchors",
-        },
-        DayClockSummary::Empty => ClockBadge {
-            label: "No Runs",
-            color: palette.muted_text,
-            tooltip: "No partitions recorded for this track day",
-        },
-    }
-}
-
-struct DayEntry {
-    date_iso: String,
-    title: String,
-    origin: DayOrigin,
-    seen_partitions: HashSet<String>,
-    gps_count: usize,
-    manual_count: usize,
-}
-
-impl DayEntry {
-    fn new(date_iso: String, title: String, is_local: bool) -> Self {
-        Self {
-            date_iso,
-            title,
-            origin: DayOrigin::from_local_flag(is_local),
-            seen_partitions: HashSet::new(),
-            gps_count: 0,
-            manual_count: 0,
-        }
+        Some(daqcore::ingest::clock::ClockConfidence::GpsSynced) => (
+            "GPS Synced",
+            palette.success,
+            "Canonical SD partition aligned to GPS time frames",
+        ),
+        Some(daqcore::ingest::clock::ClockConfidence::Manual) => (
+            "Manual Clock",
+            palette.fault_warn,
+            "Canonical SD partition anchored from a manual start timestamp",
+        ),
+        None => (
+            "Unlogged",
+            palette.muted_text,
+            "Playhead is over an unlogged gap or no track day is active",
+        ),
     }
 }
 
@@ -212,7 +195,8 @@ fn merge_track_days(
     local: &daqcore::catalog::CatalogSnapshot,
     remote: Option<&daqcore::catalog::CatalogSnapshot>,
 ) -> Vec<MergedTrackDay> {
-    let mut days: BTreeMap<String, DayEntry> = BTreeMap::new();
+    let mut days: BTreeMap<String, MergedTrackDay> = BTreeMap::new();
+    let mut seen_partitions: HashSet<(&str, &str)> = HashSet::new();
 
     // Local runs before remote so local metadata and clock provenance win on duplicates.
     let catalogs = [(local, true)]
@@ -224,19 +208,26 @@ fn merge_track_days(
             days.entry(day.day_id.clone())
                 .and_modify(|entry| entry.origin = entry.origin.merged_with(is_local))
                 .or_insert_with(|| {
-                    DayEntry::new(day.date_iso.clone(), day.title.clone(), is_local)
+                    MergedTrackDay::new(
+                        day.day_id.clone(),
+                        day.date_iso.clone(),
+                        day.title.clone(),
+                        is_local,
+                    )
                 });
         }
 
         for part in &catalog.partitions {
-            let entry = days
-                .entry(part.day_id.clone())
-                .or_insert_with(|| DayEntry::new(part.day_id.clone(), String::new(), is_local));
+            let entry = days.entry(part.day_id.clone()).or_insert_with(|| {
+                MergedTrackDay::new(
+                    part.day_id.clone(),
+                    part.day_id.clone(),
+                    String::new(),
+                    is_local,
+                )
+            });
             entry.origin = entry.origin.merged_with(is_local);
-            if entry
-                .seen_partitions
-                .insert(part.descriptor.partition_id.clone())
-            {
+            if seen_partitions.insert((&part.day_id, &part.descriptor.partition_id)) {
                 match part.clock_confidence {
                     daqcore::ingest::clock::ClockConfidence::GpsSynced => entry.gps_count += 1,
                     daqcore::ingest::clock::ClockConfidence::Manual => entry.manual_count += 1,
@@ -245,28 +236,7 @@ fn merge_track_days(
         }
     }
 
-    let mut merged: Vec<MergedTrackDay> = days
-        .into_iter()
-        .map(|(day_id, entry)| {
-            let clock_summary = match (entry.gps_count, entry.manual_count) {
-                (0, 0) => DayClockSummary::Empty,
-                (_, 0) => DayClockSummary::AllGpsSynced,
-                (0, _) => DayClockSummary::ManualOnly,
-                (_, _) => DayClockSummary::Mixed,
-            };
-            let parsed_date = parse_iso_date(&entry.date_iso).or_else(|| parse_iso_date(&day_id));
-            MergedTrackDay {
-                day_id,
-                date_iso: entry.date_iso,
-                title: entry.title,
-                origin: entry.origin,
-                partition_count: entry.seen_partitions.len(),
-                clock_summary,
-                parsed_date,
-            }
-        })
-        .collect();
-
+    let mut merged: Vec<MergedTrackDay> = days.into_values().collect();
     merged.sort_by(|a, b| {
         b.date_iso
             .cmp(&a.date_iso)
@@ -295,8 +265,9 @@ impl TopBar {
                 ui.horizontal_centered(|ui| {
                     self.show_day_navigator(ui, input, palette, pending_actions);
 
-                    let badge = playhead_clock_badge(input.playhead_confidence, palette);
-                    show_badge(ui, badge);
+                    let (label, color, tooltip) =
+                        playhead_clock_badge(input.playhead_confidence, palette);
+                    show_badge(ui, label, color, tooltip);
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         show_right_controls(ui, input, palette, pending_actions);
@@ -328,17 +299,7 @@ impl TopBar {
                 ui.set_max_width(CALENDAR_POPUP_WIDTH);
 
                 let merged_days = merge_track_days(input.local_catalog, input.remote_catalog);
-                let active_day = input
-                    .active_day
-                    .and_then(|id| merged_days.iter().find(|day| day.day_id == id));
-
-                self.show_calendar_grid(
-                    ui,
-                    input.active_day,
-                    &merged_days,
-                    active_day,
-                    pending_actions,
-                );
+                self.show_calendar_grid(ui, input.active_day, &merged_days, pending_actions);
                 ui.separator();
                 show_day_list(ui, input.active_day, &merged_days, palette, pending_actions);
             });
@@ -348,17 +309,18 @@ impl TopBar {
         &mut self,
         active_day_id: Option<&str>,
         merged_days: &[MergedTrackDay],
-        active_day: Option<&MergedTrackDay>,
     ) -> chrono::NaiveDate {
+        let active_date = active_day_id
+            .and_then(|id| merged_days.iter().find(|day| day.day_id == id))
+            .and_then(|day| day.parsed_date);
         if self.synced_day.as_deref() != active_day_id {
             self.synced_day = active_day_id.map(str::to_owned);
-            if let Some(date) = active_day.and_then(|day| day.parsed_date) {
+            if let Some(date) = active_date {
                 self.visible_month = Some(month_start(date));
             }
         }
         *self.visible_month.get_or_insert_with(|| {
-            active_day
-                .and_then(|day| day.parsed_date)
+            active_date
                 .or_else(|| merged_days.iter().find_map(|day| day.parsed_date))
                 .map(month_start)
                 .unwrap_or_else(|| {
@@ -372,45 +334,36 @@ impl TopBar {
         ui: &mut egui::Ui,
         active_day_id: Option<&str>,
         merged_days: &[MergedTrackDay],
-        active_day: Option<&MergedTrackDay>,
         pending_actions: &mut Vec<action::Action>,
     ) {
-        let mut visible_month = self.resolve_visible_month(active_day_id, merged_days, active_day);
+        let mut visible_month = self.resolve_visible_month(active_day_id, merged_days);
 
-        let (header_rect, _) = ui.allocate_exact_size(
-            egui::vec2(ui.available_width(), CALENDAR_HEADER_HEIGHT),
-            egui::Sense::hover(),
-        );
-        let mut left_ui = ui.new_child(
-            egui::UiBuilder::new()
-                .max_rect(header_rect)
-                .layout(egui::Layout::left_to_right(egui::Align::Center)),
-        );
-        if left_ui
-            .add(egui::Button::new(egui::RichText::new("‹").size(16.0)).frame(false))
-            .on_hover_text("Previous month")
-            .clicked()
-            && let Some(prev) = visible_month.checked_sub_months(chrono::Months::new(1))
-        {
-            visible_month = prev;
-        }
-        let mut center_ui = ui.new_child(egui::UiBuilder::new().max_rect(header_rect).layout(
-            egui::Layout::centered_and_justified(egui::Direction::LeftToRight),
-        ));
-        center_ui.strong(visible_month.format("%B %Y").to_string());
-        let mut right_ui = ui.new_child(
-            egui::UiBuilder::new()
-                .max_rect(header_rect)
-                .layout(egui::Layout::right_to_left(egui::Align::Center)),
-        );
-        if right_ui
-            .add(egui::Button::new(egui::RichText::new("›").size(16.0)).frame(false))
-            .on_hover_text("Next month")
-            .clicked()
-            && let Some(next) = visible_month.checked_add_months(chrono::Months::new(1))
-        {
-            visible_month = next;
-        }
+        ui.horizontal(|ui| {
+            if ui
+                .add(egui::Button::new(egui::RichText::new("‹").size(16.0)).frame(false))
+                .on_hover_text("Previous month")
+                .clicked()
+                && let Some(prev) = visible_month.checked_sub_months(chrono::Months::new(1))
+            {
+                visible_month = prev;
+            }
+            let title_width = (ui.available_width() - 24.0).max(0.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(title_width, CALENDAR_HEADER_HEIGHT),
+                egui::Layout::centered_and_justified(egui::Direction::LeftToRight),
+                |ui| {
+                    ui.strong(visible_month.format("%B %Y").to_string());
+                },
+            );
+            if ui
+                .add(egui::Button::new(egui::RichText::new("›").size(16.0)).frame(false))
+                .on_hover_text("Next month")
+                .clicked()
+                && let Some(next) = visible_month.checked_add_months(chrono::Months::new(1))
+            {
+                visible_month = next;
+            }
+        });
         self.visible_month = Some(visible_month);
 
         let mut days_by_date: HashMap<chrono::NaiveDate, &MergedTrackDay> = HashMap::new();
@@ -420,7 +373,6 @@ impl TopBar {
             }
         }
 
-        let active_date = active_day.and_then(|day| day.parsed_date);
         let leading = visible_month.weekday().num_days_from_sunday() as usize;
         let total_days = days_in_month(visible_month);
 
@@ -439,13 +391,12 @@ impl TopBar {
 
                 let mut col = leading;
                 for day_num in 1..=total_days {
-                    let date = visible_month.with_day(day_num);
-                    let matched = date.and_then(|d| days_by_date.get(&d).copied());
-                    let is_active = date.is_some() && date == active_date;
+                    let matched = visible_month
+                        .with_day(day_num)
+                        .and_then(|d| days_by_date.get(&d).copied());
 
                     if let Some(track_day) = matched {
-                        let is_selected =
-                            is_active || active_day_id == Some(track_day.day_id.as_str());
+                        let is_selected = active_day_id == Some(track_day.day_id.as_str());
                         let label = egui::RichText::new(format!("{day_num:2}")).strong();
                         let response = ui
                             .selectable_label(is_selected, label)
@@ -488,15 +439,15 @@ fn show_day_list(
         .show(ui, |ui| {
             for day in merged_days {
                 let selected = active_day_id == Some(day.day_id.as_str());
-                let badge = day_clock_badge(day.clock_summary, palette);
+                let (label, color, tooltip) = day.clock_badge(palette);
                 ui.horizontal(|ui| {
                     if ui.selectable_label(selected, day.display_label()).clicked() {
                         pending_actions.push(action::Action::SelectDay(day.day_id.clone()));
                         ui.close();
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        show_badge(ui, badge);
-                        let meta = format!("{} · {}r", day.origin.label(), day.partition_count);
+                        show_badge(ui, label, color, tooltip);
+                        let meta = format!("{} · {}r", day.origin.label(), day.partition_count());
                         ui.label(egui::RichText::new(meta).small().weak());
                     });
                 });
@@ -618,20 +569,15 @@ fn paint_dropdown_arrow(ui: &egui::Ui, rect: egui::Rect, color: egui::Color32) {
     ));
 }
 
-fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
-    let fill = badge.color.gamma_multiply(BADGE_FILL_ALPHA);
-    let stroke = badge.color.gamma_multiply(BADGE_STROKE_ALPHA);
+fn show_badge(ui: &mut egui::Ui, label: &str, color: egui::Color32, tooltip: &str) {
+    let fill = color.gamma_multiply(BADGE_FILL_ALPHA);
+    let stroke = color.gamma_multiply(BADGE_STROKE_ALPHA);
     ui.add(
-        egui::Button::new(
-            egui::RichText::new(badge.label)
-                .small()
-                .strong()
-                .color(badge.color),
-        )
-        .fill(fill)
-        .stroke(egui::Stroke::new(1.0_f32, stroke))
-        .corner_radius(3.0)
-        .sense(egui::Sense::hover()),
+        egui::Button::new(egui::RichText::new(label).small().strong().color(color))
+            .fill(fill)
+            .stroke(egui::Stroke::new(1.0_f32, stroke))
+            .corner_radius(3.0)
+            .sense(egui::Sense::hover()),
     )
-    .on_hover_text(badge.tooltip);
+    .on_hover_text(tooltip);
 }
