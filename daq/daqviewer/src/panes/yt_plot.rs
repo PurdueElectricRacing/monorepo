@@ -375,11 +375,6 @@ fn resolve_unit<'a>(
             return unit;
         }
     }
-    for db in superdbcs.values() {
-        if let Some(unit) = lookup_unit_in_db(db, signal) {
-            return unit;
-        }
-    }
     ""
 }
 
