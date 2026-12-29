@@ -136,26 +136,25 @@ impl ViewerModel {
             .collect()
     }
 
-    pub fn active_day_bounds(&self) -> Option<(i64, i64)> {
-        let summaries = self.active_partition_summaries();
-        let first = summaries.first()?;
-        let mut min_start = first.descriptor.start_utc_ms;
-        let mut max_end = first.descriptor.end_utc_ms;
-        for part in &summaries[1..] {
-            min_start = min_start.min(part.descriptor.start_utc_ms);
-            max_end = max_end.max(part.descriptor.end_utc_ms);
-        }
-        Some((min_start, max_end))
-    }
-
     pub fn clock_confidence_at(
         &self,
         utc_ms: i64,
     ) -> Option<daqcore::ingest::clock::ClockConfidence> {
-        self.active_partition_summaries()
-            .into_iter()
-            .find(|part| {
-                part.descriptor.start_utc_ms <= utc_ms && utc_ms <= part.descriptor.end_utc_ms
+        let day_id = self.active_day.as_deref()?;
+        let matches = |part: &&daqcore::catalog::PartitionSummary| {
+            part.day_id == day_id
+                && part.descriptor.start_utc_ms <= utc_ms
+                && utc_ms <= part.descriptor.end_utc_ms
+        };
+        // Check local first so local provenance wins over remote on duplicate partition IDs.
+        self.local_catalog
+            .partitions
+            .iter()
+            .find(matches)
+            .or_else(|| {
+                self.remote_catalog
+                    .as_ref()
+                    .and_then(|remote| remote.partitions.iter().find(matches))
             })
             .map(|part| part.clock_confidence)
     }
@@ -459,9 +458,16 @@ impl ViewerModel {
     }
 
     fn fit_timeline_to_active_day(&mut self) {
-        let Some((min_start, max_end)) = self.active_day_bounds() else {
+        let partitions = self.active_partitions();
+        let Some(first) = partitions.first() else {
             return;
         };
+        let mut min_start = first.start_utc_ms;
+        let mut max_end = first.end_utc_ms;
+        for part in &partitions[1..] {
+            min_start = min_start.min(part.start_utc_ms);
+            max_end = max_end.max(part.end_utc_ms);
+        }
         self.timeline.set_range(min_start, max_end);
         self.timeline.set_playhead(min_start);
         self.timeline_needs_fit = false;
