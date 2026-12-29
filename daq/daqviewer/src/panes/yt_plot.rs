@@ -5,6 +5,7 @@ const ENVELOPE_FILL_ALPHA: f32 = 0.18;
 const TRACE_WIDTH: f32 = 1.6;
 const PLAYHEAD_WIDTH: f32 = 1.5;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
+const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
 const PICKER_WIDTH: f32 = 260.0;
 const PICKER_MAX_HEIGHT: f32 = 260.0;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
@@ -128,7 +129,16 @@ fn show_trace_header(
     queried: &[daqcore::query::QueryResult],
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let loading = queried.iter().any(|res| !res.missing_tiles.is_empty());
+    let loading = queried.iter().any(|res| {
+        res.missing_tiles
+            .iter()
+            .any(|key| ctx.in_flight_tiles.contains(key))
+    });
+    let has_failed = queried.iter().any(|res| {
+        res.missing_tiles
+            .iter()
+            .any(|key| ctx.failed_tiles.contains_key(key))
+    });
 
     egui::ScrollArea::horizontal()
         .id_salt(("yt_plot_header", tile_id))
@@ -143,6 +153,13 @@ fn show_trace_header(
 
                 if loading {
                     ui.label(egui::RichText::new("Loading...").italics().small().weak());
+                } else if has_failed {
+                    ui.label(
+                        egui::RichText::new("Tile load failed")
+                            .italics()
+                            .small()
+                            .color(ctx.theme.palette().fault_error),
+                    );
                 }
             });
         });
@@ -198,10 +215,15 @@ fn show_trace_chip(
 
     let label = signal_ref_label(&trace.signal);
     let unit = resolve_unit(&trace.signal, ctx.partitions, &ctx.query_engine.superdbcs);
-    let chip_text = match result
-        .series
-        .as_ref()
-        .and_then(|series| sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms))
+    let playhead = ctx.timeline.playhead_utc_ms;
+    let in_partition = ctx
+        .partitions
+        .iter()
+        .any(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
+    let chip_text = match in_partition
+        .then_some(result.series.as_ref())
+        .flatten()
+        .and_then(|series| sample_at_utc_ms(series, playhead))
     {
         Some(val) if unit.is_empty() => format!("{label} {val:.2}"),
         Some(val) => format!("{label} {val:.2} {unit}"),
@@ -341,14 +363,14 @@ fn nearest_value<T>(
     extract: impl Fn(&T) -> (i64, f64),
 ) -> Option<f64> {
     let idx = items.partition_point(|item| extract(item).0 <= target_ms);
+    let within_gap = |&(ts, val): &(i64, f64)| {
+        val.is_finite() && target_ms.abs_diff(ts) <= PLAYHEAD_READOUT_MAX_GAP_MS
+    };
     let left = idx
         .checked_sub(1)
         .map(|i| extract(&items[i]))
-        .filter(|(_, val)| val.is_finite());
-    let right = items
-        .get(idx)
-        .map(&extract)
-        .filter(|(_, val)| val.is_finite());
+        .filter(within_gap);
+    let right = items.get(idx).map(&extract).filter(within_gap);
 
     match (left, right) {
         (Some((lt, lv)), Some((rt, rv))) => {
