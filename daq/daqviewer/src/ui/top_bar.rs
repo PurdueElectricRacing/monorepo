@@ -30,6 +30,7 @@ pub struct TopBarInput<'a> {
 pub struct TopBar {
     visible_month: Option<chrono::NaiveDate>,
     synced_day: Option<String>,
+    date_filter: Option<chrono::NaiveDate>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -293,17 +294,26 @@ impl TopBar {
             .on_hover_text("Browse track days across local storage and cloud catalog");
         paint_dropdown_arrow(ui, toggle_response.rect, palette.axis_text);
 
-        egui::Popup::from_toggle_button_response(&toggle_response)
+        let popup_resp = egui::Popup::from_toggle_button_response(&toggle_response)
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
             .show(|ui| {
                 ui.set_min_width(CALENDAR_POPUP_WIDTH);
                 ui.set_max_width(CALENDAR_POPUP_WIDTH);
 
                 let merged_days = merge_track_days(input.local_catalog, input.remote_catalog);
-                self.show_calendar_grid(ui, input.active_day, &merged_days, pending_actions);
+                self.show_calendar_grid(
+                    ui,
+                    input.active_day,
+                    &merged_days,
+                    palette,
+                    pending_actions,
+                );
                 ui.separator();
-                show_day_list(ui, input.active_day, &merged_days, palette, pending_actions);
+                self.show_day_list(ui, input.active_day, &merged_days, palette, pending_actions);
             });
+        if popup_resp.is_none() {
+            self.date_filter = None;
+        }
     }
 
     fn resolve_visible_month(
@@ -337,6 +347,7 @@ impl TopBar {
         ui: &mut egui::Ui,
         active_day_id: Option<&str>,
         merged_days: &[MergedTrackDay],
+        palette: &ui::theme::Palette,
         pending_actions: &mut Vec<action::Action>,
     ) {
         let mut visible_month = self.resolve_visible_month(active_day_id, merged_days);
@@ -369,10 +380,10 @@ impl TopBar {
         });
         self.visible_month = Some(visible_month);
 
-        let mut days_by_date: HashMap<chrono::NaiveDate, &MergedTrackDay> = HashMap::new();
+        let mut days_by_date: HashMap<chrono::NaiveDate, Vec<&MergedTrackDay>> = HashMap::new();
         for day in merged_days {
             if let Some(date) = day.parsed_date {
-                days_by_date.entry(date).or_insert(day);
+                days_by_date.entry(date).or_default().push(day);
             }
         }
 
@@ -394,20 +405,43 @@ impl TopBar {
 
                 let mut col = leading;
                 for day_num in 1..=total_days {
-                    let matched = visible_month
-                        .with_day(day_num)
-                        .and_then(|d| days_by_date.get(&d).copied());
+                    let date = visible_month.with_day(day_num);
+                    let matches = date.and_then(|d| days_by_date.get(&d));
 
-                    if let Some(track_day) = matched {
-                        let is_selected = active_day_id == Some(track_day.day_id.as_str());
+                    if let (Some(date), Some(day_list)) = (date, matches) {
+                        let is_selected = self.date_filter == Some(date)
+                            || day_list
+                                .iter()
+                                .any(|day| active_day_id == Some(day.day_id.as_str()));
+                        let tooltip = day_list
+                            .iter()
+                            .map(|day| day.display_label())
+                            .collect::<Vec<_>>()
+                            .join("\n");
                         let label = egui::RichText::new(format!("{day_num:2}")).strong();
                         let response = ui
                             .selectable_label(is_selected, label)
-                            .on_hover_text(track_day.display_label());
+                            .on_hover_text(tooltip);
+
+                        if day_list.len() > 1 {
+                            let dot_center =
+                                egui::pos2(response.rect.center().x, response.rect.bottom() - 2.0);
+                            ui.painter().circle_filled(dot_center, 1.5, palette.accent);
+                        }
+
                         if response.clicked() {
-                            pending_actions
-                                .push(action::Action::SelectDay(track_day.day_id.clone()));
-                            ui.close();
+                            if day_list.len() == 1 {
+                                self.date_filter = None;
+                                pending_actions
+                                    .push(action::Action::SelectDay(day_list[0].day_id.clone()));
+                                ui.close();
+                            } else {
+                                self.date_filter = if self.date_filter == Some(date) {
+                                    None
+                                } else {
+                                    Some(date)
+                                };
+                            }
                         }
                     } else {
                         ui.weak(format!("{day_num:2}"));
@@ -421,41 +455,63 @@ impl TopBar {
                 }
             });
     }
-}
 
-fn show_day_list(
-    ui: &mut egui::Ui,
-    active_day_id: Option<&str>,
-    merged_days: &[MergedTrackDay],
-    palette: &ui::theme::Palette,
-    pending_actions: &mut Vec<action::Action>,
-) {
-    if merged_days.is_empty() {
-        ui.label(egui::RichText::new("No track days loaded").italics().weak());
-        return;
-    }
+    fn show_day_list(
+        &mut self,
+        ui: &mut egui::Ui,
+        active_day_id: Option<&str>,
+        merged_days: &[MergedTrackDay],
+        palette: &ui::theme::Palette,
+        pending_actions: &mut Vec<action::Action>,
+    ) {
+        if merged_days.is_empty() {
+            ui.label(egui::RichText::new("No track days loaded").italics().weak());
+            return;
+        }
 
-    egui::ScrollArea::vertical()
-        .id_salt("daqviewer_day_list")
-        .max_height(DAY_LIST_MAX_HEIGHT)
-        .auto_shrink([false, true])
-        .show(ui, |ui| {
-            for day in merged_days {
-                let selected = active_day_id == Some(day.day_id.as_str());
-                let (label, color, tooltip) = day.clock_badge(palette);
-                ui.horizontal(|ui| {
-                    if ui.selectable_label(selected, day.display_label()).clicked() {
-                        pending_actions.push(action::Action::SelectDay(day.day_id.clone()));
-                        ui.close();
+        if let Some(filter_date) = self.date_filter {
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new(format!("Sessions on {}", filter_date.format("%Y-%m-%d")))
+                        .small()
+                        .strong(),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.small_button("Show all").clicked() {
+                        self.date_filter = None;
                     }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        show_badge(ui, label, color, tooltip);
-                        let meta = format!("{} · {}r", day.origin.label(), day.partition_count());
-                        ui.label(egui::RichText::new(meta).small().weak());
-                    });
                 });
-            }
-        });
+            });
+        }
+
+        let active_filter = self.date_filter;
+        egui::ScrollArea::vertical()
+            .id_salt("daqviewer_day_list")
+            .max_height(DAY_LIST_MAX_HEIGHT)
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                for day in merged_days
+                    .iter()
+                    .filter(|day| active_filter.is_none() || day.parsed_date == active_filter)
+                {
+                    let selected = active_day_id == Some(day.day_id.as_str());
+                    let (label, color, tooltip) = day.clock_badge(palette);
+                    ui.horizontal(|ui| {
+                        if ui.selectable_label(selected, day.display_label()).clicked() {
+                            self.date_filter = None;
+                            pending_actions.push(action::Action::SelectDay(day.day_id.clone()));
+                            ui.close();
+                        }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            show_badge(ui, label, color, tooltip);
+                            let meta =
+                                format!("{} · {}r", day.origin.label(), day.partition_count());
+                            ui.label(egui::RichText::new(meta).small().weak());
+                        });
+                    });
+                }
+            });
+    }
 }
 
 fn show_right_controls(
