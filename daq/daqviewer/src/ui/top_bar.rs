@@ -99,7 +99,7 @@ fn format_day_label(day_id: &str, date_iso: &str, title: &str) -> String {
 
 fn active_day_button_label(input: TopBarInput<'_>) -> String {
     let Some(day_id) = input.active_day else {
-        return "Select Track Day ▾".to_owned();
+        return "Select Track Day   ".to_owned();
     };
     let day = input
         .local_catalog
@@ -113,10 +113,10 @@ fn active_day_button_label(input: TopBarInput<'_>) -> String {
         });
     match day {
         Some(day) => format!(
-            "{} ▾",
+            "{}   ",
             format_day_label(&day.day_id, &day.date_iso, &day.title)
         ),
-        None => format!("{day_id} ▾"),
+        None => format!("{day_id}   "),
     }
 }
 
@@ -317,6 +317,7 @@ impl TopBar {
         let toggle_response = ui
             .add(egui::Button::new(egui::RichText::new(button_text).strong()))
             .on_hover_text("Browse track days across local storage and cloud catalog");
+        paint_dropdown_arrow(ui, toggle_response.rect, palette.axis_text);
 
         egui::Popup::from_toggle_button_response(&toggle_response)
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
@@ -384,7 +385,7 @@ impl TopBar {
                 .layout(egui::Layout::left_to_right(egui::Align::Center)),
         );
         if left_ui
-            .small_button("◀")
+            .add(egui::Button::new(egui::RichText::new("‹").size(16.0)).frame(false))
             .on_hover_text("Previous month")
             .clicked()
             && let Some(prev) = visible_month.checked_sub_months(chrono::Months::new(1))
@@ -401,7 +402,7 @@ impl TopBar {
                 .layout(egui::Layout::right_to_left(egui::Align::Center)),
         );
         if right_ui
-            .small_button("▶")
+            .add(egui::Button::new(egui::RichText::new("›").size(16.0)).frame(false))
             .on_hover_text("Next month")
             .clicked()
             && let Some(next) = visible_month.checked_add_months(chrono::Months::new(1))
@@ -553,20 +554,32 @@ fn show_right_controls(
     }
 }
 
+fn paint_dropdown_arrow(ui: &egui::Ui, rect: egui::Rect, color: egui::Color32) {
+    let center = egui::pos2(rect.right() - 9.0, rect.center().y + 0.5);
+    ui.painter().add(egui::Shape::convex_polygon(
+        vec![
+            center + egui::vec2(-3.5, -2.0),
+            center + egui::vec2(3.5, -2.0),
+            center + egui::vec2(0.0, 2.5),
+        ],
+        color,
+        egui::Stroke::NONE,
+    ));
+}
+
 fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
     let fill = badge.color.gamma_multiply(BADGE_FILL_ALPHA);
-    egui::Frame::NONE
+    ui.add(
+        egui::Button::new(
+            egui::RichText::new(badge.label)
+                .small()
+                .strong()
+                .color(badge.color),
+        )
         .fill(fill)
         .stroke(egui::Stroke::new(1.0_f32, badge.color))
-        .corner_radius(egui::CornerRadius::same(4))
-        .inner_margin(egui::Margin::symmetric(6, 2))
-        .show(ui, |ui| {
-            ui.label(
-                egui::RichText::new(badge.label)
-                    .small()
-                    .strong()
-                    .color(badge.color),
-            )
-            .on_hover_text(badge.tooltip);
-        });
+        .corner_radius(3.0)
+        .sense(egui::Sense::hover()),
+    )
+    .on_hover_text(badge.tooltip);
 }
