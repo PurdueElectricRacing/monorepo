@@ -7,6 +7,7 @@ use std::{
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
+const MAX_PLAYBACK_DT_SECS: f32 = 0.25;
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -67,6 +68,7 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -86,36 +88,52 @@ impl ViewerModel {
             theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
+            timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
         }
     }
 
-    /// Collect partitions for the active day across local storage and any remote overlay.
-    /// Local partitions take precedence when the same partition id exists in both catalogs.
-    pub fn active_partitions(&self) -> Vec<daqcore::query::PartitionDescriptor> {
+    /// Collect partition summaries for the active day, with local entries taking precedence.
+    pub fn active_partition_summaries(&self) -> Vec<daqcore::catalog::PartitionSummary> {
         let Some(day_id) = self.active_day.as_deref() else {
             return Vec::new();
         };
 
         let mut seen = HashSet::new();
-        let mut partitions = Vec::new();
+        let mut summaries = Vec::new();
 
         for part in &self.local_catalog.partitions {
             if part.day_id == day_id && seen.insert(part.descriptor.partition_id.as_str()) {
-                partitions.push(part.descriptor.clone());
+                summaries.push(part.clone());
             }
         }
 
         if let Some(remote) = &self.remote_catalog {
             for part in &remote.partitions {
                 if part.day_id == day_id && seen.insert(part.descriptor.partition_id.as_str()) {
-                    partitions.push(part.descriptor.clone());
+                    summaries.push(part.clone());
                 }
             }
         }
 
-        partitions
+        summaries.sort_by(|a, b| {
+            a.descriptor
+                .start_utc_ms
+                .cmp(&b.descriptor.start_utc_ms)
+                .then_with(|| a.descriptor.end_utc_ms.cmp(&b.descriptor.end_utc_ms))
+                .then_with(|| a.descriptor.partition_id.cmp(&b.descriptor.partition_id))
+        });
+        summaries
+    }
+
+    /// Collect partitions for the active day across local storage and any remote overlay.
+    /// Local partitions take precedence when the same partition id exists in both catalogs.
+    pub fn active_partitions(&self) -> Vec<daqcore::query::PartitionDescriptor> {
+        self.active_partition_summaries()
+            .into_iter()
+            .map(|part| part.descriptor)
+            .collect()
     }
 
     /// Consume any pending repaint flag for demand-driven rendering.
@@ -143,16 +161,26 @@ impl ViewerModel {
                 start_utc_ms,
                 end_utc_ms,
             } => {
-                self.record_undo();
-                self.timeline.set_range(start_utc_ms, end_utc_ms);
+                let lo = start_utc_ms.min(end_utc_ms);
+                let hi = start_utc_ms.max(end_utc_ms);
                 self.timeline_needs_fit = false;
-                self.needs_repaint = true;
+                if lo != self.timeline.start_utc_ms || hi != self.timeline.end_utc_ms {
+                    self.record_undo();
+                    self.timeline.set_range(lo, hi);
+                    self.needs_repaint = true;
+                }
             }
             action::Action::SetPlayhead(utc_ms) => {
                 self.timeline.set_playhead(utc_ms);
                 self.needs_repaint = true;
             }
             action::Action::SetPlaying(playing) => {
+                if playing
+                    && self.timeline.end_utc_ms > self.timeline.start_utc_ms
+                    && self.timeline.playhead_utc_ms >= self.timeline.end_utc_ms
+                {
+                    self.timeline.playhead_utc_ms = self.timeline.start_utc_ms;
+                }
                 self.timeline.playing = playing;
                 self.needs_repaint = true;
             }
@@ -300,8 +328,18 @@ impl ViewerModel {
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(ctx);
         ui::overlay::set_active(ctx, self.overlay.is_some());
+        self.advance_playback(ctx);
 
         let mut pending_actions = Vec::new();
+        let partitions = self.active_partition_summaries();
+        self.timeline_bar.show(
+            ctx,
+            &self.timeline,
+            self.theme,
+            &partitions,
+            &mut pending_actions,
+        );
+
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
@@ -330,6 +368,28 @@ impl ViewerModel {
         if self.take_repaint_request() {
             ctx.request_repaint();
         }
+    }
+
+    fn advance_playback(&mut self, ctx: &egui::Context) {
+        if !self.timeline.playing || self.timeline.end_utc_ms <= self.timeline.start_utc_ms {
+            return;
+        }
+        let dt_secs = ctx
+            .input(|input| input.stable_dt)
+            .clamp(0.0, MAX_PLAYBACK_DT_SECS);
+        let delta_ms =
+            (f64::from(dt_secs) * 1_000.0 * f64::from(self.timeline.playback_rate)).round() as i64;
+        if delta_ms <= 0 {
+            return;
+        }
+        let next = self.timeline.playhead_utc_ms.saturating_add(delta_ms);
+        if next >= self.timeline.end_utc_ms {
+            self.timeline.playhead_utc_ms = self.timeline.end_utc_ms;
+            self.timeline.playing = false;
+        } else {
+            self.timeline.playhead_utc_ms = next;
+        }
+        self.needs_repaint = true;
     }
 
     fn snapshot(&self) -> UndoSnapshot {
