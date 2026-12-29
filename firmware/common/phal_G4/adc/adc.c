@@ -100,7 +100,7 @@ bool PHAL_ADC_init(const PHAL_ADC_InitConfig_t config[], size_t config_len) {
 
         uint8_t rank        = channel_counts[idx]++;
         channels[idx][rank] = ch;
-        adc->rank[ch]       = (adc_rank_t){.configured = true, .val = rank};
+        adc->rank[ch]       = (adc_rank_t){ .configured = true, .val = rank };
     }
 
     for (size_t i = 0U; i < ADC_COUNT; i++) {
