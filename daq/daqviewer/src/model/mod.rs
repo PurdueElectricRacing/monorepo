@@ -72,7 +72,7 @@ pub struct ViewerModel {
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     top_bar: ui::top_bar::TopBar,
-    yt_plot_states: HashMap<egui_tiles::TileId, panes::yt_plot::YtPlotState>,
+    line_plot_states: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -94,7 +94,7 @@ impl ViewerModel {
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             top_bar: ui::top_bar::TopBar::default(),
-            yt_plot_states: HashMap::new(),
+            line_plot_states: HashMap::new(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -254,7 +254,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.layout.remove_recursively(pane_id);
-                self.yt_plot_states.remove(&pane_id);
+                self.line_plot_states.remove(&pane_id);
                 self.needs_repaint = true;
             }
             action::Action::OpenOverlay(modal) => {
@@ -402,7 +402,7 @@ impl ViewerModel {
                         query_engine: &mut self.query_engine,
                         in_flight_tiles: &mut self.in_flight_tiles,
                         failed_tiles: &self.failed_tiles,
-                        yt_plot_states: &mut self.yt_plot_states,
+                        line_plot_states: &mut self.line_plot_states,
                         effects,
                         pending_actions: &mut pending_actions,
                     },
@@ -466,7 +466,7 @@ impl ViewerModel {
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
-        self.yt_plot_states
+        self.line_plot_states
             .retain(|id, _| self.layout.tiles.get(*id).is_some());
     }
 
@@ -477,7 +477,7 @@ impl ViewerModel {
 
     fn pane_traces(&self, pane_id: egui_tiles::TileId) -> Option<&[action::ChannelSpec]> {
         match self.layout.tiles.get(pane_id)? {
-            egui_tiles::Tile::Pane(pane::Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(pane::Pane::LinePlot { traces }) => Some(traces),
             egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
             _ => None,
         }
@@ -488,7 +488,7 @@ impl ViewerModel {
         pane_id: egui_tiles::TileId,
     ) -> Option<&mut Vec<action::ChannelSpec>> {
         match self.layout.tiles.get_mut(pane_id)? {
-            egui_tiles::Tile::Pane(pane::Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(pane::Pane::LinePlot { traces }) => Some(traces),
             egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
             _ => None,
         }

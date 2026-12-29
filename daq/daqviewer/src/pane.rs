@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Pane {
-    YtPlot {
+    LinePlot {
         traces: Vec<action::ChannelSpec>,
     },
     XyScatter {
@@ -30,7 +30,7 @@ pub struct PaneContext<'a> {
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
     pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
     pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
-    pub yt_plot_states: &'a mut HashMap<egui_tiles::TileId, panes::yt_plot::YtPlotState>,
+    pub line_plot_states: &'a mut HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -71,8 +71,8 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
         pane: &mut Pane,
     ) -> egui_tiles::UiResponse {
         match pane {
-            Pane::YtPlot { traces } => {
-                panes::yt_plot::show(ui, tile_id, traces, &mut self.ctx);
+            Pane::LinePlot { traces } => {
+                panes::line_plot::show(ui, tile_id, traces, &mut self.ctx);
             }
             Pane::XyScatter { .. } => {
                 ui.label("X-Y Scatter");
@@ -92,7 +92,7 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
 
     fn tab_title_for_pane(&mut self, pane: &Pane) -> egui::WidgetText {
         match pane {
-            Pane::YtPlot { .. } => "Y-T Plot".into(),
+            Pane::LinePlot { .. } => "Line Plot".into(),
             Pane::XyScatter { .. } => "X-Y Scatter".into(),
             Pane::GpsMap { .. } => "GPS Map".into(),
             Pane::StateLane { .. } => "State Lane".into(),

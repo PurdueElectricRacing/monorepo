@@ -10,7 +10,7 @@ const PICKER_WIDTH: f32 = 260.0;
 const PICKER_MAX_HEIGHT: f32 = 260.0;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
 
-/// X-axis coordinate projection seam so future lap-distance overlays do not rewrite YtPlot.
+/// X-axis coordinate projection seam so future lap-distance overlays do not rewrite LinePlot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AxisDomain {
     TimeUtcMs { origin_utc_ms: i64 },
@@ -35,13 +35,13 @@ impl AxisDomain {
 }
 
 #[derive(Default)]
-pub struct YtPlotState {
+pub struct LinePlotState {
     picker: ui::signal_picker::SignalPicker,
 }
 
-impl fmt::Debug for YtPlotState {
+impl fmt::Debug for LinePlotState {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("YtPlotState").finish_non_exhaustive()
+        f.debug_struct("LinePlotState").finish_non_exhaustive()
     }
 }
 
@@ -82,7 +82,7 @@ fn show_plot(
     let x_axis = egui_plot::AxisHints::new_x()
         .formatter(move |mark, _| format_x_tick(domain, mark.value, mark.step_size));
 
-    egui_plot::Plot::new(("yt_plot", tile_id))
+    egui_plot::Plot::new(("line_plot", tile_id))
         .allow_drag(false)
         .allow_zoom(false)
         .allow_scroll(false)
@@ -141,7 +141,7 @@ fn show_trace_header(
     });
 
     egui::ScrollArea::horizontal()
-        .id_salt(("yt_plot_header", tile_id))
+        .id_salt(("line_plot_header", tile_id))
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -171,8 +171,8 @@ fn show_add_trace_button(
     tile_id: egui_tiles::TileId,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let state = ctx.yt_plot_states.entry(tile_id).or_default();
-    let popup_id = ui.make_persistent_id(("yt_plot_add_signal", tile_id));
+    let state = ctx.line_plot_states.entry(tile_id).or_default();
+    let popup_id = ui.make_persistent_id(("line_plot_add_signal", tile_id));
     let add_response = ui.button("+ Add");
 
     egui::Popup::from_toggle_button_response(&add_response)
@@ -187,7 +187,7 @@ fn show_add_trace_button(
             if let Some(candidate) =
                 state
                     .picker
-                    .show(ui, ("yt_plot_picker_scroll", tile_id), &candidates)
+                    .show(ui, ("line_plot_picker_scroll", tile_id), &candidates)
             {
                 let channel = match candidate.canonical {
                     Some(canonical) => action::ChannelSpec::canonical(canonical),

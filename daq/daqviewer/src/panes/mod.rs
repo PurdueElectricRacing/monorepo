@@ -1,1 +1,1 @@
-pub mod yt_plot;
+pub mod line_plot;
