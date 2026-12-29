@@ -4,7 +4,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 const TOP_BAR_HEIGHT: f32 = 32.0;
 const CALENDAR_POPUP_WIDTH: f32 = 280.0;
+const CALENDAR_HEADER_HEIGHT: f32 = 22.0;
 const DAY_LIST_MAX_HEIGHT: f32 = 220.0;
+const BADGE_FILL_ALPHA: f32 = 0.16;
 const ZOOM_STEP: f32 = 0.1;
 const WEEKDAY_LABELS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const DEFAULT_YEAR: i32 = 2027;
@@ -143,7 +145,7 @@ fn playhead_clock_badge(
     match confidence {
         Some(daqcore::ingest::clock::ClockConfidence::GpsSynced) => ClockBadge {
             label: "GPS Synced",
-            color: egui::Color32::from_rgb(22, 163, 74),
+            color: palette.success,
             tooltip: "Canonical SD partition aligned to GPS time frames",
         },
         Some(daqcore::ingest::clock::ClockConfidence::Manual) => ClockBadge {
@@ -163,7 +165,7 @@ fn day_clock_badge(summary: DayClockSummary, palette: &ui::theme::Palette) -> Cl
     match summary {
         DayClockSummary::AllGpsSynced => ClockBadge {
             label: "GPS",
-            color: egui::Color32::from_rgb(22, 163, 74),
+            color: palette.success,
             tooltip: "All partitions in this track day are GPS synced",
         },
         DayClockSummary::Mixed => ClockBadge {
@@ -372,27 +374,40 @@ impl TopBar {
     ) {
         let mut visible_month = self.resolve_visible_month(active_day_id, merged_days, active_day);
 
-        ui.horizontal(|ui| {
-            if ui
-                .small_button("◀")
-                .on_hover_text("Previous month")
-                .clicked()
-                && let Some(prev) = visible_month.checked_sub_months(chrono::Months::new(1))
-            {
-                visible_month = prev;
-            }
-            ui.with_layout(
-                egui::Layout::centered_and_justified(egui::Direction::LeftToRight),
-                |ui| {
-                    ui.strong(visible_month.format("%B %Y").to_string());
-                },
-            );
-            if ui.small_button("▶").on_hover_text("Next month").clicked()
-                && let Some(next) = visible_month.checked_add_months(chrono::Months::new(1))
-            {
-                visible_month = next;
-            }
-        });
+        let (header_rect, _) = ui.allocate_exact_size(
+            egui::vec2(ui.available_width(), CALENDAR_HEADER_HEIGHT),
+            egui::Sense::hover(),
+        );
+        let mut left_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(header_rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        if left_ui
+            .small_button("◀")
+            .on_hover_text("Previous month")
+            .clicked()
+            && let Some(prev) = visible_month.checked_sub_months(chrono::Months::new(1))
+        {
+            visible_month = prev;
+        }
+        let mut center_ui = ui.new_child(egui::UiBuilder::new().max_rect(header_rect).layout(
+            egui::Layout::centered_and_justified(egui::Direction::LeftToRight),
+        ));
+        center_ui.strong(visible_month.format("%B %Y").to_string());
+        let mut right_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(header_rect)
+                .layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        if right_ui
+            .small_button("▶")
+            .on_hover_text("Next month")
+            .clicked()
+            && let Some(next) = visible_month.checked_add_months(chrono::Months::new(1))
+        {
+            visible_month = next;
+        }
         self.visible_month = Some(visible_month);
 
         let mut days_by_date: HashMap<chrono::NaiveDate, &MergedTrackDay> = HashMap::new();
@@ -539,7 +554,7 @@ fn show_right_controls(
 }
 
 fn show_badge(ui: &mut egui::Ui, badge: ClockBadge) {
-    let fill = badge.color.gamma_multiply(0.16);
+    let fill = badge.color.gamma_multiply(BADGE_FILL_ALPHA);
     egui::Frame::NONE
         .fill(fill)
         .stroke(egui::Stroke::new(1.0_f32, badge.color))
