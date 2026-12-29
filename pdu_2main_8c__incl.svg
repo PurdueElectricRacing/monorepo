@@ -196,7 +196,7 @@ var sectionId = 'dynsection-0';
 <!-- Node20 -->
 <g id="Node000020" class="node">
 <title>Node20</title>
-<g id="a_Node000020"><a xlink:href="phal__G4_2adc_2adc_8h.html" target="_top" xlink:title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling.">
+<g id="a_Node000020"><a xlink:href="phal__G4_2adc_2adc_8h.html" target="_top" xlink:title="G4 ADC HAL public API implementation.">
 <polygon fill="white" stroke="#666666" points="235.38,-80.12 138.38,-80.12 138.38,-60.88 235.38,-60.88 235.38,-80.12"/>
 <text text-anchor="middle" x="186.88" y="-66.62" font-family="Helvetica,sans-Serif" font-size="10.00">phal_G4/adc/adc.h</text>
 </a>

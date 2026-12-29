@@ -1,5 +1,7 @@
 var NAVTREEINDEX18 =
 {
+"structRTOS__periodic__task__params__t.html#afb0c517a9d89120fd9d19853158bc3f0":[34,0,116,1],
+"structRTOS__queue__params__t.html":[34,0,117],
 "structRTOS__queue__params__t.html#a38a73c764681e25d7124ec58901517e5":[34,0,117,1],
 "structRTOS__queue__params__t.html#a92b328b02aa36e4967e74b9b7511b296":[34,0,117,0],
 "structSD__CID.html":[34,0,119],
@@ -140,14 +142,15 @@ var NAVTREEINDEX18 =
 "structadbms__bms__t.html#af0e6f5e5ffd0a3611d31759eda9840ee":[34,0,6,1],
 "structadbms__bms__t.html#af2781a25e178302585c241f69c48f8fd":[34,0,6,5],
 "structadbms__bms__t.html#afc7fc5bdf29ce7b09cf708a901413d1e":[34,0,6,13],
-"structadc__pin__state__t.html":[34,0,7],
-"structadc__pin__state__t.html#a14fa2c5c4b7b22c8c93125820ab9f7c5":[34,0,7,2],
-"structadc__pin__state__t.html#a99f7acb5f192e4dba0fbef2392d0f07c":[34,0,7,1],
-"structadc__pin__state__t.html#aeab78a6a5b3cd725ff24609740fd2a71":[34,0,7,0],
-"structadc__pin__t.html":[34,0,8],
-"structadc__pin__t.html#a0d674fa6f5cd9d5af4f52b751f89f390":[34,0,8,2],
-"structadc__pin__t.html#a5f1b8cce27748c8dd9e50e7c43b63f1e":[34,0,8,0],
-"structadc__pin__t.html#af54488cf059ee4230268ca20a1273c8e":[34,0,8,1],
+"structadc__rank__t.html":[34,0,7],
+"structadc__rank__t.html#a15dcea61b9bed07e605a1e8f9990288c":[34,0,7,1],
+"structadc__rank__t.html#ae6de76534b84f9c0ea202b7b86a900b4":[34,0,7,0],
+"structadc__state__t.html":[34,0,8],
+"structadc__state__t.html#a23425ed2c1d1b4a3769ab530f750463e":[34,0,8,0],
+"structadc__state__t.html#a267bf670ae5677995af39bf989b8082a":[34,0,8,3],
+"structadc__state__t.html#a7a36a823f2fd075c7af4111b708e16d2":[34,0,8,2],
+"structadc__state__t.html#ab25e68b63ebeda1de1c46a4824148ed7":[34,0,8,1],
+"structadc__state__t.html#af8b72b0ce7970a412883e4d30ead719a":[34,0,8,4],
 "structamp__hour__t.html":[34,0,14],
 "structamp__hour__t.html#ab59c086ac50bfdaeb1db9cb8d22392d0":[34,0,14,0],
 "structamp__t.html":[34,0,15],
@@ -246,8 +249,5 @@ var NAVTREEINDEX18 =
 "structdma__init__t.html#ad49eda1dd86f28dcd3e8a086e2c80eb4":[34,0,38,12],
 "structdma__init__t.html#ae89a25d8eb9c645cc3bdfad69ddfee8d":[34,0,38,7],
 "structdma__init__t.html#aee8a7152d6ecb69597564f6d225ecd8d":[34,0,38,15],
-"structdma__init__t.html#af3022bd13e95bf356e01b8420aefb5df":[34,0,38,6],
-"structecm__params__t.html":[34,0,39],
-"structecm__params__t.html#a2ce46e3a0cb24d461cec5712cca46ca1":[34,0,39,2],
-"structecm__params__t.html#a46d3849077745af4c11cbf3091755a33":[34,0,39,5]
+"structdma__init__t.html#af3022bd13e95bf356e01b8420aefb5df":[34,0,38,6]
 };

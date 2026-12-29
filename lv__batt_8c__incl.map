@@ -14,7 +14,7 @@
 <area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="711,44,857,87,855,92,709,49"/>
 <area shape="rect" id="Node000010" href="$lv__soc__params_8h.html" title="LV pack cell model, filter parameters, and OCV &#45;&gt; SoC table." alt="" coords="339,94,458,120"/>
 <area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="583,49,452,91,450,86,581,44"/>
-<area shape="rect" id="Node000013" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="517,94,646,120"/>
+<area shape="rect" id="Node000013" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="517,94,646,120"/>
 <area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="630,48,602,83,598,80,626,45"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="635,175,698,201"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="702,121,682,162,677,160,697,119"/>

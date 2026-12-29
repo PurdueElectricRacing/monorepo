@@ -1,25 +1,23 @@
 <map id="PHAL_DMA_priv_getChannel" name="PHAL_DMA_priv_getChannel">
-<area shape="rect" id="Node000001" title="Look up the channel instance for (periph, channel_idx). channel_idx must be 1&#45;8." alt="" coords="854,105,1047,131"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params." alt="" coords="689,105,806,131"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="839,121,806,121,806,116,839,116"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="506,29,582,55"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="701,101,640,77,581,56,583,51,642,72,703,96"/>
-<area shape="rect" id="Node000008" href="$phal__G4_2dma_2dma_8c.html#a113bf99c3b1cc73c92d466d94ea88dad" title="Setup DMA callback then call PHAL_DMA_init()" alt="" coords="447,131,641,156"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="674,130,641,134,641,129,673,125"/>
-<area shape="rect" id="Node000009" href="$phal__G4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="278,107,388,132"/>
-<area shape="poly" id="edge11_Node000002_Node000009" title=" " alt="" coords="673,121,447,121,388,121,388,116,447,116,673,115"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="266,156,399,182"/>
-<area shape="poly" id="edge12_Node000002_Node000010" title=" " alt="" coords="714,141,680,158,641,171,578,181,513,185,399,180,400,175,513,180,577,176,640,166,678,154,711,137"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="285,29,380,55"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="491,45,381,45,381,40,491,40"/>
-<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,29,218,55"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="270,45,219,45,219,40,270,40"/>
-<area shape="rect" id="Node000006" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="87,31,55,25,56,20,88,26"/>
-<area shape="rect" id="Node000007" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="88,59,56,65,55,60,87,54"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="431,133,388,128,389,123,432,128"/>
-<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="432,160,400,163,400,158,432,154"/>
-<area shape="rect" id="Node000011" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="136,156,185,182"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="251,172,186,172,186,166,251,166"/>
+<area shape="rect" id="Node000001" title="Look up the channel instance for (periph, channel_idx). channel_idx must be 1&#45;8." alt="" coords="691,105,884,131"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params." alt="" coords="525,105,643,131"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="675,121,643,121,643,116,675,116"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#afce4ee5c013084ecad5fda721af1967f" title=" " alt="" coords="343,29,418,55"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="537,101,476,77,418,56,420,51,478,72,539,96"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2dma_2dma_8c.html#a113bf99c3b1cc73c92d466d94ea88dad" title="Setup DMA callback then call PHAL_DMA_init()" alt="" coords="284,131,477,156"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="510,130,478,134,477,129,510,125"/>
+<area shape="rect" id="Node000008" href="$phal__G4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="114,107,224,132"/>
+<area shape="poly" id="edge10_Node000002_Node000008" title=" " alt="" coords="510,121,284,121,225,121,225,116,284,116,510,115"/>
+<area shape="rect" id="Node000009" href="$phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" title="Initialize a USART peripheral for DMA&#45;driven communication." alt="" coords="103,156,236,182"/>
+<area shape="poly" id="edge11_Node000002_Node000009" title=" " alt="" coords="550,141,516,158,478,171,414,181,350,185,236,180,236,175,350,180,414,176,477,166,514,154,548,137"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Configure requested ADC channels and start continuous circular&#45;DMA sampling." alt="" coords="112,29,227,55"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="327,45,228,45,228,40,327,40"/>
+<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="96,32,55,25,56,20,97,27"/>
+<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="97,58,56,66,55,60,96,53"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="268,133,225,128,225,123,269,128"/>
+<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="269,160,237,163,236,158,268,154"/>
+<area shape="rect" id="Node000010" href="$dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,156,55,182"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="87,172,55,172,55,166,87,166"/>
 </map>

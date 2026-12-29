@@ -6,11 +6,11 @@
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="93,104,143,104,143,109,93,109"/>
 <area shape="rect" id="Node000007" href="$soc__ukf_8c.html#aab4effae1fe0b3b59d00e1378edd1722" title="Initialize the SoC filter." alt="" coords="145,143,252,168"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="91,117,144,135,142,140,90,122"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="330,5,453,31"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="330,5,453,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="256,43,314,31,315,36,257,48"/>
 <area shape="rect" id="Node000005" href="$a__box_2telemetry_2telemetry_8h.html#a19a5190bd53f3e792c4c164ff3cce592" title=" " alt="" coords="332,55,450,80"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="256,57,317,61,317,66,256,63"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="526,5,643,31"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="526,5,596,31"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="453,16,511,16,511,21,453,21"/>
 <area shape="rect" id="Node000008" href="$soc__ukf_8c.html#a14e47bc4c7b950cd5a484eba88e83768" title=" " alt="" coords="314,124,468,165"/>
 <area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="252,150,299,147,299,153,253,155"/>

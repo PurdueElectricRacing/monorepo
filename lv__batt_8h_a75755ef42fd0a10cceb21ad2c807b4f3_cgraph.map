@@ -4,12 +4,12 @@
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="68,77,137,40,159,31,161,36,139,45,71,82"/>
 <area shape="rect" id="Node000003" href="$lv__batt_8h.html#a66e644b5af599a91624ae54be5e2e4b5" title=" " alt="" coords="138,55,293,80"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="90,84,122,79,123,84,90,89"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="154,104,277,130"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="154,104,277,130"/>
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="90,96,139,103,138,108,90,101"/>
 <area shape="rect" id="Node000006" href="$soc__ukf_8c.html#aab4effae1fe0b3b59d00e1378edd1722" title="Initialize the SoC filter." alt="" coords="162,157,269,183"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="72,104,139,140,161,149,159,154,137,145,69,109"/>
-<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="370,100,486,126"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="277,113,354,112,354,117,278,118"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="394,100,463,126"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="277,113,378,111,378,116,278,118"/>
 <area shape="rect" id="Node000007" href="$soc__ukf_8c.html#a14e47bc4c7b950cd5a484eba88e83768" title=" " alt="" coords="352,150,505,190"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="269,168,336,168,336,173,269,173"/>
 <area shape="rect" id="Node000008" href="$soc__ukf_8c.html#a81daf6080cdd1960a74d18e13e650f44" title=" " alt="" coords="341,215,515,240"/>

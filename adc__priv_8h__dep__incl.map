@@ -1,6 +1,6 @@
 <map id="firmware/common/phal_G4/adc/adc_priv.h" name="firmware/common/phal_G4/adc/adc_priv.h">
 <area shape="rect" id="Node000001" title="G4 ADC register&#45;level helpers, used only by adc.c." alt="" coords="93,5,246,46"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup." alt="" coords="5,94,158,135"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC HAL public API implementation." alt="" coords="5,94,158,135"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="141,59,103,95,100,92,137,55"/>
 <area shape="rect" id="Node000003" href="$adc__priv_8c.html" title="G4 ADC register&#45;level helpers." alt="" coords="181,94,334,135"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="202,55,239,92,236,95,198,59"/>

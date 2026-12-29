@@ -25,6 +25,8 @@ var a__box_2main_8h =
     [ "IMD_PWM_LS_TIM", "a__box_2main_8h.html#a4373fa65d27b56ce6c56af3b2755aa67", null ],
     [ "IMD_STATUS_PIN", "a__box_2main_8h.html#a9634f4be56e46322a109da06b685cc80", null ],
     [ "IMD_STATUS_PORT", "a__box_2main_8h.html#a63c5dfcebf98eaef1ce043bb0b2ecdb4", null ],
+    [ "ISENSE_ADC_CHANNEL", "a__box_2main_8h.html#a7e6064902708f4ae2c216ce0a2f8686c", null ],
+    [ "ISENSE_ADC_PERIPH", "a__box_2main_8h.html#a7d31815a768e9dd7b375b4ef974571d1", null ],
     [ "ISENSE_GPIO_PIN", "a__box_2main_8h.html#abc6a7ba90261fb9feda4ef1623bd9ab8", null ],
     [ "ISENSE_GPIO_PORT", "a__box_2main_8h.html#a407e835f0bf84d6b20450ec50407a309", null ],
     [ "NOT_PRECHARGE_COMPLETE_PIN", "a__box_2main_8h.html#a4f567293e7d15d3bbcc1f0ac6642b0ed", null ],
@@ -45,6 +47,8 @@ var a__box_2main_8h =
     [ "SPI2_MOSI_PORT", "a__box_2main_8h.html#abaa78e10b18db23c75f474ffc6b8cbf8", null ],
     [ "SPI2_SCK_PIN", "a__box_2main_8h.html#abb8a14c9d62c7e1a830ed36232fbb715", null ],
     [ "SPI2_SCK_PORT", "a__box_2main_8h.html#adc75a626cee0c3b96b3c0bd6e9bfec58", null ],
+    [ "VBATT_ADC_CHANNEL", "a__box_2main_8h.html#a49b5271295c0b89fbc6d9f7f0c3bf8e0", null ],
+    [ "VBATT_ADC_PERIPH", "a__box_2main_8h.html#a917d020f5fa632b57ff6be2f48bb6dd3", null ],
     [ "VBATT_GPIO_PIN", "a__box_2main_8h.html#abdaa3e7d170ea80d239400ff9e90e021", null ],
     [ "VBATT_GPIO_PORT", "a__box_2main_8h.html#a802fb40a654626a5c82ce20086596cae", null ],
     [ "g_bms", "a__box_2main_8h.html#a54910fb29db8c9eac2409cc73cc828c5", null ]

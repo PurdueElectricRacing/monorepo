@@ -133,15 +133,12 @@ Functions</h2></td></tr>
 <tr class="memitem:aa3afc5f94f7567e81486566389fea45c" id="r_aa3afc5f94f7567e81486566389fea45c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3afc5f94f7567e81486566389fea45c">ADC_PRIV_disable</a> (ADC_TypeDef *instance)</td></tr>
 <tr class="memdesc:aa3afc5f94f7567e81486566389fea45c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop conversions and disable.  <br /></td></tr>
 <tr class="separator:aa3afc5f94f7567e81486566389fea45c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aee9cc80f61cd1c4aee4bc2df006f29e3" id="r_aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee9cc80f61cd1c4aee4bc2df006f29e3">ADC_PRIV_prepare_transfer</a> (ADC_TypeDef *instance, bool continuous)</td></tr>
-<tr class="memdesc:aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear flags; select continuous or one-shot DMA requests.  <br /></td></tr>
-<tr class="separator:aee9cc80f61cd1c4aee4bc2df006f29e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e14928bc915549dffad28b2e3e55837" id="r_a1e14928bc915549dffad28b2e3e55837"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e14928bc915549dffad28b2e3e55837">ADC_PRIV_prepare_transfer</a> (ADC_TypeDef *instance)</td></tr>
+<tr class="memdesc:a1e14928bc915549dffad28b2e3e55837"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear flags and enable continuous circular DMA requests.  <br /></td></tr>
+<tr class="separator:a1e14928bc915549dffad28b2e3e55837"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaf23796e92dc20c862ddd81a578f5275" id="r_aaf23796e92dc20c862ddd81a578f5275"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf23796e92dc20c862ddd81a578f5275">ADC_PRIV_start_conversion</a> (ADC_TypeDef *instance)</td></tr>
 <tr class="memdesc:aaf23796e92dc20c862ddd81a578f5275"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ADSTART.  <br /></td></tr>
 <tr class="separator:aaf23796e92dc20c862ddd81a578f5275"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a01d9929d1c92f9a3ad55a90edd7ffa04" id="r_a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01d9929d1c92f9a3ad55a90edd7ffa04">ADC_PRIV_stop_conversion</a> (ADC_TypeDef *instance)</td></tr>
-<tr class="memdesc:a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ADSTP and wait for ADSTART to clear.  <br /></td></tr>
-<tr class="separator:a01d9929d1c92f9a3ad55a90edd7ffa04"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>G4 ADC register-level helpers, used only by adc.c. </p>
@@ -180,7 +177,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a826ac7ced6ea4fc6241873b3617018d6_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a826ac7ced6ea4fc6241873b3617018d6_icgraph.svg" width="540" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -204,12 +201,12 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aa3afc5f94f7567e81486566389fea45c_cgraph.svg" width="575" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aa3afc5f94f7567e81486566389fea45c_cgraph.svg" width="531" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aa3afc5f94f7567e81486566389fea45c_icgraph.svg" width="100%" height="402"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aa3afc5f94f7567e81486566389fea45c_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -238,13 +235,13 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a8e85a281e3dedc7c442e4f95a9d2be3c_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a8e85a281e3dedc7c442e4f95a9d2be3c_icgraph.svg" width="527" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="aee9cc80f61cd1c4aee4bc2df006f29e3" name="aee9cc80f61cd1c4aee4bc2df006f29e3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aee9cc80f61cd1c4aee4bc2df006f29e3">&#9670;&#160;</a></span>ADC_PRIV_prepare_transfer()</h2>
+<a id="a1e14928bc915549dffad28b2e3e55837" name="a1e14928bc915549dffad28b2e3e55837"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e14928bc915549dffad28b2e3e55837">&#9670;&#160;</a></span>ADC_PRIV_prepare_transfer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -252,21 +249,17 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void ADC_PRIV_prepare_transfer </td>
           <td>(</td>
-          <td class="paramtype">ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype">ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>continuous</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Clear flags; select continuous or one-shot DMA requests. </p>
+<p>Clear flags and enable continuous circular DMA requests. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aee9cc80f61cd1c4aee4bc2df006f29e3_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a1e14928bc915549dffad28b2e3e55837_icgraph.svg" width="583" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -290,36 +283,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aaf23796e92dc20c862ddd81a578f5275_icgraph.svg" width="100%" height="364"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
-</div>
-</div>
-<a id="a01d9929d1c92f9a3ad55a90edd7ffa04" name="a01d9929d1c92f9a3ad55a90edd7ffa04"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a01d9929d1c92f9a3ad55a90edd7ffa04">&#9670;&#160;</a></span>ADC_PRIV_stop_conversion()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool ADC_PRIV_stop_conversion </td>
-          <td>(</td>
-          <td class="paramtype">ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>instance</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Set ADSTP and wait for ADSTART to clear. </p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a01d9929d1c92f9a3ad55a90edd7ffa04_cgraph.svg" width="392" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_a01d9929d1c92f9a3ad55a90edd7ffa04_icgraph.svg" width="100%" height="402"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="adc__priv_8h_aaf23796e92dc20c862ddd81a578f5275_icgraph.svg" width="584" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

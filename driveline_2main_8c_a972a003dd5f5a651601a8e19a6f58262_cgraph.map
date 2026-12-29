@@ -1,7 +1,7 @@
 <map id="shockpots_periodic" name="shockpots_periodic">
 <area shape="rect" id="Node000001" title=" " alt="" coords="5,5,139,31"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="187,5,310,31"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="187,5,310,31"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="139,16,171,16,171,21,139,21"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="358,5,474,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="310,16,343,16,343,21,310,21"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="358,5,427,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="311,16,342,16,342,21,311,21"/>
 </map>

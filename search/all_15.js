@@ -127,8 +127,12 @@ var searchData=
   ['lv_5fsoc_5fparams_2eh_124',['lv_soc_params.h',['../lv__soc__params_8h.html',1,'']]],
   ['lv_5fsoc_5fparams_5fperiod_5fms_125',['LV_SOC_PARAMS_PERIOD_MS',['../lv__soc__params_8h.html#aed88bc2015f6290b3f0ae8abc11658d2',1,'lv_soc_params.h']]],
   ['lv_5fsoc_5fukf_126',['lv_soc_ukf',['../lv__batt_8c.html#a10312895bd7edeb32179bd95c78592b9',1,'lv_batt.c']]],
-  ['lvbatt_5fcs_5fpin_127',['LVBATT_CS_PIN',['../pdu_2main_8h.html#a9dab260bb70a7bafd110401babb098b4',1,'main.h']]],
-  ['lvbatt_5fcs_5fport_128',['LVBATT_CS_PORT',['../pdu_2main_8h.html#ab33bcd8c91a0fbb55c6fa2ed2b3663ed',1,'main.h']]],
-  ['lvbatt_5fvs_5fpin_129',['LVBATT_VS_PIN',['../pdu_2main_8h.html#a8b589d55123348492e6d66ab4c7f310a',1,'main.h']]],
-  ['lvbatt_5fvs_5fport_130',['LVBATT_VS_PORT',['../pdu_2main_8h.html#a44c867b37b10bb2f6ba9c363a013cdba',1,'main.h']]]
+  ['lvbatt_5fcs_5fadc_5fchannel_127',['LVBATT_CS_ADC_CHANNEL',['../pdu_2main_8h.html#aab2eab179be33a20258710d82cf42df3',1,'main.h']]],
+  ['lvbatt_5fcs_5fadc_5fperiph_128',['LVBATT_CS_ADC_PERIPH',['../pdu_2main_8h.html#a2734b91b2e26c0c71f3e924a177d5cb6',1,'main.h']]],
+  ['lvbatt_5fcs_5fpin_129',['LVBATT_CS_PIN',['../pdu_2main_8h.html#a9dab260bb70a7bafd110401babb098b4',1,'main.h']]],
+  ['lvbatt_5fcs_5fport_130',['LVBATT_CS_PORT',['../pdu_2main_8h.html#ab33bcd8c91a0fbb55c6fa2ed2b3663ed',1,'main.h']]],
+  ['lvbatt_5fvs_5fadc_5fchannel_131',['LVBATT_VS_ADC_CHANNEL',['../pdu_2main_8h.html#a392689fc90e9b28dc75fb1a14ae8dc39',1,'main.h']]],
+  ['lvbatt_5fvs_5fadc_5fperiph_132',['LVBATT_VS_ADC_PERIPH',['../pdu_2main_8h.html#ac81d1e1f91ce88f801b8c447ab503134',1,'main.h']]],
+  ['lvbatt_5fvs_5fpin_133',['LVBATT_VS_PIN',['../pdu_2main_8h.html#a8b589d55123348492e6d66ab4c7f310a',1,'main.h']]],
+  ['lvbatt_5fvs_5fport_134',['LVBATT_VS_PORT',['../pdu_2main_8h.html#a44c867b37b10bb2f6ba9c363a013cdba',1,'main.h']]]
 ];

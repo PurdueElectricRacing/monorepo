@@ -1,0 +1,5 @@
+<map id="PHAL_ADC_read" name="PHAL_ADC_read">
+<area shape="rect" id="Node000001" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="5,5,129,31"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="177,5,246,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,16,161,16,161,21,129,21"/>
+</map>

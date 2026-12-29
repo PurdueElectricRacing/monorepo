@@ -1,6 +1,6 @@
 <map id="firmware/common/phal_G4/adc/adc.h" name="firmware/common/phal_G4/adc/adc.h">
-<area shape="rect" id="Node000001" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="668,5,820,46"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup." alt="" coords="5,94,158,135"/>
+<area shape="rect" id="Node000001" title="G4 ADC HAL public API implementation." alt="" coords="668,5,820,46"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC HAL public API implementation." alt="" coords="5,94,158,135"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="653,38,435,62,177,97,158,100,157,94,176,91,435,56,652,33"/>
 <area shape="rect" id="Node000003" href="$a__box_2main_8c.html" title="&quot;Abox&quot; node source code" alt="" coords="186,183,337,223"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="653,35,529,44,394,57,280,75,242,85,222,96,216,105,214,115,218,138,230,161,245,180,241,184,226,163,213,140,209,115,211,103,218,92,240,80,279,70,393,52,529,39,652,30"/>

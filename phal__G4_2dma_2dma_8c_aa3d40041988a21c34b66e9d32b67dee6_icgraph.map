@@ -1,13 +1,11 @@
 <map id="PHAL_DMA_start" name="PHAL_DMA_start">
-<area shape="rect" id="Node000001" title="Enable the channel, starting the transfer configured by PHAL_DMA_init()" alt="" coords="533,31,659,56"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" title=" " alt="" coords="409,31,485,56"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="517,46,485,46,485,41,517,41"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" title=" " alt="" coords="266,31,361,56"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="394,46,362,46,362,41,394,41"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="103,31,218,56"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="250,46,219,46,219,41,250,41"/>
-<area shape="rect" id="Node000005" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,32,55,26,56,20,88,27"/>
-<area shape="rect" id="Node000006" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="88,60,56,66,55,60,87,54"/>
+<area shape="rect" id="Node000001" title="Enable the channel, starting the transfer configured by PHAL_DMA_init()" alt="" coords="389,31,516,56"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html#afce4ee5c013084ecad5fda721af1967f" title=" " alt="" coords="266,31,341,56"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="374,46,342,46,342,41,374,41"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Configure requested ADC channels and start continuous circular&#45;DMA sampling." alt="" coords="103,31,218,56"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="250,46,219,46,219,41,250,41"/>
+<area shape="rect" id="Node000004" href="$pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" title=" " alt="" coords="5,5,55,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="87,32,55,26,56,20,88,27"/>
+<area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,55,55,80"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="88,60,56,66,55,60,87,54"/>
 </map>

@@ -4,8 +4,8 @@
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="134,51,209,33,210,38,135,57"/>
 <area shape="rect" id="Node000003" href="$faults__common_8h.html#a22ea5f8bc7464c7728f4f9d67a9417cf" title=" " alt="" coords="247,55,313,80"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="154,65,231,65,231,70,154,70"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="218,104,342,130"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="218,104,342,130"/>
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="135,78,210,97,209,102,134,84"/>
-<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="406,104,522,130"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="406,104,475,130"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="342,114,390,114,390,120,342,120"/>
 </map>

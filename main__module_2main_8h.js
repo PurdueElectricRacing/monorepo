@@ -32,8 +32,12 @@ var main__module_2main_8h =
     [ "TSAL_GREEN_CTRL_PORT", "main__module_2main_8h.html#a7d7990c640c2b22c788f313e8202c59b", null ],
     [ "TSAL_RED_CTRL_PIN", "main__module_2main_8h.html#a8a6f9b3c2486e5504e9183b0a58a9b76", null ],
     [ "TSAL_RED_CTRL_PORT", "main__module_2main_8h.html#a87eb71f53fcd8696f4c4f9134f8df682", null ],
+    [ "VBATT_ADC_CHANNEL", "main__module_2main_8h.html#a49b5271295c0b89fbc6d9f7f0c3bf8e0", null ],
+    [ "VBATT_ADC_PERIPH", "main__module_2main_8h.html#a917d020f5fa632b57ff6be2f48bb6dd3", null ],
     [ "VBATT_PIN", "main__module_2main_8h.html#a1c7f58d3e70a4f1194b50c5b6c1942bc", null ],
     [ "VBATT_PORT", "main__module_2main_8h.html#a3789fe55a4d0f22bab5cf5bc7d951c57", null ],
+    [ "VMC_ADC_CHANNEL", "main__module_2main_8h.html#af95e3b18df201a5b71368de860417ed1", null ],
+    [ "VMC_ADC_PERIPH", "main__module_2main_8h.html#a3cc2167fe8dc0de88498bfcac450360e", null ],
     [ "VMC_PIN", "main__module_2main_8h.html#a5332887edd6876206d6cf1885221662e", null ],
     [ "VMC_PORT", "main__module_2main_8h.html#a05c760f8f721ff2c5194104f2663dcdd", null ]
 ];

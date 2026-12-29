@@ -20,24 +20,24 @@
 <area shape="poly" id="edge40_Node000001_Node000126" title=" " alt="" coords="42,1371,68,1402,104,1432,133,1445,131,1450,101,1436,64,1405,38,1374"/>
 <area shape="rect" id="Node000128" href="$imd_8c.html#a27a1e852f51f1793ae060eb58571afcb" title=" " alt="" coords="133,989,228,1015"/>
 <area shape="poly" id="edge41_Node000001_Node000128" title=" " alt="" coords="28,1346,30,1294,38,1217,47,1174,60,1130,77,1088,101,1049,115,1033,131,1021,134,1025,118,1037,105,1052,82,1090,65,1132,52,1175,43,1218,35,1295,34,1346"/>
-<area shape="rect" id="Node000134" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Set pins to analog, assign each to an ADC, and start continuous sampling." alt="" coords="123,1495,238,1520"/>
+<area shape="rect" id="Node000134" href="$phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" title="Configure requested ADC channels and start continuous circular&#45;DMA sampling." alt="" coords="123,1495,238,1520"/>
 <area shape="poly" id="edge43_Node000001_Node000134" title=" " alt="" coords="38,1372,61,1425,80,1455,104,1481,111,1486,107,1490,101,1486,75,1459,56,1428,33,1374"/>
-<area shape="rect" id="Node000142" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="120,1544,241,1570"/>
-<area shape="poly" id="edge44_Node000001_Node000142" title=" " alt="" coords="36,1372,42,1405,54,1447,74,1492,88,1513,105,1531,108,1534,105,1538,101,1535,84,1516,70,1495,49,1449,36,1406,30,1373"/>
-<area shape="rect" id="Node000192" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="123,1593,238,1619"/>
-<area shape="poly" id="edge45_Node000001_Node000192" title=" " alt="" coords="34,1372,37,1413,48,1468,69,1528,85,1556,105,1580,111,1586,108,1590,101,1584,80,1559,64,1531,42,1470,32,1413,29,1373"/>
-<area shape="rect" id="Node000204" href="$phal__F4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="125,1063,236,1088"/>
-<area shape="poly" id="edge46_Node000001_Node000204" title=" " alt="" coords="30,1346,36,1307,49,1253,70,1193,100,1135,120,1113,142,1095,145,1100,123,1117,105,1138,75,1195,54,1255,42,1309,36,1347"/>
-<area shape="rect" id="Node000207" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="106,1643,254,1668"/>
-<area shape="poly" id="edge48_Node000001_Node000207" title=" " alt="" coords="33,1373,34,1421,42,1490,50,1527,63,1564,81,1599,105,1630,106,1631,102,1635,101,1633,77,1602,58,1566,45,1529,36,1491,28,1421,28,1373"/>
-<area shape="rect" id="Node000211" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,1692,258,1718"/>
-<area shape="poly" id="edge49_Node000001_Node000211" title=" " alt="" coords="35,1373,42,1437,56,1529,77,1620,90,1655,105,1679,106,1681,102,1684,101,1682,85,1658,72,1622,51,1530,37,1438,30,1373"/>
-<area shape="rect" id="Node000213" href="$a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary." alt="" coords="110,129,251,155"/>
-<area shape="poly" id="edge50_Node000001_Node000213" title=" " alt="" coords="29,1346,51,1047,72,813,100,570,138,338,171,170,176,171,143,339,105,571,77,813,56,1048,35,1347"/>
-<area shape="rect" id="Node000214" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="125,1741,236,1767"/>
-<area shape="poly" id="edge54_Node000001_Node000214" title=" " alt="" coords="35,1373,40,1446,53,1553,74,1659,88,1700,105,1728,113,1736,109,1740,101,1732,83,1703,69,1660,48,1554,35,1446,29,1373"/>
-<area shape="rect" id="Node000215" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="142,1791,218,1816"/>
-<area shape="poly" id="edge55_Node000001_Node000215" title=" " alt="" coords="34,1373,39,1455,50,1576,59,1640,71,1698,86,1746,105,1778,116,1787,129,1793,127,1798,113,1791,101,1781,82,1748,66,1699,54,1641,45,1577,33,1455,29,1373"/>
+<area shape="rect" id="Node000168" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="120,1544,241,1570"/>
+<area shape="poly" id="edge44_Node000001_Node000168" title=" " alt="" coords="36,1372,42,1405,54,1447,74,1492,88,1513,105,1531,108,1534,105,1538,101,1535,84,1516,70,1495,49,1449,36,1406,30,1373"/>
+<area shape="rect" id="Node000180" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="123,1593,238,1619"/>
+<area shape="poly" id="edge45_Node000001_Node000180" title=" " alt="" coords="34,1372,37,1413,48,1468,69,1528,85,1556,105,1580,111,1586,108,1590,101,1584,80,1559,64,1531,42,1470,32,1413,29,1373"/>
+<area shape="rect" id="Node000192" href="$phal__F4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" title="Initilize SPI peripheral with the configuired structure." alt="" coords="125,1063,236,1088"/>
+<area shape="poly" id="edge46_Node000001_Node000192" title=" " alt="" coords="30,1346,36,1307,49,1253,70,1193,100,1135,120,1113,142,1095,145,1100,123,1117,105,1138,75,1195,54,1255,42,1309,36,1347"/>
+<area shape="rect" id="Node000195" href="$a__box_2telemetry_2telemetry_8c.html#a74034e258280659c81e74c002594b2e2" title="Reports telemetry data at 0.2 Hz rate Includes: ABOX git hash, CAN stats." alt="" coords="106,1643,254,1668"/>
+<area shape="poly" id="edge48_Node000001_Node000195" title=" " alt="" coords="33,1373,34,1421,42,1490,50,1527,63,1564,81,1599,105,1630,106,1631,102,1635,101,1633,77,1602,58,1566,45,1529,36,1491,28,1421,28,1373"/>
+<area shape="rect" id="Node000199" href="$a__box_2telemetry_2telemetry_8c.html#ad17b4787e885938a20f35bd144928f22" title="Reports telemetry data at 100 Hz rate Includes: Pack analog stats and cell telemetry." alt="" coords="103,1692,258,1718"/>
+<area shape="poly" id="edge49_Node000001_Node000199" title=" " alt="" coords="35,1373,42,1437,56,1529,77,1620,90,1655,105,1679,106,1681,102,1684,101,1682,85,1658,72,1622,51,1530,37,1438,30,1373"/>
+<area shape="rect" id="Node000201" href="$a__box_2telemetry_2telemetry_8c.html#ac7b8e9d406934bf5c0130f05ae09c5b4" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats and the emeter thermal summary." alt="" coords="110,129,251,155"/>
+<area shape="poly" id="edge50_Node000001_Node000201" title=" " alt="" coords="29,1346,51,1047,72,813,100,570,138,338,171,170,176,171,143,339,105,571,77,813,56,1048,35,1347"/>
+<area shape="rect" id="Node000202" href="$watchdog_8c.html#a6a2c1fa78af77115f11c0f47b19480cd" title=" " alt="" coords="125,1741,236,1767"/>
+<area shape="poly" id="edge54_Node000001_Node000202" title=" " alt="" coords="35,1373,40,1446,53,1553,74,1659,88,1700,105,1728,113,1736,109,1740,101,1732,83,1703,69,1660,48,1554,35,1446,29,1373"/>
+<area shape="rect" id="Node000203" href="$watchdog_8c.html#a51d10c4e4d48fbc226b4b17aab1ca5eb" title=" " alt="" coords="142,1791,218,1816"/>
+<area shape="poly" id="edge55_Node000001_Node000203" title=" " alt="" coords="34,1373,39,1455,50,1576,59,1640,71,1698,86,1746,105,1778,116,1787,129,1793,127,1798,113,1791,101,1781,82,1748,66,1699,54,1641,45,1577,33,1455,29,1373"/>
 <area shape="rect" id="Node000003" href="$adbms6380_8c.html#a82a556fee5323465b61989f8baf56307" title="Initialize the ADBMS6380 device driver instance, SPI buffers, and CS lines." alt="" coords="346,5,466,31"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="226,36,330,24,330,29,227,41"/>
 <area shape="rect" id="Node000007" href="$adbms_8h.html#a3ee2e22d744f2e7e3a6710af6aca2d8d" title="Get the average onboard PCB temperature across all chips in Celsius." alt="" coords="308,203,504,228"/>
@@ -100,8 +100,8 @@
 <area shape="rect" id="Node000095" href="$charging__fsm_8c.html#afc1d97b27be1eae8bcbf02119804f921" title=" " alt="" coords="320,1487,491,1512"/>
 <area shape="poly" id="edge35_Node000086_Node000095" title=" " alt="" coords="246,1223,260,1234,280,1265,288,1296,288,1326,284,1357,280,1387,280,1416,288,1445,308,1474,310,1476,306,1479,304,1477,283,1447,274,1417,274,1386,278,1356,283,1326,283,1296,275,1267,256,1237,243,1227"/>
 <area shape="poly" id="edge42_Node000128_Node000079" title=" " alt="" coords="228,997,325,992,326,997,228,1002"/>
-<area shape="poly" id="edge47_Node000204_Node000005" title=" " alt="" coords="236,1064,324,1050,324,1055,237,1069"/>
-<area shape="poly" id="edge51_Node000213_Node000008" title=" " alt="" coords="210,126,305,89,328,82,329,87,307,94,212,131"/>
-<area shape="poly" id="edge52_Node000213_Node000015" title=" " alt="" coords="251,132,296,126,297,132,252,137"/>
-<area shape="poly" id="edge53_Node000213_Node000018" title=" " alt="" coords="252,147,298,152,298,157,251,152"/>
+<area shape="poly" id="edge47_Node000192_Node000005" title=" " alt="" coords="236,1064,324,1050,324,1055,237,1069"/>
+<area shape="poly" id="edge51_Node000201_Node000008" title=" " alt="" coords="210,126,305,89,328,82,329,87,307,94,212,131"/>
+<area shape="poly" id="edge52_Node000201_Node000015" title=" " alt="" coords="251,132,296,126,297,132,252,137"/>
+<area shape="poly" id="edge53_Node000201_Node000018" title=" " alt="" coords="252,147,298,152,298,157,251,152"/>
 </map>

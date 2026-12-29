@@ -22,7 +22,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Set pins to analog, assign each to an ADC, and start continuous sampling.">
+<g id="a_Node000001"><a xlink:title="Configure requested ADC channels and start continuous circular&#45;DMA sampling.">
 <polygon fill="#999999" stroke="#666666" points="159.5,-37.25 73,-37.25 73,-18 159.5,-18 159.5,-37.25"/>
 <text text-anchor="middle" x="116.25" y="-23.75" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_init</text>
 </a>

@@ -4,7 +4,7 @@
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="66,177,100,111,129,73,164,40,170,36,173,41,167,44,133,76,105,114,71,179"/>
 <area shape="rect" id="Node000003" href="$lv__batt_8h.html#a66e644b5af599a91624ae54be5e2e4b5" title=" " alt="" coords="175,55,330,80"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="71,177,108,134,135,110,164,89,174,84,176,89,167,94,138,114,112,137,75,180"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="191,104,314,130"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="191,104,314,130"/>
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="86,176,165,138,182,132,184,137,167,143,88,181"/>
 <area shape="rect" id="Node000006" href="$soc__ukf_8h.html#af502a058168532b19f37b68a2a559153" title="Latest voltage measurement innovation (V_measured &#45; z_hat) in volts." alt="" coords="166,153,340,179"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="118,181,150,177,150,182,118,187"/>
@@ -16,8 +16,8 @@
 <area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="75,203,113,245,138,268,167,288,177,293,174,298,164,292,135,272,109,249,71,207"/>
 <area shape="rect" id="Node000021" href="$soc__ukf_8c.html#a0a44439bd39d1cb464d46c06a1078266" title="Correct the predicted state using measured voltage." alt="" coords="188,527,318,552"/>
 <area shape="poly" id="edge23_Node000001_Node000021" title=" " alt="" coords="72,203,239,512,235,514,68,206"/>
-<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="414,51,530,76"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="308,101,400,78,402,83,309,106"/>
+<area shape="rect" id="Node000005" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="437,51,506,76"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="308,101,422,73,423,78,309,106"/>
 <area shape="rect" id="Node000010" href="$matrix3_8c.html#aed7def487b644854be0d498fee6880a4" title=" " alt="" coords="432,100,511,126"/>
 <area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="317,302,338,288,352,270,359,252,361,213,364,174,371,154,386,135,400,125,416,118,418,122,403,129,390,139,376,157,369,175,367,214,365,253,357,273,342,292,320,306"/>
 <area shape="rect" id="Node000011" href="$matrix3_8c.html#a80ff10f1431a08b5c71a98a8ce491e0f" title=" " alt="" coords="413,149,530,175"/>

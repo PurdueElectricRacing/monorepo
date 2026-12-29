@@ -2,8 +2,8 @@
 <area shape="rect" id="Node000001" title="Reports telemetry data at 25 Hz rate Includes: Brake pressure." alt="" coords="5,31,154,56"/>
 <area shape="rect" id="Node000002" href="$dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e" title=" " alt="" coords="202,5,358,31"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="154,31,186,27,186,33,154,37"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="218,55,342,80"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="218,55,342,80"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="154,50,203,56,203,61,154,55"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="406,55,522,80"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="406,55,475,80"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="342,65,390,65,390,70,342,70"/>
 </map>

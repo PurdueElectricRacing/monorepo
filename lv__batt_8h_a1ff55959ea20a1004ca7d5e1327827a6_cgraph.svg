@@ -103,7 +103,7 @@ var sectionId = 'dynsection-6';
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" target="_top" xlink:title="Latest 12&#45;bit sample (0&#45;4095) for a pin.">
+<g id="a_Node000004"><a xlink:href="phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" target="_top" xlink:title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel.">
 <polygon fill="white" stroke="#666666" points="231.88,-491.58 139.38,-491.58 139.38,-472.33 231.88,-472.33 231.88,-491.58"/>
 <text text-anchor="middle" x="185.62" y="-478.08" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_read</text>
 </a>
@@ -211,9 +211,9 @@ var sectionId = 'dynsection-6';
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="393.38,-531.58 306.12,-531.58 306.12,-512.33 393.38,-512.33 393.38,-531.58"/>
-<text text-anchor="middle" x="349.75" y="-518.08" font-family="Helvetica,sans-Serif" font-size="10.00">adc_find_pin_idx</text>
+<g id="a_Node000005"><a xlink:href="phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" target="_top" xlink:title="Return nullptr if not found.">
+<polygon fill="white" stroke="#666666" points="375.75,-531.58 323.75,-531.58 323.75,-512.33 375.75,-512.33 375.75,-531.58"/>
+<text text-anchor="middle" x="349.75" y="-518.08" font-family="Helvetica,sans-Serif" font-size="10.00">adc_find</text>
 </a>
 </g>
 </g>
@@ -221,8 +221,8 @@ var sectionId = 'dynsection-6';
 <g id="edge4_Node000004_Node000005" class="edge">
 <title>Node4&#45;&gt;Node5</title>
 <g id="a_edge4_Node000004_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M227.54,-492.05C248.56,-497.24 274.41,-503.61 296.82,-509.14"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="295.84,-512.5 306.38,-511.5 297.51,-505.71 295.84,-512.5"/>
+<path fill="none" stroke="#63b8ff" d="M227.54,-492.05C253.73,-498.51 287.41,-506.82 312.61,-513.04"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="311.52,-516.38 322.07,-515.37 313.2,-509.58 311.52,-516.38"/>
 </a>
 </g>
 </g>

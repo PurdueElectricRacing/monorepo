@@ -14,7 +14,7 @@
 <area shape="poly" id="edge19_Node000001_Node000017" title=" " alt="" coords="698,32,577,39,431,52,294,70,239,82,198,96,174,111,152,128,118,165,114,162,149,125,171,106,196,92,238,77,293,65,431,46,576,34,698,27"/>
 <area shape="rect" id="Node000018" href="$phal__G4_2rcc_2rcc_8h.html" title="G4 RCC public API implementation." alt="" coords="344,264,467,290"/>
 <area shape="poly" id="edge22_Node000001_Node000018" title=" " alt="" coords="699,32,652,38,601,50,550,68,504,96,470,131,445,173,426,214,415,250,409,248,421,212,440,170,466,128,501,92,548,64,599,45,651,33,698,27"/>
-<area shape="rect" id="Node000020" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="190,264,319,290"/>
+<area shape="rect" id="Node000020" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="190,264,319,290"/>
 <area shape="poly" id="edge26_Node000001_Node000020" title=" " alt="" coords="699,35,647,42,589,54,530,72,473,96,435,122,411,149,388,178,354,210,288,257,285,253,350,206,384,174,407,145,432,118,471,92,528,67,588,49,646,37,698,30"/>
 <area shape="rect" id="Node000021" href="$countof_8h.html" title="macro&#45;based countof implementation" alt="" coords="1457,94,1559,120"/>
 <area shape="poly" id="edge31_Node000001_Node000021" title=" " alt="" coords="838,30,1102,53,1439,91,1442,92,1441,97,1438,97,1102,59,837,35"/>

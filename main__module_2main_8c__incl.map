@@ -12,7 +12,7 @@
 <area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="731,38,702,46,675,58,650,74,629,95,624,106,624,117,633,140,652,161,675,179,672,183,648,165,629,143,619,118,619,105,625,93,646,70,672,53,701,41,729,33"/>
 <area shape="rect" id="Node000017" href="$heartbeat_8h.html" title="Shared heartbeat task implementation for status LEDs." alt="" coords="421,102,564,127"/>
 <area shape="poly" id="edge18_Node000001_Node000017" title=" " alt="" coords="733,49,552,99,550,94,732,44"/>
-<area shape="rect" id="Node000018" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="248,190,377,216"/>
+<area shape="rect" id="Node000018" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="248,190,377,216"/>
 <area shape="poly" id="edge20_Node000001_Node000018" title=" " alt="" coords="730,35,546,57,457,74,422,85,397,96,374,113,355,134,327,177,323,175,351,131,371,110,394,92,420,80,456,69,545,52,730,30"/>
 <area shape="rect" id="Node000020" href="$phal__G4_2rcc_2rcc_8h.html" title="G4 RCC public API implementation." alt="" coords="402,190,525,216"/>
 <area shape="poly" id="edge26_Node000001_Node000020" title=" " alt="" coords="730,31,643,36,547,47,462,67,431,80,411,96,405,105,403,115,409,137,422,158,440,178,436,181,418,162,404,139,398,115,400,103,407,92,428,75,461,62,546,42,642,31,730,26"/>

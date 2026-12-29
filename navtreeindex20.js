@@ -1,5 +1,8 @@
 var NAVTREEINDEX20 =
 {
+"structsoc__ukf__params__t.html#ada85cc8200e845f21c4bfddd55be7e84":[34,0,124,1],
+"structsoc__ukf__t.html":[34,0,125],
+"structsoc__ukf__t.html#a18f98bba9a272036e9785965f80b0603":[34,0,125,11],
 "structsoc__ukf__t.html#a39fe2d068a91645b25499691d1be337f":[34,0,125,8],
 "structsoc__ukf__t.html#a41e0921a89ba070cd39f91ad40588da5":[34,0,125,7],
 "structsoc__ukf__t.html#a549cabbfea5b7b5b4936107c4fc84a6a":[34,0,125,9],
@@ -246,8 +249,5 @@ var NAVTREEINDEX20 =
 "thermistor_8h.html#ac70468d9ff828466d8d4406251dbc45d":[35,0,1,1,0,5,2,1],
 "thermistor_8h.html#afd694c642b1b3cdea789ce306e6484c8":[35,0,1,1,0,5,2,3],
 "thermistor_8h_source.html":[35,0,1,1,0,5,2],
-"timestamped__frame_8h.html":[35,0,1,0,18,0],
-"timestamped__frame_8h.html#a1da3ca34d13aa13e3f9696d8edbc77c0":[35,0,1,0,18,0,1],
-"timestamped__frame_8h.html#aa49122d19022c27ac7ff1de84eb7bc61":[35,0,1,0,18,0,2],
-"timestamped__frame_8h_source.html":[35,0,1,0,18,0]
+"timestamped__frame_8h.html":[35,0,1,0,18,0]
 };

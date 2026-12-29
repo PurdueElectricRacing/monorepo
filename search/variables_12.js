@@ -6,7 +6,7 @@ var searchData=
   ['r1_3',['r1',['../structecm__params__t.html#a2ce46e3a0cb24d461cec5712cca46ca1',1,'ecm_params_t']]],
   ['r2_4',['r2',['../structecm__params__t.html#af02b2364cb0b1de62f6c89cc2fe51c60',1,'ecm_params_t']]],
   ['r_5fiso_5fkohm_5',['r_iso_kohm',['../structimd__measurement__t.html#a3ac2f7d26e8befcaa42c8ec92abb8d95',1,'imd_measurement_t']]],
-  ['rank_6',['rank',['../structADCChannelConfig__t.html#a1c53664f2543e4be4300f2dfc8945ef5',1,'ADCChannelConfig_t::rank'],['../structadc__pin__state__t.html#a14fa2c5c4b7b22c8c93125820ab9f7c5',1,'adc_pin_state_t::rank']]],
+  ['rank_6',['rank',['../structADCChannelConfig__t.html#a1c53664f2543e4be4300f2dfc8945ef5',1,'ADCChannelConfig_t::rank'],['../structadc__state__t.html#a267bf670ae5677995af39bf989b8082a',1,'adc_state_t::rank']]],
   ['raw_5fadc_5fvalues_7',['raw_adc_values',['../g4__testing_2main_8h.html#a29bc293670e53a11d854f35bca555254',1,'main.h']]],
   ['raw_5fadc_5fvalues_5ft_8',['raw_adc_values_t',['../g4__testing_2main_8h.html#af796e3555932af2c8dce8e497f1e4734',1,'main.h']]],
   ['raw_5ftasks_9',['raw_tasks',['../structdiagnostics__context__t.html#abdb0ab2a4c63e67a45cc81e3ea3b09f1',1,'diagnostics_context_t']]],

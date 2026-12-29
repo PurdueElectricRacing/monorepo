@@ -106,7 +106,7 @@ $(function(){initNavTree('phal__G4_2adc_2adc_8h.html',''); initResizable(true); 
 </div><!--header-->
 <div class="contents">
 
-<p>G4 ADC driver: pin-based config, continuous circular-DMA sampling.  
+<p>G4 ADC HAL public API implementation.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;stdbool.h&gt;</code><br />
 <code>#include &lt;stddef.h&gt;</code><br />
@@ -132,33 +132,35 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a7352ddb756014fecb32adbe7372f6f37" id="r_a7352ddb756014fecb32adbe7372f6f37"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7352ddb756014fecb32adbe7372f6f37">PHAL_ADC_INIT</a>(gpio_bank,  pin_num)</td></tr>
-<tr class="separator:a7352ddb756014fecb32adbe7372f6f37"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6d9d44851b1952ec416fbe874b9ba189" id="r_a6d9d44851b1952ec416fbe874b9ba189"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d9d44851b1952ec416fbe874b9ba189">PHAL_ADC_INIT_ON</a>(gpio_bank,  pin_num,  adc_instance)</td></tr>
-<tr class="separator:a6d9d44851b1952ec416fbe874b9ba189"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af94780b71fb36636be3009f813249f7b" id="r_af94780b71fb36636be3009f813249f7b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af94780b71fb36636be3009f813249f7b">PHAL_ADC_INIT</a>(adc_periph,  adc_channel)</td></tr>
+<tr class="separator:af94780b71fb36636be3009f813249f7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ae8bcea68832f9aac7b15f7bfae5860bf" id="r_ae8bcea68832f9aac7b15f7bfae5860bf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8bcea68832f9aac7b15f7bfae5860bf">PHAL_ADC_init</a> (const <a class="el" href="structPHAL__ADC__InitConfig__t.html">PHAL_ADC_InitConfig_t</a> <a class="el" href="ethernet_8c.html#afdcaea2c7210f2679ea25aefc7f9bfd4">config</a>[], size_t config_len)</td></tr>
-<tr class="memdesc:ae8bcea68832f9aac7b15f7bfae5860bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set pins to analog, assign each to an ADC, and start continuous sampling.  <br /></td></tr>
+<tr class="memdesc:ae8bcea68832f9aac7b15f7bfae5860bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure requested ADC channels and start continuous circular-DMA sampling.  <br /></td></tr>
 <tr class="separator:ae8bcea68832f9aac7b15f7bfae5860bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7cee62e7c63eeebdf9ed4a07edf1d361" id="r_a7cee62e7c63eeebdf9ed4a07edf1d361"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7cee62e7c63eeebdf9ed4a07edf1d361">PHAL_ADC_read</a> (const GPIO_TypeDef *bank, uint8_t pin)</td></tr>
-<tr class="memdesc:a7cee62e7c63eeebdf9ed4a07edf1d361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest 12-bit sample (0-4095) for a pin.  <br /></td></tr>
-<tr class="separator:a7cee62e7c63eeebdf9ed4a07edf1d361"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c3e7c3a10e0e6505df13967d3656b64" id="r_a9c3e7c3a10e0e6505df13967d3656b64"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c3e7c3a10e0e6505df13967d3656b64">PHAL_ADC_read</a> (const ADC_TypeDef *periph, uint8_t channel)</td></tr>
+<tr class="memdesc:a9c3e7c3a10e0e6505df13967d3656b64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest 12-bit sample (0-4095) for an ADC peripheral and channel.  <br /></td></tr>
+<tr class="separator:a9c3e7c3a10e0e6505df13967d3656b64"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a42e1eab94781db1c494b6ac05a2db4ea" id="r_a42e1eab94781db1c494b6ac05a2db4ea"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42e1eab94781db1c494b6ac05a2db4ea">PHAL_ADC_MAX_CHANNEL_COUNT</a> = 16U</td></tr>
 <tr class="separator:a42e1eab94781db1c494b6ac05a2db4ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a73bce9a8d421a9a4ff5b017f9f04f51a" id="r_a73bce9a8d421a9a4ff5b017f9f04f51a"><td class="memItemLeft" align="right" valign="top">static constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73bce9a8d421a9a4ff5b017f9f04f51a">PHAL_ADC_INVALID_READING</a> = UINT16_MAX</td></tr>
-<tr class="separator:a73bce9a8d421a9a4ff5b017f9f04f51a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab72890340788b3c04cfa6e7ad8355f5f" id="r_ab72890340788b3c04cfa6e7ad8355f5f"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab72890340788b3c04cfa6e7ad8355f5f">PHAL_ADC_MAX_CHANNEL_NUMBER</a> = 18U</td></tr>
+<tr class="separator:ab72890340788b3c04cfa6e7ad8355f5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>G4 ADC driver: pin-based config, continuous circular-DMA sampling. </p>
-<dl class="section author"><dt>Author</dt><dd>Daniel Proano (<a href="#" onclick="location.href='mai'+'lto:'+'dpr'+'oa'+'no@'+'pu'+'rdu'+'e.'+'edu'; return false;">dproa<span class="obfuscator">.nosp@m.</span>no@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) &amp;&amp; Ronak Jain (<a href="#" onclick="location.href='mai'+'lto:'+'jai'+'n7'+'17@'+'pu'+'rdu'+'e.'+'edu'; return false;">jain7<span class="obfuscator">.nosp@m.</span>17@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd></dl>
+<div class="textblock"><p>G4 ADC HAL public API implementation. </p>
+<dl class="section author"><dt>Author</dt><dd>Ronak Jain (<a href="#" onclick="location.href='mai'+'lto:'+'jai'+'n7'+'17@'+'pu'+'rdu'+'e.'+'edu'; return false;">jain7<span class="obfuscator">.nosp@m.</span>17@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd>
+<dd>
+Daniel Proano (<a href="#" onclick="location.href='mai'+'lto:'+'dpr'+'oa'+'no@'+'pu'+'rdu'+'e.'+'edu'; return false;">dproa<span class="obfuscator">.nosp@m.</span>no@p<span class="obfuscator">.nosp@m.</span>urdue<span class="obfuscator">.nosp@m.</span>.edu</a>) </dd>
+<dd>
+Millan Kumar (<a href="#" onclick="location.href='mai'+'lto:'+'kum'+'ar'+'798'+'@p'+'urd'+'ue'+'.ed'+'u'; return false;">kumar<span class="obfuscator">.nosp@m.</span>798@<span class="obfuscator">.nosp@m.</span>purdu<span class="obfuscator">.nosp@m.</span>e.ed<span class="obfuscator">.nosp@m.</span>u</a>) </dd></dl>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
-<a id="a7352ddb756014fecb32adbe7372f6f37" name="a7352ddb756014fecb32adbe7372f6f37"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7352ddb756014fecb32adbe7372f6f37">&#9670;&#160;</a></span>PHAL_ADC_INIT</h2>
+<a id="af94780b71fb36636be3009f813249f7b" name="af94780b71fb36636be3009f813249f7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af94780b71fb36636be3009f813249f7b">&#9670;&#160;</a></span>PHAL_ADC_INIT</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -166,50 +168,18 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">#define PHAL_ADC_INIT</td>
           <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>gpio_bank</em></span>, </td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>adc_periph</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pin_num</em></span>&#160;)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>adc_channel</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    {                                                                          \</div>
-<div class="line">        .bank = gpio_bank,                                                     \</div>
-<div class="line">        .pin = pin_num,                                                        \</div>
-<div class="line">        .instance = <span class="keyword">nullptr</span>                                                    \</div>
-<div class="line">    }</div>
-</div><!-- fragment -->
-</div>
-</div>
-<a id="a6d9d44851b1952ec416fbe874b9ba189" name="a6d9d44851b1952ec416fbe874b9ba189"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6d9d44851b1952ec416fbe874b9ba189">&#9670;&#160;</a></span>PHAL_ADC_INIT_ON</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define PHAL_ADC_INIT_ON</td>
-          <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>gpio_bank</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pin_num</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>adc_instance</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">    {                                                                          \</div>
-<div class="line">        .bank = gpio_bank,                                                     \</div>
-<div class="line">        .pin = pin_num,                                                        \</div>
-<div class="line">        .instance = adc_instance                                               \</div>
+<div class="line">        .periph  = adc_periph,                                                 \</div>
+<div class="line">        .channel = adc_channel,                                                \</div>
 <div class="line">    }</div>
 </div><!-- fragment -->
 </div>
@@ -234,9 +204,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Set pins to analog, assign each to an ADC, and start continuous sampling. </p>
-<p>Auto-assigned pins go to their least loaded wired ADC after forced and single-ADC pins are placed.</p>
-<dl class="section return"><dt>Returns</dt><dd>false if already initialized, config is empty, a pin is unmapped or duplicated, a forced ADC isn't wired to its pin, or hardware setup fails </dd></dl>
+<p>Configure requested ADC channels and start continuous circular-DMA sampling. </p>
+<p>Caller is responsible for configuring the corresponding GPIO pins to analog mode (PHAL_GPIO_INIT_ANALOG) before sampling.</p>
+<dl class="section return"><dt>Returns</dt><dd>false if config is null/empty, a peripheral or channel is invalid, an entry is duplicated, an ADC exceeds 16 channels, or hardware/DMA setup fails </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -250,8 +220,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a7cee62e7c63eeebdf9ed4a07edf1d361" name="a7cee62e7c63eeebdf9ed4a07edf1d361"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7cee62e7c63eeebdf9ed4a07edf1d361">&#9670;&#160;</a></span>PHAL_ADC_read()</h2>
+<a id="a9c3e7c3a10e0e6505df13967d3656b64" name="a9c3e7c3a10e0e6505df13967d3656b64"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c3e7c3a10e0e6505df13967d3656b64">&#9670;&#160;</a></span>PHAL_ADC_read()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -259,54 +229,32 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">uint16_t PHAL_ADC_read </td>
           <td>(</td>
-          <td class="paramtype">const GPIO_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>bank</em></span>, </td>
+          <td class="paramtype">const ADC_TypeDef *</td>          <td class="paramname"><span class="paramname"><em>periph</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>&#160;)</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>channel</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Latest 12-bit sample (0-4095) for a pin. </p>
-<dl class="section return"><dt>Returns</dt><dd>PHAL_ADC_INVALID_READING on failure </dd></dl>
+<p>Latest 12-bit sample (0-4095) for an ADC peripheral and channel. </p>
+<p>Traps (triggers a HardFault) if the driver is uninitialized or if (periph, channel) is invalid or was not configured in <a class="el" href="#ae8bcea68832f9aac7b15f7bfae5860bf" title="Configure requested ADC channels and start continuous circular-DMA sampling.">PHAL_ADC_init()</a>. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8h_a7cee62e7c63eeebdf9ed4a07edf1d361_cgraph.svg" width="299" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8h_a9c3e7c3a10e0e6505df13967d3656b64_cgraph.svg" width="252" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8h_a7cee62e7c63eeebdf9ed4a07edf1d361_icgraph.svg" width="639" height="598"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="phal__G4_2adc_2adc_8h_a9c3e7c3a10e0e6505df13967d3656b64_icgraph.svg" width="639" height="598"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
 <h2 class="groupheader">Variable Documentation</h2>
-<a id="a73bce9a8d421a9a4ff5b017f9f04f51a" name="a73bce9a8d421a9a4ff5b017f9f04f51a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73bce9a8d421a9a4ff5b017f9f04f51a">&#9670;&#160;</a></span>PHAL_ADC_INVALID_READING</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint16_t PHAL_ADC_INVALID_READING = UINT16_MAX</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a42e1eab94781db1c494b6ac05a2db4ea" name="a42e1eab94781db1c494b6ac05a2db4ea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a42e1eab94781db1c494b6ac05a2db4ea">&#9670;&#160;</a></span>PHAL_ADC_MAX_CHANNEL_COUNT</h2>
 
@@ -318,6 +266,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">uint8_t PHAL_ADC_MAX_CHANNEL_COUNT = 16U</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab72890340788b3c04cfa6e7ad8355f5f" name="ab72890340788b3c04cfa6e7ad8355f5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab72890340788b3c04cfa6e7ad8355f5f">&#9670;&#160;</a></span>PHAL_ADC_MAX_CHANNEL_NUMBER</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t PHAL_ADC_MAX_CHANNEL_NUMBER = 18U</td>
         </tr>
       </table>
   </td>

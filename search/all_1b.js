@@ -18,7 +18,7 @@ var searchData=
   ['radians_5fper_5fsecond_5ffrom_5fdegrees_5fper_5fsecond_15',['radians_per_second_from_degrees_per_second',['../dearunits_8h.html#abb5c17c04515b24b87f15d5de22fd34d',1,'dearunits.h']]],
   ['radians_5fper_5fsecond_5ffrom_5frevolutions_5fper_5fminute_16',['radians_per_second_from_revolutions_per_minute',['../dearunits_8h.html#ae0990184df056da354422859c465db38',1,'dearunits.h']]],
   ['radians_5fper_5fsecond_5ft_17',['radians_per_second_t',['../structradians__per__second__t.html',1,'']]],
-  ['rank_18',['rank',['../structADCChannelConfig__t.html#a1c53664f2543e4be4300f2dfc8945ef5',1,'ADCChannelConfig_t::rank'],['../structadc__pin__state__t.html#a14fa2c5c4b7b22c8c93125820ab9f7c5',1,'adc_pin_state_t::rank']]],
+  ['rank_18',['rank',['../structADCChannelConfig__t.html#a1c53664f2543e4be4300f2dfc8945ef5',1,'ADCChannelConfig_t::rank'],['../structadc__state__t.html#a267bf670ae5677995af39bf989b8082a',1,'adc_state_t::rank']]],
   ['raw_5fadc_5fvalues_19',['raw_adc_values',['../g4__testing_2main_8h.html#a29bc293670e53a11d854f35bca555254',1,'main.h']]],
   ['raw_5fadc_5fvalues_5ft_20',['raw_adc_values_t',['../g4__testing_2main_8h.html#af796e3555932af2c8dce8e497f1e4734',1,'main.h']]],
   ['raw_5ftasks_21',['raw_tasks',['../structdiagnostics__context__t.html#abdb0ab2a4c63e67a45cc81e3ea3b09f1',1,'diagnostics_context_t']]],

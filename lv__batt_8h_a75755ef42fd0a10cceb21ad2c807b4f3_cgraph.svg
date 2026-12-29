@@ -67,7 +67,7 @@
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" target="_top" xlink:title="Latest 12&#45;bit sample (0&#45;4095) for a pin.">
+<g id="a_Node000004"><a xlink:href="phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" target="_top" xlink:title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel.">
 <polygon fill="white" stroke="#666666" points="203.75,-102.25 111.25,-102.25 111.25,-83 203.75,-83 203.75,-102.25"/>
 <text text-anchor="middle" x="157.5" y="-88.75" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_read</text>
 </a>
@@ -103,9 +103,9 @@
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="360.75,-105.25 273.5,-105.25 273.5,-86 360.75,-86 360.75,-105.25"/>
-<text text-anchor="middle" x="317.12" y="-91.75" font-family="Helvetica,sans-Serif" font-size="10.00">adc_find_pin_idx</text>
+<g id="a_Node000005"><a xlink:href="phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" target="_top" xlink:title="Return nullptr if not found.">
+<polygon fill="white" stroke="#666666" points="343.12,-105.25 291.12,-105.25 291.12,-86 343.12,-86 343.12,-105.25"/>
+<text text-anchor="middle" x="317.12" y="-91.75" font-family="Helvetica,sans-Serif" font-size="10.00">adc_find</text>
 </a>
 </g>
 </g>
@@ -113,8 +113,8 @@
 <g id="edge4_Node000004_Node000005" class="edge">
 <title>Node4&#45;&gt;Node5</title>
 <g id="a_edge4_Node000004_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M204.09,-93.49C222.09,-93.84 242.91,-94.23 261.69,-94.59"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="261.49,-98.09 271.56,-94.78 261.63,-91.09 261.49,-98.09"/>
+<path fill="none" stroke="#63b8ff" d="M204.09,-93.49C227.98,-93.95 256.86,-94.5 279.31,-94.92"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="279.15,-98.42 289.22,-95.11 279.29,-91.42 279.15,-98.42"/>
 </a>
 </g>
 </g>

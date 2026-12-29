@@ -2,7 +2,7 @@
 <area shape="rect" id="Node000001" title="G4 DMA Peripheral wiring configuration and definitions." alt="" coords="400,5,555,46"/>
 <area shape="rect" id="Node000002" href="$phal__G4_2dma_2dma_8h.html" title="G4 DMA Peripheral public API implementation." alt="" coords="401,94,554,135"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="480,62,480,94,475,94,475,62"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup." alt="" coords="5,183,158,223"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC HAL public API implementation." alt="" coords="5,183,158,223"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="386,138,159,188,158,182,385,133"/>
 <area shape="rect" id="Node000004" href="$phal__G4_2dma_2dma_8c.html" title="G4 DMA Peripheral public API implementation." alt="" coords="56,271,208,312"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="387,128,303,148,261,164,222,185,197,204,176,228,145,272,141,269,172,224,193,201,219,180,259,159,301,143,385,123"/>

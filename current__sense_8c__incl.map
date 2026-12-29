@@ -8,7 +8,7 @@
 <area shape="poly" id="edge24_Node000001_Node000008" title=" " alt="" coords="357,48,323,95,278,182,246,258,241,256,274,180,318,93,353,45"/>
 <area shape="rect" id="Node000009" title=" " alt="" coords="342,102,401,127"/>
 <area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="374,47,374,86,369,86,369,47"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="5,279,135,304"/>
+<area shape="rect" id="Node000010" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="5,279,135,304"/>
 <area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="350,49,294,96,96,270,93,266,291,92,346,45"/>
 <area shape="rect" id="Node000012" href="$rtos_8h.html" title="Wrapper macros for FreeRTOS constructs (tasks, queues, semaphores) to simplify static memory allocati..." alt="" coords="726,102,806,127"/>
 <area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="450,41,711,98,710,104,449,47"/>

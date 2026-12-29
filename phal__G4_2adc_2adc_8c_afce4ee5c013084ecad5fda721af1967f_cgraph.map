@@ -1,0 +1,71 @@
+<map id="adc_start" name="adc_start">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,404,81,430"/>
+<area shape="rect" id="Node000002" href="$adc__priv_8c.html#a826ac7ced6ea4fc6241873b3617018d6" title="Clock, calibrate, and program the sequence; leaves the ADC disabled." alt="" coords="151,180,296,206"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="51,402,127,295,197,215,201,219,131,299,55,405"/>
+<area shape="rect" id="Node000012" href="$adc__priv_8c.html#aa3afc5f94f7567e81486566389fea45c" title="Stop conversions and disable." alt="" coords="414,303,549,328"/>
+<area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="54,401,85,372,105,357,128,345,197,324,269,312,338,307,399,307,399,312,338,312,269,317,198,329,130,350,108,361,88,376,58,405"/>
+<area shape="rect" id="Node000015" href="$adc__priv_8c.html#a8e85a281e3dedc7c442e4f95a9d2be3c" title="Enable and wait for ADRDY." alt="" coords="659,353,790,379"/>
+<area shape="poly" id="edge17_Node000001_Node000015" title=" " alt="" coords="81,401,128,389,270,371,411,362,540,360,643,361,643,366,540,365,411,368,270,376,129,394,82,406"/>
+<area shape="rect" id="Node000016" href="$adc__priv_8c.html#a1e14928bc915549dffad28b2e3e55837" title="Clear flags and enable continuous circular DMA requests." alt="" coords="130,404,317,430"/>
+<area shape="poly" id="edge19_Node000001_Node000016" title=" " alt="" coords="81,414,114,414,114,420,81,420"/>
+<area shape="rect" id="Node000017" href="$adc__priv_8c.html#aaf23796e92dc20c862ddd81a578f5275" title="Set ADSTART." alt="" coords="129,453,318,479"/>
+<area shape="poly" id="edge20_Node000001_Node000017" title=" " alt="" coords="82,426,129,440,154,446,153,451,128,445,80,431"/>
+<area shape="rect" id="Node000018" href="$phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params." alt="" coords="165,651,282,676"/>
+<area shape="poly" id="edge21_Node000001_Node000018" title=" " alt="" coords="56,429,206,636,201,640,52,432"/>
+<area shape="rect" id="Node000032" href="$phal__G4_2dma_2dma_8c.html#aa3d40041988a21c34b66e9d32b67dee6" title="Enable the channel, starting the transfer configured by PHAL_DMA_init()" alt="" coords="160,848,286,874"/>
+<area shape="poly" id="edge35_Node000001_Node000032" title=" " alt="" coords="50,430,79,538,103,613,131,688,170,768,208,833,203,836,166,771,126,690,98,614,74,539,45,431"/>
+<area shape="rect" id="Node000003" href="$adc__priv_8c.html#aa9f503d5c4306dfcbeebd828b786b0c4" title=" " alt="" coords="675,7,774,32"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="230,178,250,148,280,110,319,71,365,41,402,26,441,16,520,5,596,3,660,8,660,13,596,9,521,10,442,21,404,32,367,46,322,75,284,113,254,151,235,181"/>
+<area shape="rect" id="Node000005" href="$adc__priv_8c.html#a0f0f05de0cffac36f6034d0091ac79c4" title="CKMODE = HCLK/4; skipped if set, since a sibling ADC may already be enabled." alt="" coords="412,56,551,82"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="237,178,291,134,327,111,365,90,396,80,398,85,367,95,329,115,294,139,241,182"/>
+<area shape="rect" id="Node000007" href="$adc__priv_8c.html#ace7087980070b4763edf77c577fb91bb" title="12&#45;bit, right&#45;aligned, software trigger, continuous, circular DMA, no oversampling" alt="" coords="396,105,567,131"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="257,177,365,140,393,132,394,138,367,145,259,182"/>
+<area shape="rect" id="Node000008" href="$adc__priv_8c.html#a7c50a15e3f2fa4911f40bf80f67cf1c0" title=" " alt="" coords="400,155,564,180"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="296,183,384,174,384,180,297,188"/>
+<area shape="rect" id="Node000011" href="$adc__priv_8c.html#ab48aaf81821ed3c52caa0bc5060d61b7" title=" " alt="" coords="419,204,544,230"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="297,197,404,207,403,212,296,202"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="241,204,294,247,330,270,367,289,401,300,399,305,365,294,327,274,291,251,238,208"/>
+<area shape="rect" id="Node000014" href="$adc__priv_8c.html#aaae9006c12e90aa9625c64017e059c75" title="&gt;= 20 us regulator startup (t_ADCVREG_STUP)" alt="" coords="414,253,550,279"/>
+<area shape="poly" id="edge15_Node000002_Node000014" title=" " alt="" coords="260,204,367,240,399,248,398,253,365,245,258,209"/>
+<area shape="rect" id="Node000004" href="$adc__priv_8c.html#ad76bcc9338ec2464412b8e0fcd2bd1b3" title=" " alt="" coords="852,277,997,303"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="776,25,805,41,830,66,851,94,884,155,907,214,920,262,915,263,902,216,879,157,847,97,826,70,802,46,773,30"/>
+<area shape="rect" id="Node000006" href="$adc__priv_8c.html#aa9a612b40213f953aa4169c1f6a0b6f2" title=" " alt="" coords="646,56,803,82"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="552,66,631,66,631,72,552,72"/>
+<area shape="rect" id="Node000009" href="$adc__priv_8c.html#a570d40baf00864172f3ff6de188c556f" title=" " alt="" coords="650,128,799,154"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="564,156,635,148,635,153,565,161"/>
+<area shape="rect" id="Node000010" href="$adc__priv_8c.html#abb339aec852af2c290ce96fafcea1d0e" title=" " alt="" coords="645,177,804,203"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="565,173,630,179,630,184,564,178"/>
+<area shape="poly" id="edge14_Node000012_Node000004" title=" " alt="" coords="549,300,645,288,744,284,836,284,836,289,744,289,646,293,550,305"/>
+<area shape="rect" id="Node000013" href="$adc__priv_8c.html#af35bd3911998f8f875f72e48a2562462" title=" " alt="" coords="652,303,797,328"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="549,313,637,313,637,318,549,318"/>
+<area shape="poly" id="edge13_Node000013_Node000004" title=" " alt="" coords="797,304,836,299,836,304,797,309"/>
+<area shape="poly" id="edge18_Node000015_Node000004" title=" " alt="" coords="768,350,803,338,878,307,881,312,805,343,770,355"/>
+<area shape="rect" id="Node000019" href="$phal__G4_2dma_2dma_8c.html#ae1601cda89ed5dd23e8e6e085c74be32" title=" " alt="" coords="398,404,566,430"/>
+<area shape="poly" id="edge22_Node000018_Node000019" title=" " alt="" coords="229,649,289,539,329,478,348,454,364,439,382,429,384,434,368,443,351,458,333,481,294,541,234,652"/>
+<area shape="rect" id="Node000020" href="$phal__G4_2dma_2dma_8c.html#a3355394f66e080a191644b3aa05bb7e6" title=" " alt="" coords="412,453,551,479"/>
+<area shape="poly" id="edge23_Node000018_Node000020" title=" " alt="" coords="229,649,248,616,278,572,317,526,365,488,396,474,399,479,367,493,321,530,282,575,253,618,234,651"/>
+<area shape="rect" id="Node000021" href="$dma__priv_8c.html#af2abd80aa58bd274ede649605c608987" title="Clear every latched status flag (global/complete/half/error) for one channel." alt="" coords="388,503,576,528"/>
+<area shape="poly" id="edge24_Node000018_Node000021" title=" " alt="" coords="234,648,286,594,323,563,365,537,378,531,380,536,367,542,326,567,290,598,237,652"/>
+<area shape="rect" id="Node000022" href="$dma__priv_8c.html#a3f0c9d4036cc06c7b22d99ca7f542d2b" title="Configure CCR (data sizes, priority, increment modes, mode, ISR enables) from wiring+params." alt="" coords="377,552,586,578"/>
+<area shape="poly" id="edge25_Node000018_Node000022" title=" " alt="" coords="244,648,298,617,365,586,387,579,389,585,367,591,300,622,247,653"/>
+<area shape="rect" id="Node000024" href="$dma__priv_8c.html#a8587b5521d3115d25b6bfe0bdca3848b" title="Route wiring&#45;&gt;mux_request to (periph, channel_idx)&#39;s DMAMUX channel." alt="" coords="388,601,575,627"/>
+<area shape="poly" id="edge27_Node000018_Node000024" title=" " alt="" coords="282,650,395,628,396,633,283,655"/>
+<area shape="rect" id="Node000025" href="$dma__priv_8c.html#a5120208650c6c1774fe79c46127ea4c2" title="Disable a channel and block until hardware confirms it is off." alt="" coords="374,651,590,676"/>
+<area shape="poly" id="edge28_Node000018_Node000025" title=" " alt="" coords="282,661,358,661,358,666,282,666"/>
+<area shape="rect" id="Node000026" href="$dma__priv_8c.html#a8170a3136b79b3e63455133955dd3c18" title="Enable DMAMUX1&#39;s clock plus the given DMA peripheral&#39;s clock." alt="" coords="382,700,581,726"/>
+<area shape="poly" id="edge29_Node000018_Node000026" title=" " alt="" coords="283,672,396,694,395,699,282,677"/>
+<area shape="rect" id="Node000027" href="$dma__priv_8c.html#a28c2eff8a85e591630df54f2fa239c0d" title="Look up the channel instance for (periph, channel_idx). channel_idx must be 1&#45;8." alt="" coords="385,749,578,775"/>
+<area shape="poly" id="edge30_Node000018_Node000027" title=" " alt="" coords="247,675,300,705,367,736,389,743,387,748,365,741,298,710,244,679"/>
+<area shape="rect" id="Node000028" href="$dma__priv_8c.html#a73f7770b98ebe2b4ca15995393187782" title=" " alt="" coords="394,799,570,824"/>
+<area shape="poly" id="edge31_Node000018_Node000028" title=" " alt="" coords="237,675,290,729,326,760,367,785,380,791,378,796,365,790,323,764,286,733,234,679"/>
+<area shape="rect" id="Node000029" href="$dma__priv_8c.html#aa6b45775bb2ff8ed4bcb8e5bb1177521" title="Write the transfer length (CNDTR)" alt="" coords="388,848,575,874"/>
+<area shape="poly" id="edge32_Node000018_Node000029" title=" " alt="" coords="234,676,253,709,282,752,321,797,367,835,376,839,373,844,365,839,317,801,278,756,248,712,229,678"/>
+<area shape="rect" id="Node000030" href="$dma__priv_8c.html#a2449fa9f613108935c398de08de96014" title="Write the memory&#45;side address (CMAR)" alt="" coords="370,897,593,923"/>
+<area shape="poly" id="edge33_Node000018_Node000030" title=" " alt="" coords="234,675,294,786,333,846,351,869,368,884,373,888,370,892,364,888,348,873,329,849,289,789,229,678"/>
+<area shape="rect" id="Node000031" href="$dma__priv_8c.html#a2deaccb19340858592ae93d61e6847c4" title="Write the peripheral&#45;side address (CPAR)" alt="" coords="366,947,597,972"/>
+<area shape="poly" id="edge34_Node000018_Node000031" title=" " alt="" coords="235,676,320,834,332,865,338,890,348,912,368,934,372,937,369,941,364,938,343,915,333,891,327,866,316,837,230,678"/>
+<area shape="rect" id="Node000023" href="$dma__priv_8c.html#a3ee5d0a2c1258bd0a664abd82aa1f60e" title=" " alt="" coords="686,552,763,578"/>
+<area shape="poly" id="edge26_Node000022_Node000023" title=" " alt="" coords="587,562,671,562,671,568,587,568"/>
+<area shape="rect" id="Node000033" href="$dma__priv_8c.html#ae948bf5c53156406d3e6c99af5f16ac6" title="Enable a channel, starting its transfer." alt="" coords="375,996,588,1022"/>
+<area shape="poly" id="edge36_Node000032_Node000033" title=" " alt="" coords="237,872,290,927,326,957,367,983,380,988,378,993,365,987,323,961,286,931,234,876"/>
+</map>

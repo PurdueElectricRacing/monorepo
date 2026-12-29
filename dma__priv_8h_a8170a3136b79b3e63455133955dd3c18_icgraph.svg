@@ -47,7 +47,7 @@
   </g>
 </defs>
 <script type="application/ecmascript">
-var viewWidth = 794;
+var viewWidth = 672;
 var viewHeight = 141;
 var sectionId = 'dynsection-8';
 </script>
@@ -59,8 +59,8 @@ var sectionId = 'dynsection-8';
 <g id="Node000001" class="node">
 <title>Node1</title>
 <g id="a_Node000001"><a xlink:title="Enable DMAMUX1&#39;s clock plus the given DMA peripheral&#39;s clock.">
-<polygon fill="#999999" stroke="#666666" points="786,-58.06 636.5,-58.06 636.5,-38.81 786,-38.81 786,-58.06"/>
-<text text-anchor="middle" x="711.25" y="-44.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_DMA_priv_enableClock</text>
+<polygon fill="#999999" stroke="#666666" points="663.5,-58.06 514,-58.06 514,-38.81 663.5,-38.81 663.5,-58.06"/>
+<text text-anchor="middle" x="588.75" y="-44.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_DMA_priv_enableClock</text>
 </a>
 </g>
 </g>
@@ -68,8 +68,8 @@ var sectionId = 'dynsection-8';
 <g id="Node000002" class="node">
 <title>Node2</title>
 <g id="a_Node000002"><a xlink:href="phal__G4_2dma_2dma_8c.html#a44be3f4d5e3f90d9fa73d1b808185d53" target="_top" xlink:title="Claim a DMA channel and configure it from handle&#45;&gt;wiring and handle&#45;&gt;params.">
-<polygon fill="white" stroke="#666666" points="600.5,-58.06 512.5,-58.06 512.5,-38.81 600.5,-38.81 600.5,-58.06"/>
-<text text-anchor="middle" x="556.5" y="-44.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_DMA_init</text>
+<polygon fill="white" stroke="#666666" points="478,-58.06 390,-58.06 390,-38.81 478,-38.81 478,-58.06"/>
+<text text-anchor="middle" x="434" y="-44.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_DMA_init</text>
 </a>
 </g>
 </g>
@@ -77,17 +77,17 @@ var sectionId = 'dynsection-8';
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M624.73,-48.44C616.41,-48.44 608.25,-48.44 600.63,-48.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="624.6,-51.94 634.6,-48.44 624.6,-44.94 624.6,-51.94"/>
+<path fill="none" stroke="#63b8ff" d="M502.23,-48.44C493.91,-48.44 485.75,-48.44 478.13,-48.44"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="502.1,-51.94 512.1,-48.44 502.1,-44.94 502.1,-51.94"/>
 </a>
 </g>
 </g>
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="432.25,-115.06 375.75,-115.06 375.75,-95.81 432.25,-95.81 432.25,-115.06"/>
-<text text-anchor="middle" x="404" y="-101.56" font-family="Helvetica,sans-Serif" font-size="10.00">adc_start</text>
+<g id="a_Node000003"><a xlink:href="phal__G4_2adc_2adc_8c.html#afce4ee5c013084ecad5fda721af1967f" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="309.75,-115.06 253.25,-115.06 253.25,-95.81 309.75,-95.81 309.75,-115.06"/>
+<text text-anchor="middle" x="281.5" y="-101.56" font-family="Helvetica,sans-Serif" font-size="10.00">adc_start</text>
 </a>
 </g>
 </g>
@@ -95,35 +95,53 @@ var sectionId = 'dynsection-8';
 <g id="edge2_Node000002_Node000003" class="edge">
 <title>Node2&#45;&gt;Node3</title>
 <g id="a_edge2_Node000002_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M522.34,-62.91C508.29,-68.88 491.69,-75.72 476.5,-81.44 462.16,-86.83 445.99,-92.31 432.67,-96.66"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="523.31,-66.3 531.12,-59.15 520.55,-59.87 523.31,-66.3"/>
+<path fill="none" stroke="#63b8ff" d="M399.84,-62.91C385.79,-68.88 369.19,-75.72 354,-81.44 339.66,-86.83 323.49,-92.31 310.17,-96.66"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="400.81,-66.3 408.62,-59.15 398.05,-59.87 400.81,-66.3"/>
+</a>
+</g>
+</g>
+<!-- Node7 -->
+<g id="Node000007" class="node">
+<title>Node7</title>
+<g id="a_Node000007"><a xlink:href="phal__G4_2dma_2dma_8c.html#a113bf99c3b1cc73c92d466d94ea88dad" target="_top" xlink:title="Setup DMA callback then call PHAL_DMA_init()">
+<polygon fill="white" stroke="#666666" points="354,-39.06 209,-39.06 209,-19.81 354,-19.81 354,-39.06"/>
+<text text-anchor="middle" x="281.5" y="-25.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_DMA_initWithCallback</text>
+</a>
+</g>
+</g>
+<!-- Node2&#45;&gt;Node7 -->
+<g id="edge6_Node000002_Node000007" class="edge">
+<title>Node2&#45;&gt;Node7</title>
+<g id="a_edge6_Node000002_Node000007"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M378.6,-41.57C370.72,-40.57 362.5,-39.54 354.33,-38.51"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="378.01,-45.02 388.37,-42.8 378.89,-38.08 378.01,-45.02"/>
 </a>
 </g>
 </g>
 <!-- Node8 -->
 <g id="Node000008" class="node">
 <title>Node8</title>
-<g id="a_Node000008"><a xlink:href="phal__G4_2dma_2dma_8c.html#a113bf99c3b1cc73c92d466d94ea88dad" target="_top" xlink:title="Setup DMA callback then call PHAL_DMA_init()">
-<polygon fill="white" stroke="#666666" points="476.5,-39.06 331.5,-39.06 331.5,-19.81 476.5,-19.81 476.5,-39.06"/>
-<text text-anchor="middle" x="404" y="-25.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_DMA_initWithCallback</text>
+<g id="a_Node000008"><a xlink:href="phal__G4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" target="_top" xlink:title="Initilize SPI peripheral with the configuired structure.">
+<polygon fill="white" stroke="#666666" points="164.38,-57.06 81.62,-57.06 81.62,-37.81 164.38,-37.81 164.38,-57.06"/>
+<text text-anchor="middle" x="123" y="-43.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_SPI_init</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node8 -->
-<g id="edge7_Node000002_Node000008" class="edge">
+<g id="edge10_Node000002_Node000008" class="edge">
 <title>Node2&#45;&gt;Node8</title>
-<g id="a_edge7_Node000002_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M501.1,-41.57C493.22,-40.57 485,-39.54 476.83,-38.51"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="500.51,-45.02 510.87,-42.8 501.39,-38.08 500.51,-45.02"/>
+<g id="a_edge10_Node000002_Node000008"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M378.29,-48.62C332.93,-48.72 266.78,-48.78 209,-48.44 194.54,-48.35 178.69,-48.18 164.64,-48.01"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="378.13,-52.12 388.13,-48.59 378.12,-45.12 378.13,-52.12"/>
 </a>
 </g>
 </g>
 <!-- Node9 -->
 <g id="Node000009" class="node">
 <title>Node9</title>
-<g id="a_Node000009"><a xlink:href="phal__G4_2spi_2spi_8c.html#a0a4524eb6715f19d2d2128ad7f410269" target="_top" xlink:title="Initilize SPI peripheral with the configuired structure.">
-<polygon fill="white" stroke="#666666" points="286.88,-57.06 204.12,-57.06 204.12,-37.81 286.88,-37.81 286.88,-57.06"/>
-<text text-anchor="middle" x="245.5" y="-43.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_SPI_init</text>
+<g id="a_Node000009"><a xlink:href="phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" target="_top" xlink:title="Initialize a USART peripheral for DMA&#45;driven communication.">
+<polygon fill="white" stroke="#666666" points="173,-20.06 73,-20.06 73,-0.81 173,-0.81 173,-20.06"/>
+<text text-anchor="middle" x="123" y="-6.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_USART_init</text>
 </a>
 </g>
 </g>
@@ -131,35 +149,17 @@ var sectionId = 'dynsection-8';
 <g id="edge11_Node000002_Node000009" class="edge">
 <title>Node2&#45;&gt;Node9</title>
 <g id="a_edge11_Node000002_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M500.79,-48.62C455.43,-48.72 389.28,-48.78 331.5,-48.44 317.04,-48.35 301.19,-48.18 287.14,-48.01"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="500.63,-52.12 510.63,-48.59 500.62,-45.12 500.63,-52.12"/>
-</a>
-</g>
-</g>
-<!-- Node10 -->
-<g id="Node000010" class="node">
-<title>Node10</title>
-<g id="a_Node000010"><a xlink:href="phal__G4_2usart_2usart_8c.html#a6a2d7bc858fa90a11e983e615fde1f7c" target="_top" xlink:title="Initialize a USART peripheral for DMA&#45;driven communication.">
-<polygon fill="white" stroke="#666666" points="295.5,-20.06 195.5,-20.06 195.5,-0.81 295.5,-0.81 295.5,-20.06"/>
-<text text-anchor="middle" x="245.5" y="-6.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_USART_init</text>
-</a>
-</g>
-</g>
-<!-- Node2&#45;&gt;Node10 -->
-<g id="edge12_Node000002_Node000010" class="edge">
-<title>Node2&#45;&gt;Node10</title>
-<g id="a_edge12_Node000002_Node000010"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M530.38,-32.76C515.36,-24.32 495.55,-14.78 476.5,-10.44 415.38,3.5 342.72,0.34 295.66,-4.18"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="528.23,-35.56 538.63,-37.58 531.76,-29.51 528.23,-35.56"/>
+<path fill="none" stroke="#63b8ff" d="M407.88,-32.76C392.86,-24.32 373.05,-14.78 354,-10.44 292.88,3.5 220.22,0.34 173.16,-4.18"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="405.73,-35.56 416.13,-37.58 409.26,-29.51 405.73,-35.56"/>
 </a>
 </g>
 </g>
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="281.25,-115.06 209.75,-115.06 209.75,-95.81 281.25,-95.81 281.25,-115.06"/>
-<text text-anchor="middle" x="245.5" y="-101.56" font-family="Helvetica,sans-Serif" font-size="10.00">adc_start_all</text>
+<g id="a_Node000004"><a xlink:href="phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" target="_top" xlink:title="Configure requested ADC channels and start continuous circular&#45;DMA sampling.">
+<polygon fill="white" stroke="#666666" points="166.25,-115.06 79.75,-115.06 79.75,-95.81 166.25,-95.81 166.25,-115.06"/>
+<text text-anchor="middle" x="123" y="-101.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_init</text>
 </a>
 </g>
 </g>
@@ -167,17 +167,17 @@ var sectionId = 'dynsection-8';
 <g id="edge3_Node000003_Node000004" class="edge">
 <title>Node3&#45;&gt;Node4</title>
 <g id="a_edge3_Node000003_Node000004"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M363.98,-105.44C338.67,-105.44 305.99,-105.44 281.52,-105.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="363.87,-108.94 373.87,-105.44 363.87,-101.94 363.87,-108.94"/>
+<path fill="none" stroke="#63b8ff" d="M241.58,-105.44C218.82,-105.44 190.06,-105.44 166.67,-105.44"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="241.37,-108.94 251.37,-105.44 241.37,-101.94 241.37,-108.94"/>
 </a>
 </g>
 </g>
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" target="_top" xlink:title="Set pins to analog, assign each to an ADC, and start continuous sampling.">
-<polygon fill="white" stroke="#666666" points="159.5,-115.06 73,-115.06 73,-95.81 159.5,-95.81 159.5,-115.06"/>
-<text text-anchor="middle" x="116.25" y="-101.56" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_init</text>
+<g id="a_Node000005"><a xlink:href="pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="37,-133.06 0,-133.06 0,-113.81 37,-113.81 37,-133.06"/>
+<text text-anchor="middle" x="18.5" y="-119.56" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
 </a>
 </g>
 </g>
@@ -185,80 +185,62 @@ var sectionId = 'dynsection-8';
 <g id="edge4_Node000004_Node000005" class="edge">
 <title>Node4&#45;&gt;Node5</title>
 <g id="a_edge4_Node000004_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M198.24,-105.44C185.73,-105.44 172.25,-105.44 159.94,-105.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="197.88,-108.94 207.88,-105.44 197.88,-101.94 197.88,-108.94"/>
+<path fill="none" stroke="#63b8ff" d="M68.26,-114.87C57.07,-116.84 46.04,-118.78 37.31,-120.31"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="68.69,-118.35 77.93,-113.18 67.48,-111.46 68.69,-118.35"/>
 </a>
 </g>
 </g>
 <!-- Node6 -->
 <g id="Node000006" class="node">
 <title>Node6</title>
-<g id="a_Node000006"><a xlink:href="pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="37,-133.06 0,-133.06 0,-113.81 37,-113.81 37,-133.06"/>
-<text text-anchor="middle" x="18.5" y="-119.56" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
-</a>
-</g>
-</g>
-<!-- Node5&#45;&gt;Node6 -->
-<g id="edge5_Node000005_Node000006" class="edge">
-<title>Node5&#45;&gt;Node6</title>
-<g id="a_edge5_Node000005_Node000006"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M61.62,-115.52C52.92,-117.15 44.48,-118.74 37.46,-120.06"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="62.03,-119 71.21,-113.72 60.73,-112.12 62.03,-119"/>
-</a>
-</g>
-</g>
-<!-- Node7 -->
-<g id="Node000007" class="node">
-<title>Node7</title>
-<g id="a_Node000007"><a xlink:href="a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" target="_top" xlink:title=" ">
+<g id="a_Node000006"><a xlink:href="a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="37,-96.06 0,-96.06 0,-76.81 37,-76.81 37,-96.06"/>
 <text text-anchor="middle" x="18.5" y="-82.56" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
 </a>
 </g>
 </g>
-<!-- Node5&#45;&gt;Node7 -->
-<g id="edge6_Node000005_Node000007" class="edge">
-<title>Node5&#45;&gt;Node7</title>
-<g id="a_edge6_Node000005_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M61.62,-94.8C52.92,-93.07 44.48,-91.39 37.46,-90"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="60.72,-98.18 71.21,-96.7 62.08,-91.32 60.72,-98.18"/>
+<!-- Node4&#45;&gt;Node6 -->
+<g id="edge5_Node000004_Node000006" class="edge">
+<title>Node4&#45;&gt;Node6</title>
+<g id="a_edge5_Node000004_Node000006"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M68.26,-95.47C57.07,-93.4 46.04,-91.36 37.31,-89.74"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="67.46,-98.89 77.93,-97.27 68.74,-92 67.46,-98.89"/>
 </a>
 </g>
 </g>
-<!-- Node8&#45;&gt;Node9 -->
-<g id="edge8_Node000008_Node000009" class="edge">
-<title>Node8&#45;&gt;Node9</title>
-<g id="a_edge8_Node000008_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M319.81,-39C308.46,-40.31 297.26,-41.6 287.15,-42.76"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="320.12,-42.49 329.66,-37.87 319.32,-35.54 320.12,-42.49"/>
+<!-- Node7&#45;&gt;Node8 -->
+<g id="edge7_Node000007_Node000008" class="edge">
+<title>Node7&#45;&gt;Node8</title>
+<g id="a_edge7_Node000007_Node000008"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M197.31,-39C185.96,-40.31 174.76,-41.6 164.65,-42.76"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="197.62,-42.49 207.16,-37.87 196.82,-35.54 197.62,-42.49"/>
 </a>
 </g>
 </g>
-<!-- Node8&#45;&gt;Node10 -->
-<g id="edge9_Node000008_Node000010" class="edge">
-<title>Node8&#45;&gt;Node10</title>
-<g id="a_edge9_Node000008_Node000010"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M319.99,-19.36C311.8,-18.36 303.68,-17.38 296,-16.45"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="319.31,-22.8 329.66,-20.53 320.15,-15.85 319.31,-22.8"/>
+<!-- Node7&#45;&gt;Node9 -->
+<g id="edge8_Node000007_Node000009" class="edge">
+<title>Node7&#45;&gt;Node9</title>
+<g id="a_edge8_Node000007_Node000009"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M197.49,-19.36C189.3,-18.36 181.18,-17.38 173.5,-16.45"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="196.81,-22.8 207.16,-20.53 197.65,-15.85 196.81,-22.8"/>
 </a>
 </g>
 </g>
-<!-- Node11 -->
-<g id="Node000011" class="node">
-<title>Node11</title>
-<g id="a_Node000011"><a xlink:href="dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="134.75,-20.06 97.75,-20.06 97.75,-0.81 134.75,-0.81 134.75,-20.06"/>
-<text text-anchor="middle" x="116.25" y="-6.56" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
+<!-- Node10 -->
+<g id="Node000010" class="node">
+<title>Node10</title>
+<g id="a_Node000010"><a xlink:href="dashboard_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="37,-20.06 0,-20.06 0,-0.81 37,-0.81 37,-20.06"/>
+<text text-anchor="middle" x="18.5" y="-6.56" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
 </a>
 </g>
 </g>
-<!-- Node10&#45;&gt;Node11 -->
-<g id="edge10_Node000010_Node000011" class="edge">
-<title>Node10&#45;&gt;Node11</title>
-<g id="a_edge10_Node000010_Node000011"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M184.01,-10.44C166.21,-10.44 148.08,-10.44 135.21,-10.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="183.79,-13.94 193.79,-10.44 183.79,-6.94 183.79,-13.94"/>
+<!-- Node9&#45;&gt;Node10 -->
+<g id="edge9_Node000009_Node000010" class="edge">
+<title>Node9&#45;&gt;Node10</title>
+<g id="a_edge9_Node000009_Node000010"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M61.29,-10.44C52.49,-10.44 44.08,-10.44 37.14,-10.44"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="61.04,-13.94 71.04,-10.44 61.04,-6.94 61.04,-13.94"/>
 </a>
 </g>
 </g>

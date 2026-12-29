@@ -3,7 +3,7 @@ var searchData=
   ['b_0',['B',['../structsoc__ukf__t.html#af023a0323f1285a627b6d043084aefcf',1,'soc_ukf_t']]],
   ['b57861s0103a039_5fdata_1',['B57861S0103A039_data',['../cell__thermistor_8c.html#ad4ca3d95f36229506cf0e7e27ca26784',1,'cell_thermistor.c']]],
   ['b57861s0103a039_5flut_5fsize_2',['B57861S0103A039_LUT_SIZE',['../cell__thermistor_8c.html#a71b269e80da00ecac21cc1487056621c',1,'cell_thermistor.c']]],
-  ['bank_3',['bank',['../structGPIOInitConfig__t.html#a9fec47b09fc90e799db443bdcffb53f4',1,'GPIOInitConfig_t::bank'],['../structadc__pin__t.html#a5f1b8cce27748c8dd9e50e7c43b63f1e',1,'adc_pin_t::bank'],['../structPHAL__ADC__InitConfig__t.html#a50c4a67d3b5b919dacac1c1b4d84cac0',1,'PHAL_ADC_InitConfig_t::bank'],['../structPHAL__EXTI__InitConfig__t.html#a5e298a1665e891bc67cff72823d43a33',1,'PHAL_EXTI_InitConfig_t::bank'],['../structPHAL__GPIO__InitConfig__t.html#a413387278738e0af3c4d9a19a4cc0d7a',1,'PHAL_GPIO_InitConfig_t::bank']]],
+  ['bank_3',['bank',['../structGPIOInitConfig__t.html#a9fec47b09fc90e799db443bdcffb53f4',1,'GPIOInitConfig_t::bank'],['../structPHAL__EXTI__InitConfig__t.html#a5e298a1665e891bc67cff72823d43a33',1,'PHAL_EXTI_InitConfig_t::bank'],['../structPHAL__GPIO__InitConfig__t.html#a413387278738e0af3c4d9a19a4cc0d7a',1,'PHAL_GPIO_InitConfig_t::bank']]],
   ['battery_5ffan_5finterval_4',['BATTERY_FAN_INTERVAL',['../cooling__fsm_8c.html#a926f53d1732a7cebcec36d7557159a46',1,'cooling_fsm.c']]],
   ['battery_5ffan_5flower_5flimit_5',['BATTERY_FAN_LOWER_LIMIT',['../cooling__fsm_8c.html#a9eb243c47c154e57459ebfe672d53f51',1,'cooling_fsm.c']]],
   ['battery_5ffan_5fupper_5flimit_6',['BATTERY_FAN_UPPER_LIMIT',['../cooling__fsm_8c.html#a99db11cfba36fbf851a6151ecef00160',1,'cooling_fsm.c']]],

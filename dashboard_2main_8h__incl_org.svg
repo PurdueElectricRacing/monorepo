@@ -39,7 +39,7 @@
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="phal__G4_2adc_2adc_8h.html" target="_top" xlink:title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling.">
+<g id="a_Node000003"><a xlink:href="phal__G4_2adc_2adc_8h.html" target="_top" xlink:title="G4 ADC HAL public API implementation.">
 <polygon fill="white" stroke="#666666" points="145.25,-74.5 48.25,-74.5 48.25,-55.25 145.25,-55.25 145.25,-74.5"/>
 <text text-anchor="middle" x="96.75" y="-61" font-family="Helvetica,sans-Serif" font-size="10.00">phal_G4/adc/adc.h</text>
 </a>

@@ -11,7 +11,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling.">
+<g id="a_Node000001"><a xlink:title="G4 ADC HAL public API implementation.">
 <polygon fill="#999999" stroke="#666666" points="611.25,-163.5 497,-163.5 497,-133 611.25,-133 611.25,-163.5"/>
 <text text-anchor="start" x="505" y="-150" font-family="Helvetica,sans-Serif" font-size="10.00">firmware/common/phal</text>
 <text text-anchor="middle" x="554.12" y="-138.75" font-family="Helvetica,sans-Serif" font-size="10.00">_G4/adc/adc.h</text>
@@ -21,7 +21,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="phal__G4_2adc_2adc_8c.html" target="_top" xlink:title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup.">
+<g id="a_Node000002"><a xlink:href="phal__G4_2adc_2adc_8c.html" target="_top" xlink:title="G4 ADC HAL public API implementation.">
 <polygon fill="white" stroke="#666666" points="114.25,-97 0,-97 0,-66.5 114.25,-66.5 114.25,-97"/>
 <text text-anchor="start" x="8" y="-83.5" font-family="Helvetica,sans-Serif" font-size="10.00">firmware/common/phal</text>
 <text text-anchor="middle" x="57.12" y="-72.25" font-family="Helvetica,sans-Serif" font-size="10.00">_G4/adc/adc.c</text>

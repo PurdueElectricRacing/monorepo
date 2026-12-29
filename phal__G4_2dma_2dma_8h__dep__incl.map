@@ -1,6 +1,6 @@
 <map id="firmware/common/phal_G4/dma/dma.h" name="firmware/common/phal_G4/dma/dma.h">
 <area shape="rect" id="Node000001" title="G4 DMA Peripheral public API implementation." alt="" coords="401,5,554,46"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup." alt="" coords="5,94,158,135"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8c.html" title="G4 ADC HAL public API implementation." alt="" coords="5,94,158,135"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="386,50,159,99,158,94,385,44"/>
 <area shape="rect" id="Node000003" href="$phal__G4_2dma_2dma_8c.html" title="G4 DMA Peripheral public API implementation." alt="" coords="56,183,208,223"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="387,39,303,59,261,75,222,96,197,116,176,139,145,184,141,181,172,136,193,112,219,92,259,70,301,54,385,34"/>

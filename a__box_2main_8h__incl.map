@@ -1,6 +1,6 @@
 <map id="firmware/source/a_box/main.h" name="firmware/source/a_box/main.h">
 <area shape="rect" id="Node000001" title="&quot;Abox&quot; node source code" alt="" coords="735,5,886,46"/>
-<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="746,175,875,201"/>
+<area shape="rect" id="Node000002" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="746,175,875,201"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="813,47,813,160,808,160,808,47"/>
 <area shape="rect" id="Node000007" href="$phal__G4_2gpio_2gpio_8h.html" title="G4 GPIO public API." alt="" coords="847,256,982,282"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="825,45,857,99,890,167,912,240,907,242,885,169,853,101,821,48"/>

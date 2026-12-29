@@ -2,8 +2,8 @@
 <area shape="rect" id="Node000001" title="Reports telemetry data at 50 Hz rate Includes: VBATT and VMC HV voltages." alt="" coords="5,31,154,56"/>
 <area shape="rect" id="Node000002" href="$main__module_2telemetry_2telemetry_8c.html#ac1c9aff5306b535060dc2070e0749a6b" title=" " alt="" coords="202,5,332,31"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="153,31,186,26,187,32,154,36"/>
-<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a7cee62e7c63eeebdf9ed4a07edf1d361" title="Latest 12&#45;bit sample (0&#45;4095) for a pin." alt="" coords="205,55,328,80"/>
+<area shape="rect" id="Node000003" href="$phal__G4_2adc_2adc_8c.html#a9c3e7c3a10e0e6505df13967d3656b64" title="Latest 12&#45;bit sample (0&#45;4095) for an ADC peripheral and channel." alt="" coords="205,55,328,80"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="154,50,190,55,190,60,153,56"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a98d1fd78de61460e403cfd79a8600d83" title=" " alt="" coords="380,55,496,80"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8c.html#a22fa4c982acf583d56d4cff752513e2b" title="Return nullptr if not found." alt="" coords="380,55,449,80"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="329,65,364,65,364,70,329,70"/>
 </map>

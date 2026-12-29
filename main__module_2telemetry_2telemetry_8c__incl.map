@@ -8,7 +8,7 @@
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="367,49,319,86,316,82,364,44"/>
 <area shape="rect" id="Node000006" href="$bootloader__common_8h.html" title=" " alt="" coords="148,183,294,223"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="393,47,388,90,380,115,367,136,340,161,309,179,307,174,337,156,363,133,375,112,383,89,388,46"/>
-<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="428,102,558,127"/>
+<area shape="rect" id="Node000007" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="428,102,558,127"/>
 <area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="415,44,469,90,466,94,412,49"/>
 <area shape="rect" id="Node000011" title=" " alt="" coords="582,102,641,127"/>
 <area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="446,44,570,92,572,93,570,97,568,96,444,49"/>

@@ -290,7 +290,7 @@
 <!-- Node17 -->
 <g id="Node000017" class="node">
 <title>Node17</title>
-<g id="a_Node000017"><a xlink:href="phal__G4_2adc_2adc_8c.html#a13445aae378d5c81588a55d9c045a4e4" target="_top" xlink:title=" ">
+<g id="a_Node000017"><a xlink:href="phal__G4_2adc_2adc_8c.html#afce4ee5c013084ecad5fda721af1967f" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="478.75,-65.25 422.25,-65.25 422.25,-46 478.75,-46 478.75,-65.25"/>
 <text text-anchor="middle" x="450.5" y="-51.75" font-family="Helvetica,sans-Serif" font-size="10.00">adc_start</text>
 </a>
@@ -308,9 +308,9 @@
 <!-- Node18 -->
 <g id="Node000018" class="node">
 <title>Node18</title>
-<g id="a_Node000018"><a xlink:href="phal__G4_2adc_2adc_8c.html#a23d3143fecd6d3cc07e190385b444cdc" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="332.62,-37.25 261.12,-37.25 261.12,-18 332.62,-18 332.62,-37.25"/>
-<text text-anchor="middle" x="296.88" y="-23.75" font-family="Helvetica,sans-Serif" font-size="10.00">adc_start_all</text>
+<g id="a_Node000018"><a xlink:href="phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" target="_top" xlink:title="Configure requested ADC channels and start continuous circular&#45;DMA sampling.">
+<polygon fill="white" stroke="#666666" points="340.12,-37.25 253.62,-37.25 253.62,-18 340.12,-18 340.12,-37.25"/>
+<text text-anchor="middle" x="296.88" y="-23.75" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_init</text>
 </a>
 </g>
 </g>
@@ -318,7 +318,7 @@
 <g id="edge17_Node000017_Node000018" class="edge">
 <title>Node17&#45;&gt;Node18</title>
 <g id="a_edge17_Node000017_Node000018"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M410.84,-48.49C386.81,-44.05 356.17,-38.39 332.87,-34.09"/>
+<path fill="none" stroke="#63b8ff" d="M410.74,-48.47C389.3,-44.51 362.63,-39.58 340.6,-35.52"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="410.08,-51.91 420.55,-50.28 411.36,-45.02 410.08,-51.91"/>
 </a>
 </g>
@@ -326,9 +326,9 @@
 <!-- Node19 -->
 <g id="Node000019" class="node">
 <title>Node19</title>
-<g id="a_Node000019"><a xlink:href="phal__G4_2adc_2adc_8c.html#ae8bcea68832f9aac7b15f7bfae5860bf" target="_top" xlink:title="Set pins to analog, assign each to an ADC, and start continuous sampling.">
-<polygon fill="white" stroke="#666666" points="177.12,-37.25 90.62,-37.25 90.62,-18 177.12,-18 177.12,-37.25"/>
-<text text-anchor="middle" x="133.88" y="-23.75" font-family="Helvetica,sans-Serif" font-size="10.00">PHAL_ADC_init</text>
+<g id="a_Node000019"><a xlink:href="pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="152.38,-56.25 115.38,-56.25 115.38,-37 152.38,-37 152.38,-56.25"/>
+<text text-anchor="middle" x="133.88" y="-42.75" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
 </a>
 </g>
 </g>
@@ -336,44 +336,26 @@
 <g id="edge18_Node000018_Node000019" class="edge">
 <title>Node18&#45;&gt;Node19</title>
 <g id="a_edge18_Node000018_Node000019"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M249.52,-27.62C226.81,-27.62 199.66,-27.62 177.47,-27.62"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="249.43,-31.13 259.43,-27.63 249.43,-24.13 249.43,-31.13"/>
+<path fill="none" stroke="#63b8ff" d="M242.04,-33.98C211.06,-37.63 174.12,-41.99 152.7,-44.52"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="242.13,-37.49 251.65,-32.84 241.31,-30.54 242.13,-37.49"/>
 </a>
 </g>
 </g>
 <!-- Node20 -->
 <g id="Node000020" class="node">
 <title>Node20</title>
-<g id="a_Node000020"><a xlink:href="pdu_2main_8c.html#ae66f6b31b5ad750f1fe042a706a4e3d4" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="37,-56.25 0,-56.25 0,-37 37,-37 37,-56.25"/>
-<text text-anchor="middle" x="18.5" y="-42.75" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
+<g id="a_Node000020"><a xlink:href="a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="152.38,-19.25 115.38,-19.25 115.38,0 152.38,0 152.38,-19.25"/>
+<text text-anchor="middle" x="133.88" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
 </a>
 </g>
 </g>
-<!-- Node19&#45;&gt;Node20 -->
-<g id="edge19_Node000019_Node000020" class="edge">
-<title>Node19&#45;&gt;Node20</title>
-<g id="a_edge19_Node000019_Node000020"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M79.41,-36.59C64.24,-39.13 48.76,-41.72 37.33,-43.64"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="79.56,-40.11 88.84,-35 78.4,-33.21 79.56,-40.11"/>
-</a>
-</g>
-</g>
-<!-- Node21 -->
-<g id="Node000021" class="node">
-<title>Node21</title>
-<g id="a_Node000021"><a xlink:href="a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="37,-19.25 0,-19.25 0,0 37,0 37,-19.25"/>
-<text text-anchor="middle" x="18.5" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">main</text>
-</a>
-</g>
-</g>
-<!-- Node19&#45;&gt;Node21 -->
-<g id="edge20_Node000019_Node000021" class="edge">
-<title>Node19&#45;&gt;Node21</title>
-<g id="a_edge20_Node000019_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M79.41,-19.14C64.24,-16.73 48.76,-14.27 37.33,-12.46"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="78.42,-22.52 88.84,-20.63 79.51,-15.61 78.42,-22.52"/>
+<!-- Node18&#45;&gt;Node20 -->
+<g id="edge19_Node000018_Node000020" class="edge">
+<title>Node18&#45;&gt;Node20</title>
+<g id="a_edge19_Node000018_Node000020"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M242.04,-21.61C211.06,-18.14 174.12,-14.01 152.7,-11.62"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="241.32,-25.05 251.65,-22.68 242.1,-18.09 241.32,-25.05"/>
 </a>
 </g>
 </g>

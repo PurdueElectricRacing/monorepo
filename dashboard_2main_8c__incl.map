@@ -2,7 +2,7 @@
 <area shape="rect" id="Node000001" title="&quot;Dashboard&quot; node source code" alt="" coords="803,5,980,46"/>
 <area shape="rect" id="Node000002" href="$dashboard_2main_8h.html" title=" " alt="" coords="402,102,462,127"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="803,46,534,97,477,107,476,102,533,91,802,41"/>
-<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC driver: pin&#45;based config, continuous circular&#45;DMA sampling." alt="" coords="359,190,488,216"/>
+<area shape="rect" id="Node000004" href="$phal__G4_2adc_2adc_8h.html" title="G4 ADC HAL public API implementation." alt="" coords="359,190,488,216"/>
 <area shape="poly" id="edge26_Node000001_Node000004" title=" " alt="" coords="804,47,720,68,633,96,536,141,457,184,455,180,533,136,631,92,718,63,802,42"/>
 <area shape="rect" id="Node000008" href="$phal__G4_2gpio_2gpio_8h.html" title="G4 GPIO public API." alt="" coords="31,190,166,216"/>
 <area shape="poly" id="edge27_Node000001_Node000008" title=" " alt="" coords="803,31,704,36,583,48,453,67,325,97,270,116,218,139,132,184,130,179,215,134,268,111,323,91,452,62,582,42,703,31,803,26"/>

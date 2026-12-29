@@ -21,7 +21,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="phal__G4_2adc_2adc_8c.html" target="_top" xlink:title="G4 ADC driver: pin&#45;to&#45;channel mapping, ADC assignment, DMA setup.">
+<g id="a_Node000002"><a xlink:href="phal__G4_2adc_2adc_8c.html" target="_top" xlink:title="G4 ADC HAL public API implementation.">
 <polygon fill="white" stroke="#666666" points="114.25,-296.5 0,-296.5 0,-266 114.25,-266 114.25,-296.5"/>
 <text text-anchor="start" x="8" y="-283" font-family="Helvetica,sans-Serif" font-size="10.00">firmware/common/phal</text>
 <text text-anchor="middle" x="57.12" y="-271.75" font-family="Helvetica,sans-Serif" font-size="10.00">_G4/adc/adc.c</text>
