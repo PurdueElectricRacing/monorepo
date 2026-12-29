@@ -315,9 +315,11 @@ impl TopBar {
             .and_then(|id| merged_days.iter().find(|day| day.day_id == id))
             .and_then(|day| day.parsed_date);
         if self.synced_day.as_deref() != active_day_id {
-            self.synced_day = active_day_id.map(str::to_owned);
             if let Some(date) = active_date {
+                self.synced_day = active_day_id.map(str::to_owned);
                 self.visible_month = Some(month_start(date));
+            } else if active_day_id.is_none() {
+                self.synced_day = None;
             }
         }
         *self.visible_month.get_or_insert_with(|| {
