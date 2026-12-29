@@ -93,7 +93,7 @@ fn format_day_label(day_id: &str, date_iso: &str, title: &str) -> String {
     if title.is_empty() || title == base {
         base.to_owned()
     } else {
-        format!("{base} — {title}")
+        format!("{base} - {title}")
     }
 }
 
