@@ -68,6 +68,7 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    top_bar: ui::top_bar::TopBar,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -88,6 +89,7 @@ impl ViewerModel {
             theme: ui::theme::Theme::Light,
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
+            top_bar: ui::top_bar::TopBar::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -354,7 +356,18 @@ impl ViewerModel {
         self.advance_playback(ctx);
 
         let mut pending_actions = Vec::new();
-        ui::top_bar::show(ctx, self, &mut pending_actions);
+        let top_bar_input = ui::top_bar::TopBarInput {
+            active_day: self.active_day.as_deref(),
+            local_catalog: &self.local_catalog,
+            remote_catalog: self.remote_catalog.as_ref(),
+            playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
+            theme: self.theme,
+            zoom_factor: self.zoom_factor,
+            can_undo: self.undo.can_undo(),
+            can_redo: self.undo.can_redo(),
+        };
+        self.top_bar.show(ctx, top_bar_input, &mut pending_actions);
+
         let partitions = self.active_partition_summaries();
         self.timeline_bar.show(
             ctx,
