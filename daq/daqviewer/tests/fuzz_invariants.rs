@@ -98,7 +98,7 @@ fn assert_model_invariants(viewer: &daqviewer::model::ViewerModel, step: usize) 
 
 #[test]
 fn fuzz_viewer_model_state_machine_invariants() {
-    let mut rng = fastrand::Rng::with_seed(0x5EED_0001_CAFE_BABE);
+    let mut rng = fastrand::Rng::with_seed(42);
     let (mut viewer, pane_ids) = seed_viewer();
     let mut in_flight = Vec::new();
     let mut effects = Vec::new();
@@ -281,7 +281,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
 
 #[test]
 fn fuzz_egui_monkey_interaction_invariants() {
-    let mut rng = fastrand::Rng::with_seed(0x5EED_0002_DEAD_BEEF);
+    let mut rng = fastrand::Rng::with_seed(42);
     let (mut viewer, _) = seed_viewer();
     let mut custom_host = daqviewer::host::NoopPaneHost;
     let mut effects = Vec::new();
