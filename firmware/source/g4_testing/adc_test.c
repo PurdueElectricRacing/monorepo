@@ -55,8 +55,6 @@ volatile uint16_t adc_test_error;
 volatile uint32_t adc_test_failed_index = UINT32_MAX;
 volatile bool adc_test_passed;
 
-void HardFault_Handler(void);
-
 static void dac_init(void) {
     RCC->AHB2ENR |= RCC_AHB2ENR_DAC1EN;
     (void)RCC->AHB2ENR;
