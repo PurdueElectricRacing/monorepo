@@ -57,6 +57,7 @@ struct PlotInput {
 
 impl PlotInput {
     fn read(ctx: &egui::Context) -> Self {
+        let scroll = ui::raw_scroll_delta(ctx);
         ctx.input(|input| Self {
             pointer: input.pointer.interact_pos(),
             left_pressed: input.pointer.button_pressed(egui::PointerButton::Primary),
@@ -71,7 +72,7 @@ impl PlotInput {
             mid_released: input.pointer.button_released(egui::PointerButton::Middle),
             mid_down: input.pointer.button_down(egui::PointerButton::Middle),
             cancel: input.key_pressed(egui::Key::Escape),
-            scroll: input.raw_scroll_delta,
+            scroll,
             zoom_delta: input.zoom_delta(),
         })
     }

@@ -130,7 +130,7 @@ impl ViewerModel {
             local_catalog: daqcore::catalog::CatalogSnapshot::default(),
             remote_catalog: None,
             timeline: TimelineViewport::default(),
-            layout: egui_tiles::Tree::empty("daqviewer_layout"),
+            layout: egui_tiles::Tree::empty(egui::Id::unique("daqviewer_layout")),
             overlay: None,
             query_engine: daqcore::query::engine::QueryEngine::new(max_tile_entries),
             undo: undo::UndoHistory::new(max_undo_depth),
@@ -410,15 +410,16 @@ impl ViewerModel {
     /// Trigger repaints only when requested demands.
     pub fn show(
         &mut self,
-        ctx: &egui::Context,
+        ui: &mut egui::Ui,
         custom_host: &mut dyn host::CustomPaneHost,
         effects: &mut Vec<effect::Effect>,
     ) {
+        let ctx = ui.ctx().clone();
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
-        self.theme.apply(ctx);
-        ui::overlay::set_active(ctx, self.overlay.is_some());
-        self.advance_playback(ctx);
+        self.theme.apply(&ctx);
+        ui::overlay::set_active(&ctx, self.overlay.is_some());
+        self.advance_playback(&ctx);
 
         let mut pending_actions = Vec::new();
         let top_bar_input = ui::top_bar::TopBarInput {
@@ -431,11 +432,11 @@ impl ViewerModel {
             can_undo: self.undo.can_undo(),
             can_redo: self.undo.can_redo(),
         };
-        self.top_bar.show(ctx, top_bar_input, &mut pending_actions);
+        self.top_bar.show(ui, top_bar_input, &mut pending_actions);
 
         let partitions = self.active_partition_summaries();
         self.timeline_bar.show(
-            ctx,
+            ui,
             &self.timeline,
             self.theme,
             &partitions,
@@ -445,7 +446,7 @@ impl ViewerModel {
         let partition_descriptors: Vec<_> =
             partitions.into_iter().map(|part| part.descriptor).collect();
 
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
                     ui.heading("DAQ Viewer");
@@ -471,7 +472,7 @@ impl ViewerModel {
         });
 
         if let Some(modal) = &self.overlay
-            && modal.show(ctx)
+            && modal.show(&ctx)
         {
             pending_actions.push(action::Action::CloseOverlay);
         }

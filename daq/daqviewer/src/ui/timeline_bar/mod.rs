@@ -123,7 +123,7 @@ impl TimelineBar {
 
     pub fn show(
         &mut self,
-        ctx: &egui::Context,
+        ui: &mut egui::Ui,
         timeline: &model::TimelineViewport,
         theme: ui::theme::Theme,
         partitions: &[daqcore::catalog::PartitionSummary],
@@ -140,9 +140,9 @@ impl TimelineBar {
             end: day_end,
         };
 
-        egui::TopBottomPanel::bottom("daqviewer_timeline_bar")
-            .exact_height(TIMELINE_PANEL_HEIGHT)
-            .show(ctx, |ui| {
+        egui::Panel::bottom("daqviewer_timeline_bar")
+            .exact_size(TIMELINE_PANEL_HEIGHT)
+            .show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = ROW_GAP;
                 self.show_track_lane(
                     ui,
@@ -353,7 +353,7 @@ impl TimelineBar {
         }
 
         if response.hovered() {
-            let scroll_y = ui.ctx().input(|input| input.raw_scroll_delta.y);
+            let scroll_y = ui::raw_scroll_delta(ui.ctx()).y;
             if scroll_y != 0.0 {
                 let anchor = response
                     .hover_pos()

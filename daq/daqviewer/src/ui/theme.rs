@@ -42,7 +42,7 @@ impl Theme {
         visuals.panel_fill = palette.panel_bg;
         visuals.faint_bg_color = palette.faint_bg;
         visuals.extreme_bg_color = palette.plot_bg;
-        visuals.code_bg_color = palette.plot_bg;
+        visuals.code.bg_color = palette.plot_bg;
         visuals.text_edit_bg_color = Some(palette.plot_bg);
         visuals.override_text_color = Some(palette.axis_text);
         visuals.hyperlink_color = palette.accent;
@@ -84,7 +84,7 @@ impl Theme {
         visuals.widgets.open.corner_radius = widget_radius;
 
         ctx.set_theme(egui_theme);
-        ctx.style_mut(|style| {
+        ctx.style_mut_of(egui_theme, |style| {
             style.spacing.item_spacing = ITEM_SPACING;
             style.spacing.button_padding = BUTTON_PADDING;
             style.spacing.window_margin = egui::Margin::same(WINDOW_MARGIN);
