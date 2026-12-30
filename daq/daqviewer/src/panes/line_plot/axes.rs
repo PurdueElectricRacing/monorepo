@@ -1,5 +1,5 @@
 use crate::{action, model};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 const MIN_AXIS_THICKNESS: f32 = 14.0;
 const BOUNDS_PAD_FRACTION: f64 = 0.05;
@@ -46,13 +46,14 @@ struct UnitGroup {
 pub struct YAxisLayout {
     pub primary_bounds: (f64, f64),
     groups: Vec<UnitGroup>,
-    trace_groups: Vec<usize>,
+    trace_groups: Vec<Option<usize>>,
 }
 
 impl YAxisLayout {
     pub fn build(
         traces: &[action::ChannelSpec],
         queried: &[daqcore::query::QueryResult],
+        hidden: &HashSet<daqcore::query::SignalRef>,
         timeline: &model::TimelineViewport,
         partitions: &[daqcore::query::PartitionDescriptor],
         superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
@@ -62,6 +63,10 @@ impl YAxisLayout {
         let mut trace_groups = Vec::with_capacity(traces.len());
 
         for (trace, result) in traces.iter().zip(queried) {
+            if hidden.contains(&trace.signal) {
+                trace_groups.push(None);
+                continue;
+            }
             let unit = resolve_trace_unit(&trace.signal, timeline, partitions, superdbcs);
             let group_idx = match unit.and_then(|u| {
                 units
@@ -75,7 +80,7 @@ impl YAxisLayout {
                     units.len() - 1
                 }
             };
-            trace_groups.push(group_idx);
+            trace_groups.push(Some(group_idx));
 
             if let Some(series) = &result.series {
                 extend_series_bounds(&mut bounds[group_idx], series);
@@ -123,7 +128,9 @@ impl YAxisLayout {
     pub fn transform_for_trace(&self, trace_idx: usize) -> UnitAxisTransform {
         self.trace_groups
             .get(trace_idx)
-            .and_then(|&group_idx| self.groups.get(group_idx))
+            .copied()
+            .flatten()
+            .and_then(|group_idx| self.groups.get(group_idx))
             .map_or(UnitAxisTransform::IDENTITY, |group| group.transform)
     }
 
