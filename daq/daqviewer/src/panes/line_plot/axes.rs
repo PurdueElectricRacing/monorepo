@@ -57,16 +57,20 @@ impl YAxisLayout {
         partitions: &[daqcore::query::PartitionDescriptor],
         superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
     ) -> Self {
-        let mut units: Vec<String> = Vec::new();
+        let mut units: Vec<Option<String>> = Vec::new();
         let mut bounds: Vec<(f64, f64)> = Vec::new();
         let mut trace_groups = Vec::with_capacity(traces.len());
 
         for (trace, result) in traces.iter().zip(queried) {
             let unit = resolve_trace_unit(&trace.signal, timeline, partitions, superdbcs);
-            let group_idx = match units.iter().position(|existing| existing == unit) {
+            let group_idx = match unit.and_then(|u| {
+                units
+                    .iter()
+                    .position(|existing| existing.as_deref() == Some(u))
+            }) {
                 Some(idx) => idx,
                 None => {
-                    units.push(unit.to_owned());
+                    units.push(unit.map(str::to_owned));
                     bounds.push((f64::INFINITY, f64::NEG_INFINITY));
                     units.len() - 1
                 }
@@ -98,7 +102,10 @@ impl YAxisLayout {
                 } else {
                     UnitAxisTransform::from_ranges(primary_min, primary_max, lo, hi)
                 };
-                UnitGroup { unit, transform }
+                UnitGroup {
+                    unit: unit.unwrap_or_default(),
+                    transform,
+                }
             })
             .collect();
 
@@ -176,7 +183,7 @@ fn resolve_trace_unit<'a>(
     timeline: &model::TimelineViewport,
     partitions: &[daqcore::query::PartitionDescriptor],
     superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
-) -> &'a str {
+) -> Option<&'a str> {
     let playhead = timeline.playhead_utc_ms;
     if let Some(unit) = partitions
         .iter()
@@ -184,7 +191,7 @@ fn resolve_trace_unit<'a>(
         .and_then(|part| superdbcs.get(&part.superdbc_hash))
         .and_then(|db| lookup_unit_in_db(db, signal))
     {
-        return unit;
+        return Some(unit);
     }
 
     let has_window = timeline.end_utc_ms > timeline.start_utc_ms;
@@ -197,10 +204,10 @@ fn resolve_trace_unit<'a>(
         if let Some(db) = superdbcs.get(&part.superdbc_hash)
             && let Some(unit) = lookup_unit_in_db(db, signal)
         {
-            return unit;
+            return Some(unit);
         }
     }
-    ""
+    None
 }
 
 fn extend_series_bounds(bounds: &mut (f64, f64), series: &daqcore::series::SignalSeries) {
