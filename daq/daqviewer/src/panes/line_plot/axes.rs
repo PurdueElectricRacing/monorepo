@@ -85,16 +85,15 @@ impl YAxisLayout {
             }
         }
 
-        let normalized: Vec<(f64, f64)> = bounds
-            .into_iter()
-            .map(|(lo, hi)| normalize_bounds(lo, hi))
-            .collect();
-        let primary_bounds = normalized.first().copied().unwrap_or((-1.0, 1.0));
+        for bound in &mut bounds {
+            *bound = normalize_bounds(bound.0, bound.1);
+        }
+        let primary_bounds = bounds.first().copied().unwrap_or((-1.0, 1.0));
         let (primary_min, primary_max) = primary_bounds;
 
         let groups = units
             .into_iter()
-            .zip(normalized)
+            .zip(bounds)
             .enumerate()
             .map(|(idx, (unit, (lo, hi)))| {
                 let transform = if idx == 0 {
@@ -162,10 +161,12 @@ pub fn lookup_unit_in_db<'a>(
     signal: &daqcore::query::SignalRef,
 ) -> Option<&'a str> {
     match signal {
-        daqcore::query::SignalRef::Raw(raw) => db.signal_by_raw_name(raw).map(|sig| sig.unit()),
-        daqcore::query::SignalRef::Canonical(canonical) => {
-            db.signal_by_canonical(canonical).map(|sig| sig.unit())
+        daqcore::query::SignalRef::Raw(raw) => {
+            db.signal_by_raw_name(raw).map(|sig| sig.unit().trim())
         }
+        daqcore::query::SignalRef::Canonical(canonical) => db
+            .signal_by_canonical(canonical)
+            .map(|sig| sig.unit().trim()),
     }
 }
 
@@ -182,7 +183,7 @@ fn resolve_trace_unit<'a>(
         .and_then(|part| superdbcs.get(&part.superdbc_hash))
         .and_then(|db| lookup_unit_in_db(db, signal))
     {
-        return unit.trim();
+        return unit;
     }
 
     let has_window = timeline.end_utc_ms > timeline.start_utc_ms;
@@ -195,7 +196,7 @@ fn resolve_trace_unit<'a>(
         if let Some(db) = superdbcs.get(&part.superdbc_hash)
             && let Some(unit) = lookup_unit_in_db(db, signal)
         {
-            return unit.trim();
+            return unit;
         }
     }
     ""
@@ -222,15 +223,15 @@ fn extend_series_bounds(
         }
         daqcore::series::SignalSeries::Envelope(buckets) => {
             for bucket in buckets {
-                if !in_window(bucket.bucket_utc_ms) {
+                if !in_window(bucket.bucket_utc_ms)
+                    || !bucket.min.is_finite()
+                    || !bucket.max.is_finite()
+                    || !bucket.mean.is_finite()
+                {
                     continue;
                 }
-                if bucket.min.is_finite() {
-                    bounds.0 = bounds.0.min(bucket.min);
-                }
-                if bucket.max.is_finite() {
-                    bounds.1 = bounds.1.max(bucket.max);
-                }
+                bounds.0 = bounds.0.min(bucket.min);
+                bounds.1 = bounds.1.max(bucket.max);
             }
         }
         daqcore::series::SignalSeries::Discrete(_) => {}
@@ -257,19 +258,16 @@ fn format_y_tick(
     compact_y: bool,
 ) -> String {
     let raw = tf.plot_to_phys(plot_value);
-    let value = if raw.abs() < 1e-12 { 0.0 } else { raw };
     let step = (plot_step / tf.scale.abs().max(MIN_SPAN)).max(1e-6);
     let decimals = (-step.log10().floor() as isize).clamp(0, 3) as usize;
+    let zero_threshold = 0.5 * 10_f64.powi(-(decimals as i32));
+    let value = if raw.abs() < zero_threshold { 0.0 } else { raw };
     let number = egui::emath::format_with_decimals_in_range(value, decimals..=decimals);
 
     if unit.is_empty() {
         number
     } else if compact_y {
-        if matches!(unit, "%" | "s" | "g") {
-            format!("{number}{unit}")
-        } else {
-            format!("{number} {unit}")
-        }
+        format!("{number} {unit}")
     } else {
         format!("{number}\n{unit}")
     }
