@@ -66,6 +66,12 @@ pub fn show(
     traces: &[action::ChannelSpec],
     ctx: &mut pane::PaneContext<'_>,
 ) {
+    if let Some(state) = ctx.line_plot_states.get_mut(&tile_id) {
+        state
+            .hidden_traces
+            .retain(|sig| traces.iter().any(|trace| trace.signal == *sig));
+    }
+
     let queried: Vec<_> = traces
         .iter()
         .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
@@ -467,9 +473,6 @@ fn show_trace_chip(
                     .on_hover_text("Remove trace")
                     .clicked()
                 {
-                    if let Some(state) = ctx.line_plot_states.get_mut(&tile_id) {
-                        state.hidden_traces.remove(&trace.signal);
-                    }
                     ctx.pending_actions.push(action::Action::RemoveTrace {
                         pane_id: tile_id,
                         channel_idx: idx,
