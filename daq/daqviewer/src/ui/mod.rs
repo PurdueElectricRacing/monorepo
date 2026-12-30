@@ -6,7 +6,7 @@ pub mod top_bar;
 
 /// Sum unsmoothed scroll deltas from this frame's wheel events so discrete
 /// ticks apply once instead of compounding across egui's smoothing frames.
-pub(crate) fn raw_scroll_delta(ctx: &egui::Context) -> egui::Vec2 {
+pub fn raw_scroll_delta(ctx: &egui::Context) -> egui::Vec2 {
     let line_scroll_speed = ctx.options(|opt| opt.input_options.line_scroll_speed);
     ctx.input(|input| {
         let mut total = egui::Vec2::ZERO;
