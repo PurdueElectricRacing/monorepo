@@ -247,20 +247,8 @@ fn show_plot(
 
     let palette = ctx.theme.palette();
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
-    let plot_size = egui::vec2(
-        ui.available_width().max(60.0),
-        ui.available_height().max(60.0),
-    );
-    let ((x_min, x_max), (y_min, y_max)) = align::resolve_plot_bounds(
-        align::compute_axis_bounds(points.iter().map(|pt| pt.x)),
-        align::compute_axis_bounds(points.iter().map(|pt| pt.y)),
-        config.equal_aspect,
-        config.show_g_rings,
-        plot_size,
-    );
-
     let default_point_color = palette.trace_color(0).gamma_multiply(DEFAULT_POINT_ALPHA);
-    let align::ColorBins { bins, z_range } = align::bin_color_points(&points, default_point_color);
+    let (bins, z_range) = align::bin_color_points(&points, default_point_color);
 
     let x_label = format_axis_label(&x_spec.signal, ctx.resolve_unit(&x_spec.signal));
     let y_label = format_axis_label(&y_spec.signal, ctx.resolve_unit(&y_spec.signal));
@@ -272,9 +260,10 @@ fn show_plot(
             ui.visuals_mut().override_text_color =
                 Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
 
-            egui_plot::Plot::new(("scatter_plot", tile_id))
+            let mut plot = egui_plot::Plot::new(("scatter_plot", tile_id))
                 .x_axis_label(x_label)
                 .y_axis_label(y_label)
+                .auto_bounds(egui::Vec2b::TRUE)
                 .allow_drag(false)
                 .allow_zoom(false)
                 .allow_scroll(false)
@@ -283,24 +272,25 @@ fn show_plot(
                 .show_axes([true, true])
                 .show_grid([true, true])
                 .show_x(!blocked)
-                .show_y(!blocked)
-                .show(ui, |plot_ui| {
-                    plot_ui.set_plot_bounds_x(x_min..=x_max);
-                    plot_ui.set_plot_bounds_y(y_min..=y_max);
+                .show_y(!blocked);
+            if config.equal_aspect {
+                plot = plot.data_aspect(1.0);
+            }
 
-                    if config.show_g_rings {
-                        draw_g_rings(plot_ui, palette.muted_text.gamma_multiply(G_RING_ALPHA));
-                    }
+            plot.show(ui, |plot_ui| {
+                if config.show_g_rings {
+                    draw_g_rings(plot_ui, palette.muted_text.gamma_multiply(G_RING_ALPHA));
+                }
 
-                    for (color, pts) in bins {
-                        plot_ui.points(
-                            egui_plot::Points::new("", pts)
-                                .color(color)
-                                .radius(POINT_RADIUS)
-                                .allow_hover(false),
-                        );
-                    }
-                })
+                for (color, pts) in bins {
+                    plot_ui.points(
+                        egui_plot::Points::new("", pts)
+                            .color(color)
+                            .radius(POINT_RADIUS)
+                            .allow_hover(false),
+                    );
+                }
+            })
         })
         .inner;
 
@@ -334,7 +324,8 @@ fn draw_playhead_comet(
     points: &[align::ScatterPoint],
     ctx: &pane::PaneContext<'_>,
 ) {
-    let Some(comet) = align::comet_slice(points, ctx.timeline.playhead_utc_ms) else {
+    let Some((play_idx, trail_range)) = align::comet_slice(points, ctx.timeline.playhead_utc_ms)
+    else {
         return;
     };
 
@@ -342,26 +333,25 @@ fn draw_playhead_comet(
     let painter = ui.painter_at(frame);
     let playhead_color = ctx.theme.palette().playhead;
 
-    let trail_points: Vec<egui::Pos2> = comet
-        .trail_range
+    let trail_points: Vec<egui::Pos2> = trail_range
         .map(|idx| {
             let pt = &points[idx];
             transform.position_from_point(&egui_plot::PlotPoint::new(pt.x, pt.y))
         })
         .collect();
 
+    let dot_color = playhead_color.gamma_multiply(0.9);
+    for &pos in &trail_points {
+        painter.circle_filled(pos, 3.0_f32, dot_color);
+    }
     if trail_points.len() >= 2 {
         painter.add(egui::Shape::line(
-            trail_points.clone(),
+            trail_points,
             egui::Stroke::new(1.8_f32, playhead_color.gamma_multiply(0.72)),
         ));
     }
-    let dot_color = playhead_color.gamma_multiply(0.9);
-    for pos in trail_points {
-        painter.circle_filled(pos, 3.0_f32, dot_color);
-    }
 
-    let head_pt = &points[comet.play_idx];
+    let head_pt = &points[play_idx];
     let head = transform.position_from_point(&egui_plot::PlotPoint::new(head_pt.x, head_pt.y));
     painter.circle_filled(head, 5.2_f32, playhead_color);
     painter.circle_stroke(

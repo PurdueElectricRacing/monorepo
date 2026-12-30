@@ -1,4 +1,4 @@
-use crate::{action, effect, host, pane, ui, undo};
+use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -309,24 +309,19 @@ impl ViewerModel {
                 slot,
                 channel,
             } => {
-                let changed = match self.layout.tiles.get(pane_id) {
-                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) => {
-                        let current = match slot {
-                            action::ScatterSlot::X => &plot.x,
-                            action::ScatterSlot::Y => &plot.y,
-                            action::ScatterSlot::Color => &plot.color,
-                        };
-                        current != &channel
-                    }
-                    _ => false,
+                let Some(plot) = self.pane_scatter(pane_id) else {
+                    return;
                 };
-                if !changed {
+                let current = match slot {
+                    action::ScatterSlot::X => &plot.x,
+                    action::ScatterSlot::Y => &plot.y,
+                    action::ScatterSlot::Color => &plot.color,
+                };
+                if current == &channel {
                     return;
                 }
                 self.record_undo();
-                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) =
-                    self.layout.tiles.get_mut(pane_id)
-                {
+                if let Some(plot) = self.pane_scatter_mut(pane_id) {
                     match slot {
                         action::ScatterSlot::X => plot.x = channel,
                         action::ScatterSlot::Y => plot.y = channel,
@@ -340,19 +335,14 @@ impl ViewerModel {
                 equal_aspect,
                 show_g_rings,
             } => {
-                let changed = match self.layout.tiles.get(pane_id) {
-                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) => {
-                        plot.equal_aspect != equal_aspect || plot.show_g_rings != show_g_rings
-                    }
-                    _ => false,
+                let Some(plot) = self.pane_scatter(pane_id) else {
+                    return;
                 };
-                if !changed {
+                if plot.equal_aspect == equal_aspect && plot.show_g_rings == show_g_rings {
                     return;
                 }
                 self.record_undo();
-                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) =
-                    self.layout.tiles.get_mut(pane_id)
-                {
+                if let Some(plot) = self.pane_scatter_mut(pane_id) {
                     plot.equal_aspect = equal_aspect;
                     plot.show_g_rings = show_g_rings;
                 }
@@ -604,6 +594,26 @@ impl ViewerModel {
         match self.layout.tiles.get_mut(pane_id)? {
             egui_tiles::Tile::Pane(pane::Pane::LinePlot { traces }) => Some(traces),
             egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
+            _ => None,
+        }
+    }
+
+    fn pane_scatter(
+        &self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&panes::scatter_plot::ScatterPlot> {
+        match self.layout.tiles.get(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot)) => Some(plot),
+            _ => None,
+        }
+    }
+
+    fn pane_scatter_mut(
+        &mut self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&mut panes::scatter_plot::ScatterPlot> {
+        match self.layout.tiles.get_mut(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot)) => Some(plot),
             _ => None,
         }
     }

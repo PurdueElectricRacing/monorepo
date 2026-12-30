@@ -5,9 +5,6 @@ const MAX_SCATTER_POINTS: usize = 4_000;
 const COMET_TRAIL_MS: i64 = 2_500;
 const MAX_INFERRED_STALENESS_MS: i64 = 5_000;
 const GRADIENT_BINS: usize = 16;
-const BOUNDS_PAD_FRACTION: f64 = 0.06;
-const FLAT_PAD_FRACTION: f64 = 0.05;
-const G_RING_MIN_EXTENT: f64 = 1.65;
 const POINT_GRADIENT_ALPHA: f32 = 0.82;
 
 pub struct ScatterPoint {
@@ -15,17 +12,6 @@ pub struct ScatterPoint {
     pub x: f64,
     pub y: f64,
     pub z: Option<f64>,
-}
-
-#[derive(Default)]
-pub struct ColorBins {
-    pub bins: Vec<(egui::Color32, Vec<[f64; 2]>)>,
-    pub z_range: Option<(f64, f64)>,
-}
-
-pub struct CometSlice {
-    pub play_idx: usize,
-    pub trail_range: ops::RangeInclusive<usize>,
 }
 
 pub fn align_scatter(
@@ -39,7 +25,12 @@ pub fn align_scatter(
         return Vec::new();
     }
 
-    let grid = union_timestamps(&x_pts, &y_pts);
+    let mut grid = Vec::with_capacity(x_pts.len() + y_pts.len());
+    grid.extend(x_pts.iter().map(|&(t, _)| t));
+    grid.extend(y_pts.iter().map(|&(t, _)| t));
+    grid.sort_unstable();
+    grid.dedup();
+
     let x_resampled = resample_linear(&x_pts, &grid, infer_staleness_ms(&x_pts));
     let y_resampled = resample_linear(&y_pts, &grid, infer_staleness_ms(&y_pts));
 
@@ -76,64 +67,6 @@ pub fn align_scatter(
     points
 }
 
-pub fn compute_axis_bounds(vals: impl Iterator<Item = f64>) -> (f64, f64) {
-    let mut lo = f64::INFINITY;
-    let mut hi = f64::NEG_INFINITY;
-    for v in vals {
-        if v.is_finite() {
-            lo = lo.min(v);
-            hi = hi.max(v);
-        }
-    }
-    if !lo.is_finite() || !hi.is_finite() {
-        return (-1.0, 1.0);
-    }
-    let span = (hi - lo).abs();
-    let pad = if span < 1e-6 {
-        (lo.abs() * FLAT_PAD_FRACTION).max(1.0)
-    } else {
-        span * BOUNDS_PAD_FRACTION
-    };
-    (lo - pad, hi + pad)
-}
-
-pub fn resolve_plot_bounds(
-    x_bounds: (f64, f64),
-    y_bounds: (f64, f64),
-    equal_aspect: bool,
-    show_g_rings: bool,
-    plot_size: egui::Vec2,
-) -> ((f64, f64), (f64, f64)) {
-    let (mut x_min, mut x_max) = x_bounds;
-    let (mut y_min, mut y_max) = y_bounds;
-
-    if show_g_rings {
-        x_min = x_min.min(-G_RING_MIN_EXTENT);
-        x_max = x_max.max(G_RING_MIN_EXTENT);
-        y_min = y_min.min(-G_RING_MIN_EXTENT);
-        y_max = y_max.max(G_RING_MIN_EXTENT);
-    }
-
-    if equal_aspect {
-        let x_span = (x_max - x_min).abs().max(1e-6);
-        let y_span = (y_max - y_min).abs().max(1e-6);
-        let aspect = f64::from(plot_size.x.max(1.0)) / f64::from(plot_size.y.max(1.0));
-        if x_span / y_span < aspect {
-            let target_x_span = y_span * aspect;
-            let x_mid = 0.5 * (x_min + x_max);
-            x_min = x_mid - 0.5 * target_x_span;
-            x_max = x_mid + 0.5 * target_x_span;
-        } else {
-            let target_y_span = x_span / aspect;
-            let y_mid = 0.5 * (y_min + y_max);
-            y_min = y_mid - 0.5 * target_y_span;
-            y_max = y_mid + 0.5 * target_y_span;
-        }
-    }
-
-    ((x_min, x_max), (y_min, y_max))
-}
-
 /// Smooth Blue -> Cyan -> Green -> Yellow -> Red gradient for normalized values in 0..=1.
 pub fn scalar_to_color(t: f32) -> egui::Color32 {
     let t = t.clamp(0.0, 1.0);
@@ -153,19 +86,22 @@ pub fn scalar_to_color(t: f32) -> egui::Color32 {
     egui::Color32::from_rgb(r as u8, g as u8, b as u8)
 }
 
-pub fn bin_color_points(points: &[ScatterPoint], default_color: egui::Color32) -> ColorBins {
+pub type ColorBin = (egui::Color32, Vec<[f64; 2]>);
+
+pub fn bin_color_points(
+    points: &[ScatterPoint],
+    default_color: egui::Color32,
+) -> (Vec<ColorBin>, Option<(f64, f64)>) {
     if points.is_empty() {
-        return ColorBins::default();
+        return (Vec::new(), None);
     }
 
-    let mut z_min = f64::INFINITY;
-    let mut z_max = f64::NEG_INFINITY;
-    for pt in points {
-        if let Some(z) = pt.z {
-            z_min = z_min.min(z);
-            z_max = z_max.max(z);
-        }
-    }
+    let (z_min, z_max) = points
+        .iter()
+        .filter_map(|pt| pt.z)
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), z| {
+            (lo.min(z), hi.max(z))
+        });
 
     if z_min.is_finite() && z_max.is_finite() {
         let z_span = (z_max - z_min).abs().max(1e-9);
@@ -189,20 +125,17 @@ pub fn bin_color_points(points: &[ScatterPoint], default_color: egui::Color32) -
             })
             .collect();
 
-        return ColorBins {
-            bins,
-            z_range: Some((z_min, z_max)),
-        };
+        return (bins, Some((z_min, z_max)));
     }
 
     let all_pts = points.iter().map(|pt| [pt.x, pt.y]).collect();
-    ColorBins {
-        bins: vec![(default_color, all_pts)],
-        z_range: None,
-    }
+    (vec![(default_color, all_pts)], None)
 }
 
-pub fn comet_slice(points: &[ScatterPoint], playhead_utc_ms: i64) -> Option<CometSlice> {
+pub fn comet_slice(
+    points: &[ScatterPoint],
+    playhead_utc_ms: i64,
+) -> Option<(usize, ops::RangeInclusive<usize>)> {
     if points.is_empty() {
         return None;
     }
@@ -212,30 +145,18 @@ pub fn comet_slice(points: &[ScatterPoint], playhead_utc_ms: i64) -> Option<Come
     let lo = points
         .partition_point(|pt| pt.utc_ms < trail_start)
         .min(play_idx);
-    Some(CometSlice {
-        play_idx,
-        trail_range: lo..=play_idx,
-    })
+    Some((play_idx, lo..=play_idx))
 }
 
 fn extract_raw_points(series: &daqcore::series::SignalSeries) -> Vec<(i64, f64)> {
-    match series {
-        daqcore::series::SignalSeries::Raw(samples) => samples
-            .iter()
-            .filter(|s| s.value.is_finite())
-            .map(|s| (s.utc_ms, s.value))
-            .collect(),
-        _ => Vec::new(),
-    }
-}
-
-fn union_timestamps(a: &[(i64, f64)], b: &[(i64, f64)]) -> Vec<i64> {
-    let mut grid = Vec::with_capacity(a.len() + b.len());
-    grid.extend(a.iter().map(|&(t, _)| t));
-    grid.extend(b.iter().map(|&(t, _)| t));
-    grid.sort_unstable();
-    grid.dedup();
-    grid
+    let daqcore::series::SignalSeries::Raw(samples) = series else {
+        return Vec::new();
+    };
+    samples
+        .iter()
+        .filter(|s| s.value.is_finite())
+        .map(|s| (s.utc_ms, s.value))
+        .collect()
 }
 
 /// Scale staleness tolerance up for low-rate signals (e.g. 1 Hz thermals vs 50 Hz IMU)
