@@ -1392,6 +1392,7 @@ dependencies = [
  "egui",
  "egui_plot",
  "egui_tiles",
+ "fastrand",
  "nucleo-matcher",
  "serde",
 ]
