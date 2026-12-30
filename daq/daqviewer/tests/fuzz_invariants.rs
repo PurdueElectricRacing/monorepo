@@ -94,6 +94,12 @@ fn assert_model_invariants(viewer: &daqviewer::model::ViewerModel, step: usize) 
         "step {step}: invalid playback_rate {}",
         viewer.timeline.playback_rate,
     );
+    assert!(
+        !(viewer.timeline.playing && viewer.timeline.end_utc_ms <= viewer.timeline.start_utc_ms),
+        "step {step}: playback cannot stay active on empty timeline {}..{}",
+        viewer.timeline.start_utc_ms,
+        viewer.timeline.end_utc_ms,
+    );
 }
 
 #[test]
@@ -110,6 +116,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     ];
 
     for step in 0..5_000 {
+        let prev_day = viewer.active_day.clone();
         effects.clear();
         match rng.usize(0..16) {
             0 => {
@@ -275,6 +282,13 @@ fn fuzz_viewer_model_state_machine_invariants() {
             }
         }
 
+        if viewer.active_day != prev_day {
+            assert!(
+                viewer.failed_tiles.is_empty(),
+                "step {step}: changing active_day ({prev_day:?} -> {:?}) must clear failed_tiles",
+                viewer.active_day,
+            );
+        }
         assert_model_invariants(&viewer, step);
     }
 }

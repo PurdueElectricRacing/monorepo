@@ -37,6 +37,9 @@ impl TimelineViewport {
         self.start_utc_ms = lo;
         self.end_utc_ms = hi;
         self.playhead_utc_ms = self.playhead_utc_ms.clamp(lo, hi);
+        if lo == hi {
+            self.playing = false;
+        }
     }
 
     pub fn set_playhead(&mut self, utc_ms: i64) {
@@ -200,13 +203,12 @@ impl ViewerModel {
                 self.needs_repaint = true;
             }
             action::Action::SetPlaying(playing) => {
-                if playing
-                    && self.timeline.end_utc_ms > self.timeline.start_utc_ms
-                    && self.timeline.playhead_utc_ms >= self.timeline.end_utc_ms
+                let has_range = self.timeline.end_utc_ms > self.timeline.start_utc_ms;
+                if playing && has_range && self.timeline.playhead_utc_ms >= self.timeline.end_utc_ms
                 {
                     self.timeline.playhead_utc_ms = self.timeline.start_utc_ms;
                 }
-                self.timeline.playing = playing;
+                self.timeline.playing = playing && has_range;
                 self.needs_repaint = true;
             }
             action::Action::SetPlaybackRate(rate) => {
@@ -439,6 +441,9 @@ impl ViewerModel {
     }
 
     fn restore(&mut self, snapshot: UndoSnapshot) {
+        if self.active_day != snapshot.active_day {
+            self.failed_tiles.clear();
+        }
         self.active_day = snapshot.active_day;
         self.timeline
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
