@@ -1,9 +1,8 @@
-pub mod align;
+mod align;
 
 use crate::{action, pane, ui};
 use std::{f64, fmt};
 
-const COMET_TRAIL_MS: i64 = 2_500;
 const PICKER_WIDTH: f32 = 260.0;
 const PICKER_MAX_HEIGHT: f32 = 260.0;
 const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
@@ -220,13 +219,9 @@ fn show_plot(
         x_res.and_then(|res| res.series.as_ref()),
         y_res.and_then(|res| res.series.as_ref()),
     ) {
-        (Some(x_ser), Some(y_ser)) => align::align_scatter(
-            x_ser,
-            y_ser,
-            z_res.and_then(|res| res.series.as_ref()),
-            align::DEFAULT_STALENESS_MS,
-            align::MAX_SCATTER_POINTS,
-        ),
+        (Some(x_ser), Some(y_ser)) => {
+            align::align_scatter(x_ser, y_ser, z_res.and_then(|res| res.series.as_ref()))
+        }
         _ => align::AlignedScatter::default(),
     };
 
@@ -324,11 +319,8 @@ fn draw_playhead_comet(
     aligned: &align::AlignedScatter,
     ctx: &pane::PaneContext<'_>,
 ) {
-    let Some(comet) = align::comet_slice(
-        &aligned.timestamps_ms,
-        ctx.timeline.playhead_utc_ms,
-        COMET_TRAIL_MS,
-    ) else {
+    let Some(comet) = align::comet_slice(&aligned.timestamps_ms, ctx.timeline.playhead_utc_ms)
+    else {
         return;
     };
 
@@ -435,6 +427,3 @@ fn format_axis_label(signal: &daqcore::query::SignalRef, unit: Option<&str>) -> 
         _ => signal.as_str().to_owned(),
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -1,7 +1,8 @@
 use std::ops;
 
-pub const DEFAULT_STALENESS_MS: i64 = 250;
-pub const MAX_SCATTER_POINTS: usize = 4_000;
+const DEFAULT_STALENESS_MS: i64 = 250;
+const MAX_SCATTER_POINTS: usize = 4_000;
+const COMET_TRAIL_MS: i64 = 2_500;
 const MAX_INFERRED_STALENESS_MS: i64 = 5_000;
 const GRADIENT_BINS: usize = 16;
 const BOUNDS_PAD_FRACTION: f64 = 0.06;
@@ -9,7 +10,7 @@ const FLAT_PAD_FRACTION: f64 = 0.05;
 const G_RING_MIN_EXTENT: f64 = 1.65;
 const POINT_GRADIENT_ALPHA: f32 = 0.82;
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Default)]
 pub struct AlignedScatter {
     pub timestamps_ms: Vec<i64>,
     pub x_vals: Vec<f64>,
@@ -17,13 +18,12 @@ pub struct AlignedScatter {
     pub z_vals: Option<Vec<f64>>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Default)]
 pub struct ColorBins {
     pub bins: Vec<(egui::Color32, Vec<[f64; 2]>)>,
     pub z_range: Option<(f64, f64)>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CometSlice {
     pub play_idx: usize,
     pub trail_range: ops::RangeInclusive<usize>,
@@ -33,8 +33,6 @@ pub fn align_scatter(
     x_series: &daqcore::series::SignalSeries,
     y_series: &daqcore::series::SignalSeries,
     z_series: Option<&daqcore::series::SignalSeries>,
-    max_staleness_ms: i64,
-    max_points: usize,
 ) -> AlignedScatter {
     let x_pts = extract_finite_points(x_series);
     let y_pts = extract_finite_points(y_series);
@@ -45,21 +43,25 @@ pub fn align_scatter(
     let mut aligned = if let Some(z_ser) = z_series {
         let z_pts = extract_finite_points(z_ser);
         if !z_pts.is_empty() {
-            let xyz = align_triples(&x_pts, &y_pts, &z_pts, max_staleness_ms);
+            let xyz = align_triples(&x_pts, &y_pts, &z_pts, DEFAULT_STALENESS_MS);
             if !xyz.timestamps_ms.is_empty() {
                 xyz
             } else {
-                align_pairs(&x_pts, &y_pts, max_staleness_ms)
+                align_pairs(&x_pts, &y_pts, DEFAULT_STALENESS_MS)
             }
         } else {
-            align_pairs(&x_pts, &y_pts, max_staleness_ms)
+            align_pairs(&x_pts, &y_pts, DEFAULT_STALENESS_MS)
         }
     } else {
-        align_pairs(&x_pts, &y_pts, max_staleness_ms)
+        align_pairs(&x_pts, &y_pts, DEFAULT_STALENESS_MS)
     };
 
-    if max_points > 0 && aligned.timestamps_ms.len() > max_points {
-        let step = aligned.timestamps_ms.len().div_ceil(max_points).max(1);
+    if aligned.timestamps_ms.len() > MAX_SCATTER_POINTS {
+        let step = aligned
+            .timestamps_ms
+            .len()
+            .div_ceil(MAX_SCATTER_POINTS)
+            .max(1);
         aligned.timestamps_ms = aligned.timestamps_ms.into_iter().step_by(step).collect();
         aligned.x_vals = aligned.x_vals.into_iter().step_by(step).collect();
         aligned.y_vals = aligned.y_vals.into_iter().step_by(step).collect();
@@ -210,17 +212,13 @@ pub fn bin_color_points(
     }
 }
 
-pub fn comet_slice(
-    timestamps_ms: &[i64],
-    playhead_utc_ms: i64,
-    trail_ms: i64,
-) -> Option<CometSlice> {
+pub fn comet_slice(timestamps_ms: &[i64], playhead_utc_ms: i64) -> Option<CometSlice> {
     if timestamps_ms.is_empty() {
         return None;
     }
     let hi = timestamps_ms.partition_point(|&t| t <= playhead_utc_ms);
     let play_idx = hi.saturating_sub(1).min(timestamps_ms.len() - 1);
-    let trail_start = timestamps_ms[play_idx].saturating_sub(trail_ms.max(0));
+    let trail_start = timestamps_ms[play_idx].saturating_sub(COMET_TRAIL_MS);
     let lo = timestamps_ms
         .partition_point(|&t| t < trail_start)
         .min(play_idx);

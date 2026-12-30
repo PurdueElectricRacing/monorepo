@@ -128,7 +128,7 @@ pub fn scatter_plot_state_mut(
     }
 }
 
-pub fn lookup_unit_in_db<'a>(
+fn lookup_unit_in_db<'a>(
     db: &'a daqcore::superdbc::database::Database,
     signal: &daqcore::query::SignalRef,
 ) -> Option<&'a str> {
