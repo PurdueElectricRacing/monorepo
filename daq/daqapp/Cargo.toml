@@ -11,11 +11,11 @@ daqstore.workspace = true
 
 # UI
 eframe.workspace = true
-egui_extras = { version = "0.38.1", features = ["all_loaders"] }
+egui_extras = { version = "0.38", features = ["all_loaders"] }
 egui_plot.workspace = true
 egui_tiles.workspace = true
-rfd = "0.17.2"
-walkers = "0.68.0"
+rfd = "0.18"
+walkers = "0.68"
 
 # Logging & time
 chrono.workspace = true
@@ -25,10 +25,10 @@ log.workspace = true
 # Serialization & data
 bytemuck.workspace = true
 csv.workspace = true
-hashbrown = "0.16.1"
+hashbrown = "0.17"
 serde.workspace = true
 serde_json.workspace = true
-toml = "0.9.8"
+toml = "1"
 
 # Hardware / CAN
 rusb.workspace = true
