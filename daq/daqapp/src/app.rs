@@ -115,7 +115,7 @@ impl DAQApp {
             value_formatter: load_formatter(),
             is_sidebar_open: true,
             command_palette: ui::command_palette::CommandPalette::new(),
-            tile_tree: egui_tiles::Tree::empty("workspace_tree"),
+            tile_tree: egui_tiles::Tree::empty(eframe::egui::Id::unique("workspace_tree")),
             widget_ids: widget_ids::WidgetIds::new(),
             can_to_ui_rx,
             ui_to_can_tx: can_thread.sender(),
@@ -378,7 +378,8 @@ impl DAQApp {
 }
 
 impl eframe::App for DAQApp {
-    fn update(&mut self, ctx: &eframe::egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut eframe::egui::Ui, _: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
         while let Ok(event) = self.can_to_ui_rx.try_recv() {
             for tile in self.tile_tree.tiles.tiles_mut() {
                 if let egui_tiles::Tile::Pane(widget) = tile {
@@ -432,23 +433,23 @@ impl eframe::App for DAQApp {
         if let Some(ppp) = self.pixels_per_point {
             ctx.set_pixels_per_point(ppp);
         }
-        ctx.set_style(self.theme.clone());
+        ctx.set_style_of(ctx.theme(), self.theme.clone());
 
         // Handle keyboard shortcuts
         self.action_queue
-            .extend(shortcuts::ShortcutHandler::check_shortcuts(ctx));
+            .extend(shortcuts::ShortcutHandler::check_shortcuts(&ctx));
 
         // Command Palette UI and action generation
-        self.action_queue.extend(self.command_palette.ui(ctx));
+        self.action_queue.extend(self.command_palette.ui(&ctx));
 
         // Drain the action queue and handle all actions
         for action in mem::take(&mut self.action_queue) {
-            self.handle_action(action, ctx);
+            self.handle_action(action, &ctx);
         }
 
         // Render the most recent state of the UI
-        ui::sidebar::show(self, ctx);
-        workspace::show(self, ctx);
+        ui::sidebar::show(self, ui);
+        workspace::show(self, ui);
         ctx.request_repaint();
     }
 }

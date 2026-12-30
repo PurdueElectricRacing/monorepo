@@ -91,10 +91,10 @@ impl BusLoad {
             window_samples.partition_point(|sample| sample.timestamp <= view.timeline.setpoint());
         let upto_cursor = &window_samples[..cursor];
 
-        eframe::egui::TopBottomPanel::bottom(eframe::egui::Id::new((&self.title, "loads_panel")))
+        eframe::egui::Panel::bottom((&self.title, "loads_panel"))
             .frame(eframe::egui::Frame::NONE)
             .show_separator_line(false)
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.add_space(4.0);
                 self.show_load_table(ui, upto_cursor);
             });

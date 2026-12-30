@@ -78,13 +78,13 @@ fn load_builtin_theme(path: &str, embedded_source: &str) -> ThemeColors {
 
 /// Store the current colors in egui's context for custom widgets to use.
 pub fn store_theme(ctx: &eframe::egui::Context, colors: ThemeColors) {
-    ctx.data_mut(|data| data.insert_persisted(eframe::egui::Id::new("app_theme"), colors));
+    ctx.data_mut(|data| data.insert_persisted(eframe::egui::Id::unique("app_theme"), colors));
 }
 
 /// Read the colors currently used by custom widgets.
 pub fn get_theme(ctx: &eframe::egui::Context) -> ThemeColors {
     ctx.data_mut(|data| {
-        data.get_persisted::<ThemeColors>(eframe::egui::Id::new("app_theme"))
+        data.get_persisted::<ThemeColors>(eframe::egui::Id::unique("app_theme"))
             .unwrap_or_default()
     })
 }
@@ -215,7 +215,7 @@ impl ThemeColors {
         style.visuals.panel_fill = panel;
         style.visuals.faint_bg_color = panel.gamma_multiply(1.15);
         style.visuals.extreme_bg_color = background;
-        style.visuals.code_bg_color = panel;
+        style.visuals.code.bg_color = panel;
         style.visuals.override_text_color = Some(text);
         style.visuals.hyperlink_color = accent;
         style.visuals.warn_fg_color = self.warning_color();

@@ -12,10 +12,11 @@ pub fn select_database(app: &mut app::DAQApp) {
     }
 }
 
-pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
-    eframe::egui::SidePanel::left("left_sidebar")
+pub fn show(app: &mut app::DAQApp, ui: &mut eframe::egui::Ui) {
+    let mut is_open = app.is_sidebar_open;
+    eframe::egui::Panel::left("left_sidebar")
         .resizable(true)
-        .show_animated(ctx, app.is_sidebar_open, |ui| {
+        .show_collapsible(ui, &mut is_open, |ui| {
             ui.horizontal(|ui| {
                 ui.add(
                     eframe::egui::Image::from_bytes(assets::PER_LOGO_PATH, assets::PER_LOGO_BYTES)
@@ -326,6 +327,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
                 app.value_formatter = app::load_formatter();
             }
         });
+    app.is_sidebar_open = is_open;
 }
 
 fn show_database_controls(ui: &mut eframe::egui::Ui, app: &mut app::DAQApp) {

@@ -1,8 +1,8 @@
 use crate::{action, app, telemetry, ui, widgets};
 use std::sync::mpsc;
 
-pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
-    ui::timeline::show(app, ctx);
+pub fn show(app: &mut app::DAQApp, ui: &mut eframe::egui::Ui) {
+    ui::timeline::show(app, ui);
     app.session.evict();
     let start = app.session.timeline().start();
     let removed = app
@@ -11,7 +11,7 @@ pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
     app.bus_load_samples.drain(..removed);
     let selection_pending = app.selection_pending();
     let view = telemetry::TelemetryView::new(&app.session);
-    eframe::egui::CentralPanel::default().show(ctx, |ui| {
+    eframe::egui::CentralPanel::default().show(ui, |ui| {
         if app.tile_tree.is_empty() {
             ui.vertical_centered(|ui| {
                 ui.label("No widgets in workspace yet.");
