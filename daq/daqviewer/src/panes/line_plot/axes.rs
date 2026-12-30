@@ -74,7 +74,7 @@ impl YAxisLayout {
             trace_groups.push(group_idx);
 
             if let Some(series) = &result.series {
-                extend_series_bounds(&mut bounds[group_idx], series, timeline);
+                extend_series_bounds(&mut bounds[group_idx], series);
             }
         }
 
@@ -199,20 +199,11 @@ fn resolve_trace_unit<'a>(
     ""
 }
 
-fn extend_series_bounds(
-    bounds: &mut (f64, f64),
-    series: &daqcore::series::SignalSeries,
-    timeline: &model::TimelineViewport,
-) {
-    let has_window = timeline.end_utc_ms > timeline.start_utc_ms;
-    let in_window = |utc_ms: i64| {
-        !has_window || (utc_ms >= timeline.start_utc_ms && utc_ms <= timeline.end_utc_ms)
-    };
-
+fn extend_series_bounds(bounds: &mut (f64, f64), series: &daqcore::series::SignalSeries) {
     match series {
         daqcore::series::SignalSeries::Raw(samples) => {
             for sample in samples {
-                if in_window(sample.utc_ms) && sample.value.is_finite() {
+                if sample.value.is_finite() {
                     bounds.0 = bounds.0.min(sample.value);
                     bounds.1 = bounds.1.max(sample.value);
                 }
@@ -220,11 +211,7 @@ fn extend_series_bounds(
         }
         daqcore::series::SignalSeries::Envelope(buckets) => {
             for bucket in buckets {
-                if !in_window(bucket.bucket_utc_ms)
-                    || !bucket.min.is_finite()
-                    || !bucket.max.is_finite()
-                    || !bucket.mean.is_finite()
-                {
+                if !bucket.min.is_finite() || !bucket.max.is_finite() || !bucket.mean.is_finite() {
                     continue;
                 }
                 bounds.0 = bounds.0.min(bucket.min);
