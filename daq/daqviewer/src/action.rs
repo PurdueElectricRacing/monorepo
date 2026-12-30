@@ -30,6 +30,11 @@ pub enum Action {
         start_utc_ms: i64,
         end_utc_ms: i64,
     },
+    /// Update viewport bounds during an active drag without recording a new undo checkpoint.
+    PreviewViewport {
+        start_utc_ms: i64,
+        end_utc_ms: i64,
+    },
     SetPlayhead(i64),
     SetPlaying(bool),
     SetPlaybackRate(f32),
