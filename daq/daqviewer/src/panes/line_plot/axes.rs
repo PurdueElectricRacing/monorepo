@@ -8,17 +8,17 @@ const MIN_SPAN: f64 = 1e-9;
 /// Affine mapping between a unit group's physical Y values and the primary plot Y space.
 #[derive(Clone, Copy, Debug)]
 pub struct UnitAxisTransform {
-    pub scale: f64,
-    pub offset: f64,
+    scale: f64,
+    offset: f64,
 }
 
 impl UnitAxisTransform {
-    pub const IDENTITY: Self = Self {
+    const IDENTITY: Self = Self {
         scale: 1.0,
         offset: 0.0,
     };
 
-    pub fn from_ranges(primary_min: f64, primary_max: f64, sec_min: f64, sec_max: f64) -> Self {
+    fn from_ranges(primary_min: f64, primary_max: f64, sec_min: f64, sec_max: f64) -> Self {
         let p_span = (primary_max - primary_min).abs();
         let s_span = (sec_max - sec_min).abs();
         if p_span < MIN_SPAN || s_span < MIN_SPAN || !p_span.is_finite() || !s_span.is_finite() {
@@ -30,29 +30,22 @@ impl UnitAxisTransform {
     }
 
     pub fn phys_to_plot(self, y_phys: f64) -> f64 {
-        if !y_phys.is_finite() {
-            return f64::NAN;
-        }
         self.offset + self.scale * y_phys
     }
 
-    pub fn plot_to_phys(self, y_plot: f64) -> f64 {
-        if self.scale.abs() < 1e-12 {
-            y_plot
-        } else {
-            (y_plot - self.offset) / self.scale
-        }
+    fn plot_to_phys(self, y_plot: f64) -> f64 {
+        (y_plot - self.offset) / self.scale
     }
 }
 
-pub struct UnitGroup {
-    pub unit: String,
-    pub transform: UnitAxisTransform,
+struct UnitGroup {
+    unit: String,
+    transform: UnitAxisTransform,
 }
 
 pub struct YAxisLayout {
     pub primary_bounds: (f64, f64),
-    pub groups: Vec<UnitGroup>,
+    groups: Vec<UnitGroup>,
     trace_groups: Vec<usize>,
 }
 
@@ -110,6 +103,10 @@ impl YAxisLayout {
             groups,
             trace_groups,
         }
+    }
+
+    pub fn is_multi_unit(&self) -> bool {
+        self.groups.len() > 1
     }
 
     pub fn transform_for_trace(&self, trace_idx: usize) -> UnitAxisTransform {

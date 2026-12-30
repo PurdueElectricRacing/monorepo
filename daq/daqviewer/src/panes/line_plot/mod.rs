@@ -109,7 +109,7 @@ fn show_plot(
             .show_axes([true, true])
             .show_grid([true, true])
             .show_x(!blocked)
-            .show_y(!blocked && y_layout.groups.len() <= 1)
+            .show_y(!blocked && !y_layout.is_multi_unit())
             .custom_x_axes(vec![x_axis])
             .custom_y_axes(y_layout.axis_hints(compact_y))
             .show(ui, |plot_ui| {
