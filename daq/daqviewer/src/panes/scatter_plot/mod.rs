@@ -40,6 +40,7 @@ pub fn show(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     config: &ScatterPlot,
+    state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let full_res = daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes);
@@ -57,7 +58,7 @@ pub fn show(
         .map(|spec| ctx.query_signal(&spec.signal, full_res));
 
     let queried = [x_res.as_ref(), y_res.as_ref(), z_res.as_ref()];
-    show_header(ui, tile_id, config, &queried, ctx);
+    show_header(ui, tile_id, config, &queried, state, ctx);
     ui.separator();
     show_plot(
         ui,
@@ -75,6 +76,7 @@ fn show_header(
     tile_id: egui_tiles::TileId,
     config: &ScatterPlot,
     queried: &[Option<&daqcore::query::QueryResult>],
+    state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let loading = queried.iter().flatten().any(|res| {
@@ -99,6 +101,7 @@ fn show_header(
                     action::ScatterSlot::X,
                     "X",
                     config.x.as_ref(),
+                    state,
                     ctx,
                 );
                 show_channel_pill(
@@ -107,6 +110,7 @@ fn show_header(
                     action::ScatterSlot::Y,
                     "Y",
                     config.y.as_ref(),
+                    state,
                     ctx,
                 );
                 show_channel_pill(
@@ -115,6 +119,7 @@ fn show_header(
                     action::ScatterSlot::Color,
                     "Z",
                     config.color.as_ref(),
+                    state,
                     ctx,
                 );
                 show_options_menu(ui, tile_id, config, ctx);
@@ -140,6 +145,7 @@ fn show_channel_pill(
     slot: action::ScatterSlot,
     prefix: &str,
     channel: Option<&action::ChannelSpec>,
+    state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let label = match channel {
@@ -158,7 +164,6 @@ fn show_channel_pill(
             ui.set_max_height(PICKER_MAX_HEIGHT);
             let candidates =
                 ui::signal_picker::collect_signals(ctx.partitions, &ctx.query_engine.superdbcs);
-            let state = pane::scatter_plot_state_mut(ctx.pane_states, tile_id);
             if let Some(candidate) = state.picker.show(
                 ui,
                 ("scatter_plot_picker_scroll", tile_id, prefix),

@@ -499,6 +499,7 @@ impl ViewerModel {
             } else {
                 let mut behavior = pane::ViewerTileBehavior {
                     custom_host,
+                    pane_states: &mut self.pane_states,
                     ctx: pane::PaneContext {
                         timeline: &self.timeline,
                         theme: self.theme,
@@ -506,7 +507,6 @@ impl ViewerModel {
                         query_engine: &mut self.query_engine,
                         in_flight_tiles: &mut self.in_flight_tiles,
                         failed_tiles: &self.failed_tiles,
-                        pane_states: &mut self.pane_states,
                         effects,
                         pending_actions: &mut pending_actions,
                     },

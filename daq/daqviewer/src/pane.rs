@@ -23,7 +23,6 @@ pub struct PaneContext<'a> {
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
     pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
     pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
-    pub pane_states: &'a mut HashMap<egui_tiles::TileId, PaneState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -67,48 +66,6 @@ impl PaneContext<'_> {
             &self.query_engine.superdbcs,
         )
     }
-}
-
-pub fn line_plot_state(
-    pane_states: &HashMap<egui_tiles::TileId, PaneState>,
-    tile_id: egui_tiles::TileId,
-) -> Option<&panes::line_plot::LinePlotState> {
-    match pane_states.get(&tile_id) {
-        Some(PaneState::LinePlot(state)) => Some(state),
-        _ => None,
-    }
-}
-
-pub fn line_plot_state_mut(
-    pane_states: &mut HashMap<egui_tiles::TileId, PaneState>,
-    tile_id: egui_tiles::TileId,
-) -> &mut panes::line_plot::LinePlotState {
-    if !matches!(pane_states.get(&tile_id), Some(PaneState::LinePlot(_))) {
-        pane_states.insert(
-            tile_id,
-            PaneState::LinePlot(panes::line_plot::LinePlotState::default()),
-        );
-    }
-    let Some(PaneState::LinePlot(state)) = pane_states.get_mut(&tile_id) else {
-        unreachable!("just inserted LinePlot state");
-    };
-    state
-}
-
-pub fn scatter_plot_state_mut(
-    pane_states: &mut HashMap<egui_tiles::TileId, PaneState>,
-    tile_id: egui_tiles::TileId,
-) -> &mut panes::scatter_plot::ScatterPlotState {
-    if !matches!(pane_states.get(&tile_id), Some(PaneState::ScatterPlot(_))) {
-        pane_states.insert(
-            tile_id,
-            PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default()),
-        );
-    }
-    let Some(PaneState::ScatterPlot(state)) = pane_states.get_mut(&tile_id) else {
-        unreachable!("just inserted ScatterPlot state");
-    };
-    state
 }
 
 fn lookup_unit_in_db<'a>(
@@ -166,6 +123,7 @@ pub fn resolve_signal_unit<'a>(
 
 pub struct ViewerTileBehavior<'a> {
     pub custom_host: &'a mut dyn host::CustomPaneHost,
+    pub pane_states: &'a mut HashMap<egui_tiles::TileId, PaneState>,
     pub ctx: PaneContext<'a>,
 }
 
@@ -178,10 +136,27 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
     ) -> egui_tiles::UiResponse {
         match pane {
             Pane::LinePlot { traces } => {
-                panes::line_plot::show(ui, tile_id, traces, &mut self.ctx);
+                let state = self.pane_states.entry(tile_id).or_insert_with(|| {
+                    PaneState::LinePlot(panes::line_plot::LinePlotState::default())
+                });
+                if !matches!(state, PaneState::LinePlot(_)) {
+                    *state = PaneState::LinePlot(panes::line_plot::LinePlotState::default());
+                }
+                if let PaneState::LinePlot(state) = state {
+                    panes::line_plot::show(ui, tile_id, traces, state, &mut self.ctx);
+                }
             }
             Pane::ScatterPlot(config) => {
-                panes::scatter_plot::show(ui, tile_id, config, &mut self.ctx);
+                let state = self.pane_states.entry(tile_id).or_insert_with(|| {
+                    PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default())
+                });
+                if !matches!(state, PaneState::ScatterPlot(_)) {
+                    *state =
+                        PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default());
+                }
+                if let PaneState::ScatterPlot(state) = state {
+                    panes::scatter_plot::show(ui, tile_id, config, state, &mut self.ctx);
+                }
             }
             Pane::GpsMap { .. } => {
                 ui.label("GPS Map");
