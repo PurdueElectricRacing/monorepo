@@ -11,11 +11,11 @@ daqstore.workspace = true
 
 # UI
 eframe.workspace = true
-egui_extras = { version = "0.33.3", features = ["all_loaders"] }
+egui_extras = { version = "0.38.1", features = ["all_loaders"] }
 egui_plot.workspace = true
 egui_tiles.workspace = true
 rfd = "0.17.2"
-walkers = "0.52.0"
+walkers = "0.68.0"
 
 # Logging & time
 chrono.workspace = true
