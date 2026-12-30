@@ -75,11 +75,14 @@ impl PlotInput {
         })
     }
 
-    fn gesture_ended(&self) -> bool {
-        self.left_released
-            || self.right_released
-            || self.mid_released
-            || (!self.left_down && !self.right_down && !self.mid_down)
+    fn gesture_ended(&self, gesture: &Gesture) -> bool {
+        match gesture {
+            Gesture::SelectStats { .. } | Gesture::ScrubPlayhead => {
+                self.left_released || !self.left_down
+            }
+            Gesture::ZoomRange { .. } => self.right_released || !self.right_down,
+            Gesture::Pan { .. } => self.mid_released || !self.mid_down,
+        }
     }
 }
 
@@ -218,7 +221,11 @@ pub fn handle_plot_input(
         draw_zoom_preview(plot_ui, &gctx, *start_ms, *end_ms, palette);
     }
 
-    if state.gesture.is_some() && input.gesture_ended() {
+    if state
+        .gesture
+        .as_ref()
+        .is_some_and(|gesture| input.gesture_ended(gesture))
+    {
         state.gesture = None;
     }
 
@@ -336,10 +343,12 @@ fn update_gesture(
                 let delta_ms = gctx
                     .time_at(plot_ui, *previous)
                     .saturating_sub(gctx.time_at(plot_ui, pos));
-                if gctx.emit_pan(delta_ms, !*recorded_undo, pending_actions) {
-                    *recorded_undo = true;
+                if delta_ms != 0 {
+                    if gctx.emit_pan(delta_ms, !*recorded_undo, pending_actions) {
+                        *recorded_undo = true;
+                    }
+                    *previous = pos;
                 }
-                *previous = pos;
             }
         }
     }
