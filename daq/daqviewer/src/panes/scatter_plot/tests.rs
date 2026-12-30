@@ -1,4 +1,4 @@
-use crate::panes;
+use crate::{action, effect, pane, panes, test_support};
 
 fn raw_series(points: &[(i64, f64)]) -> daqcore::series::SignalSeries {
     daqcore::series::SignalSeries::Raw(
@@ -93,4 +93,75 @@ fn comet_slice_tracks_trailing_window_up_to_playhead() {
     let slice = panes::scatter_plot::align::comet_slice(&ts, 4_500, 2_500).expect("comet");
     assert_eq!(slice.play_idx, 3);
     assert_eq!(slice.trail_range, 1..=3);
+}
+
+#[test]
+fn scatter_actions_update_channels_options_and_render_with_tiles() {
+    let mut harness = test_support::TestViewer::with_day(0, 10_000, 0, 10_000);
+    let mut tiles = egui_tiles::Tiles::default();
+    let pane_id = tiles.insert_pane(pane::Pane::ScatterPlot {
+        x: None,
+        y: None,
+        color: None,
+        equal_aspect: false,
+        show_g_rings: false,
+    });
+    harness.viewer.layout =
+        egui_tiles::Tree::new(egui::Id::unique("scatter_plot_test"), pane_id, tiles);
+
+    // Empty state renders without panicking.
+    harness.step(Vec::new());
+
+    harness.apply(action::Action::SetScatterChannel {
+        pane_id,
+        slot: action::ScatterSlot::X,
+        channel: Some(action::ChannelSpec::raw("Imu.Ay")),
+    });
+    harness.apply(action::Action::SetScatterChannel {
+        pane_id,
+        slot: action::ScatterSlot::Y,
+        channel: Some(action::ChannelSpec::raw("Imu.Ax")),
+    });
+    harness.apply(action::Action::SetScatterChannel {
+        pane_id,
+        slot: action::ScatterSlot::Color,
+        channel: Some(action::ChannelSpec::raw("Gps.Speed")),
+    });
+    harness.apply(action::Action::SetScatterOptions {
+        pane_id,
+        equal_aspect: true,
+        show_g_rings: true,
+    });
+
+    for (signal, samples) in [
+        ("Imu.Ay", vec![(1_000, -0.5), (2_000, 0.2), (3_000, 0.8)]),
+        ("Imu.Ax", vec![(1_000, 0.3), (2_000, 0.9), (3_000, -0.4)]),
+        (
+            "Gps.Speed",
+            vec![(1_000, 12.0), (2_000, 22.0), (3_000, 30.0)],
+        ),
+    ] {
+        harness.viewer.on_host_event(effect::HostEvent::TileLoaded {
+            key: daqcore::query::tile::TileKey {
+                partition_id: "p1".to_owned(),
+                signal_key: signal.to_owned(),
+                lod: daqcore::series::LodTier::FullRes,
+            },
+            series: raw_series(&samples),
+        });
+    }
+
+    harness.apply(action::Action::SetPlayhead(2_500));
+    harness.step(Vec::new());
+
+    // Undo restores previous options.
+    harness.apply(action::Action::Undo);
+    assert!(matches!(
+        harness.viewer.layout.tiles.get(pane_id),
+        Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
+            equal_aspect: false,
+            show_g_rings: false,
+            ..
+        }))
+    ));
 }

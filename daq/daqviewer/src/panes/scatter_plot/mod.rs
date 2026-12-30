@@ -1,4 +1,440 @@
 pub mod align;
 
+use crate::{action, pane, ui};
+use std::{f64, fmt};
+
+const COMET_TRAIL_MS: i64 = 2_500;
+const PICKER_WIDTH: f32 = 260.0;
+const PICKER_MAX_HEIGHT: f32 = 260.0;
+const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
+const POINT_RADIUS: f32 = 2.4;
+const DEFAULT_POINT_ALPHA: f32 = 0.72;
+const G_RING_ALPHA: f32 = 0.35;
+const G_RING_SEGMENTS: usize = 64;
+const G_RING_RADII: [f64; 3] = [0.5, 1.0, 1.5];
+const COLORBAR_STEPS: usize = 24;
+const COLORBAR_WIDTH: f32 = 96.0;
+const COLORBAR_HEIGHT: f32 = 8.0;
+const BADGE_BG_ALPHA: f32 = 0.90;
+
+#[derive(Default)]
+pub struct ScatterPlotState {
+    picker: ui::signal_picker::SignalPicker,
+}
+
+impl fmt::Debug for ScatterPlotState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ScatterPlotState").finish_non_exhaustive()
+    }
+}
+
+pub struct ScatterConfig<'a> {
+    pub x: Option<&'a action::ChannelSpec>,
+    pub y: Option<&'a action::ChannelSpec>,
+    pub color: Option<&'a action::ChannelSpec>,
+    pub equal_aspect: bool,
+    pub show_g_rings: bool,
+}
+
+pub fn show(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    config: ScatterConfig<'_>,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    let full_res = daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes);
+    let x_res = config
+        .x
+        .map(|spec| ctx.query_signal(&spec.signal, full_res));
+    let y_res = config
+        .y
+        .map(|spec| ctx.query_signal(&spec.signal, full_res));
+    let z_res = config
+        .color
+        .map(|spec| ctx.query_signal(&spec.signal, full_res));
+
+    let queried = [x_res.as_ref(), y_res.as_ref(), z_res.as_ref()];
+    show_header(ui, tile_id, &config, &queried, ctx);
+    ui.separator();
+    show_plot(
+        ui,
+        tile_id,
+        &config,
+        x_res.as_ref(),
+        y_res.as_ref(),
+        z_res.as_ref(),
+        ctx,
+    );
+}
+
+fn show_header(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    config: &ScatterConfig<'_>,
+    queried: &[Option<&daqcore::query::QueryResult>],
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    let loading = queried.iter().flatten().any(|res| {
+        res.missing_tiles
+            .iter()
+            .any(|key| ctx.in_flight_tiles.contains(key))
+    });
+    let has_failed = queried.iter().flatten().any(|res| {
+        res.missing_tiles
+            .iter()
+            .any(|key| ctx.failed_tiles.contains_key(key))
+    });
+
+    egui::ScrollArea::horizontal()
+        .id_salt(("scatter_plot_header", tile_id))
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                show_channel_pill(ui, tile_id, action::ScatterSlot::X, "X", config.x, ctx);
+                show_channel_pill(ui, tile_id, action::ScatterSlot::Y, "Y", config.y, ctx);
+                show_channel_pill(
+                    ui,
+                    tile_id,
+                    action::ScatterSlot::Color,
+                    "Z",
+                    config.color,
+                    ctx,
+                );
+                show_options_menu(ui, tile_id, config, ctx);
+
+                if loading {
+                    ui.label(egui::RichText::new("Loading...").italics().small().weak());
+                }
+                if has_failed {
+                    ui.label(
+                        egui::RichText::new("Tile load failed")
+                            .italics()
+                            .small()
+                            .color(ctx.theme.palette().fault_error),
+                    );
+                }
+            });
+        });
+}
+
+fn show_channel_pill(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    slot: action::ScatterSlot,
+    prefix: &str,
+    channel: Option<&action::ChannelSpec>,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    let label = match channel {
+        Some(spec) => format!("{prefix}: {}", spec.signal.as_str()),
+        None => format!("{prefix}: None"),
+    };
+    let popup_id = ui.make_persistent_id(("scatter_plot_picker", tile_id, prefix));
+    let response = ui.button(egui::RichText::new(label).monospace().small());
+
+    egui::Popup::from_toggle_button_response(&response)
+        .id(popup_id)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_min_width(PICKER_WIDTH);
+            ui.set_max_width(PICKER_WIDTH);
+            ui.set_max_height(PICKER_MAX_HEIGHT);
+            let candidates =
+                ui::signal_picker::collect_signals(ctx.partitions, &ctx.query_engine.superdbcs);
+            let state = pane::scatter_plot_state_mut(ctx.pane_states, tile_id);
+            if let Some(candidate) = state.picker.show(
+                ui,
+                ("scatter_plot_picker_scroll", tile_id, prefix),
+                &candidates,
+            ) {
+                let spec = match candidate.canonical {
+                    Some(canonical) => action::ChannelSpec::canonical(canonical),
+                    None => action::ChannelSpec::raw(candidate.raw_name),
+                };
+                ctx.pending_actions.push(action::Action::SetScatterChannel {
+                    pane_id: tile_id,
+                    slot,
+                    channel: Some(spec),
+                });
+                state.picker.clear();
+                egui::Popup::close_id(ui.ctx(), popup_id);
+            }
+        });
+}
+
+fn show_options_menu(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    config: &ScatterConfig<'_>,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    egui::containers::menu::MenuButton::new("…")
+        .config(
+            egui::containers::menu::MenuConfig::new()
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
+        )
+        .ui(ui, |ui| {
+            let mut equal_aspect = config.equal_aspect;
+            let mut show_g_rings = config.show_g_rings;
+            let changed_eq = ui.checkbox(&mut equal_aspect, "1:1 Aspect Ratio").changed();
+            let changed_rings = ui.checkbox(&mut show_g_rings, "Show G-Rings").changed();
+            if changed_eq || changed_rings {
+                ctx.pending_actions.push(action::Action::SetScatterOptions {
+                    pane_id: tile_id,
+                    equal_aspect,
+                    show_g_rings,
+                });
+            }
+            if config.color.is_some() && ui.button("Clear Color (Z)").clicked() {
+                ctx.pending_actions.push(action::Action::SetScatterChannel {
+                    pane_id: tile_id,
+                    slot: action::ScatterSlot::Color,
+                    channel: None,
+                });
+                ui.close();
+            }
+        });
+}
+
+fn show_plot(
+    ui: &mut egui::Ui,
+    tile_id: egui_tiles::TileId,
+    config: &ScatterConfig<'_>,
+    x_res: Option<&daqcore::query::QueryResult>,
+    y_res: Option<&daqcore::query::QueryResult>,
+    z_res: Option<&daqcore::query::QueryResult>,
+    ctx: &pane::PaneContext<'_>,
+) {
+    let (Some(x_spec), Some(y_spec)) = (config.x, config.y) else {
+        ui.centered_and_justified(|ui| {
+            ui.label(
+                egui::RichText::new("Select X and Y signals to plot")
+                    .italics()
+                    .weak(),
+            );
+        });
+        return;
+    };
+
+    let aligned = match (
+        x_res.and_then(|res| res.series.as_ref()),
+        y_res.and_then(|res| res.series.as_ref()),
+    ) {
+        (Some(x_ser), Some(y_ser)) => align::align_scatter(
+            x_ser,
+            y_ser,
+            z_res.and_then(|res| res.series.as_ref()),
+            align::DEFAULT_STALENESS_MS,
+            align::MAX_SCATTER_POINTS,
+        ),
+        _ => align::AlignedScatter::default(),
+    };
+
+    let palette = ctx.theme.palette();
+    let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
+    let plot_size = egui::vec2(
+        ui.available_width().max(60.0),
+        ui.available_height().max(60.0),
+    );
+    let ((x_min, x_max), (y_min, y_max)) = align::resolve_plot_bounds(
+        align::compute_axis_bounds(&aligned.x_vals),
+        align::compute_axis_bounds(&aligned.y_vals),
+        config.equal_aspect,
+        config.show_g_rings,
+        plot_size,
+    );
+
+    let default_point_color = palette.trace_color(0).gamma_multiply(DEFAULT_POINT_ALPHA);
+    let binned = align::bin_color_points(
+        &aligned.x_vals,
+        &aligned.y_vals,
+        aligned.z_vals.as_deref(),
+        default_point_color,
+    );
+
+    let x_label = format_axis_label(&x_spec.signal, ctx.resolve_unit(&x_spec.signal));
+    let y_label = format_axis_label(&y_spec.signal, ctx.resolve_unit(&y_spec.signal));
+
+    // egui_plot derives grid strokes and axis tick colors from override_text_color;
+    // keep them subdued so scatter points and the playhead comet stand out.
+    let plot_response = ui
+        .scope(|ui| {
+            ui.visuals_mut().override_text_color =
+                Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
+
+            egui_plot::Plot::new(("scatter_plot", tile_id))
+                .x_axis_label(x_label)
+                .y_axis_label(y_label)
+                .allow_drag(false)
+                .allow_zoom(false)
+                .allow_scroll(false)
+                .allow_boxed_zoom(false)
+                .allow_double_click_reset(false)
+                .show_axes([true, true])
+                .show_grid([true, true])
+                .show_x(!blocked)
+                .show_y(!blocked)
+                .show(ui, |plot_ui| {
+                    plot_ui.set_plot_bounds_x(x_min..=x_max);
+                    plot_ui.set_plot_bounds_y(y_min..=y_max);
+
+                    if config.show_g_rings {
+                        draw_g_rings(plot_ui, palette.muted_text.gamma_multiply(G_RING_ALPHA));
+                    }
+
+                    for (color, pts) in &binned.bins {
+                        plot_ui.points(
+                            egui_plot::Points::new("", pts.clone())
+                                .color(*color)
+                                .radius(POINT_RADIUS)
+                                .allow_hover(false),
+                        );
+                    }
+                })
+        })
+        .inner;
+
+    let frame = *plot_response.transform.frame();
+    draw_playhead_comet(ui, &plot_response.transform, &aligned, ctx);
+    if let (Some(z_spec), Some((z_min, z_max))) = (config.color, binned.z_range) {
+        let z_unit = ctx.resolve_unit(&z_spec.signal).unwrap_or("");
+        draw_z_colorbar(ui, frame, z_min, z_max, z_unit, palette);
+    }
+}
+
+fn draw_g_rings(plot_ui: &mut egui_plot::PlotUi<'_>, color: egui::Color32) {
+    for radius in G_RING_RADII {
+        let pts: Vec<[f64; 2]> = (0..=G_RING_SEGMENTS)
+            .map(|i| {
+                let theta = i as f64 * f64::consts::TAU / G_RING_SEGMENTS as f64;
+                [radius * theta.cos(), radius * theta.sin()]
+            })
+            .collect();
+        plot_ui.line(
+            egui_plot::Line::new("", pts)
+                .color(color)
+                .allow_hover(false),
+        );
+    }
+}
+
+fn draw_playhead_comet(
+    ui: &egui::Ui,
+    transform: &egui_plot::PlotTransform,
+    aligned: &align::AlignedScatter,
+    ctx: &pane::PaneContext<'_>,
+) {
+    let Some(comet) = align::comet_slice(
+        &aligned.timestamps_ms,
+        ctx.timeline.playhead_utc_ms,
+        COMET_TRAIL_MS,
+    ) else {
+        return;
+    };
+
+    let frame = *transform.frame();
+    let painter = ui.painter_at(frame);
+    let playhead_color = ctx.theme.palette().playhead;
+
+    let trail_points: Vec<egui::Pos2> = comet
+        .trail_range
+        .map(|idx| {
+            transform.position_from_point(&egui_plot::PlotPoint::new(
+                aligned.x_vals[idx],
+                aligned.y_vals[idx],
+            ))
+        })
+        .collect();
+
+    if trail_points.len() >= 2 {
+        painter.add(egui::Shape::line(
+            trail_points.clone(),
+            egui::Stroke::new(1.8_f32, playhead_color.gamma_multiply(0.72)),
+        ));
+    }
+    let dot_color = playhead_color.gamma_multiply(0.9);
+    for pos in trail_points {
+        painter.circle_filled(pos, 3.0_f32, dot_color);
+    }
+
+    let head = transform.position_from_point(&egui_plot::PlotPoint::new(
+        aligned.x_vals[comet.play_idx],
+        aligned.y_vals[comet.play_idx],
+    ));
+    painter.circle_filled(head, 5.2_f32, playhead_color);
+    painter.circle_stroke(
+        head,
+        5.8_f32,
+        egui::Stroke::new(1.6_f32, egui::Color32::BLACK),
+    );
+    painter.circle_stroke(
+        head,
+        7.0_f32,
+        egui::Stroke::new(1.2_f32, egui::Color32::WHITE),
+    );
+}
+
+fn draw_z_colorbar(
+    ui: &egui::Ui,
+    frame: egui::Rect,
+    z_min: f64,
+    z_max: f64,
+    unit: &str,
+    palette: &ui::theme::Palette,
+) {
+    if frame.width() < COLORBAR_WIDTH + 32.0 || frame.height() < 48.0 {
+        return;
+    }
+    let painter = ui.painter_at(frame);
+    let label = if unit.is_empty() {
+        format!("{z_min:.2} .. {z_max:.2}")
+    } else {
+        format!("{z_min:.2} .. {z_max:.2} {unit}")
+    };
+    let galley = painter.layout_no_wrap(label, egui::FontId::monospace(10.0), palette.axis_text);
+    let pad = egui::vec2(6.0, 4.0);
+    let content_w = COLORBAR_WIDTH.max(galley.size().x);
+    let box_size = egui::vec2(
+        content_w + pad.x * 2.0,
+        COLORBAR_HEIGHT + galley.size().y + pad.y * 2.0 + 3.0,
+    );
+    let rect = egui::Rect::from_min_size(
+        egui::pos2(frame.right() - box_size.x - 8.0, frame.top() + 8.0),
+        box_size,
+    );
+    painter.rect(
+        rect,
+        4.0,
+        palette.panel_bg.gamma_multiply(BADGE_BG_ALPHA),
+        egui::Stroke::new(1.0_f32, palette.grid_line),
+        egui::StrokeKind::Inside,
+    );
+
+    let bar_left = rect.left() + pad.x;
+    let bar_top = rect.top() + pad.y;
+    let step_w = content_w / COLORBAR_STEPS as f32;
+    for i in 0..COLORBAR_STEPS {
+        let t = i as f32 / (COLORBAR_STEPS - 1) as f32;
+        let seg = egui::Rect::from_min_size(
+            egui::pos2(bar_left + i as f32 * step_w, bar_top),
+            egui::vec2(step_w + 0.5, COLORBAR_HEIGHT),
+        );
+        painter.rect_filled(seg, 0.0, align::scalar_to_color(t));
+    }
+
+    painter.galley(
+        egui::pos2(bar_left, bar_top + COLORBAR_HEIGHT + 3.0),
+        galley,
+        palette.axis_text,
+    );
+}
+
+fn format_axis_label(signal: &daqcore::query::SignalRef, unit: Option<&str>) -> String {
+    match unit {
+        Some(unit) if !unit.is_empty() => format!("{} [{unit}]", signal.as_str()),
+        _ => signal.as_str().to_owned(),
+    }
+}
+
 #[cfg(test)]
 mod tests;

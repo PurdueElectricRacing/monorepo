@@ -30,6 +30,7 @@ pub enum Pane {
 #[derive(Debug)]
 pub enum PaneState {
     LinePlot(panes::line_plot::LinePlotState),
+    ScatterPlot(panes::scatter_plot::ScatterPlotState),
 }
 
 pub struct PaneContext<'a> {
@@ -107,6 +108,23 @@ pub fn line_plot_state_mut(
     }
     match entry {
         PaneState::LinePlot(state) => state,
+        PaneState::ScatterPlot(_) => unreachable!("entry reset to LinePlot"),
+    }
+}
+
+pub fn scatter_plot_state_mut(
+    pane_states: &mut HashMap<egui_tiles::TileId, PaneState>,
+    tile_id: egui_tiles::TileId,
+) -> &mut panes::scatter_plot::ScatterPlotState {
+    let entry = pane_states.entry(tile_id).or_insert_with(|| {
+        PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default())
+    });
+    if !matches!(entry, PaneState::ScatterPlot(_)) {
+        *entry = PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default());
+    }
+    match entry {
+        PaneState::ScatterPlot(state) => state,
+        PaneState::LinePlot(_) => unreachable!("entry reset to ScatterPlot"),
     }
 }
 
@@ -172,8 +190,25 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
             Pane::LinePlot { traces } => {
                 panes::line_plot::show(ui, tile_id, traces, &mut self.ctx);
             }
-            Pane::ScatterPlot { .. } => {
-                ui.label("Scatter Plot");
+            Pane::ScatterPlot {
+                x,
+                y,
+                color,
+                equal_aspect,
+                show_g_rings,
+            } => {
+                panes::scatter_plot::show(
+                    ui,
+                    tile_id,
+                    panes::scatter_plot::ScatterConfig {
+                        x: x.as_ref(),
+                        y: y.as_ref(),
+                        color: color.as_ref(),
+                        equal_aspect: *equal_aspect,
+                        show_g_rings: *show_g_rings,
+                    },
+                    &mut self.ctx,
+                );
             }
             Pane::GpsMap { .. } => {
                 ui.label("GPS Map");
