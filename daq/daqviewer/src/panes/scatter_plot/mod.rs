@@ -32,9 +32,7 @@ pub struct ScatterPlot {
     pub x: Option<action::ChannelSpec>,
     pub y: Option<action::ChannelSpec>,
     pub color: Option<action::ChannelSpec>,
-    #[serde(default)]
     pub equal_aspect: bool,
-    #[serde(default)]
     pub show_g_rings: bool,
 }
 
