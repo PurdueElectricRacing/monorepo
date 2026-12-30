@@ -310,13 +310,11 @@ impl ViewerModel {
                 channel,
             } => {
                 let changed = match self.layout.tiles.get(pane_id) {
-                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
-                        x, y, color, ..
-                    })) => {
+                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) => {
                         let current = match slot {
-                            action::ScatterSlot::X => x,
-                            action::ScatterSlot::Y => y,
-                            action::ScatterSlot::Color => color,
+                            action::ScatterSlot::X => &plot.x,
+                            action::ScatterSlot::Y => &plot.y,
+                            action::ScatterSlot::Color => &plot.color,
                         };
                         current != &channel
                     }
@@ -326,14 +324,13 @@ impl ViewerModel {
                     return;
                 }
                 self.record_undo();
-                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
-                    x, y, color, ..
-                })) = self.layout.tiles.get_mut(pane_id)
+                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) =
+                    self.layout.tiles.get_mut(pane_id)
                 {
                     match slot {
-                        action::ScatterSlot::X => *x = channel,
-                        action::ScatterSlot::Y => *y = channel,
-                        action::ScatterSlot::Color => *color = channel,
+                        action::ScatterSlot::X => plot.x = channel,
+                        action::ScatterSlot::Y => plot.y = channel,
+                        action::ScatterSlot::Color => plot.color = channel,
                     }
                 }
                 self.needs_repaint = true;
@@ -344,25 +341,20 @@ impl ViewerModel {
                 show_g_rings,
             } => {
                 let changed = match self.layout.tiles.get(pane_id) {
-                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
-                        equal_aspect: cur_eq,
-                        show_g_rings: cur_rings,
-                        ..
-                    })) => *cur_eq != equal_aspect || *cur_rings != show_g_rings,
+                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) => {
+                        plot.equal_aspect != equal_aspect || plot.show_g_rings != show_g_rings
+                    }
                     _ => false,
                 };
                 if !changed {
                     return;
                 }
                 self.record_undo();
-                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
-                    equal_aspect: cur_eq,
-                    show_g_rings: cur_rings,
-                    ..
-                })) = self.layout.tiles.get_mut(pane_id)
+                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot))) =
+                    self.layout.tiles.get_mut(pane_id)
                 {
-                    *cur_eq = equal_aspect;
-                    *cur_rings = show_g_rings;
+                    plot.equal_aspect = equal_aspect;
+                    plot.show_g_rings = show_g_rings;
                 }
                 self.needs_repaint = true;
             }

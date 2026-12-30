@@ -3,28 +3,11 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Pane {
-    LinePlot {
-        traces: Vec<action::ChannelSpec>,
-    },
-    ScatterPlot {
-        x: Option<action::ChannelSpec>,
-        y: Option<action::ChannelSpec>,
-        color: Option<action::ChannelSpec>,
-        #[serde(default)]
-        equal_aspect: bool,
-        #[serde(default)]
-        show_g_rings: bool,
-    },
-    GpsMap {
-        color: Option<action::ChannelSpec>,
-    },
-    StateLane {
-        channels: Vec<action::ChannelSpec>,
-    },
-    Custom {
-        kind: String,
-        id: String,
-    },
+    LinePlot { traces: Vec<action::ChannelSpec> },
+    ScatterPlot(panes::scatter_plot::ScatterPlot),
+    GpsMap { color: Option<action::ChannelSpec> },
+    StateLane { channels: Vec<action::ChannelSpec> },
+    Custom { kind: String, id: String },
 }
 
 #[derive(Debug)]
@@ -77,12 +60,12 @@ impl PaneContext<'_> {
     }
 
     pub fn resolve_playhead_unit(&self, signal: &daqcore::query::SignalRef) -> Option<&str> {
-        let playhead = self.timeline.playhead_utc_ms;
-        self.partitions
-            .iter()
-            .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms)
-            .and_then(|part| self.query_engine.superdbcs.get(&part.superdbc_hash))
-            .and_then(|db| lookup_unit_in_db(db, signal))
+        unit_at_playhead(
+            signal,
+            self.timeline.playhead_utc_ms,
+            self.partitions,
+            &self.query_engine.superdbcs,
+        )
     }
 }
 
@@ -100,32 +83,32 @@ pub fn line_plot_state_mut(
     pane_states: &mut HashMap<egui_tiles::TileId, PaneState>,
     tile_id: egui_tiles::TileId,
 ) -> &mut panes::line_plot::LinePlotState {
-    let entry = pane_states
-        .entry(tile_id)
-        .or_insert_with(|| PaneState::LinePlot(panes::line_plot::LinePlotState::default()));
-    if !matches!(entry, PaneState::LinePlot(_)) {
-        *entry = PaneState::LinePlot(panes::line_plot::LinePlotState::default());
+    if !matches!(pane_states.get(&tile_id), Some(PaneState::LinePlot(_))) {
+        pane_states.insert(
+            tile_id,
+            PaneState::LinePlot(panes::line_plot::LinePlotState::default()),
+        );
     }
-    match entry {
-        PaneState::LinePlot(state) => state,
-        PaneState::ScatterPlot(_) => unreachable!("entry reset to LinePlot"),
-    }
+    let Some(PaneState::LinePlot(state)) = pane_states.get_mut(&tile_id) else {
+        unreachable!("just inserted LinePlot state");
+    };
+    state
 }
 
 pub fn scatter_plot_state_mut(
     pane_states: &mut HashMap<egui_tiles::TileId, PaneState>,
     tile_id: egui_tiles::TileId,
 ) -> &mut panes::scatter_plot::ScatterPlotState {
-    let entry = pane_states.entry(tile_id).or_insert_with(|| {
-        PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default())
-    });
-    if !matches!(entry, PaneState::ScatterPlot(_)) {
-        *entry = PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default());
+    if !matches!(pane_states.get(&tile_id), Some(PaneState::ScatterPlot(_))) {
+        pane_states.insert(
+            tile_id,
+            PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default()),
+        );
     }
-    match entry {
-        PaneState::ScatterPlot(state) => state,
-        PaneState::LinePlot(_) => unreachable!("entry reset to ScatterPlot"),
-    }
+    let Some(PaneState::ScatterPlot(state)) = pane_states.get_mut(&tile_id) else {
+        unreachable!("just inserted ScatterPlot state");
+    };
+    state
 }
 
 fn lookup_unit_in_db<'a>(
@@ -142,19 +125,26 @@ fn lookup_unit_in_db<'a>(
     }
 }
 
+fn unit_at_playhead<'a>(
+    signal: &daqcore::query::SignalRef,
+    playhead_utc_ms: i64,
+    partitions: &[daqcore::query::PartitionDescriptor],
+    superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
+) -> Option<&'a str> {
+    partitions
+        .iter()
+        .find(|part| part.start_utc_ms <= playhead_utc_ms && playhead_utc_ms <= part.end_utc_ms)
+        .and_then(|part| superdbcs.get(&part.superdbc_hash))
+        .and_then(|db| lookup_unit_in_db(db, signal))
+}
+
 pub fn resolve_signal_unit<'a>(
     signal: &daqcore::query::SignalRef,
     timeline: &model::TimelineViewport,
     partitions: &[daqcore::query::PartitionDescriptor],
     superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
 ) -> Option<&'a str> {
-    let playhead = timeline.playhead_utc_ms;
-    if let Some(unit) = partitions
-        .iter()
-        .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms)
-        .and_then(|part| superdbcs.get(&part.superdbc_hash))
-        .and_then(|db| lookup_unit_in_db(db, signal))
-    {
+    if let Some(unit) = unit_at_playhead(signal, timeline.playhead_utc_ms, partitions, superdbcs) {
         return Some(unit);
     }
 
@@ -190,25 +180,8 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
             Pane::LinePlot { traces } => {
                 panes::line_plot::show(ui, tile_id, traces, &mut self.ctx);
             }
-            Pane::ScatterPlot {
-                x,
-                y,
-                color,
-                equal_aspect,
-                show_g_rings,
-            } => {
-                panes::scatter_plot::show(
-                    ui,
-                    tile_id,
-                    panes::scatter_plot::ScatterConfig {
-                        x: x.as_ref(),
-                        y: y.as_ref(),
-                        color: color.as_ref(),
-                        equal_aspect: *equal_aspect,
-                        show_g_rings: *show_g_rings,
-                    },
-                    &mut self.ctx,
-                );
+            Pane::ScatterPlot(config) => {
+                panes::scatter_plot::show(ui, tile_id, config, &mut self.ctx);
             }
             Pane::GpsMap { .. } => {
                 ui.label("GPS Map");

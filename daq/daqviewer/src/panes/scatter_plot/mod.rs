@@ -27,38 +27,44 @@ impl fmt::Debug for ScatterPlotState {
     }
 }
 
-pub struct ScatterConfig<'a> {
-    pub x: Option<&'a action::ChannelSpec>,
-    pub y: Option<&'a action::ChannelSpec>,
-    pub color: Option<&'a action::ChannelSpec>,
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ScatterPlot {
+    pub x: Option<action::ChannelSpec>,
+    pub y: Option<action::ChannelSpec>,
+    pub color: Option<action::ChannelSpec>,
+    #[serde(default)]
     pub equal_aspect: bool,
+    #[serde(default)]
     pub show_g_rings: bool,
 }
 
 pub fn show(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    config: ScatterConfig<'_>,
+    config: &ScatterPlot,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let full_res = daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes);
     let x_res = config
         .x
+        .as_ref()
         .map(|spec| ctx.query_signal(&spec.signal, full_res));
     let y_res = config
         .y
+        .as_ref()
         .map(|spec| ctx.query_signal(&spec.signal, full_res));
     let z_res = config
         .color
+        .as_ref()
         .map(|spec| ctx.query_signal(&spec.signal, full_res));
 
     let queried = [x_res.as_ref(), y_res.as_ref(), z_res.as_ref()];
-    show_header(ui, tile_id, &config, &queried, ctx);
+    show_header(ui, tile_id, config, &queried, ctx);
     ui.separator();
     show_plot(
         ui,
         tile_id,
-        &config,
+        config,
         x_res.as_ref(),
         y_res.as_ref(),
         z_res.as_ref(),
@@ -69,7 +75,7 @@ pub fn show(
 fn show_header(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    config: &ScatterConfig<'_>,
+    config: &ScatterPlot,
     queried: &[Option<&daqcore::query::QueryResult>],
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -89,14 +95,28 @@ fn show_header(
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                show_channel_pill(ui, tile_id, action::ScatterSlot::X, "X", config.x, ctx);
-                show_channel_pill(ui, tile_id, action::ScatterSlot::Y, "Y", config.y, ctx);
+                show_channel_pill(
+                    ui,
+                    tile_id,
+                    action::ScatterSlot::X,
+                    "X",
+                    config.x.as_ref(),
+                    ctx,
+                );
+                show_channel_pill(
+                    ui,
+                    tile_id,
+                    action::ScatterSlot::Y,
+                    "Y",
+                    config.y.as_ref(),
+                    ctx,
+                );
                 show_channel_pill(
                     ui,
                     tile_id,
                     action::ScatterSlot::Color,
                     "Z",
-                    config.color,
+                    config.color.as_ref(),
                     ctx,
                 );
                 show_options_menu(ui, tile_id, config, ctx);
@@ -164,7 +184,7 @@ fn show_channel_pill(
 fn show_options_menu(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    config: &ScatterConfig<'_>,
+    config: &ScatterPlot,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     egui::containers::menu::MenuButton::new("…")
@@ -198,13 +218,13 @@ fn show_options_menu(
 fn show_plot(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    config: &ScatterConfig<'_>,
+    config: &ScatterPlot,
     x_res: Option<&daqcore::query::QueryResult>,
     y_res: Option<&daqcore::query::QueryResult>,
     z_res: Option<&daqcore::query::QueryResult>,
     ctx: &pane::PaneContext<'_>,
 ) {
-    let (Some(x_spec), Some(y_spec)) = (config.x, config.y) else {
+    let (Some(x_spec), Some(y_spec)) = (config.x.as_ref(), config.y.as_ref()) else {
         ui.centered_and_justified(|ui| {
             ui.label(
                 egui::RichText::new("Select X and Y signals to plot")
@@ -215,14 +235,14 @@ fn show_plot(
         return;
     };
 
-    let aligned = match (
+    let points = match (
         x_res.and_then(|res| res.series.as_ref()),
         y_res.and_then(|res| res.series.as_ref()),
     ) {
         (Some(x_ser), Some(y_ser)) => {
             align::align_scatter(x_ser, y_ser, z_res.and_then(|res| res.series.as_ref()))
         }
-        _ => align::AlignedScatter::default(),
+        _ => Vec::new(),
     };
 
     let palette = ctx.theme.palette();
@@ -232,20 +252,15 @@ fn show_plot(
         ui.available_height().max(60.0),
     );
     let ((x_min, x_max), (y_min, y_max)) = align::resolve_plot_bounds(
-        align::compute_axis_bounds(&aligned.x_vals),
-        align::compute_axis_bounds(&aligned.y_vals),
+        align::compute_axis_bounds(points.iter().map(|pt| pt.x)),
+        align::compute_axis_bounds(points.iter().map(|pt| pt.y)),
         config.equal_aspect,
         config.show_g_rings,
         plot_size,
     );
 
     let default_point_color = palette.trace_color(0).gamma_multiply(DEFAULT_POINT_ALPHA);
-    let binned = align::bin_color_points(
-        &aligned.x_vals,
-        &aligned.y_vals,
-        aligned.z_vals.as_deref(),
-        default_point_color,
-    );
+    let align::ColorBins { bins, z_range } = align::bin_color_points(&points, default_point_color);
 
     let x_label = format_axis_label(&x_spec.signal, ctx.resolve_unit(&x_spec.signal));
     let y_label = format_axis_label(&y_spec.signal, ctx.resolve_unit(&y_spec.signal));
@@ -277,10 +292,10 @@ fn show_plot(
                         draw_g_rings(plot_ui, palette.muted_text.gamma_multiply(G_RING_ALPHA));
                     }
 
-                    for (color, pts) in &binned.bins {
+                    for (color, pts) in bins {
                         plot_ui.points(
-                            egui_plot::Points::new("", pts.clone())
-                                .color(*color)
+                            egui_plot::Points::new("", pts)
+                                .color(color)
                                 .radius(POINT_RADIUS)
                                 .allow_hover(false),
                         );
@@ -290,8 +305,8 @@ fn show_plot(
         .inner;
 
     let frame = *plot_response.transform.frame();
-    draw_playhead_comet(ui, &plot_response.transform, &aligned, ctx);
-    if let (Some(z_spec), Some((z_min, z_max))) = (config.color, binned.z_range) {
+    draw_playhead_comet(ui, &plot_response.transform, &points, ctx);
+    if let (Some(z_spec), Some((z_min, z_max))) = (config.color.as_ref(), z_range) {
         let z_unit = ctx.resolve_unit(&z_spec.signal).unwrap_or("");
         draw_z_colorbar(ui, frame, z_min, z_max, z_unit, palette);
     }
@@ -316,11 +331,10 @@ fn draw_g_rings(plot_ui: &mut egui_plot::PlotUi<'_>, color: egui::Color32) {
 fn draw_playhead_comet(
     ui: &egui::Ui,
     transform: &egui_plot::PlotTransform,
-    aligned: &align::AlignedScatter,
+    points: &[align::ScatterPoint],
     ctx: &pane::PaneContext<'_>,
 ) {
-    let Some(comet) = align::comet_slice(&aligned.timestamps_ms, ctx.timeline.playhead_utc_ms)
-    else {
+    let Some(comet) = align::comet_slice(points, ctx.timeline.playhead_utc_ms) else {
         return;
     };
 
@@ -331,10 +345,8 @@ fn draw_playhead_comet(
     let trail_points: Vec<egui::Pos2> = comet
         .trail_range
         .map(|idx| {
-            transform.position_from_point(&egui_plot::PlotPoint::new(
-                aligned.x_vals[idx],
-                aligned.y_vals[idx],
-            ))
+            let pt = &points[idx];
+            transform.position_from_point(&egui_plot::PlotPoint::new(pt.x, pt.y))
         })
         .collect();
 
@@ -349,10 +361,8 @@ fn draw_playhead_comet(
         painter.circle_filled(pos, 3.0_f32, dot_color);
     }
 
-    let head = transform.position_from_point(&egui_plot::PlotPoint::new(
-        aligned.x_vals[comet.play_idx],
-        aligned.y_vals[comet.play_idx],
-    ));
+    let head_pt = &points[comet.play_idx];
+    let head = transform.position_from_point(&egui_plot::PlotPoint::new(head_pt.x, head_pt.y));
     painter.circle_filled(head, 5.2_f32, playhead_color);
     painter.circle_stroke(
         head,
