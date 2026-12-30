@@ -304,6 +304,68 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::SetScatterChannel {
+                pane_id,
+                slot,
+                channel,
+            } => {
+                let changed = match self.layout.tiles.get(pane_id) {
+                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
+                        x, y, color, ..
+                    })) => {
+                        let current = match slot {
+                            action::ScatterSlot::X => x,
+                            action::ScatterSlot::Y => y,
+                            action::ScatterSlot::Color => color,
+                        };
+                        current != &channel
+                    }
+                    _ => false,
+                };
+                if !changed {
+                    return;
+                }
+                self.record_undo();
+                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
+                    x, y, color, ..
+                })) = self.layout.tiles.get_mut(pane_id)
+                {
+                    match slot {
+                        action::ScatterSlot::X => *x = channel,
+                        action::ScatterSlot::Y => *y = channel,
+                        action::ScatterSlot::Color => *color = channel,
+                    }
+                }
+                self.needs_repaint = true;
+            }
+            action::Action::SetScatterOptions {
+                pane_id,
+                equal_aspect,
+                show_g_rings,
+            } => {
+                let changed = match self.layout.tiles.get(pane_id) {
+                    Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
+                        equal_aspect: cur_eq,
+                        show_g_rings: cur_rings,
+                        ..
+                    })) => *cur_eq != equal_aspect || *cur_rings != show_g_rings,
+                    _ => false,
+                };
+                if !changed {
+                    return;
+                }
+                self.record_undo();
+                if let Some(egui_tiles::Tile::Pane(pane::Pane::ScatterPlot {
+                    equal_aspect: cur_eq,
+                    show_g_rings: cur_rings,
+                    ..
+                })) = self.layout.tiles.get_mut(pane_id)
+                {
+                    *cur_eq = equal_aspect;
+                    *cur_rings = show_g_rings;
+                }
+                self.needs_repaint = true;
+            }
             action::Action::RemovePane(pane_id) => {
                 if !matches!(
                     self.layout.tiles.get(pane_id),

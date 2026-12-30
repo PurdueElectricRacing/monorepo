@@ -6,10 +6,14 @@ pub enum Pane {
     LinePlot {
         traces: Vec<action::ChannelSpec>,
     },
-    XyScatter {
+    ScatterPlot {
         x: Option<action::ChannelSpec>,
         y: Option<action::ChannelSpec>,
         color: Option<action::ChannelSpec>,
+        #[serde(default)]
+        equal_aspect: bool,
+        #[serde(default)]
+        show_g_rings: bool,
     },
     GpsMap {
         color: Option<action::ChannelSpec>,
@@ -168,8 +172,8 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
             Pane::LinePlot { traces } => {
                 panes::line_plot::show(ui, tile_id, traces, &mut self.ctx);
             }
-            Pane::XyScatter { .. } => {
-                ui.label("X-Y Scatter");
+            Pane::ScatterPlot { .. } => {
+                ui.label("Scatter Plot");
             }
             Pane::GpsMap { .. } => {
                 ui.label("GPS Map");
@@ -187,7 +191,7 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
     fn tab_title_for_pane(&mut self, pane: &Pane) -> egui::WidgetText {
         match pane {
             Pane::LinePlot { .. } => "Line Plot".into(),
-            Pane::XyScatter { .. } => "X-Y Scatter".into(),
+            Pane::ScatterPlot { .. } => "Scatter Plot".into(),
             Pane::GpsMap { .. } => "GPS Map".into(),
             Pane::StateLane { .. } => "State Lane".into(),
             Pane::Custom { kind, .. } => kind.as_str().into(),
