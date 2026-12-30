@@ -78,10 +78,14 @@ impl YAxisLayout {
             }
         }
 
+        let primary_idx = bounds
+            .iter()
+            .position(|(lo, hi)| lo.is_finite() && hi.is_finite())
+            .unwrap_or(0);
         for bound in &mut bounds {
             *bound = normalize_bounds(bound.0, bound.1);
         }
-        let primary_bounds = bounds.first().copied().unwrap_or((-1.0, 1.0));
+        let primary_bounds = bounds.get(primary_idx).copied().unwrap_or((-1.0, 1.0));
         let (primary_min, primary_max) = primary_bounds;
 
         let groups = units
@@ -89,7 +93,7 @@ impl YAxisLayout {
             .zip(bounds)
             .enumerate()
             .map(|(idx, (unit, (lo, hi)))| {
-                let transform = if idx == 0 {
+                let transform = if idx == primary_idx {
                     UnitAxisTransform::IDENTITY
                 } else {
                     UnitAxisTransform::from_ranges(primary_min, primary_max, lo, hi)
