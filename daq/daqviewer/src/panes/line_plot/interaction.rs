@@ -32,11 +32,11 @@ pub struct InteractionState {
     pub selection: Option<(i64, i64)>,
 }
 
-pub struct SectionStats {
-    pub min: f64,
-    pub max: f64,
-    pub mean: f64,
-    pub delta: f64,
+struct SectionStats {
+    min: f64,
+    max: f64,
+    mean: f64,
+    delta: f64,
 }
 
 struct PlotInput {
@@ -388,7 +388,7 @@ fn handle_scroll_zoom(
     }
 }
 
-pub fn compute_section_stats(
+fn compute_section_stats(
     series: &daqcore::series::SignalSeries,
     start_ms: i64,
     end_ms: i64,
