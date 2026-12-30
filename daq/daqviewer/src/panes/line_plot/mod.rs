@@ -230,30 +230,37 @@ fn draw_playhead_markers(
     let frame = *transform.frame();
     let painter = ui.painter_at(frame);
     let palette = ctx.theme.palette();
+    let playhead = ctx.timeline.playhead_utc_ms;
+    let has_active_part = ctx
+        .partitions
+        .iter()
+        .any(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
 
-    for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-        if state.hidden_traces.contains(&trace.signal) {
-            continue;
-        }
-        let Some(val) = result
-            .series
-            .as_ref()
-            .and_then(|series| sample_at_utc_ms(series, ctx.timeline.playhead_utc_ms))
-        else {
-            continue;
-        };
-        let y_plot = y_layout.transform_for_trace(idx).phys_to_plot(val);
-        let pos = transform.position_from_point(&egui_plot::PlotPoint::new(playhead_x, y_plot));
-        if frame.expand(2.0).contains(pos) {
-            let color = palette
-                .trace_color(idx)
-                .gamma_multiply(focus_alpha(state.hovered_trace, idx));
-            painter.circle_filled(pos, PLAYHEAD_DOT_RADIUS, color);
-            painter.circle_stroke(
-                pos,
-                PLAYHEAD_DOT_RADIUS + 0.6,
-                egui::Stroke::new(1.4_f32, palette.playhead),
-            );
+    if has_active_part {
+        for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
+            if state.hidden_traces.contains(&trace.signal) {
+                continue;
+            }
+            let Some(val) = result
+                .series
+                .as_ref()
+                .and_then(|series| sample_at_utc_ms(series, playhead))
+            else {
+                continue;
+            };
+            let y_plot = y_layout.transform_for_trace(idx).phys_to_plot(val);
+            let pos = transform.position_from_point(&egui_plot::PlotPoint::new(playhead_x, y_plot));
+            if frame.expand(2.0).contains(pos) {
+                let color = palette
+                    .trace_color(idx)
+                    .gamma_multiply(focus_alpha(state.hovered_trace, idx));
+                painter.circle_filled(pos, PLAYHEAD_DOT_RADIUS, color);
+                painter.circle_stroke(
+                    pos,
+                    PLAYHEAD_DOT_RADIUS + 0.6,
+                    egui::Stroke::new(1.4_f32, palette.playhead),
+                );
+            }
         }
     }
 
@@ -380,7 +387,7 @@ fn show_trace_chip(
 ) -> bool {
     let palette = ctx.theme.palette();
     let color = palette.trace_color(idx);
-    let visible = !ctx
+    let mut visible = !ctx
         .line_plot_states
         .get(&tile_id)
         .is_some_and(|state| state.hidden_traces.contains(&trace.signal));
@@ -452,6 +459,7 @@ fn show_trace_chip(
                     } else {
                         hidden.remove(&trace.signal);
                     }
+                    visible = !visible;
                 }
 
                 if ui
