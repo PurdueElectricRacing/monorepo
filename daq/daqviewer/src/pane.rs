@@ -23,6 +23,11 @@ pub enum Pane {
     },
 }
 
+#[derive(Debug)]
+pub enum PaneState {
+    LinePlot(panes::line_plot::LinePlotState),
+}
+
 pub struct PaneContext<'a> {
     pub timeline: &'a model::TimelineViewport,
     pub theme: ui::theme::Theme,
@@ -30,7 +35,7 @@ pub struct PaneContext<'a> {
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
     pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
     pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
-    pub line_plot_states: &'a mut HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
+    pub pane_states: &'a mut HashMap<egui_tiles::TileId, PaneState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -56,6 +61,95 @@ impl PaneContext<'_> {
         );
         result
     }
+
+    pub fn resolve_unit(&self, signal: &daqcore::query::SignalRef) -> Option<&str> {
+        resolve_signal_unit(
+            signal,
+            self.timeline,
+            self.partitions,
+            &self.query_engine.superdbcs,
+        )
+    }
+
+    pub fn resolve_playhead_unit(&self, signal: &daqcore::query::SignalRef) -> Option<&str> {
+        let playhead = self.timeline.playhead_utc_ms;
+        self.partitions
+            .iter()
+            .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms)
+            .and_then(|part| self.query_engine.superdbcs.get(&part.superdbc_hash))
+            .and_then(|db| lookup_unit_in_db(db, signal))
+    }
+}
+
+pub fn line_plot_state(
+    pane_states: &HashMap<egui_tiles::TileId, PaneState>,
+    tile_id: egui_tiles::TileId,
+) -> Option<&panes::line_plot::LinePlotState> {
+    match pane_states.get(&tile_id) {
+        Some(PaneState::LinePlot(state)) => Some(state),
+        _ => None,
+    }
+}
+
+pub fn line_plot_state_mut(
+    pane_states: &mut HashMap<egui_tiles::TileId, PaneState>,
+    tile_id: egui_tiles::TileId,
+) -> &mut panes::line_plot::LinePlotState {
+    let entry = pane_states
+        .entry(tile_id)
+        .or_insert_with(|| PaneState::LinePlot(panes::line_plot::LinePlotState::default()));
+    if !matches!(entry, PaneState::LinePlot(_)) {
+        *entry = PaneState::LinePlot(panes::line_plot::LinePlotState::default());
+    }
+    match entry {
+        PaneState::LinePlot(state) => state,
+    }
+}
+
+pub fn lookup_unit_in_db<'a>(
+    db: &'a daqcore::superdbc::database::Database,
+    signal: &daqcore::query::SignalRef,
+) -> Option<&'a str> {
+    match signal {
+        daqcore::query::SignalRef::Raw(raw) => {
+            db.signal_by_raw_name(raw).map(|sig| sig.unit().trim())
+        }
+        daqcore::query::SignalRef::Canonical(canonical) => db
+            .signal_by_canonical(canonical)
+            .map(|sig| sig.unit().trim()),
+    }
+}
+
+pub fn resolve_signal_unit<'a>(
+    signal: &daqcore::query::SignalRef,
+    timeline: &model::TimelineViewport,
+    partitions: &[daqcore::query::PartitionDescriptor],
+    superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
+) -> Option<&'a str> {
+    let playhead = timeline.playhead_utc_ms;
+    if let Some(unit) = partitions
+        .iter()
+        .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms)
+        .and_then(|part| superdbcs.get(&part.superdbc_hash))
+        .and_then(|db| lookup_unit_in_db(db, signal))
+    {
+        return Some(unit);
+    }
+
+    let has_window = timeline.end_utc_ms > timeline.start_utc_ms;
+    for part in partitions {
+        if has_window
+            && (part.end_utc_ms < timeline.start_utc_ms || part.start_utc_ms > timeline.end_utc_ms)
+        {
+            continue;
+        }
+        if let Some(db) = superdbcs.get(&part.superdbc_hash)
+            && let Some(unit) = lookup_unit_in_db(db, signal)
+        {
+            return Some(unit);
+        }
+    }
+    None
 }
 
 pub struct ViewerTileBehavior<'a> {

@@ -480,14 +480,8 @@ pub fn draw_selection_stats_overlay(
         else {
             continue;
         };
-        let label = panes::line_plot::signal_ref_label(&trace.signal);
-        let unit = panes::line_plot::axes::resolve_trace_unit(
-            &trace.signal,
-            ctx.timeline,
-            ctx.partitions,
-            &ctx.query_engine.superdbcs,
-        )
-        .unwrap_or("");
+        let label = trace.signal.as_str();
+        let unit = ctx.resolve_unit(&trace.signal).unwrap_or("");
         let unit_suffix = if unit.is_empty() {
             String::new()
         } else {

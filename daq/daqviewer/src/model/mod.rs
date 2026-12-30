@@ -1,4 +1,4 @@
-use crate::{action, effect, host, pane, panes, ui, undo};
+use crate::{action, effect, host, pane, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -117,7 +117,7 @@ pub struct ViewerModel {
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     top_bar: ui::top_bar::TopBar,
-    line_plot_states: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
+    pane_states: HashMap<egui_tiles::TileId, pane::PaneState>,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -139,7 +139,7 @@ impl ViewerModel {
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             top_bar: ui::top_bar::TopBar::default(),
-            line_plot_states: HashMap::new(),
+            pane_states: HashMap::new(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -313,7 +313,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.layout.remove_recursively(pane_id);
-                self.line_plot_states.remove(&pane_id);
+                self.pane_states.remove(&pane_id);
                 self.needs_repaint = true;
             }
             action::Action::OpenOverlay(modal) => {
@@ -462,7 +462,7 @@ impl ViewerModel {
                         query_engine: &mut self.query_engine,
                         in_flight_tiles: &mut self.in_flight_tiles,
                         failed_tiles: &self.failed_tiles,
-                        line_plot_states: &mut self.line_plot_states,
+                        pane_states: &mut self.pane_states,
                         effects,
                         pending_actions: &mut pending_actions,
                     },
@@ -526,7 +526,7 @@ impl ViewerModel {
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
-        self.line_plot_states
+        self.pane_states
             .retain(|id, _| self.layout.tiles.get(*id).is_some());
     }
 

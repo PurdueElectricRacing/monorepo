@@ -66,8 +66,10 @@ pub fn show(
     traces: &[action::ChannelSpec],
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    if let Some(state) = ctx.line_plot_states.get_mut(&tile_id) {
-        state
+    if let Some(state) = pane::line_plot_state(ctx.pane_states, tile_id)
+        && !state.hidden_traces.is_empty()
+    {
+        pane::line_plot_state_mut(ctx.pane_states, tile_id)
             .hidden_traces
             .retain(|sig| traces.iter().any(|trace| trace.signal == *sig));
     }
@@ -100,7 +102,7 @@ fn show_plot(
         .saturating_sub(ctx.timeline.start_utc_ms);
     let span_s = (span_ms.max(1) as f64) / 1_000.0;
 
-    let state = ctx.line_plot_states.entry(tile_id).or_default();
+    let state = pane::line_plot_state_mut(ctx.pane_states, tile_id);
     let y_layout = axes::YAxisLayout::build(
         traces,
         queried,
@@ -152,7 +154,7 @@ fn show_plot(
                         } else {
                             egui_plot::LineStyle::Solid
                         };
-                        let label = signal_ref_label(&trace.signal);
+                        let label = trace.signal.as_str();
                         let transform = y_layout.transform_for_trace(idx);
                         draw_series(plot_ui, series, domain, transform, label, color, style);
                     }
@@ -194,7 +196,7 @@ fn show_plot(
         );
     }
     if let Some(selection) = selection
-        && let Some(state) = ctx.line_plot_states.get(&tile_id)
+        && let Some(state) = pane::line_plot_state(ctx.pane_states, tile_id)
     {
         interaction::draw_selection_stats_overlay(
             ui,
@@ -217,7 +219,7 @@ fn draw_playhead_markers(
     y_layout: &axes::YAxisLayout,
     ctx: &pane::PaneContext<'_>,
 ) {
-    let Some(state) = ctx.line_plot_states.get(&tile_id) else {
+    let Some(state) = pane::line_plot_state(ctx.pane_states, tile_id) else {
         return;
     };
     let domain = AxisDomain::TimeUtcMs {
@@ -340,10 +342,7 @@ fn show_trace_header(
             });
         });
 
-    ctx.line_plot_states
-        .entry(tile_id)
-        .or_default()
-        .hovered_trace = hovered_trace;
+    pane::line_plot_state_mut(ctx.pane_states, tile_id).hovered_trace = hovered_trace;
 }
 
 fn show_add_trace_button(
@@ -351,7 +350,7 @@ fn show_add_trace_button(
     tile_id: egui_tiles::TileId,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let state = ctx.line_plot_states.entry(tile_id).or_default();
+    let state = pane::line_plot_state_mut(ctx.pane_states, tile_id);
     let popup_id = ui.make_persistent_id(("line_plot_add_signal", tile_id));
     let add_response = ui.button("+ Add");
 
@@ -393,21 +392,16 @@ fn show_trace_chip(
 ) -> bool {
     let palette = ctx.theme.palette();
     let color = palette.trace_color(idx);
-    let mut visible = !ctx
-        .line_plot_states
-        .get(&tile_id)
+    let mut visible = !pane::line_plot_state(ctx.pane_states, tile_id)
         .is_some_and(|state| state.hidden_traces.contains(&trace.signal));
 
-    let label = signal_ref_label(&trace.signal);
+    let label = trace.signal.as_str();
     let playhead = ctx.timeline.playhead_utc_ms;
     let active_part = ctx
         .partitions
         .iter()
         .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
-    let unit = active_part
-        .and_then(|part| ctx.query_engine.superdbcs.get(&part.superdbc_hash))
-        .and_then(|db| axes::lookup_unit_in_db(db, &trace.signal))
-        .unwrap_or("");
+    let unit = ctx.resolve_playhead_unit(&trace.signal).unwrap_or("");
     let chip_text = match active_part
         .and(result.series.as_ref())
         .and_then(|series| sample_at_utc_ms(series, playhead))
@@ -455,11 +449,8 @@ fn show_trace_chip(
                 let eye_resp =
                     eye_resp.on_hover_text(if visible { "Hide trace" } else { "Show trace" });
                 if eye_resp.clicked() {
-                    let hidden = &mut ctx
-                        .line_plot_states
-                        .entry(tile_id)
-                        .or_default()
-                        .hidden_traces;
+                    let hidden =
+                        &mut pane::line_plot_state_mut(ctx.pane_states, tile_id).hidden_traces;
                     if visible {
                         hidden.insert(trace.signal.clone());
                     } else {
@@ -703,14 +694,6 @@ fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {
                 3
             };
             format!("{value:.decimals$}s")
-        }
-    }
-}
-
-fn signal_ref_label(signal: &daqcore::query::SignalRef) -> &str {
-    match signal {
-        daqcore::query::SignalRef::Raw(name) | daqcore::query::SignalRef::Canonical(name) => {
-            name.as_str()
         }
     }
 }
