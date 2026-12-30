@@ -178,7 +178,7 @@ pub fn lookup_unit_in_db<'a>(
     }
 }
 
-fn resolve_trace_unit<'a>(
+pub fn resolve_trace_unit<'a>(
     signal: &daqcore::query::SignalRef,
     timeline: &model::TimelineViewport,
     partitions: &[daqcore::query::PartitionDescriptor],

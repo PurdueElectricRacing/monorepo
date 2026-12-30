@@ -1,4 +1,5 @@
 mod axes;
+mod interaction;
 
 use crate::{action, pane, ui};
 use std::fmt;
@@ -41,6 +42,7 @@ impl AxisDomain {
 #[derive(Default)]
 pub struct LinePlotState {
     picker: ui::signal_picker::SignalPicker,
+    interaction: interaction::InteractionState,
 }
 
 impl fmt::Debug for LinePlotState {
@@ -70,7 +72,7 @@ fn show_plot(
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
-    ctx: &pane::PaneContext<'_>,
+    ctx: &mut pane::PaneContext<'_>,
 ) {
     let palette = ctx.theme.palette();
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
@@ -83,6 +85,7 @@ fn show_plot(
         .saturating_sub(ctx.timeline.start_utc_ms);
     let span_s = (span_ms.max(1) as f64) / 1_000.0;
 
+    let state = ctx.line_plot_states.entry(tile_id).or_default();
     let y_layout = axes::YAxisLayout::build(
         traces,
         queried,
@@ -96,52 +99,76 @@ fn show_plot(
 
     // egui_plot derives grid strokes and axis tick colors from override_text_color;
     // keep them subdued so explicit trace and envelope colors stand out.
-    ui.scope(|ui| {
-        ui.visuals_mut().override_text_color =
-            Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
+    let plot_response = ui
+        .scope(|ui| {
+            ui.visuals_mut().override_text_color =
+                Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
 
-        egui_plot::Plot::new(("line_plot", tile_id))
-            .allow_drag(false)
-            .allow_zoom(false)
-            .allow_scroll(false)
-            .allow_boxed_zoom(false)
-            .allow_double_click_reset(false)
-            .show_axes([true, true])
-            .show_grid([true, true])
-            .show_x(!blocked)
-            .show_y(!blocked && !y_layout.is_multi_unit())
-            .custom_x_axes(vec![x_axis])
-            .custom_y_axes(y_layout.axis_hints(compact_y))
-            .show(ui, |plot_ui| {
-                plot_ui.set_plot_bounds_x(0.0..=span_s);
-                plot_ui.set_plot_bounds_y(y_layout.primary_bounds.0..=y_layout.primary_bounds.1);
+            egui_plot::Plot::new(("line_plot", tile_id))
+                .allow_drag(false)
+                .allow_zoom(false)
+                .allow_scroll(false)
+                .allow_boxed_zoom(false)
+                .allow_double_click_reset(false)
+                .show_axes([true, true])
+                .show_grid([true, true])
+                .show_x(!blocked)
+                .show_y(!blocked && !y_layout.is_multi_unit())
+                .custom_x_axes(vec![x_axis])
+                .custom_y_axes(y_layout.axis_hints(compact_y))
+                .show(ui, |plot_ui| {
+                    plot_ui.set_plot_bounds_x(0.0..=span_s);
+                    plot_ui
+                        .set_plot_bounds_y(y_layout.primary_bounds.0..=y_layout.primary_bounds.1);
 
-                for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                    let Some(series) = &result.series else {
-                        continue;
-                    };
-                    let color = palette.trace_color(idx);
-                    let style = if trace.dashed {
-                        egui_plot::LineStyle::dashed_dense()
-                    } else {
-                        egui_plot::LineStyle::Solid
-                    };
-                    let label = signal_ref_label(&trace.signal);
-                    let transform = y_layout.transform_for_trace(idx);
-                    draw_series(plot_ui, series, domain, transform, label, color, style);
-                }
+                    for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
+                        let Some(series) = &result.series else {
+                            continue;
+                        };
+                        let color = palette.trace_color(idx);
+                        let style = if trace.dashed {
+                            egui_plot::LineStyle::dashed_dense()
+                        } else {
+                            egui_plot::LineStyle::Solid
+                        };
+                        let label = signal_ref_label(&trace.signal);
+                        let transform = y_layout.transform_for_trace(idx);
+                        draw_series(plot_ui, series, domain, transform, label, color, style);
+                    }
 
-                if span_ms > 0 {
-                    let playhead_x = domain.project_ms(ctx.timeline.playhead_utc_ms);
-                    plot_ui.vline(
-                        egui_plot::VLine::new("playhead", playhead_x)
-                            .color(palette.playhead)
-                            .width(PLAYHEAD_WIDTH)
-                            .allow_hover(false),
+                    interaction::handle_plot_input(
+                        plot_ui,
+                        &mut state.interaction,
+                        domain,
+                        ctx.timeline,
+                        ctx.partitions,
+                        palette,
+                        ctx.pending_actions,
                     );
-                }
-            });
-    });
+
+                    if span_ms > 0 {
+                        let playhead_x = domain.project_ms(ctx.timeline.playhead_utc_ms);
+                        plot_ui.vline(
+                            egui_plot::VLine::new("playhead", playhead_x)
+                                .color(palette.playhead)
+                                .width(PLAYHEAD_WIDTH)
+                                .allow_hover(false),
+                        );
+                    }
+                })
+        })
+        .inner;
+
+    if let Some(selection) = state.interaction.selection {
+        interaction::draw_selection_stats_overlay(
+            ui,
+            *plot_response.transform.frame(),
+            selection,
+            traces,
+            queried,
+            ctx,
+        );
+    }
 }
 
 fn show_trace_header(
