@@ -47,3 +47,7 @@ egui_tiles = { version = "0.19", features = ["serde"] }
 rusb = { version = "0.9", features = ["vendored"] }
 serialport = "4"
 slcan = { git = "https://github.com/LelsersLasers/slcan", rev = "a8c751c6695532a9ea95d62114b30fd18cf89697", default-features = false, features = ["sync"] }
+
+# Optimize external deps (egui/epaint/harfrust/wgpu) in dev builds while keeping workspace crates fast to rebuild.
+[profile.dev.package."*"]
+opt-level = 2
