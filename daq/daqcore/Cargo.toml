@@ -17,8 +17,8 @@ lru.workspace = true
 regress = "0.12"
 
 [build-dependencies]
-typify = { version = "=0.8.0", default-features = false }
+typify = { version = "=0.11.0", default-features = false }
 serde_json.workspace = true
-syn = { version = "2", features = ["full"] }
-prettyplease = "0.2"
+syn = { version = "3", features = ["full"] }
+prettyplease = "0.3"
 tempfile = "3"
