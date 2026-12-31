@@ -46,9 +46,8 @@ int main() {
     const auto mcan_fd = open_can("mcan");
     const auto scan_fd = open_can("scan");
 
-    // todo rename to ttyGPSR and ttyGPSB
-    const auto rover_fd = open_serial("/dev/ttyAMA0", B115200);
-    const auto base_fd = open_serial("/dev/ttyAMA1", B115200);
+    const auto rover_fd = open_serial("/dev/ttyGPSR", B115200);
+    const auto base_fd = open_serial("/dev/ttyGPSB", B115200);
 
     while (true) {
         std::cout << "hello world " << g_count << std::endl;

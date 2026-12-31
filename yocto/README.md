@@ -10,8 +10,8 @@
 | VCAN | SPI1 CS0 (`spi1.0`) | `vcan` |
 | MCAN | SPI0 CS0 (`spi0.0`) | `mcan` |
 | SCAN | SPI3 CS0 (`spi3.0`) | `scan` |
-| GPS_R | UART0 | `/dev/ttyAMA0` |
-| GPS_B | UART1 | `/dev/ttyAMA1` |
+| GPS_R | UART0 | `/dev/ttyGPSR` |
+| GPS_B | UART1 | `/dev/ttyGPSB` |
 | Debug console | UART10 | `/dev/ttyAMA10` |
 
 ## Build Instructions

@@ -1,3 +1,6 @@
 ACTION=="add", SUBSYSTEM=="net", KERNEL=="can[0-9]*", KERNELS=="spi1.0", DRIVERS=="mcp251xfd", NAME="vcan"
 ACTION=="add", SUBSYSTEM=="net", KERNEL=="can[0-9]*", KERNELS=="spi0.0", DRIVERS=="mcp251xfd", NAME="mcan"
 ACTION=="add", SUBSYSTEM=="net", KERNEL=="can[0-9]*", KERNELS=="spi3.0", DRIVERS=="mcp251xfd", NAME="scan"
+
+SUBSYSTEM=="tty", KERNEL=="ttyAMA0", SYMLINK+="ttyGPSR"
+SUBSYSTEM=="tty", KERNEL=="ttyAMA1", SYMLINK+="ttyGPSB"
