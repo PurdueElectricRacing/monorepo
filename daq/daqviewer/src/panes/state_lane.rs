@@ -1,5 +1,5 @@
 use crate::{action, model, pane, panes, ui};
-use std::{borrow::Cow, fmt};
+use std::{borrow::Cow, fmt, num};
 
 const ROW_HEIGHT: f32 = 24.0;
 const ROW_SPACING: f32 = 2.0;
@@ -51,25 +51,35 @@ impl QueriedLane<'_> {
 #[derive(Clone, Copy)]
 struct StripWindow {
     start_ms: i64,
-    end_ms: i64,
-    span_ms: f64,
-    playhead_ms: i64,
+    span_ms: num::NonZeroU64,
+    playhead_frac: Option<f32>,
 }
 
 impl StripWindow {
     fn from_timeline(timeline: &model::TimelineViewport) -> Self {
         let start_ms = timeline.start_utc_ms;
         let end_ms = timeline.end_utc_ms.max(start_ms.saturating_add(1));
+        let span_ms =
+            num::NonZeroU64::new(end_ms.abs_diff(start_ms)).unwrap_or(num::NonZeroU64::MIN);
+        let playhead_frac = (timeline.playhead_utc_ms >= start_ms
+            && timeline.playhead_utc_ms <= end_ms)
+            .then(|| {
+                (timeline.playhead_utc_ms.abs_diff(start_ms) as f64 / span_ms.get() as f64) as f32
+            });
         Self {
             start_ms,
-            end_ms,
-            span_ms: end_ms.saturating_sub(start_ms).max(1) as f64,
-            playhead_ms: timeline.playhead_utc_ms,
+            span_ms,
+            playhead_frac,
         }
     }
 
+    fn span_secs(self) -> f64 {
+        self.span_ms.get() as f64 / 1_000.0
+    }
+
     fn time_to_x(self, rect: egui::Rect, t_ms: i64) -> f32 {
-        let frac = ((t_ms.saturating_sub(self.start_ms)) as f64 / self.span_ms).clamp(0.0, 1.0);
+        let frac = ((t_ms.saturating_sub(self.start_ms)) as f64 / self.span_ms.get() as f64)
+            .clamp(0.0, 1.0);
         rect.left() + frac as f32 * rect.width()
     }
 }
@@ -153,9 +163,12 @@ fn show_lanes(
 ) {
     let window = StripWindow::from_timeline(ctx.timeline);
     let palette = ctx.theme.palette();
-    let has_active_part = ctx.partitions.iter().any(|part| {
-        part.start_utc_ms <= window.playhead_ms && window.playhead_ms <= part.end_utc_ms
-    });
+    let playhead_ms = ctx.timeline.playhead_utc_ms;
+    let active_playhead_ms = ctx
+        .partitions
+        .iter()
+        .any(|part| part.start_utc_ms <= playhead_ms && playhead_ms <= part.end_utc_ms)
+        .then_some(playhead_ms);
 
     let avail_w = ui
         .available_width()
@@ -169,7 +182,7 @@ fn show_lanes(
         .show(ui, |ui| {
             for (idx, lane) in lanes.iter().enumerate() {
                 ui.horizontal(|ui| {
-                    show_lane_label(ui, tile_id, idx, lane, has_active_part, label_col_w, ctx);
+                    show_lane_label(ui, tile_id, idx, lane, active_playhead_ms, label_col_w, ctx);
                     show_lane_strip(ui, lane, window, palette);
                 });
                 ui.add_space(ROW_SPACING);
@@ -184,7 +197,7 @@ fn show_lane_label(
     tile_id: egui_tiles::TileId,
     idx: usize,
     lane: &QueriedLane<'_>,
-    has_active_part: bool,
+    active_playhead_ms: Option<i64>,
     label_col_w: f32,
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -210,9 +223,8 @@ fn show_lane_label(
         });
     }
 
-    let badge = has_active_part
-        .then(|| active_interval_at(lane.intervals(), ctx.timeline.playhead_utc_ms))
-        .flatten()
+    let badge = active_playhead_ms
+        .and_then(|utc_ms| active_interval_at(lane.intervals(), utc_ms))
         .map(|iv| {
             let resolved = resolve_label(iv, lane.fault_priority);
             let color = interval_color(iv.raw_int, lane.fault_priority, palette);
@@ -299,8 +311,8 @@ fn show_lane_strip(
         }
     }
 
-    if window.playhead_ms >= window.start_ms && window.playhead_ms <= window.end_ms {
-        let px = window.time_to_x(strip_rect, window.playhead_ms);
+    if let Some(frac) = window.playhead_frac {
+        let px = strip_rect.left() + frac * strip_rect.width();
         painter.line_segment(
             [
                 egui::pos2(px, strip_rect.top()),
@@ -324,7 +336,7 @@ fn show_time_ruler(
             ui.allocate_exact_size(egui::vec2(strip_w, RULER_HEIGHT), egui::Sense::hover());
         let painter = ui.painter_at(ruler_rect);
         let tick_count = ((strip_w / RULER_TICK_SPACING).floor() as usize).clamp(2, 8);
-        let span_secs = window.span_ms / 1_000.0;
+        let span_secs = window.span_secs();
         let step_secs = span_secs / tick_count as f64;
 
         for i in 0..=tick_count {
