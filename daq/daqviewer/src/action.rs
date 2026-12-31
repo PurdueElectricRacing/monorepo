@@ -22,6 +22,13 @@ impl ChannelSpec {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum ScatterSlot {
+    X,
+    Y,
+    Color,
+}
+
 /// Domain transitions applied through ViewerModel::apply.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
@@ -45,6 +52,16 @@ pub enum Action {
     RemoveTrace {
         pane_id: egui_tiles::TileId,
         channel_idx: usize,
+    },
+    SetScatterChannel {
+        pane_id: egui_tiles::TileId,
+        slot: ScatterSlot,
+        channel: Option<ChannelSpec>,
+    },
+    SetScatterOptions {
+        pane_id: egui_tiles::TileId,
+        equal_aspect: bool,
+        show_g_rings: bool,
     },
     RemovePane(egui_tiles::TileId),
     OpenOverlay(ui::overlay::Modal),

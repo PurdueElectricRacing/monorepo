@@ -64,22 +64,21 @@ pub fn show(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
+    state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    if let Some(state) = ctx.line_plot_states.get_mut(&tile_id) {
-        state
-            .hidden_traces
-            .retain(|sig| traces.iter().any(|trace| trace.signal == *sig));
-    }
+    state
+        .hidden_traces
+        .retain(|sig| traces.iter().any(|trace| trace.signal == *sig));
 
     let queried: Vec<_> = traces
         .iter()
         .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
         .collect();
 
-    show_trace_header(ui, tile_id, traces, &queried, ctx);
+    show_trace_header(ui, tile_id, traces, &queried, state, ctx);
     ui.separator();
-    show_plot(ui, tile_id, traces, &queried, ctx);
+    show_plot(ui, tile_id, traces, &queried, state, ctx);
 }
 
 fn show_plot(
@@ -87,6 +86,7 @@ fn show_plot(
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
+    state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let palette = ctx.theme.palette();
@@ -100,7 +100,6 @@ fn show_plot(
         .saturating_sub(ctx.timeline.start_utc_ms);
     let span_s = (span_ms.max(1) as f64) / 1_000.0;
 
-    let state = ctx.line_plot_states.entry(tile_id).or_default();
     let y_layout = axes::YAxisLayout::build(
         traces,
         queried,
@@ -152,7 +151,7 @@ fn show_plot(
                         } else {
                             egui_plot::LineStyle::Solid
                         };
-                        let label = signal_ref_label(&trace.signal);
+                        let label = trace.signal.as_str();
                         let transform = y_layout.transform_for_trace(idx);
                         draw_series(plot_ui, series, domain, transform, label, color, style);
                     }
@@ -180,22 +179,19 @@ fn show_plot(
         })
         .inner;
 
-    let selection = state.interaction.selection;
     let frame = *plot_response.transform.frame();
     if span_ms > 0 {
         draw_playhead_markers(
             ui,
-            tile_id,
             &plot_response.transform,
             traces,
             queried,
             &y_layout,
+            state,
             ctx,
         );
     }
-    if let Some(selection) = selection
-        && let Some(state) = ctx.line_plot_states.get(&tile_id)
-    {
+    if let Some(selection) = state.interaction.selection {
         interaction::draw_selection_stats_overlay(
             ui,
             frame,
@@ -210,16 +206,13 @@ fn show_plot(
 
 fn draw_playhead_markers(
     ui: &egui::Ui,
-    tile_id: egui_tiles::TileId,
     transform: &egui_plot::PlotTransform,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
     y_layout: &axes::YAxisLayout,
+    state: &LinePlotState,
     ctx: &pane::PaneContext<'_>,
 ) {
-    let Some(state) = ctx.line_plot_states.get(&tile_id) else {
-        return;
-    };
     let domain = AxisDomain::TimeUtcMs {
         origin_utc_ms: ctx.timeline.start_utc_ms,
     };
@@ -299,6 +292,7 @@ fn show_trace_header(
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
+    state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let loading = queried.iter().any(|res| {
@@ -318,10 +312,10 @@ fn show_trace_header(
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                show_add_trace_button(ui, tile_id, ctx);
+                show_add_trace_button(ui, tile_id, state, ctx);
 
                 for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                    if show_trace_chip(ui, tile_id, idx, trace, result, ctx) {
+                    if show_trace_chip(ui, tile_id, idx, trace, result, state, ctx) {
                         hovered_trace = Some(idx);
                     }
                 }
@@ -340,18 +334,15 @@ fn show_trace_header(
             });
         });
 
-    ctx.line_plot_states
-        .entry(tile_id)
-        .or_default()
-        .hovered_trace = hovered_trace;
+    state.hovered_trace = hovered_trace;
 }
 
 fn show_add_trace_button(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
+    state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let state = ctx.line_plot_states.entry(tile_id).or_default();
     let popup_id = ui.make_persistent_id(("line_plot_add_signal", tile_id));
     let add_response = ui.button("+ Add");
 
@@ -389,25 +380,20 @@ fn show_trace_chip(
     idx: usize,
     trace: &action::ChannelSpec,
     result: &daqcore::query::QueryResult,
+    state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) -> bool {
     let palette = ctx.theme.palette();
     let color = palette.trace_color(idx);
-    let mut visible = !ctx
-        .line_plot_states
-        .get(&tile_id)
-        .is_some_and(|state| state.hidden_traces.contains(&trace.signal));
+    let mut visible = !state.hidden_traces.contains(&trace.signal);
 
-    let label = signal_ref_label(&trace.signal);
+    let label = trace.signal.as_str();
     let playhead = ctx.timeline.playhead_utc_ms;
     let active_part = ctx
         .partitions
         .iter()
         .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
-    let unit = active_part
-        .and_then(|part| ctx.query_engine.superdbcs.get(&part.superdbc_hash))
-        .and_then(|db| axes::lookup_unit_in_db(db, &trace.signal))
-        .unwrap_or("");
+    let unit = ctx.resolve_playhead_unit(&trace.signal).unwrap_or("");
     let chip_text = match active_part
         .and(result.series.as_ref())
         .and_then(|series| sample_at_utc_ms(series, playhead))
@@ -455,15 +441,10 @@ fn show_trace_chip(
                 let eye_resp =
                     eye_resp.on_hover_text(if visible { "Hide trace" } else { "Show trace" });
                 if eye_resp.clicked() {
-                    let hidden = &mut ctx
-                        .line_plot_states
-                        .entry(tile_id)
-                        .or_default()
-                        .hidden_traces;
                     if visible {
-                        hidden.insert(trace.signal.clone());
+                        state.hidden_traces.insert(trace.signal.clone());
                     } else {
-                        hidden.remove(&trace.signal);
+                        state.hidden_traces.remove(&trace.signal);
                     }
                     visible = !visible;
                 }
@@ -703,14 +684,6 @@ fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {
                 3
             };
             format!("{value:.decimals$}s")
-        }
-    }
-}
-
-fn signal_ref_label(signal: &daqcore::query::SignalRef) -> &str {
-    match signal {
-        daqcore::query::SignalRef::Raw(name) | daqcore::query::SignalRef::Canonical(name) => {
-            name.as_str()
         }
     }
 }

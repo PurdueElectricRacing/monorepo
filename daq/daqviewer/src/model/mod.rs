@@ -117,7 +117,7 @@ pub struct ViewerModel {
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     top_bar: ui::top_bar::TopBar,
-    line_plot_states: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
+    pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -139,7 +139,7 @@ impl ViewerModel {
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             top_bar: ui::top_bar::TopBar::default(),
-            line_plot_states: HashMap::new(),
+            pane_states: pane::PaneStates::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -304,6 +304,50 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::SetScatterChannel {
+                pane_id,
+                slot,
+                channel,
+            } => {
+                let Some(plot) = self.pane_scatter(pane_id) else {
+                    return;
+                };
+                let current = match slot {
+                    action::ScatterSlot::X => &plot.x,
+                    action::ScatterSlot::Y => &plot.y,
+                    action::ScatterSlot::Color => &plot.color,
+                };
+                if current == &channel {
+                    return;
+                }
+                self.record_undo();
+                if let Some(plot) = self.pane_scatter_mut(pane_id) {
+                    match slot {
+                        action::ScatterSlot::X => plot.x = channel,
+                        action::ScatterSlot::Y => plot.y = channel,
+                        action::ScatterSlot::Color => plot.color = channel,
+                    }
+                }
+                self.needs_repaint = true;
+            }
+            action::Action::SetScatterOptions {
+                pane_id,
+                equal_aspect,
+                show_g_rings,
+            } => {
+                let Some(plot) = self.pane_scatter(pane_id) else {
+                    return;
+                };
+                if plot.equal_aspect == equal_aspect && plot.show_g_rings == show_g_rings {
+                    return;
+                }
+                self.record_undo();
+                if let Some(plot) = self.pane_scatter_mut(pane_id) {
+                    plot.equal_aspect = equal_aspect;
+                    plot.show_g_rings = show_g_rings;
+                }
+                self.needs_repaint = true;
+            }
             action::Action::RemovePane(pane_id) => {
                 if !matches!(
                     self.layout.tiles.get(pane_id),
@@ -313,7 +357,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.layout.remove_recursively(pane_id);
-                self.line_plot_states.remove(&pane_id);
+                self.pane_states.remove(pane_id);
                 self.needs_repaint = true;
             }
             action::Action::OpenOverlay(modal) => {
@@ -455,6 +499,7 @@ impl ViewerModel {
             } else {
                 let mut behavior = pane::ViewerTileBehavior {
                     custom_host,
+                    pane_states: &mut self.pane_states,
                     ctx: pane::PaneContext {
                         timeline: &self.timeline,
                         theme: self.theme,
@@ -462,7 +507,6 @@ impl ViewerModel {
                         query_engine: &mut self.query_engine,
                         in_flight_tiles: &mut self.in_flight_tiles,
                         failed_tiles: &self.failed_tiles,
-                        line_plot_states: &mut self.line_plot_states,
                         effects,
                         pending_actions: &mut pending_actions,
                     },
@@ -526,8 +570,7 @@ impl ViewerModel {
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
-        self.line_plot_states
-            .retain(|id, _| self.layout.tiles.get(*id).is_some());
+        self.pane_states.retain_tiles(&self.layout.tiles);
     }
 
     fn record_undo(&mut self) {
@@ -550,6 +593,26 @@ impl ViewerModel {
         match self.layout.tiles.get_mut(pane_id)? {
             egui_tiles::Tile::Pane(pane::Pane::LinePlot { traces }) => Some(traces),
             egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
+            _ => None,
+        }
+    }
+
+    fn pane_scatter(
+        &self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&panes::scatter_plot::ScatterPlot> {
+        match self.layout.tiles.get(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot)) => Some(plot),
+            _ => None,
+        }
+    }
+
+    fn pane_scatter_mut(
+        &mut self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&mut panes::scatter_plot::ScatterPlot> {
+        match self.layout.tiles.get_mut(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot)) => Some(plot),
             _ => None,
         }
     }

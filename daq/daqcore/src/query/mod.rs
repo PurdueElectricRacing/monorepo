@@ -9,6 +9,14 @@ pub enum SignalRef {
     Canonical(String),
 }
 
+impl SignalRef {
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Raw(name) | Self::Canonical(name) => name.as_str(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum LodSelection {
     Auto,

@@ -1,4 +1,4 @@
-use crate::{action, model};
+use crate::{action, model, pane};
 use std::collections::{HashMap, HashSet};
 
 const MIN_AXIS_THICKNESS: f32 = 14.0;
@@ -67,7 +67,7 @@ impl YAxisLayout {
                 trace_groups.push(None);
                 continue;
             }
-            let unit = resolve_trace_unit(&trace.signal, timeline, partitions, superdbcs);
+            let unit = pane::resolve_signal_unit(&trace.signal, timeline, partitions, superdbcs);
             let group_idx = match unit.and_then(|u| {
                 units
                     .iter()
@@ -169,52 +169,6 @@ impl YAxisLayout {
             })
             .collect()
     }
-}
-
-pub fn lookup_unit_in_db<'a>(
-    db: &'a daqcore::superdbc::database::Database,
-    signal: &daqcore::query::SignalRef,
-) -> Option<&'a str> {
-    match signal {
-        daqcore::query::SignalRef::Raw(raw) => {
-            db.signal_by_raw_name(raw).map(|sig| sig.unit().trim())
-        }
-        daqcore::query::SignalRef::Canonical(canonical) => db
-            .signal_by_canonical(canonical)
-            .map(|sig| sig.unit().trim()),
-    }
-}
-
-pub fn resolve_trace_unit<'a>(
-    signal: &daqcore::query::SignalRef,
-    timeline: &model::TimelineViewport,
-    partitions: &[daqcore::query::PartitionDescriptor],
-    superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
-) -> Option<&'a str> {
-    let playhead = timeline.playhead_utc_ms;
-    if let Some(unit) = partitions
-        .iter()
-        .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms)
-        .and_then(|part| superdbcs.get(&part.superdbc_hash))
-        .and_then(|db| lookup_unit_in_db(db, signal))
-    {
-        return Some(unit);
-    }
-
-    let has_window = timeline.end_utc_ms > timeline.start_utc_ms;
-    for part in partitions {
-        if has_window
-            && (part.end_utc_ms < timeline.start_utc_ms || part.start_utc_ms > timeline.end_utc_ms)
-        {
-            continue;
-        }
-        if let Some(db) = superdbcs.get(&part.superdbc_hash)
-            && let Some(unit) = lookup_unit_in_db(db, signal)
-        {
-            return Some(unit);
-        }
-    }
-    None
 }
 
 fn extend_series_bounds(bounds: &mut (f64, f64), series: &daqcore::series::SignalSeries) {
