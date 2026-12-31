@@ -33,8 +33,8 @@ pub struct StyledPolyline {
     pub points: Vec<[f64; 2]>,
 }
 
-/// Choose GPS query resolution from the viewport time span alone, since a 2D map's
-/// pixel width does not correspond to time.
+/// GPS is lower-rate than general CAN channels, so use wider, user-configurable
+/// span thresholds than LodTier::for_span_ms to keep multi-minute stints smooth.
 pub fn lod_for_span(span_ms: i64, full_res_ms: i64) -> daqcore::series::LodTier {
     let span_ms = span_ms.max(0);
     let ten_hz_ms = full_res_ms.saturating_mul(OVERVIEW_10HZ_MULTIPLIER);
