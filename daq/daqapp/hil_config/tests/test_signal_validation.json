@@ -1,5 +1,5 @@
 {
-	"$schema": "../schema.json",
+	"$schema": "../test.schema.json",
 
 	"name": "Pack sanity check",
 	"description": "Verify thermistor response",
