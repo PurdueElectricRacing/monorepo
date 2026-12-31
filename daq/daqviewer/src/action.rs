@@ -71,7 +71,6 @@ pub enum Action {
         pane_id: egui_tiles::TileId,
         max_distance_m: u32,
         full_res_threshold_secs: u32,
-        overview_10hz_threshold_secs: u32,
     },
     RemovePane(egui_tiles::TileId),
     OpenOverlay(ui::overlay::Modal),

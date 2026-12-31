@@ -6,6 +6,18 @@ use std::fmt;
 const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 const GPS_LAT_CANONICAL: &str = "gps.lat";
 const GPS_LON_CANONICAL: &str = "gps.lon";
+const OUTLIER_RADIUS_PRESETS: &[(&str, u32)] = &[
+    ("250 m", 250),
+    ("500 m", 500),
+    ("1 km", 1_000),
+    ("5 km", 5_000),
+];
+const FULL_RES_LOD_PRESETS: &[(&str, u32)] = &[
+    ("1 min", 60),
+    ("5 min", 300),
+    ("15 min", 900),
+    ("30 min", 1_800),
+];
 
 #[derive(Default)]
 pub struct GpsPlotState {
@@ -25,24 +37,17 @@ pub struct GpsPlot {
     pub max_distance_m: u32,
     #[serde(default = "default_full_res_threshold_secs")]
     pub full_res_threshold_secs: u32,
-    #[serde(default = "default_overview_10hz_threshold_secs")]
-    pub overview_10hz_threshold_secs: u32,
 }
 
 impl GpsPlot {
-    pub fn clamp_options(
-        max_distance_m: u32,
-        full_res_threshold_secs: u32,
-        overview_10hz_threshold_secs: u32,
-    ) -> (u32, u32, u32) {
-        let max_distance_m =
-            max_distance_m.clamp(filter::MIN_MAX_DISTANCE_M, filter::MAX_MAX_DISTANCE_M);
-        let full_res = full_res_threshold_secs.clamp(
-            filter::MIN_LOD_THRESHOLD_SECS,
-            filter::MAX_LOD_THRESHOLD_SECS,
-        );
-        let ten_hz = overview_10hz_threshold_secs.clamp(full_res, filter::MAX_LOD_THRESHOLD_SECS);
-        (max_distance_m, full_res, ten_hz)
+    pub fn clamp_options(max_distance_m: u32, full_res_threshold_secs: u32) -> (u32, u32) {
+        (
+            max_distance_m.clamp(filter::MIN_MAX_DISTANCE_M, filter::MAX_MAX_DISTANCE_M),
+            full_res_threshold_secs.clamp(
+                filter::MIN_LOD_THRESHOLD_SECS,
+                filter::MAX_LOD_THRESHOLD_SECS,
+            ),
+        )
     }
 }
 
@@ -52,7 +57,6 @@ impl Default for GpsPlot {
             color: None,
             max_distance_m: default_max_distance_m(),
             full_res_threshold_secs: default_full_res_threshold_secs(),
-            overview_10hz_threshold_secs: default_overview_10hz_threshold_secs(),
         }
     }
 }
@@ -63,10 +67,6 @@ fn default_max_distance_m() -> u32 {
 
 fn default_full_res_threshold_secs() -> u32 {
     filter::DEFAULT_FULL_RES_THRESHOLD_SECS
-}
-
-fn default_overview_10hz_threshold_secs() -> u32 {
-    filter::DEFAULT_OVERVIEW_10HZ_THRESHOLD_SECS
 }
 
 pub fn show(
@@ -83,7 +83,6 @@ pub fn show(
     let lod = daqcore::query::LodSelection::Forced(filter::lod_for_span(
         span_ms,
         config.full_res_threshold_secs,
-        config.overview_10hz_threshold_secs,
     ));
 
     let lat_ref = daqcore::query::SignalRef::Canonical(GPS_LAT_CANONICAL.to_owned());
@@ -158,61 +157,47 @@ fn show_options_menu(
                 .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
         )
         .ui(ui, |ui| {
-            let mut max_distance_m = config.max_distance_m;
-            let mut full_res_secs = config.full_res_threshold_secs;
-            let mut ten_hz_secs = config.overview_10hz_threshold_secs;
-
-            let mut changed = false;
+            ui.label(egui::RichText::new("Outlier Radius").weak().small());
             ui.horizontal(|ui| {
-                ui.label("Outlier Radius:");
-                changed |= ui
-                    .add(
-                        egui::DragValue::new(&mut max_distance_m)
-                            .range(filter::MIN_MAX_DISTANCE_M..=filter::MAX_MAX_DISTANCE_M)
-                            .speed(10.0)
-                            .suffix(" m"),
-                    )
-                    .changed();
-            });
-            ui.horizontal(|ui| {
-                ui.label("Full-Res LOD:");
-                changed |= ui
-                    .add(
-                        egui::DragValue::new(&mut full_res_secs)
-                            .range(filter::MIN_LOD_THRESHOLD_SECS..=filter::MAX_LOD_THRESHOLD_SECS)
-                            .speed(5.0)
-                            .suffix(" s"),
-                    )
-                    .changed();
-            });
-            ui.horizontal(|ui| {
-                ui.label("10 Hz LOD:");
-                let min_10hz = full_res_secs.max(filter::MIN_LOD_THRESHOLD_SECS);
-                changed |= ui
-                    .add(
-                        egui::DragValue::new(&mut ten_hz_secs)
-                            .range(min_10hz..=filter::MAX_LOD_THRESHOLD_SECS)
-                            .speed(10.0)
-                            .suffix(" s"),
-                    )
-                    .changed();
+                for &(label, meters) in OUTLIER_RADIUS_PRESETS {
+                    if ui
+                        .selectable_label(config.max_distance_m == meters, label)
+                        .clicked()
+                    {
+                        ctx.pending_actions.push(action::Action::SetGpsOptions {
+                            pane_id: tile_id,
+                            max_distance_m: meters,
+                            full_res_threshold_secs: config.full_res_threshold_secs,
+                        });
+                    }
+                }
             });
 
-            if changed {
-                ctx.pending_actions.push(action::Action::SetGpsOptions {
-                    pane_id: tile_id,
-                    max_distance_m,
-                    full_res_threshold_secs: full_res_secs,
-                    overview_10hz_threshold_secs: ten_hz_secs.max(full_res_secs),
-                });
-            }
+            ui.label(egui::RichText::new("Full-Res LOD Window").weak().small());
+            ui.horizontal(|ui| {
+                for &(label, secs) in FULL_RES_LOD_PRESETS {
+                    if ui
+                        .selectable_label(config.full_res_threshold_secs == secs, label)
+                        .clicked()
+                    {
+                        ctx.pending_actions.push(action::Action::SetGpsOptions {
+                            pane_id: tile_id,
+                            max_distance_m: config.max_distance_m,
+                            full_res_threshold_secs: secs,
+                        });
+                    }
+                }
+            });
 
-            if config.color.is_some() && ui.button("Clear Color").clicked() {
-                ctx.pending_actions.push(action::Action::SetGpsColor {
-                    pane_id: tile_id,
-                    channel: None,
-                });
-                ui.close();
+            if config.color.is_some() {
+                ui.separator();
+                if ui.button("Clear Color").clicked() {
+                    ctx.pending_actions.push(action::Action::SetGpsColor {
+                        pane_id: tile_id,
+                        channel: None,
+                    });
+                    ui.close();
+                }
             }
         });
 }

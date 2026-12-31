@@ -6,9 +6,9 @@ pub const MIN_MAX_DISTANCE_M: u32 = 50;
 pub const MAX_MAX_DISTANCE_M: u32 = 50_000;
 
 pub const DEFAULT_FULL_RES_THRESHOLD_SECS: u32 = 300;
-pub const DEFAULT_OVERVIEW_10HZ_THRESHOLD_SECS: u32 = 1_800;
 pub const MIN_LOD_THRESHOLD_SECS: u32 = 10;
 pub const MAX_LOD_THRESHOLD_SECS: u32 = 7_200;
+const OVERVIEW_10HZ_MULTIPLIER: i64 = 6;
 
 const EARTH_RADIUS_METERS: f64 = 6_371_008.8;
 const MIN_NONZERO_DEG: f64 = 1e-4;
@@ -47,14 +47,10 @@ pub struct StyledPolyline {
 
 /// Choose GPS query resolution from the viewport time span alone, since a 2D map's
 /// pixel width does not correspond to time.
-pub fn lod_for_span(
-    span_ms: i64,
-    full_res_threshold_secs: u32,
-    overview_10hz_threshold_secs: u32,
-) -> daqcore::series::LodTier {
+pub fn lod_for_span(span_ms: i64, full_res_threshold_secs: u32) -> daqcore::series::LodTier {
     let span_ms = span_ms.max(0);
     let full_ms = i64::from(full_res_threshold_secs) * 1_000;
-    let ten_hz_ms = i64::from(overview_10hz_threshold_secs.max(full_res_threshold_secs)) * 1_000;
+    let ten_hz_ms = full_ms.saturating_mul(OVERVIEW_10HZ_MULTIPLIER);
     if span_ms <= full_ms {
         daqcore::series::LodTier::FullRes
     } else if span_ms <= ten_hz_ms {
