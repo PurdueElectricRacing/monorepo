@@ -1,5 +1,5 @@
 {
-	"$schema": "../test.schema.json",
+	"$schema": "../hil_test.schema.json",
 
 	"name": "Non-Critical Heartbeats",
 	"description": "Check that we receive a heartbeat (version hash) from non-critical boards",
