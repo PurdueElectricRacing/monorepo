@@ -16,7 +16,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     for step in 0..5_000 {
         let prev_day = viewer.active_day.clone();
         effects.clear();
-        match rng.usize(0..17) {
+        match rng.usize(0..18) {
             0 => {
                 let day = match rng.usize(0..3) {
                     0 => "day-1",
@@ -184,7 +184,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                     let idx = rng.usize(0..in_flight.len());
                     let key = in_flight.swap_remove(idx);
                     if rng.bool() {
-                        let series = common::make_fuzz_series(&mut rng, key.lod);
+                        let series = common::make_fuzz_series(&mut rng, &key);
                         viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded {
                             key,
                             series,
@@ -200,6 +200,11 @@ fn fuzz_viewer_model_state_machine_invariants() {
             15 => {
                 let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
                 let action = common::random_scatter_action(&mut rng, pane_id, &signals);
+                viewer.apply(action, &mut effects);
+            }
+            16 => {
+                let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
+                let action = common::random_gps_action(&mut rng, pane_id, &signals);
                 viewer.apply(action, &mut effects);
             }
             _ => {
