@@ -371,16 +371,11 @@ impl ViewerModel {
                 full_res_threshold_secs,
                 overview_10hz_threshold_secs,
             } => {
-                let max_distance_m = max_distance_m.clamp(
-                    panes::gps_plot::filter::MIN_MAX_DISTANCE_M,
-                    panes::gps_plot::filter::MAX_MAX_DISTANCE_M,
+                let (max_distance_m, full_res, ten_hz) = panes::gps_plot::GpsPlot::clamp_options(
+                    max_distance_m,
+                    full_res_threshold_secs,
+                    overview_10hz_threshold_secs,
                 );
-                let full_res = full_res_threshold_secs.clamp(
-                    panes::gps_plot::filter::MIN_LOD_THRESHOLD_SECS,
-                    panes::gps_plot::filter::MAX_LOD_THRESHOLD_SECS,
-                );
-                let ten_hz = overview_10hz_threshold_secs
-                    .clamp(full_res, panes::gps_plot::filter::MAX_LOD_THRESHOLD_SECS);
                 let Some(plot) = self.pane_gps(pane_id) else {
                     return;
                 };

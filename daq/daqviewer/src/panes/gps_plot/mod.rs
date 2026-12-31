@@ -1,4 +1,4 @@
-pub mod filter;
+mod filter;
 
 use crate::{action, pane, panes, ui};
 use std::fmt;
@@ -27,6 +27,23 @@ pub struct GpsPlot {
     pub full_res_threshold_secs: u32,
     #[serde(default = "default_overview_10hz_threshold_secs")]
     pub overview_10hz_threshold_secs: u32,
+}
+
+impl GpsPlot {
+    pub fn clamp_options(
+        max_distance_m: u32,
+        full_res_threshold_secs: u32,
+        overview_10hz_threshold_secs: u32,
+    ) -> (u32, u32, u32) {
+        let max_distance_m =
+            max_distance_m.clamp(filter::MIN_MAX_DISTANCE_M, filter::MAX_MAX_DISTANCE_M);
+        let full_res = full_res_threshold_secs.clamp(
+            filter::MIN_LOD_THRESHOLD_SECS,
+            filter::MAX_LOD_THRESHOLD_SECS,
+        );
+        let ten_hz = overview_10hz_threshold_secs.clamp(full_res, filter::MAX_LOD_THRESHOLD_SECS);
+        (max_distance_m, full_res, ten_hz)
+    }
 }
 
 impl Default for GpsPlot {

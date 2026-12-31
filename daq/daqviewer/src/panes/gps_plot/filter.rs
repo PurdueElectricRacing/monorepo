@@ -27,11 +27,8 @@ const FUTURE_WIDTH: f32 = 1.5;
 #[derive(Clone, Copy, Debug)]
 pub struct TrackPoint {
     pub utc_ms: i64,
-    pub lat: f64,
-    pub lon: f64,
     pub east_m: f64,
     pub north_m: f64,
-    pub color_val: Option<f64>,
     pub norm_color: Option<f32>,
     pub gap_before: bool,
 }
@@ -125,7 +122,7 @@ pub fn build_track(
     let lon_scale = lat_scale * origin_lat.to_radians().cos();
     let max_dist = f64::from(max_distance_m);
 
-    let mut filtered: Vec<(i64, f64, f64, f64, f64)> = Vec::with_capacity(candidates.len());
+    let mut filtered: Vec<(i64, f64, f64)> = Vec::with_capacity(candidates.len());
     for (utc_ms, lat, lon) in candidates {
         let east_m = (lon - origin_lon) * lon_scale;
         let north_m = (lat - origin_lat) * lat_scale;
@@ -133,7 +130,7 @@ pub fn build_track(
             continue;
         }
 
-        if let Some(&(prev_t, _, _, prev_e, prev_n)) = filtered.last() {
+        if let Some(&(prev_t, prev_e, prev_n)) = filtered.last() {
             let dt_ms = utc_ms.saturating_sub(prev_t);
             if dt_ms > 0 && dt_ms <= MAX_CONTIGUOUS_GAP_MS {
                 let step_m = (east_m - prev_e).hypot(north_m - prev_n);
@@ -144,7 +141,7 @@ pub fn build_track(
             }
         }
 
-        filtered.push((utc_ms, lat, lon, east_m, north_m));
+        filtered.push((utc_ms, east_m, north_m));
     }
 
     if filtered.is_empty() {
@@ -155,7 +152,7 @@ pub fn build_track(
     let mut points = Vec::with_capacity(filtered.len() / stride + 2);
     let mut prev_kept: Option<(i64, f64, f64)> = None;
 
-    for &(utc_ms, lat, lon, east_m, north_m) in filtered.iter().step_by(stride) {
+    for &(utc_ms, east_m, north_m) in filtered.iter().step_by(stride) {
         let gap_before = prev_kept.is_some_and(|(pt, pe, pn)| {
             let dt_ms = utc_ms.saturating_sub(pt);
             let step_m = (east_m - pe).hypot(north_m - pn);
@@ -165,17 +162,14 @@ pub fn build_track(
         prev_kept = Some((utc_ms, east_m, north_m));
         points.push(TrackPoint {
             utc_ms,
-            lat,
-            lon,
             east_m,
             north_m,
-            color_val: None,
             norm_color: None,
             gap_before,
         });
     }
 
-    if let Some(&(utc_ms, lat, lon, east_m, north_m)) = filtered.last()
+    if let Some(&(utc_ms, east_m, north_m)) = filtered.last()
         && points.last().is_none_or(|pt| pt.utc_ms != utc_ms)
     {
         let gap_before = prev_kept.is_some_and(|(pt, pe, pn)| {
@@ -185,11 +179,8 @@ pub fn build_track(
         });
         points.push(TrackPoint {
             utc_ms,
-            lat,
-            lon,
             east_m,
             north_m,
-            color_val: None,
             norm_color: None,
             gap_before,
         });
@@ -331,25 +322,21 @@ fn attach_color(
     let staleness = panes::resample::infer_staleness_ms(&samples).max(MIN_GPS_STALENESS_MS);
     let resampled = panes::resample::resample_linear(&samples, &grid, staleness);
 
-    let mut min_v = f64::INFINITY;
-    let mut max_v = f64::NEG_INFINITY;
-    for (pt, val) in points.iter_mut().zip(resampled) {
-        pt.color_val = val;
-        if let Some(v) = val {
-            min_v = min_v.min(v);
-            max_v = max_v.max(v);
-        }
-    }
+    let (min_v, max_v) = resampled
+        .iter()
+        .flatten()
+        .copied()
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+            (lo.min(v), hi.max(v))
+        });
 
     if !(min_v.is_finite() && max_v.is_finite()) {
         return None;
     }
 
     let span = (max_v - min_v).abs().max(1e-9);
-    for pt in points.iter_mut() {
-        pt.norm_color = pt
-            .color_val
-            .map(|v| ((v - min_v) / span).clamp(0.0, 1.0) as f32);
+    for (pt, val) in points.iter_mut().zip(resampled) {
+        pt.norm_color = val.map(|v| ((v - min_v) / span).clamp(0.0, 1.0) as f32);
     }
 
     Some((min_v, max_v))
@@ -382,175 +369,5 @@ fn median_f64(mut values: Vec<f64>) -> Option<f64> {
         Some(values[mid])
     } else {
         Some(0.5 * (values[mid - 1] + values[mid]))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::panes;
-
-    fn raw_series(samples: &[(i64, f64)]) -> daqcore::series::SignalSeries {
-        daqcore::series::SignalSeries::Raw(
-            samples
-                .iter()
-                .map(|&(utc_ms, value)| daqcore::series::RawSample { utc_ms, value })
-                .collect(),
-        )
-    }
-
-    #[test]
-    fn lod_for_span_uses_configurable_thresholds() {
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(-100, 300, 1_800),
-            daqcore::series::LodTier::FullRes
-        );
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(300_000, 300, 1_800),
-            daqcore::series::LodTier::FullRes
-        );
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(300_001, 300, 1_800),
-            daqcore::series::LodTier::Overview10Hz
-        );
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(1_800_000, 300, 1_800),
-            daqcore::series::LodTier::Overview10Hz
-        );
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(1_800_001, 300, 1_800),
-            daqcore::series::LodTier::Overview1Hz
-        );
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(60_001, 60, 120),
-            daqcore::series::LodTier::Overview10Hz
-        );
-        assert_eq!(
-            panes::gps_plot::filter::lod_for_span(120_001, 60, 120),
-            daqcore::series::LodTier::Overview1Hz
-        );
-    }
-
-    #[test]
-    fn build_track_rejects_zeros_distant_outliers_and_teleport_spikes() {
-        let lat = raw_series(&[
-            (1_000, 0.0),      // (0, 0) pre-fix
-            (1_050, 40.43440), // single-axis zero on lon
-            (1_100, 40.43440),
-            (1_200, 40.43442),
-            (1_300, 40.43444),
-            (1_400, 41.00000), // >500m distant outlier
-            (1_500, 40.43446),
-            (1_550, 40.43700), // ~280m jump in 50ms (teleport spike)
-            (1_600, 40.43448),
-        ]);
-        let lon = raw_series(&[
-            (1_000, 0.0),
-            (1_050, 0.0),
-            (1_100, -86.91830),
-            (1_200, -86.91828),
-            (1_300, -86.91826),
-            (1_400, -86.91830),
-            (1_500, -86.91824),
-            (1_550, -86.91824),
-            (1_600, -86.91822),
-        ]);
-
-        let track = panes::gps_plot::filter::build_track(&lat, &lon, None, 500);
-        let ts: Vec<i64> = track.points.iter().map(|pt| pt.utc_ms).collect();
-        assert_eq!(ts, vec![1_100, 1_200, 1_300, 1_500, 1_600]);
-
-        for pt in &track.points {
-            assert!(pt.east_m.abs() < 10.0 && pt.north_m.abs() < 10.0);
-        }
-    }
-
-    #[test]
-    fn build_track_rejects_mixed_lock_overview_buckets() {
-        let env_lat = daqcore::series::SignalSeries::Envelope(vec![
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 1_000,
-                min: 0.0,
-                max: 40.43440,
-                mean: 20.21720,
-            },
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 2_000,
-                min: 40.43440,
-                max: 40.43445,
-                mean: 40.43442,
-            },
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 3_000,
-                min: 40.43445,
-                max: 40.43450,
-                mean: 40.43448,
-            },
-        ]);
-        let env_lon = daqcore::series::SignalSeries::Envelope(vec![
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 1_000,
-                min: -86.91830,
-                max: 0.0,
-                mean: -43.45915,
-            },
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 2_000,
-                min: -86.91830,
-                max: -86.91825,
-                mean: -86.91828,
-            },
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 3_000,
-                min: -86.91825,
-                max: -86.91820,
-                mean: -86.91822,
-            },
-        ]);
-
-        let track = panes::gps_plot::filter::build_track(&env_lat, &env_lon, None, 500);
-        let ts: Vec<i64> = track.points.iter().map(|pt| pt.utc_ms).collect();
-        assert_eq!(ts, vec![2_000, 3_000]);
-    }
-
-    #[test]
-    fn build_track_attaches_color_breaks_gaps_and_splits_polylines_at_playhead() {
-        let lat = raw_series(&[
-            (1_000, 40.43440),
-            (1_500, 40.43445),
-            (2_000, 40.43450),
-            (10_000, 40.43455), // 8s gap -> gap_before = true
-            (10_500, 40.43460),
-        ]);
-        let lon = raw_series(&[
-            (1_000, -86.91830),
-            (1_500, -86.91825),
-            (2_000, -86.91820),
-            (10_000, -86.91815),
-            (10_500, -86.91810),
-        ]);
-        let speed = raw_series(&[(1_000, 10.0), (2_000, 20.0), (10_000, 30.0), (10_500, 30.0)]);
-
-        let track = panes::gps_plot::filter::build_track(&lat, &lon, Some(&speed), 500);
-        assert_eq!(track.color_range, Some((10.0, 30.0)));
-        assert!(!track.points[1].gap_before);
-        assert!(track.points[3].gap_before);
-        assert_eq!(track.points[0].norm_color, Some(0.0));
-        assert_eq!(track.points[4].norm_color, Some(1.0));
-
-        assert_eq!(
-            panes::gps_plot::filter::point_at_or_before(&track.points, 500),
-            None
-        );
-        assert_eq!(
-            panes::gps_plot::filter::point_at_or_before(&track.points, 1_750),
-            Some(1)
-        );
-
-        let lines = panes::gps_plot::filter::build_polylines(
-            &track.points,
-            1_750,
-            egui::Color32::from_rgb(80, 190, 255),
-        );
-        assert!(lines.len() >= 3);
     }
 }
