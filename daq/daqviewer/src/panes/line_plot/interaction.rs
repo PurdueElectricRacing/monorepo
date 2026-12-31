@@ -453,8 +453,7 @@ pub fn draw_selection_stats_overlay(
     ui: &mut egui::Ui,
     frame: egui::Rect,
     selection: (i64, i64),
-    traces: &[action::ChannelSpec],
-    queried: &[daqcore::query::QueryResult],
+    traces: &[panes::line_plot::QueriedTrace<'_>],
     hidden: &HashSet<daqcore::query::SignalRef>,
     ctx: &pane::PaneContext<'_>,
 ) {
@@ -469,19 +468,20 @@ pub fn draw_selection_stats_overlay(
 
     let palette = ctx.theme.palette();
     let mut rows = Vec::new();
-    for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-        if hidden.contains(&trace.signal) {
+    for (idx, trace) in traces.iter().enumerate() {
+        if hidden.contains(&trace.spec.signal) {
             continue;
         }
-        let Some(stats) = result
+        let Some(stats) = trace
+            .result
             .series
             .as_ref()
             .and_then(|series| compute_section_stats(series, sel_start_ms, sel_end_ms))
         else {
             continue;
         };
-        let label = trace.signal.as_str();
-        let unit = ctx.resolve_unit(&trace.signal).unwrap_or("");
+        let label = trace.spec.signal.as_str();
+        let unit = ctx.resolve_unit(&trace.spec.signal).unwrap_or("");
         let unit_suffix = if unit.is_empty() {
             String::new()
         } else {

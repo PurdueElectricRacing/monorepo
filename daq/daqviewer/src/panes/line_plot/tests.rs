@@ -18,40 +18,49 @@ fn query_result(series: daqcore::series::SignalSeries) -> daqcore::query::QueryR
 
 #[test]
 fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
-    let traces = vec![
+    let specs = [
         action::ChannelSpec::raw("Bms.PackVoltage"),
         action::ChannelSpec::raw("Bms.CellTemp"),
         action::ChannelSpec::raw("Hidden.Signal"),
     ];
-    let queried = vec![
-        query_result(daqcore::series::SignalSeries::Raw(vec![
-            daqcore::series::RawSample {
-                utc_ms: 1_000,
-                value: 400.0,
-            },
-            daqcore::series::RawSample {
-                utc_ms: 2_000,
-                value: 400.0,
-            },
-            daqcore::series::RawSample {
-                utc_ms: 3_000,
-                value: f64::NAN,
-            },
-        ])),
-        query_result(daqcore::series::SignalSeries::Envelope(vec![
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 1_000,
-                min: 10.0,
-                max: 50.0,
-                mean: 30.0,
-            },
-        ])),
-        query_result(daqcore::series::SignalSeries::Raw(vec![
-            daqcore::series::RawSample {
-                utc_ms: 1_000,
-                value: 1e9,
-            },
-        ])),
+    let traces = [
+        panes::line_plot::QueriedTrace {
+            spec: &specs[0],
+            result: query_result(daqcore::series::SignalSeries::Raw(vec![
+                daqcore::series::RawSample {
+                    utc_ms: 1_000,
+                    value: 400.0,
+                },
+                daqcore::series::RawSample {
+                    utc_ms: 2_000,
+                    value: 400.0,
+                },
+                daqcore::series::RawSample {
+                    utc_ms: 3_000,
+                    value: f64::NAN,
+                },
+            ])),
+        },
+        panes::line_plot::QueriedTrace {
+            spec: &specs[1],
+            result: query_result(daqcore::series::SignalSeries::Envelope(vec![
+                daqcore::series::EnvelopeBucket {
+                    bucket_utc_ms: 1_000,
+                    min: 10.0,
+                    max: 50.0,
+                    mean: 30.0,
+                },
+            ])),
+        },
+        panes::line_plot::QueriedTrace {
+            spec: &specs[2],
+            result: query_result(daqcore::series::SignalSeries::Raw(vec![
+                daqcore::series::RawSample {
+                    utc_ms: 1_000,
+                    value: 1e9,
+                },
+            ])),
+        },
     ];
 
     let mut hidden = HashSet::new();
@@ -59,14 +68,8 @@ fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
     let timeline = model::TimelineViewport::default();
     let superdbcs = HashMap::new();
 
-    let layout = panes::line_plot::axes::YAxisLayout::build(
-        &traces,
-        &queried,
-        &hidden,
-        &timeline,
-        &[],
-        &superdbcs,
-    );
+    let layout =
+        panes::line_plot::axes::YAxisLayout::build(&traces, &hidden, &timeline, &[], &superdbcs);
 
     assert!(
         layout.is_multi_unit(),

@@ -1,4 +1,4 @@
-use crate::{action, model, pane};
+use crate::{model, pane, panes};
 use std::collections::{HashMap, HashSet};
 
 const MIN_AXIS_THICKNESS: f32 = 14.0;
@@ -56,8 +56,7 @@ pub struct YAxisLayout {
 
 impl YAxisLayout {
     pub fn build(
-        traces: &[action::ChannelSpec],
-        queried: &[daqcore::query::QueryResult],
+        traces: &[panes::line_plot::QueriedTrace<'_>],
         hidden: &HashSet<daqcore::query::SignalRef>,
         timeline: &model::TimelineViewport,
         partitions: &[daqcore::query::PartitionDescriptor],
@@ -66,12 +65,13 @@ impl YAxisLayout {
         let mut accums: Vec<GroupAccum> = Vec::new();
         let mut trace_groups = Vec::with_capacity(traces.len());
 
-        for (trace, result) in traces.iter().zip(queried) {
-            if hidden.contains(&trace.signal) {
+        for trace in traces {
+            if hidden.contains(&trace.spec.signal) {
                 trace_groups.push(None);
                 continue;
             }
-            let unit = pane::resolve_signal_unit(&trace.signal, timeline, partitions, superdbcs);
+            let unit =
+                pane::resolve_signal_unit(&trace.spec.signal, timeline, partitions, superdbcs);
             let group_idx = match unit.and_then(|u| {
                 accums
                     .iter()
@@ -88,7 +88,7 @@ impl YAxisLayout {
             };
             trace_groups.push(Some(group_idx));
 
-            if let Some(series) = &result.series {
+            if let Some(series) = &trace.result.series {
                 extend_series_bounds(&mut accums[group_idx].bounds, series);
             }
         }
