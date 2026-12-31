@@ -90,18 +90,13 @@ jobs:
           BUILD
 
       - name: Stage the image
-        working-directory: yocto
-        run: |
-          machine=raspberrypi-cm5-io-board
-          image=torque-vectoring-image
-          mkdir -p build/artifacts
-          cp "build/tmp/deploy/images/$machine/$image-$machine.rootfs.wic.bz2" build/artifacts/torque-vectoring.img.bz2
+        run: python3 yocto/extract-build.py
 
       - name: Upload the image
         uses: actions/upload-artifact@v7
         with:
           name: yocto-cm5-${{ github.sha }}
-          path: yocto/build/artifacts/torque-vectoring.img.bz2
+          path: artifacts/yocto/torque-vectoring_*.img.bz2
           if-no-files-found: error
           retention-days: ${{ github.ref == 'refs/heads/master' && 90 || 7 }}
 
