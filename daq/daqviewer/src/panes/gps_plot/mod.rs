@@ -76,7 +76,8 @@ impl LodWindow {
 #[derive(Default)]
 pub struct GpsPlotState {
     picker: ui::signal_picker::SignalPicker,
-    bounds_override: Option<egui_plot::PlotBounds>,
+    is_zoomed: bool,
+    reset_bounds: bool,
 }
 
 impl fmt::Debug for GpsPlotState {
@@ -177,14 +178,11 @@ fn show_header(
                 }
 
                 if ui
-                    .add_enabled(
-                        state.bounds_override.is_some(),
-                        egui::Button::new("Fit").small(),
-                    )
+                    .add_enabled(state.is_zoomed, egui::Button::new("Fit").small())
                     .on_hover_text("Reset zoom to fit track")
                     .clicked()
                 {
-                    state.bounds_override = None;
+                    state.reset_bounds = true;
                 }
 
                 show_options_menu(ui, tile_id, config, ctx);
@@ -276,7 +274,6 @@ fn show_plot(
 
     let palette = ctx.theme.palette();
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
-    let auto_bounds = state.bounds_override.is_none();
     let polylines = filter::build_polylines(
         &points,
         ctx.timeline.playhead_utc_ms,
@@ -295,21 +292,19 @@ fn show_plot(
                 .x_axis_label("East [m]")
                 .y_axis_label("North [m]")
                 .data_aspect(1.0)
-                .auto_bounds(egui::Vec2b::new(auto_bounds, auto_bounds))
-                .allow_drag(false)
+                .allow_drag(!blocked)
                 .allow_zoom(false)
                 .allow_scroll(false)
                 .allow_boxed_zoom(false)
-                .allow_double_click_reset(false)
+                .allow_double_click_reset(!blocked)
                 .show_axes([true, true])
                 .show_grid([true, true])
                 .show_x(!blocked)
                 .show_y(!blocked)
                 .show(ui, |plot_ui| {
-                    if let Some(bounds) = state.bounds_override {
-                        plot_ui.set_plot_bounds(bounds);
-                    } else {
+                    if state.reset_bounds {
                         plot_ui.set_auto_bounds(egui::Vec2b::TRUE);
+                        state.reset_bounds = false;
                     }
 
                     for line in polylines {
@@ -321,7 +316,21 @@ fn show_plot(
                         );
                     }
 
-                    handle_plot_input(plot_ui, &points, state, ctx)
+                    panes::handle_2d_wheel_zoom(plot_ui);
+                    state.is_zoomed = !plot_ui.auto_bounds().all();
+
+                    if blocked {
+                        return None;
+                    }
+                    let coord = plot_ui.pointer_coordinate()?;
+                    let idx =
+                        panes::nearest_point_index(&points, coord, &plot_ui.plot_bounds(), |pt| {
+                            (pt.east_m, pt.north_m)
+                        })?;
+                    if plot_ui.response().clicked() {
+                        panes::seek_playhead(ctx, points[idx].utc_ms);
+                    }
+                    plot_ui.response().hovered().then_some(idx)
                 })
         })
         .inner;
@@ -341,38 +350,6 @@ fn show_plot(
         let unit = ctx.resolve_unit(&color_spec.signal).unwrap_or("");
         panes::color_scale::draw_colorbar(ui, frame, range, unit, palette);
     }
-}
-
-fn handle_plot_input(
-    plot_ui: &mut egui_plot::PlotUi<'_>,
-    points: &[filter::TrackPoint],
-    state: &mut GpsPlotState,
-    ctx: &mut pane::PaneContext<'_>,
-) -> Option<usize> {
-    if ui::overlay::blocks_canvas_input(plot_ui.ctx()) {
-        return None;
-    }
-
-    match panes::handle_2d_pan_zoom(plot_ui) {
-        Some(panes::PlotNavAction::Reset) => {
-            state.bounds_override = None;
-            return None;
-        }
-        Some(panes::PlotNavAction::SetBounds(bounds)) => {
-            state.bounds_override = Some(bounds);
-        }
-        None => {}
-    }
-
-    let bounds = plot_ui.plot_bounds();
-    let coord = plot_ui.pointer_coordinate()?;
-    let idx = panes::nearest_point_index(points, coord, &bounds, |pt| (pt.east_m, pt.north_m))?;
-
-    if plot_ui.response().clicked() {
-        panes::seek_playhead(ctx, points[idx].utc_ms);
-    }
-
-    plot_ui.response().hovered().then_some(idx)
 }
 
 fn draw_hover_overlay(
