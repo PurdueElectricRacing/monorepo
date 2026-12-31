@@ -132,7 +132,9 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
     let state = tiles.insert_pane(daqviewer::pane::Pane::StateLane {
         channels: Vec::new(),
     });
-    let gps = tiles.insert_pane(daqviewer::pane::Pane::GpsMap { color: None });
+    let gps = tiles.insert_pane(daqviewer::pane::Pane::GpsPlot(
+        daqviewer::panes::gps_plot::GpsPlot::default(),
+    ));
     let custom = tiles.insert_pane(daqviewer::pane::Pane::Custom {
         kind: "Bootloader".to_owned(),
         id: "boot-1".to_owned(),

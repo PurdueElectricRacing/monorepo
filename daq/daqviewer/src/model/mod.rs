@@ -352,6 +352,52 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::SetGpsColor { pane_id, channel } => {
+                let Some(plot) = self.pane_gps(pane_id) else {
+                    return;
+                };
+                if plot.color == channel {
+                    return;
+                }
+                self.record_undo();
+                if let Some(plot) = self.pane_gps_mut(pane_id) {
+                    plot.color = channel;
+                }
+                self.needs_repaint = true;
+            }
+            action::Action::SetGpsOptions {
+                pane_id,
+                max_distance_m,
+                full_res_threshold_secs,
+                overview_10hz_threshold_secs,
+            } => {
+                let max_distance_m = max_distance_m.clamp(
+                    panes::gps_plot::filter::MIN_MAX_DISTANCE_M,
+                    panes::gps_plot::filter::MAX_MAX_DISTANCE_M,
+                );
+                let full_res = full_res_threshold_secs.clamp(
+                    panes::gps_plot::filter::MIN_LOD_THRESHOLD_SECS,
+                    panes::gps_plot::filter::MAX_LOD_THRESHOLD_SECS,
+                );
+                let ten_hz = overview_10hz_threshold_secs
+                    .clamp(full_res, panes::gps_plot::filter::MAX_LOD_THRESHOLD_SECS);
+                let Some(plot) = self.pane_gps(pane_id) else {
+                    return;
+                };
+                if plot.max_distance_m == max_distance_m
+                    && plot.full_res_threshold_secs == full_res
+                    && plot.overview_10hz_threshold_secs == ten_hz
+                {
+                    return;
+                }
+                self.record_undo();
+                if let Some(plot) = self.pane_gps_mut(pane_id) {
+                    plot.max_distance_m = max_distance_m;
+                    plot.full_res_threshold_secs = full_res;
+                    plot.overview_10hz_threshold_secs = ten_hz;
+                }
+                self.needs_repaint = true;
+            }
             action::Action::RemovePane(pane_id) => {
                 if !matches!(
                     self.layout.tiles.get(pane_id),
@@ -609,6 +655,23 @@ impl ViewerModel {
     ) -> Option<&mut panes::scatter_plot::ScatterPlot> {
         match self.layout.tiles.get_mut(pane_id)? {
             egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot)) => Some(plot),
+            _ => None,
+        }
+    }
+
+    fn pane_gps(&self, pane_id: egui_tiles::TileId) -> Option<&panes::gps_plot::GpsPlot> {
+        match self.layout.tiles.get(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::GpsPlot(plot)) => Some(plot),
+            _ => None,
+        }
+    }
+
+    fn pane_gps_mut(
+        &mut self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&mut panes::gps_plot::GpsPlot> {
+        match self.layout.tiles.get_mut(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::GpsPlot(plot)) => Some(plot),
             _ => None,
         }
     }
