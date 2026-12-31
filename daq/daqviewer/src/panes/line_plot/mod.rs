@@ -2,18 +2,25 @@ mod axes;
 mod interaction;
 
 use crate::{action, pane, ui};
-use std::fmt;
+use std::{collections::HashSet, fmt};
 
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
 const TRACE_WIDTH: f32 = 1.6;
 const PLAYHEAD_WIDTH: f32 = 1.5;
+const PLAYHEAD_DOT_RADIUS: f32 = 3.8;
+const PLAYHEAD_HANDLE_HALF_W: f32 = 5.0;
+const PLAYHEAD_HANDLE_HEIGHT: f32 = 7.0;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
 const PICKER_WIDTH: f32 = 260.0;
 const PICKER_MAX_HEIGHT: f32 = 260.0;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
+const EYE_BUTTON_SIZE: egui::Vec2 = egui::vec2(14.0, 14.0);
 const COMPACT_Y_HEIGHT: f32 = 180.0;
 const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
+const DIMMED_TRACE_ALPHA: f32 = 0.22;
+const HIDDEN_SWATCH_ALPHA: f32 = 0.35;
+const PILL_BORDER_ALPHA: f32 = 0.55;
 
 /// X-axis coordinate projection seam so future lap-distance overlays do not rewrite LinePlot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,6 +49,8 @@ impl AxisDomain {
 #[derive(Default)]
 pub struct LinePlotState {
     picker: ui::signal_picker::SignalPicker,
+    hidden_traces: HashSet<daqcore::query::SignalRef>,
+    hovered_trace: Option<usize>,
     interaction: interaction::InteractionState,
 }
 
@@ -57,6 +66,12 @@ pub fn show(
     traces: &[action::ChannelSpec],
     ctx: &mut pane::PaneContext<'_>,
 ) {
+    if let Some(state) = ctx.line_plot_states.get_mut(&tile_id) {
+        state
+            .hidden_traces
+            .retain(|sig| traces.iter().any(|trace| trace.signal == *sig));
+    }
+
     let queried: Vec<_> = traces
         .iter()
         .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
@@ -89,6 +104,7 @@ fn show_plot(
     let y_layout = axes::YAxisLayout::build(
         traces,
         queried,
+        &state.hidden_traces,
         ctx.timeline,
         ctx.partitions,
         &ctx.query_engine.superdbcs,
@@ -122,10 +138,15 @@ fn show_plot(
                         .set_plot_bounds_y(y_layout.primary_bounds.0..=y_layout.primary_bounds.1);
 
                     for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
+                        if state.hidden_traces.contains(&trace.signal) {
+                            continue;
+                        }
                         let Some(series) = &result.series else {
                             continue;
                         };
-                        let color = palette.trace_color(idx);
+                        let color = palette
+                            .trace_color(idx)
+                            .gamma_multiply(focus_alpha(state.hovered_trace, idx));
                         let style = if trace.dashed {
                             egui_plot::LineStyle::dashed_dense()
                         } else {
@@ -159,16 +180,118 @@ fn show_plot(
         })
         .inner;
 
-    if let Some(selection) = state.interaction.selection {
-        interaction::draw_selection_stats_overlay(
+    let selection = state.interaction.selection;
+    let frame = *plot_response.transform.frame();
+    if span_ms > 0 {
+        draw_playhead_markers(
             ui,
-            *plot_response.transform.frame(),
-            selection,
+            tile_id,
+            &plot_response.transform,
             traces,
             queried,
+            &y_layout,
             ctx,
         );
     }
+    if let Some(selection) = selection
+        && let Some(state) = ctx.line_plot_states.get(&tile_id)
+    {
+        interaction::draw_selection_stats_overlay(
+            ui,
+            frame,
+            selection,
+            traces,
+            queried,
+            &state.hidden_traces,
+            ctx,
+        );
+    }
+}
+
+fn draw_playhead_markers(
+    ui: &egui::Ui,
+    tile_id: egui_tiles::TileId,
+    transform: &egui_plot::PlotTransform,
+    traces: &[action::ChannelSpec],
+    queried: &[daqcore::query::QueryResult],
+    y_layout: &axes::YAxisLayout,
+    ctx: &pane::PaneContext<'_>,
+) {
+    let Some(state) = ctx.line_plot_states.get(&tile_id) else {
+        return;
+    };
+    let domain = AxisDomain::TimeUtcMs {
+        origin_utc_ms: ctx.timeline.start_utc_ms,
+    };
+    let span_s = ctx
+        .timeline
+        .end_utc_ms
+        .saturating_sub(ctx.timeline.start_utc_ms) as f64
+        / 1_000.0;
+    let playhead_x = domain.project_ms(ctx.timeline.playhead_utc_ms);
+    if !(0.0..=span_s).contains(&playhead_x) {
+        return;
+    }
+
+    let frame = *transform.frame();
+    let painter = ui.painter_at(frame);
+    let palette = ctx.theme.palette();
+    let playhead = ctx.timeline.playhead_utc_ms;
+    let has_active_part = ctx
+        .partitions
+        .iter()
+        .any(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
+
+    if has_active_part {
+        for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
+            if state.hidden_traces.contains(&trace.signal) {
+                continue;
+            }
+            let Some(val) = result
+                .series
+                .as_ref()
+                .and_then(|series| sample_at_utc_ms(series, playhead))
+            else {
+                continue;
+            };
+            let y_plot = y_layout.transform_for_trace(idx).phys_to_plot(val);
+            let pos = transform.position_from_point(&egui_plot::PlotPoint::new(playhead_x, y_plot));
+            if frame.expand(2.0).contains(pos) {
+                let color = palette
+                    .trace_color(idx)
+                    .gamma_multiply(focus_alpha(state.hovered_trace, idx));
+                painter.circle_filled(pos, PLAYHEAD_DOT_RADIUS, color);
+                painter.circle_stroke(
+                    pos,
+                    PLAYHEAD_DOT_RADIUS + 0.6,
+                    egui::Stroke::new(1.4_f32, palette.playhead),
+                );
+            }
+        }
+    }
+
+    let screen_x = transform
+        .position_from_point(&egui_plot::PlotPoint::new(playhead_x, 0.0))
+        .x
+        .clamp(frame.left() + 1.5, frame.right() - 1.5);
+    if screen_x <= frame.left() + 4.0 || screen_x >= frame.right() - 4.0 {
+        painter.line_segment(
+            [
+                egui::pos2(screen_x, frame.top()),
+                egui::pos2(screen_x, frame.bottom()),
+            ],
+            egui::Stroke::new(PLAYHEAD_WIDTH, palette.playhead),
+        );
+    }
+    painter.add(egui::Shape::convex_polygon(
+        vec![
+            egui::pos2(screen_x - PLAYHEAD_HANDLE_HALF_W, frame.top()),
+            egui::pos2(screen_x + PLAYHEAD_HANDLE_HALF_W, frame.top()),
+            egui::pos2(screen_x, frame.top() + PLAYHEAD_HANDLE_HEIGHT),
+        ],
+        palette.playhead,
+        egui::Stroke::new(1.0_f32, egui::Color32::from_black_alpha(150)),
+    ));
 }
 
 fn show_trace_header(
@@ -189,6 +312,7 @@ fn show_trace_header(
             .any(|key| ctx.failed_tiles.contains_key(key))
     });
 
+    let mut hovered_trace = None;
     egui::ScrollArea::horizontal()
         .id_salt(("line_plot_header", tile_id))
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
@@ -197,7 +321,9 @@ fn show_trace_header(
                 show_add_trace_button(ui, tile_id, ctx);
 
                 for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                    show_trace_chip(ui, tile_id, idx, trace, result, ctx);
+                    if show_trace_chip(ui, tile_id, idx, trace, result, ctx) {
+                        hovered_trace = Some(idx);
+                    }
                 }
 
                 if loading {
@@ -213,6 +339,11 @@ fn show_trace_header(
                 }
             });
         });
+
+    ctx.line_plot_states
+        .entry(tile_id)
+        .or_default()
+        .hovered_trace = hovered_trace;
 }
 
 fn show_add_trace_button(
@@ -259,9 +390,13 @@ fn show_trace_chip(
     trace: &action::ChannelSpec,
     result: &daqcore::query::QueryResult,
     ctx: &mut pane::PaneContext<'_>,
-) {
-    let color = ctx.theme.palette().trace_color(idx);
-    paint_trace_swatch(ui, color, trace.dashed);
+) -> bool {
+    let palette = ctx.theme.palette();
+    let color = palette.trace_color(idx);
+    let mut visible = !ctx
+        .line_plot_states
+        .get(&tile_id)
+        .is_some_and(|state| state.hidden_traces.contains(&trace.signal));
 
     let label = signal_ref_label(&trace.signal);
     let playhead = ctx.timeline.playhead_utc_ms;
@@ -281,13 +416,109 @@ fn show_trace_chip(
         Some(val) => format!("{label} {val:.2} {unit}"),
         None => label.to_owned(),
     };
-    ui.label(egui::RichText::new(chip_text).monospace().small());
 
-    if ui.small_button("×").on_hover_text("Remove trace").clicked() {
-        ctx.pending_actions.push(action::Action::RemoveTrace {
-            pane_id: tile_id,
-            channel_idx: idx,
+    let border_color = if visible {
+        color.gamma_multiply(PILL_BORDER_ALPHA)
+    } else {
+        palette.grid_line
+    };
+    let swatch_color = if visible {
+        color
+    } else {
+        color.gamma_multiply(HIDDEN_SWATCH_ALPHA)
+    };
+    let text_color = if visible {
+        palette.axis_text
+    } else {
+        palette.muted_text
+    };
+
+    let pill = egui::Frame::NONE
+        .corner_radius(3.0)
+        .inner_margin(egui::Margin::symmetric(5, 1))
+        .fill(palette.faint_bg)
+        .stroke(egui::Stroke::new(1.0_f32, border_color))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                paint_trace_swatch(ui, swatch_color, trace.dashed);
+                ui.label(
+                    egui::RichText::new(chip_text)
+                        .monospace()
+                        .small()
+                        .color(text_color),
+                );
+
+                let (eye_rect, eye_resp) =
+                    ui.allocate_exact_size(EYE_BUTTON_SIZE, egui::Sense::click());
+                paint_eye(ui, eye_rect, visible, text_color);
+                let eye_resp =
+                    eye_resp.on_hover_text(if visible { "Hide trace" } else { "Show trace" });
+                if eye_resp.clicked() {
+                    let hidden = &mut ctx
+                        .line_plot_states
+                        .entry(tile_id)
+                        .or_default()
+                        .hidden_traces;
+                    if visible {
+                        hidden.insert(trace.signal.clone());
+                    } else {
+                        hidden.remove(&trace.signal);
+                    }
+                    visible = !visible;
+                }
+
+                if ui
+                    .add(egui::Button::new("×").frame(false).small())
+                    .on_hover_text("Remove trace")
+                    .clicked()
+                {
+                    ctx.pending_actions.push(action::Action::RemoveTrace {
+                        pane_id: tile_id,
+                        channel_idx: idx,
+                    });
+                }
+            });
         });
+
+    visible && ui.rect_contains_pointer(pill.response.rect)
+}
+
+fn focus_alpha(hovered: Option<usize>, trace_idx: usize) -> f32 {
+    if hovered.is_some_and(|focused| focused != trace_idx) {
+        DIMMED_TRACE_ALPHA
+    } else {
+        1.0
+    }
+}
+
+fn paint_eye(ui: &egui::Ui, rect: egui::Rect, visible: bool, color: egui::Color32) {
+    let center = rect.center();
+    let points = [
+        (-5.5_f32, 0.0),
+        (-3.2, -2.3),
+        (0.0, -3.2),
+        (3.2, -2.3),
+        (5.5, 0.0),
+        (3.2, 2.3),
+        (0.0, 3.2),
+        (-3.2, 2.3),
+        (-5.5, 0.0),
+    ]
+    .map(|(x, y)| center + egui::vec2(x, y))
+    .to_vec();
+    ui.painter()
+        .add(egui::Shape::line(points, egui::Stroke::new(1.0_f32, color)));
+    if visible {
+        ui.painter().circle_filled(center, 1.3, color);
+    } else {
+        ui.painter().line_segment(
+            [
+                center + egui::vec2(-5.5, 3.5),
+                center + egui::vec2(5.5, -3.5),
+            ],
+            egui::Stroke::new(1.1_f32, color),
+        );
     }
 }
 

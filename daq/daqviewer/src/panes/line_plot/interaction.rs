@@ -1,4 +1,5 @@
 use crate::{action, model, pane, panes, ui};
+use std::collections::HashSet;
 
 const DRAG_THRESHOLD_PX: f32 = 5.0;
 const PLAYHEAD_HIT_PX: f32 = 7.5;
@@ -453,6 +454,7 @@ pub fn draw_selection_stats_overlay(
     selection: (i64, i64),
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
+    hidden: &HashSet<daqcore::query::SignalRef>,
     ctx: &pane::PaneContext<'_>,
 ) {
     let (sel_start_ms, sel_end_ms) = selection;
@@ -467,6 +469,9 @@ pub fn draw_selection_stats_overlay(
     let palette = ctx.theme.palette();
     let mut rows = Vec::new();
     for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
+        if hidden.contains(&trace.signal) {
+            continue;
+        }
         let Some(stats) = result
             .series
             .as_ref()
