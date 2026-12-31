@@ -7,6 +7,7 @@ const MAX_ABS_LON_DEG: f64 = 180.0;
 const MIN_NONZERO_DEG: f64 = 1e-4;
 const MAX_OVERVIEW_BUCKET_SPAN_DEG: f64 = 0.01;
 const MAX_GPS_STEP_SPEED_MPS: f64 = 80.0;
+const MAX_CONSECUTIVE_SPEED_REJECTS: usize = 3;
 const MIN_STEP_DT_SECS: f64 = 0.02;
 const MAX_CONTIGUOUS_GAP_MS: i64 = 2_500;
 const MAX_CONTIGUOUS_STEP_METERS: f64 = 50.0;
@@ -72,6 +73,7 @@ pub fn build_track(
     let lon_scale = lat_scale * origin_lat.to_radians().cos();
 
     let mut filtered: Vec<(i64, f64, f64)> = Vec::with_capacity(candidates.len());
+    let mut consecutive_rejects = 0usize;
     for (utc_ms, lat, lon) in candidates {
         let east_m = (lon - origin_lon) * lon_scale;
         let north_m = (lat - origin_lat) * lat_scale;
@@ -85,11 +87,17 @@ pub fn build_track(
                 let step_m = (east_m - prev_e).hypot(north_m - prev_n);
                 let dt_s = (dt_ms as f64 / 1000.0).max(MIN_STEP_DT_SECS);
                 if step_m / dt_s > MAX_GPS_STEP_SPEED_MPS {
-                    continue;
+                    consecutive_rejects += 1;
+                    if consecutive_rejects < MAX_CONSECUTIVE_SPEED_REJECTS {
+                        continue;
+                    }
+                    // Repeated rejections mean the anchor itself was likely a glitch; drop it.
+                    filtered.pop();
                 }
             }
         }
 
+        consecutive_rejects = 0;
         filtered.push((utc_ms, east_m, north_m));
     }
 
