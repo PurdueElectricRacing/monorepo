@@ -1,0 +1,37 @@
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+
+// release GPIO pins
+&cam0_reg {
+    status = "disabled";
+};
+
+&rp1_i2c6 {
+    status = "disabled";
+};
+
+&{/} {
+    status-leds {
+        compatible = "gpio-leds";
+
+        led-heartbeat {
+            label = "heartbeat";
+            gpios = <&rp1_gpio 35 GPIO_ACTIVE_HIGH>; /* CM5 pin 100 */
+            default-state = "off";
+        };
+
+        led-error {
+            label = "error";
+            gpios = <&rp1_gpio 34 GPIO_ACTIVE_HIGH>; /* CM5 pin 97 */
+            default-state = "off";
+        };
+
+        led-connection {
+            label = "connection";
+            gpios = <&rp1_gpio 38 GPIO_ACTIVE_HIGH>; /* CM5 pin 82 */
+            default-state = "off";
+        };
+    };
+};
