@@ -16,7 +16,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     for step in 0..5_000 {
         let prev_day = viewer.active_day.clone();
         effects.clear();
-        match rng.usize(0..18) {
+        match rng.usize(0..17) {
             0 => {
                 let day = match rng.usize(0..3) {
                     0 => "day-1",
@@ -200,34 +200,8 @@ fn fuzz_viewer_model_state_machine_invariants() {
             }
             15 => {
                 let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
-                let slot = match rng.usize(0..3) {
-                    0 => daqviewer::action::ScatterSlot::X,
-                    1 => daqviewer::action::ScatterSlot::Y,
-                    _ => daqviewer::action::ScatterSlot::Color,
-                };
-                let channel = rng.bool().then(|| daqviewer::action::ChannelSpec {
-                    signal: signals[rng.usize(0..signals.len())].clone(),
-                    dashed: false,
-                });
-                viewer.apply(
-                    daqviewer::action::Action::SetScatterChannel {
-                        pane_id,
-                        slot,
-                        channel,
-                    },
-                    &mut effects,
-                );
-            }
-            16 => {
-                let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
-                viewer.apply(
-                    daqviewer::action::Action::SetScatterOptions {
-                        pane_id,
-                        equal_aspect: rng.bool(),
-                        show_g_rings: rng.bool(),
-                    },
-                    &mut effects,
-                );
+                let action = common::random_scatter_action(&mut rng, pane_id, &signals);
+                viewer.apply(action, &mut effects);
             }
             _ => {
                 viewer.apply(daqviewer::action::Action::Undo, &mut effects);

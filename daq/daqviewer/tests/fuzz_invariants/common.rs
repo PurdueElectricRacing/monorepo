@@ -4,6 +4,35 @@ pub fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
     lo + rng.f32() * (hi - lo)
 }
 
+pub fn random_scatter_action(
+    rng: &mut fastrand::Rng,
+    pane_id: egui_tiles::TileId,
+    signals: &[daqcore::query::SignalRef],
+) -> daqviewer::action::Action {
+    if rng.bool() {
+        let slot = match rng.usize(0..3) {
+            0 => daqviewer::action::ScatterSlot::X,
+            1 => daqviewer::action::ScatterSlot::Y,
+            _ => daqviewer::action::ScatterSlot::Color,
+        };
+        let channel = rng.bool().then(|| daqviewer::action::ChannelSpec {
+            signal: signals[rng.usize(0..signals.len())].clone(),
+            dashed: false,
+        });
+        daqviewer::action::Action::SetScatterChannel {
+            pane_id,
+            slot,
+            channel,
+        }
+    } else {
+        daqviewer::action::Action::SetScatterOptions {
+            pane_id,
+            equal_aspect: rng.bool(),
+            show_g_rings: rng.bool(),
+        }
+    }
+}
+
 fn make_partition(
     day_id: &str,
     partition_id: &str,

@@ -19,36 +19,37 @@ const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const MIN_AXIS_SPAN: f64 = 1e-6;
 const MAX_AXIS_SPAN: f64 = 1e9;
 
-#[derive(Clone, Copy)]
-struct ScatterBounds {
-    x: [f64; 2],
-    y: [f64; 2],
-}
-
-#[derive(Default, PartialEq, Eq)]
-struct BoundsKey {
+struct BoundsOverride {
     x: Option<daqcore::query::SignalRef>,
     y: Option<daqcore::query::SignalRef>,
     equal_aspect: bool,
     show_g_rings: bool,
+    bounds: egui_plot::PlotBounds,
 }
 
-impl BoundsKey {
-    fn from_config(config: &ScatterPlot) -> Self {
+impl BoundsOverride {
+    fn new(config: &ScatterPlot, bounds: egui_plot::PlotBounds) -> Self {
         Self {
             x: config.x.as_ref().map(|spec| spec.signal.clone()),
             y: config.y.as_ref().map(|spec| spec.signal.clone()),
             equal_aspect: config.equal_aspect,
             show_g_rings: config.show_g_rings,
+            bounds,
         }
+    }
+
+    fn matches(&self, config: &ScatterPlot) -> bool {
+        self.x.as_ref() == config.x.as_ref().map(|spec| &spec.signal)
+            && self.y.as_ref() == config.y.as_ref().map(|spec| &spec.signal)
+            && self.equal_aspect == config.equal_aspect
+            && self.show_g_rings == config.show_g_rings
     }
 }
 
 #[derive(Default)]
 pub struct ScatterPlotState {
     picker: ui::signal_picker::SignalPicker,
-    bounds_override: Option<ScatterBounds>,
-    bounds_key: BoundsKey,
+    bounds_override: Option<BoundsOverride>,
 }
 
 impl fmt::Debug for ScatterPlotState {
@@ -73,10 +74,12 @@ pub fn show(
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let bounds_key = BoundsKey::from_config(config);
-    if state.bounds_key != bounds_key {
+    if state
+        .bounds_override
+        .as_ref()
+        .is_some_and(|ov| !ov.matches(config))
+    {
         state.bounds_override = None;
-        state.bounds_key = bounds_key;
     }
 
     let full_res = daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes);
@@ -96,16 +99,7 @@ pub fn show(
     let queried = [x_res.as_ref(), y_res.as_ref(), z_res.as_ref()];
     show_header(ui, tile_id, config, &queried, state, ctx);
     ui.separator();
-    show_plot(
-        ui,
-        tile_id,
-        config,
-        x_res.as_ref(),
-        y_res.as_ref(),
-        z_res.as_ref(),
-        state,
-        ctx,
-    );
+    show_plot(ui, tile_id, config, queried, state, ctx);
 }
 
 fn show_header(
@@ -238,14 +232,11 @@ fn show_options_menu(
         });
 }
 
-#[allow(clippy::too_many_arguments)]
 fn show_plot(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     config: &ScatterPlot,
-    x_res: Option<&daqcore::query::QueryResult>,
-    y_res: Option<&daqcore::query::QueryResult>,
-    z_res: Option<&daqcore::query::QueryResult>,
+    queried: [Option<&daqcore::query::QueryResult>; 3],
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -260,6 +251,7 @@ fn show_plot(
         return;
     };
 
+    let [x_res, y_res, z_res] = queried;
     let points = match (
         x_res.and_then(|res| res.series.as_ref()),
         y_res.and_then(|res| res.series.as_ref()),
@@ -304,9 +296,8 @@ fn show_plot(
             }
 
             plot.show(ui, |plot_ui| {
-                if let Some(bounds) = state.bounds_override {
-                    plot_ui.set_plot_bounds_x(bounds.x[0]..=bounds.x[1]);
-                    plot_ui.set_plot_bounds_y(bounds.y[0]..=bounds.y[1]);
+                if let Some(ov) = state.bounds_override.as_ref() {
+                    plot_ui.set_plot_bounds(ov.bounds);
                 }
 
                 if config.show_g_rings {
@@ -322,7 +313,7 @@ fn show_plot(
                     );
                 }
 
-                handle_plot_input(plot_ui, &points, state, ctx);
+                handle_plot_input(plot_ui, config, &points, state, ctx);
             })
         })
         .inner;
@@ -337,6 +328,7 @@ fn show_plot(
 
 fn handle_plot_input(
     plot_ui: &egui_plot::PlotUi<'_>,
+    config: &ScatterPlot,
     points: &[align::ScatterPoint],
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
@@ -384,20 +376,28 @@ fn handle_plot_input(
         let ry = ((anchor.y - y_min) / y_span).clamp(0.0, 1.0);
         let nx_min = anchor.x - rx * new_x_span;
         let ny_min = anchor.y - ry * new_y_span;
-        state.bounds_override = Some(ScatterBounds {
-            x: [nx_min, nx_min + new_x_span],
-            y: [ny_min, ny_min + new_y_span],
-        });
+        set_bounds_override(
+            state,
+            config,
+            egui_plot::PlotBounds::from_min_max(
+                [nx_min, ny_min],
+                [nx_min + new_x_span, ny_min + new_y_span],
+            ),
+        );
     } else if response.dragged_by(egui::PointerButton::Primary) {
         let delta = response.drag_delta();
         let frame = *plot_ui.transform().frame();
         if (delta.x != 0.0 || delta.y != 0.0) && frame.width() > 0.0 && frame.height() > 0.0 {
             let dx = -f64::from(delta.x) / f64::from(frame.width()) * x_span;
             let dy = f64::from(delta.y) / f64::from(frame.height()) * y_span;
-            state.bounds_override = Some(ScatterBounds {
-                x: [x_min + dx, x_max + dx],
-                y: [y_min + dy, y_max + dy],
-            });
+            set_bounds_override(
+                state,
+                config,
+                egui_plot::PlotBounds::from_min_max(
+                    [x_min + dx, y_min + dy],
+                    [x_max + dx, y_max + dy],
+                ),
+            );
         }
     }
 
@@ -410,6 +410,18 @@ fn handle_plot_input(
         }
         ctx.pending_actions
             .push(action::Action::SetPlayhead(nearest.utc_ms));
+    }
+}
+
+fn set_bounds_override(
+    state: &mut ScatterPlotState,
+    config: &ScatterPlot,
+    bounds: egui_plot::PlotBounds,
+) {
+    if let Some(ov) = state.bounds_override.as_mut() {
+        ov.bounds = bounds;
+    } else {
+        state.bounds_override = Some(BoundsOverride::new(config, bounds));
     }
 }
 

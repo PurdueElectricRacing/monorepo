@@ -135,34 +135,8 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 }
             }
             10 => {
-                if rng.bool() {
-                    let slot = match rng.usize(0..3) {
-                        0 => daqviewer::action::ScatterSlot::X,
-                        1 => daqviewer::action::ScatterSlot::Y,
-                        _ => daqviewer::action::ScatterSlot::Color,
-                    };
-                    let channel = rng.bool().then(|| daqviewer::action::ChannelSpec {
-                        signal: signals[rng.usize(0..signals.len())].clone(),
-                        dashed: false,
-                    });
-                    viewer.apply(
-                        daqviewer::action::Action::SetScatterChannel {
-                            pane_id: scatter_plot_id,
-                            slot,
-                            channel,
-                        },
-                        &mut effects,
-                    );
-                } else {
-                    viewer.apply(
-                        daqviewer::action::Action::SetScatterOptions {
-                            pane_id: scatter_plot_id,
-                            equal_aspect: rng.bool(),
-                            show_g_rings: rng.bool(),
-                        },
-                        &mut effects,
-                    );
-                }
+                let action = common::random_scatter_action(&mut rng, scatter_plot_id, &signals);
+                viewer.apply(action, &mut effects);
             }
             _ => {
                 let action = if rng.bool() {
