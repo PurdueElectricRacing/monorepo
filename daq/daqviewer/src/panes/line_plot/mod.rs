@@ -1,3 +1,5 @@
+mod axes;
+
 use crate::{action, pane, ui};
 use std::fmt;
 
@@ -9,6 +11,8 @@ const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
 const PICKER_WIDTH: f32 = 260.0;
 const PICKER_MAX_HEIGHT: f32 = 260.0;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
+const COMPACT_Y_HEIGHT: f32 = 180.0;
+const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 
 /// X-axis coordinate projection seam so future lap-distance overlays do not rewrite LinePlot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,47 +83,65 @@ fn show_plot(
         .saturating_sub(ctx.timeline.start_utc_ms);
     let span_s = (span_ms.max(1) as f64) / 1_000.0;
 
+    let y_layout = axes::YAxisLayout::build(
+        traces,
+        queried,
+        ctx.timeline,
+        ctx.partitions,
+        &ctx.query_engine.superdbcs,
+    );
+    let compact_y = ui.available_height() < COMPACT_Y_HEIGHT;
     let x_axis = egui_plot::AxisHints::new_x()
         .formatter(move |mark, _| format_x_tick(domain, mark.value, mark.step_size));
 
-    egui_plot::Plot::new(("line_plot", tile_id))
-        .allow_drag(false)
-        .allow_zoom(false)
-        .allow_scroll(false)
-        .allow_boxed_zoom(false)
-        .allow_double_click_reset(false)
-        .show_axes([true, true])
-        .show_grid([true, true])
-        .show_x(!blocked)
-        .show_y(!blocked)
-        .custom_x_axes(vec![x_axis])
-        .show(ui, |plot_ui| {
-            plot_ui.set_plot_bounds_x(0.0..=span_s);
+    // egui_plot derives grid strokes and axis tick colors from override_text_color;
+    // keep them subdued so explicit trace and envelope colors stand out.
+    ui.scope(|ui| {
+        ui.visuals_mut().override_text_color =
+            Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
 
-            for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                let Some(series) = &result.series else {
-                    continue;
-                };
-                let color = palette.trace_color(idx);
-                let style = if trace.dashed {
-                    egui_plot::LineStyle::dashed_dense()
-                } else {
-                    egui_plot::LineStyle::Solid
-                };
-                let label = signal_ref_label(&trace.signal);
-                draw_series(plot_ui, series, domain, label, color, style);
-            }
+        egui_plot::Plot::new(("line_plot", tile_id))
+            .allow_drag(false)
+            .allow_zoom(false)
+            .allow_scroll(false)
+            .allow_boxed_zoom(false)
+            .allow_double_click_reset(false)
+            .show_axes([true, true])
+            .show_grid([true, true])
+            .show_x(!blocked)
+            .show_y(!blocked && !y_layout.is_multi_unit())
+            .custom_x_axes(vec![x_axis])
+            .custom_y_axes(y_layout.axis_hints(compact_y))
+            .show(ui, |plot_ui| {
+                plot_ui.set_plot_bounds_x(0.0..=span_s);
+                plot_ui.set_plot_bounds_y(y_layout.primary_bounds.0..=y_layout.primary_bounds.1);
 
-            if span_ms > 0 {
-                let playhead_x = domain.project_ms(ctx.timeline.playhead_utc_ms);
-                plot_ui.vline(
-                    egui_plot::VLine::new("playhead", playhead_x)
-                        .color(palette.playhead)
-                        .width(PLAYHEAD_WIDTH)
-                        .allow_hover(false),
-                );
-            }
-        });
+                for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
+                    let Some(series) = &result.series else {
+                        continue;
+                    };
+                    let color = palette.trace_color(idx);
+                    let style = if trace.dashed {
+                        egui_plot::LineStyle::dashed_dense()
+                    } else {
+                        egui_plot::LineStyle::Solid
+                    };
+                    let label = signal_ref_label(&trace.signal);
+                    let transform = y_layout.transform_for_trace(idx);
+                    draw_series(plot_ui, series, domain, transform, label, color, style);
+                }
+
+                if span_ms > 0 {
+                    let playhead_x = domain.project_ms(ctx.timeline.playhead_utc_ms);
+                    plot_ui.vline(
+                        egui_plot::VLine::new("playhead", playhead_x)
+                            .color(palette.playhead)
+                            .width(PLAYHEAD_WIDTH)
+                            .allow_hover(false),
+                    );
+                }
+            });
+    });
 }
 
 fn show_trace_header(
@@ -222,7 +244,7 @@ fn show_trace_chip(
         .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
     let unit = active_part
         .and_then(|part| ctx.query_engine.superdbcs.get(&part.superdbc_hash))
-        .and_then(|db| lookup_unit_in_db(db, &trace.signal))
+        .and_then(|db| axes::lookup_unit_in_db(db, &trace.signal))
         .unwrap_or("");
     let chip_text = match active_part
         .and(result.series.as_ref())
@@ -268,6 +290,7 @@ fn draw_series(
     plot_ui: &mut egui_plot::PlotUi<'_>,
     series: &daqcore::series::SignalSeries,
     domain: AxisDomain,
+    transform: axes::UnitAxisTransform,
     label: &str,
     color: egui::Color32,
     style: egui_plot::LineStyle,
@@ -276,7 +299,12 @@ fn draw_series(
         daqcore::series::SignalSeries::Raw(samples) => {
             let points: Vec<[f64; 2]> = samples
                 .iter()
-                .map(|sample| [domain.project_ms(sample.utc_ms), sample.value])
+                .map(|sample| {
+                    [
+                        domain.project_ms(sample.utc_ms),
+                        transform.phys_to_plot(sample.value),
+                    ]
+                })
                 .collect();
             plot_ui.line(
                 egui_plot::Line::new(label, points)
@@ -286,7 +314,7 @@ fn draw_series(
             );
         }
         daqcore::series::SignalSeries::Envelope(buckets) => {
-            draw_envelope_series(plot_ui, buckets, domain, label, color, style);
+            draw_envelope_series(plot_ui, buckets, domain, transform, label, color, style);
         }
         daqcore::series::SignalSeries::Discrete(_) => {}
     }
@@ -296,6 +324,7 @@ fn draw_envelope_series(
     plot_ui: &mut egui_plot::PlotUi<'_>,
     buckets: &[daqcore::series::EnvelopeBucket],
     domain: AxisDomain,
+    transform: axes::UnitAxisTransform,
     label: &str,
     color: egui::Color32,
     style: egui_plot::LineStyle,
@@ -323,10 +352,10 @@ fn draw_envelope_series(
                 egui_plot::Polygon::new(
                     "",
                     vec![
-                        [lx, left.max],
-                        [rx, right.max],
-                        [rx, right.min],
-                        [lx, left.min],
+                        [lx, transform.phys_to_plot(left.max)],
+                        [rx, transform.phys_to_plot(right.max)],
+                        [rx, transform.phys_to_plot(right.min)],
+                        [lx, transform.phys_to_plot(left.min)],
                     ],
                 )
                 .fill_color(fill)
@@ -337,7 +366,12 @@ fn draw_envelope_series(
 
         let mean_points: Vec<[f64; 2]> = run
             .iter()
-            .map(|bucket| [domain.project_ms(bucket.bucket_utc_ms), bucket.mean])
+            .map(|bucket| {
+                [
+                    domain.project_ms(bucket.bucket_utc_ms),
+                    transform.phys_to_plot(bucket.mean),
+                ]
+            })
             .collect();
         plot_ui.line(
             egui_plot::Line::new(label, mean_points)
@@ -385,18 +419,6 @@ fn nearest_value<T>(
         }
         (Some((_, val)), None) | (None, Some((_, val))) => Some(val),
         (None, None) => None,
-    }
-}
-
-fn lookup_unit_in_db<'a>(
-    db: &'a daqcore::superdbc::database::Database,
-    signal: &daqcore::query::SignalRef,
-) -> Option<&'a str> {
-    match signal {
-        daqcore::query::SignalRef::Raw(raw) => db.signal_by_raw_name(raw).map(|sig| sig.unit()),
-        daqcore::query::SignalRef::Canonical(canonical) => {
-            db.signal_by_canonical(canonical).map(|sig| sig.unit())
-        }
     }
 }
 
