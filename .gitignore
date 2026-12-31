@@ -63,3 +63,8 @@ daq/daqstore/daqstore.db-wal
 daq/daqstore/migrations/.diesel_lock
 
 torque_vectoring/build
+
+# yocto build artifacts
+/yocto/build/
+/yocto/torque-vectoring.img
+/yocto/**/.vscode
