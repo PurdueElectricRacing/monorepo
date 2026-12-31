@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - master
-      - irving/yocto-CI
     paths:
       - 'yocto/**'
       - '.github/workflows/build_yocto.yml'
@@ -65,9 +64,7 @@ jobs:
         id: yocto_cache
         uses: actions/cache/restore@v5
         with:
-          path: |
-            yocto/build/downloads
-            yocto/build/sstate-cache
+          path: yocto/build/sstate-cache
           key: ${{ steps.cache.outputs.prefix }}${{ steps.cache.outputs.inputs }}
           restore-keys: ${{ steps.cache.outputs.prefix }}
 
@@ -110,13 +107,11 @@ jobs:
 
       - name: Measure Yocto cache
         if: github.ref == 'refs/heads/master' && steps.yocto_cache.outputs.cache-hit != 'true'
-        run: du -sh yocto/build/downloads yocto/build/sstate-cache
+        run: du -sh yocto/build/sstate-cache
 
       - name: Save Yocto cache
         if: github.ref == 'refs/heads/master' && steps.yocto_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:
-          path: |
-            yocto/build/downloads
-            yocto/build/sstate-cache
+          path: yocto/build/sstate-cache
           key: ${{ steps.yocto_cache.outputs.cache-primary-key }}
