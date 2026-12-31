@@ -9,6 +9,7 @@
 //! Physical encoding applies inverse scaling and offset. Raw encoding accepts
 //! exact unscaled integers or Float32 values
 
+pub mod builder;
 pub mod database;
 pub mod decode;
 pub mod encode;
@@ -16,4 +17,4 @@ pub mod error;
 pub mod message;
 
 mod extract;
-mod model;
+pub mod model;

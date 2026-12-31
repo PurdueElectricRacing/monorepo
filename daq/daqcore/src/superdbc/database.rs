@@ -56,6 +56,18 @@ impl Database {
         }
 
         let document: superdbc::model::Document = serde_json::from_slice(bytes)?;
+        Self::from_document(document)
+    }
+
+    /// Start building a minimal validated SuperDBC database in code.
+    pub fn builder() -> superdbc::builder::DatabaseBuilder {
+        superdbc::builder::DatabaseBuilder::default()
+    }
+
+    /// Compile a deserialized or programmatically constructed SuperDBC document.
+    pub fn from_document(
+        document: superdbc::model::Document,
+    ) -> Result<Self, superdbc::error::ParseError> {
         // Keep definitions in document order; indexes point into the owned vectors
         // so fast lookups do not require duplicate definitions or shared ownership.
         let mut buses = Vec::with_capacity(document.buses.len());

@@ -4,6 +4,38 @@ pub fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
     lo + rng.f32() * (hi - lo)
 }
 
+pub fn random_gps_action(
+    rng: &mut fastrand::Rng,
+    pane_id: egui_tiles::TileId,
+    signals: &[daqcore::query::SignalRef],
+) -> daqviewer::action::Action {
+    if rng.bool() {
+        let channel = rng.bool().then(|| daqviewer::action::ChannelSpec {
+            signal: signals[rng.usize(0..signals.len())].clone(),
+            dashed: false,
+        });
+        daqviewer::action::Action::SetGpsColor { pane_id, channel }
+    } else {
+        let outlier_radius = [
+            daqviewer::panes::gps_plot::OutlierRadius::M250,
+            daqviewer::panes::gps_plot::OutlierRadius::M500,
+            daqviewer::panes::gps_plot::OutlierRadius::Km1,
+            daqviewer::panes::gps_plot::OutlierRadius::Km5,
+        ][rng.usize(0..4)];
+        let lod_window = [
+            daqviewer::panes::gps_plot::LodWindow::Min1,
+            daqviewer::panes::gps_plot::LodWindow::Min5,
+            daqviewer::panes::gps_plot::LodWindow::Min15,
+            daqviewer::panes::gps_plot::LodWindow::Min30,
+        ][rng.usize(0..4)];
+        daqviewer::action::Action::SetGpsOptions {
+            pane_id,
+            outlier_radius,
+            lod_window,
+        }
+    }
+}
+
 pub fn random_scatter_action(
     rng: &mut fastrand::Rng,
     pane_id: egui_tiles::TileId,
@@ -54,15 +86,19 @@ fn make_partition(
 
 pub fn make_fuzz_series(
     rng: &mut fastrand::Rng,
-    lod: daqcore::series::LodTier,
+    key: &daqcore::query::tile::TileKey,
 ) -> daqcore::series::SignalSeries {
     let base_ms = 10_000_i64;
-    let step_ms = 2_000_i64;
+    let step_ms = 1_000_i64;
     let count = rng.usize(0..16);
     let flat = rng.usize(0..6) == 0;
-    let base_val = f32_range(rng, -500.0, 500.0) as f64;
+    let (base_val, jitter) = match key.signal_key.as_str() {
+        "gps_coordinates.latitude" => (40.4237_f64, 0.001_f32),
+        "gps_coordinates.longitude" => (-86.9212_f64, 0.001_f32),
+        _ => (f32_range(rng, -500.0, 500.0) as f64, 50.0_f32),
+    };
 
-    match lod {
+    match key.lod {
         daqcore::series::LodTier::FullRes => {
             let mut samples = Vec::with_capacity(count);
             for i in 0..count {
@@ -71,7 +107,7 @@ pub fn make_fuzz_series(
                 } else if flat {
                     base_val
                 } else {
-                    base_val + f32_range(rng, -50.0, 50.0) as f64
+                    base_val + f32_range(rng, -jitter, jitter) as f64
                 };
                 samples.push(daqcore::series::RawSample {
                     utc_ms: base_ms + i as i64 * step_ms,
@@ -88,8 +124,8 @@ pub fn make_fuzz_series(
                 } else if flat {
                     (base_val, base_val, base_val)
                 } else {
-                    let spread = f32_range(rng, 0.0, 40.0) as f64;
-                    let mid = base_val + f32_range(rng, -30.0, 30.0) as f64;
+                    let spread = f32_range(rng, 0.0, jitter * 0.8) as f64;
+                    let mid = base_val + f32_range(rng, -jitter * 0.6, jitter * 0.6) as f64;
                     (mid - spread, mid + spread, mid)
                 };
                 buckets.push(daqcore::series::EnvelopeBucket {
@@ -163,6 +199,16 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
             ],
             ..Default::default()
         },
+    });
+
+    let database = daqcore::superdbc::database::Database::builder()
+        .signal("gps_coordinates", "latitude", "deg", Some("gps.lat"))
+        .signal("gps_coordinates", "longitude", "deg", Some("gps.lon"))
+        .build()
+        .expect("valid fuzz superdbc");
+    viewer.on_host_event(daqviewer::effect::HostEvent::SuperDbcLoaded {
+        sha256: "a".repeat(64),
+        database: Box::new(database),
     });
 
     (viewer, vec![yt, scatter, state, gps, custom])

@@ -7,6 +7,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
     let (mut viewer, pane_ids) = common::seed_viewer();
     let line_plot_id = pane_ids[0];
     let scatter_plot_id = pane_ids[1];
+    let gps_plot_id = pane_ids[3];
     let mut custom_host = daqviewer::host::NoopPaneHost;
     let mut effects = Vec::new();
     viewer.apply(
@@ -35,7 +36,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
         let height = common::f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
 
-        match rng.usize(0..13) {
+        match rng.usize(0..14) {
             0 => {
                 let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(0..5)];
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
@@ -137,6 +138,12 @@ fn fuzz_egui_monkey_interaction_invariants() {
             10 => {
                 let action = common::random_scatter_action(&mut rng, scatter_plot_id, &signals);
                 viewer.apply(action, &mut effects);
+                viewer.layout.make_active(|id, _| id == scatter_plot_id);
+            }
+            11 => {
+                let action = common::random_gps_action(&mut rng, gps_plot_id, &signals);
+                viewer.apply(action, &mut effects);
+                viewer.layout.make_active(|id, _| id == gps_plot_id);
             }
             _ => {
                 let action = if rng.bool() {
@@ -180,7 +187,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
                     error: "network error".to_owned(),
                 });
             } else {
-                let series = common::make_fuzz_series(&mut rng, key.lod);
+                let series = common::make_fuzz_series(&mut rng, &key);
                 viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded { key, series });
             }
         }
