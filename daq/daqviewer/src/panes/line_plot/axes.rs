@@ -38,6 +38,11 @@ impl UnitAxisTransform {
     }
 }
 
+struct GroupAccum {
+    unit: Option<String>,
+    bounds: (f64, f64),
+}
+
 struct UnitGroup {
     unit: String,
     transform: UnitAxisTransform,
@@ -58,8 +63,7 @@ impl YAxisLayout {
         partitions: &[daqcore::query::PartitionDescriptor],
         superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
     ) -> Self {
-        let mut units: Vec<Option<String>> = Vec::new();
-        let mut bounds: Vec<(f64, f64)> = Vec::new();
+        let mut accums: Vec<GroupAccum> = Vec::new();
         let mut trace_groups = Vec::with_capacity(traces.len());
 
         for (trace, result) in traces.iter().zip(queried) {
@@ -69,46 +73,54 @@ impl YAxisLayout {
             }
             let unit = pane::resolve_signal_unit(&trace.signal, timeline, partitions, superdbcs);
             let group_idx = match unit.and_then(|u| {
-                units
+                accums
                     .iter()
-                    .position(|existing| existing.as_deref() == Some(u))
+                    .position(|group| group.unit.as_deref() == Some(u))
             }) {
                 Some(idx) => idx,
                 None => {
-                    units.push(unit.map(str::to_owned));
-                    bounds.push((f64::INFINITY, f64::NEG_INFINITY));
-                    units.len() - 1
+                    accums.push(GroupAccum {
+                        unit: unit.map(str::to_owned),
+                        bounds: (f64::INFINITY, f64::NEG_INFINITY),
+                    });
+                    accums.len() - 1
                 }
             };
             trace_groups.push(Some(group_idx));
 
             if let Some(series) = &result.series {
-                extend_series_bounds(&mut bounds[group_idx], series);
+                extend_series_bounds(&mut accums[group_idx].bounds, series);
             }
         }
 
-        let primary_idx = bounds
+        let primary_idx = accums
             .iter()
-            .position(|(lo, hi)| lo.is_finite() && hi.is_finite())
+            .position(|group| group.bounds.0.is_finite() && group.bounds.1.is_finite())
             .unwrap_or(0);
-        for bound in &mut bounds {
-            *bound = normalize_bounds(bound.0, bound.1);
+        for group in &mut accums {
+            group.bounds = normalize_bounds(group.bounds.0, group.bounds.1);
         }
-        let primary_bounds = bounds.get(primary_idx).copied().unwrap_or((-1.0, 1.0));
+        let primary_bounds = accums
+            .get(primary_idx)
+            .map_or((-1.0, 1.0), |group| group.bounds);
         let (primary_min, primary_max) = primary_bounds;
 
-        let groups = units
+        let groups = accums
             .into_iter()
-            .zip(bounds)
             .enumerate()
-            .map(|(idx, (unit, (lo, hi)))| {
+            .map(|(idx, group)| {
                 let transform = if idx == primary_idx {
                     UnitAxisTransform::IDENTITY
                 } else {
-                    UnitAxisTransform::from_ranges(primary_min, primary_max, lo, hi)
+                    UnitAxisTransform::from_ranges(
+                        primary_min,
+                        primary_max,
+                        group.bounds.0,
+                        group.bounds.1,
+                    )
                 };
                 UnitGroup {
-                    unit: unit.unwrap_or_default(),
+                    unit: group.unit.unwrap_or_default(),
                     transform,
                 }
             })
