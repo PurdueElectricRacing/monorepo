@@ -16,11 +16,14 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-vscode.cmake-tools",
+        "plorefice.devicetree",
         "rashwell.tcl",
         "redhat.vscode-yaml",
         "rust-lang.rust-analyzer",
         "samuelcolvin.jinjahtml",
+        "tamasfe.even-better-toml",
         "tomoki1207.pdf",
+        "yocto-project.yocto-bitbake",
         "zainchen.json",
         "zixuanwang.linkerscript"
     ]
