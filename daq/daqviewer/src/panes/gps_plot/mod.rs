@@ -6,6 +6,11 @@ use std::fmt;
 const GPS_LAT_CANONICAL: &str = "gps.lat";
 const GPS_LON_CANONICAL: &str = "gps.lon";
 
+const HOVER_CROSSHAIR_ALPHA: f32 = 0.45;
+const HOVER_RING_RADIUS: f32 = 5.0;
+const HOVER_RING_WIDTH: f32 = 1.6;
+const HOVER_BADGE_BG_ALPHA: f32 = 0.90;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum OutlierRadius {
     M250,
@@ -71,6 +76,7 @@ impl LodWindow {
 #[derive(Default)]
 pub struct GpsPlotState {
     picker: ui::signal_picker::SignalPicker,
+    bounds_override: Option<egui_plot::PlotBounds>,
 }
 
 impl fmt::Debug for GpsPlotState {
@@ -136,7 +142,7 @@ pub fn show(
     };
     show_header(ui, tile_id, config, &queried, state, ctx);
     ui.separator();
-    show_plot(ui, tile_id, config, &queried, ctx);
+    show_plot(ui, tile_id, config, &queried, state, ctx);
 }
 
 fn show_header(
@@ -168,6 +174,17 @@ fn show_header(
                         pane_id: tile_id,
                         channel: Some(spec),
                     });
+                }
+
+                if ui
+                    .add_enabled(
+                        state.bounds_override.is_some(),
+                        egui::Button::new("Fit").small(),
+                    )
+                    .on_hover_text("Reset zoom to fit track")
+                    .clicked()
+                {
+                    state.bounds_override = None;
                 }
 
                 show_options_menu(ui, tile_id, config, ctx);
@@ -233,7 +250,8 @@ fn show_plot(
     tile_id: egui_tiles::TileId,
     config: &GpsPlot,
     queried: &QueriedGps<'_>,
-    ctx: &pane::PaneContext<'_>,
+    state: &mut GpsPlotState,
+    ctx: &mut pane::PaneContext<'_>,
 ) {
     let (points, color_range) = match (queried.lat.series.as_ref(), queried.lon.series.as_ref()) {
         (Some(lat), Some(lon)) => filter::build_track(
@@ -258,6 +276,7 @@ fn show_plot(
 
     let palette = ctx.theme.palette();
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
+    let auto_bounds = state.bounds_override.is_none();
     let polylines = filter::build_polylines(
         &points,
         ctx.timeline.playhead_utc_ms,
@@ -276,7 +295,7 @@ fn show_plot(
                 .x_axis_label("East [m]")
                 .y_axis_label("North [m]")
                 .data_aspect(1.0)
-                .auto_bounds(egui::Vec2b::TRUE)
+                .auto_bounds(egui::Vec2b::new(auto_bounds, auto_bounds))
                 .allow_drag(false)
                 .allow_zoom(false)
                 .allow_scroll(false)
@@ -287,6 +306,12 @@ fn show_plot(
                 .show_x(!blocked)
                 .show_y(!blocked)
                 .show(ui, |plot_ui| {
+                    if let Some(bounds) = state.bounds_override {
+                        plot_ui.set_plot_bounds(bounds);
+                    } else {
+                        plot_ui.set_auto_bounds(egui::Vec2b::TRUE);
+                    }
+
                     for line in polylines {
                         plot_ui.line(
                             egui_plot::Line::new("", line.points)
@@ -295,15 +320,124 @@ fn show_plot(
                                 .allow_hover(false),
                         );
                     }
+
+                    handle_plot_input(plot_ui, &points, state, ctx)
                 })
         })
         .inner;
 
     let frame = *plot_response.transform.frame();
     draw_playhead_marker(ui, &plot_response.transform, &points, ctx);
+    if let Some(hovered_idx) = plot_response.inner {
+        draw_hover_overlay(
+            ui,
+            &plot_response.transform,
+            points[hovered_idx],
+            queried.color.map(|(spec, _)| spec),
+            ctx,
+        );
+    }
     if let (Some((color_spec, _)), Some(range)) = (queried.color, color_range) {
         let unit = ctx.resolve_unit(&color_spec.signal).unwrap_or("");
         panes::color_scale::draw_colorbar(ui, frame, range, unit, palette);
+    }
+}
+
+fn handle_plot_input(
+    plot_ui: &mut egui_plot::PlotUi<'_>,
+    points: &[filter::TrackPoint],
+    state: &mut GpsPlotState,
+    ctx: &mut pane::PaneContext<'_>,
+) -> Option<usize> {
+    if ui::overlay::blocks_canvas_input(plot_ui.ctx()) {
+        return None;
+    }
+
+    match panes::handle_2d_pan_zoom(plot_ui) {
+        Some(panes::PlotNavAction::Reset) => {
+            state.bounds_override = None;
+            return None;
+        }
+        Some(panes::PlotNavAction::SetBounds(bounds)) => {
+            state.bounds_override = Some(bounds);
+        }
+        None => {}
+    }
+
+    let bounds = plot_ui.plot_bounds();
+    let coord = plot_ui.pointer_coordinate()?;
+    let idx = panes::nearest_point_index(points, coord, &bounds, |pt| (pt.east_m, pt.north_m))?;
+
+    if plot_ui.response().clicked() {
+        panes::seek_playhead(ctx, points[idx].utc_ms);
+    }
+
+    plot_ui.response().hovered().then_some(idx)
+}
+
+fn draw_hover_overlay(
+    ui: &egui::Ui,
+    transform: &egui_plot::PlotTransform,
+    pt: filter::TrackPoint,
+    color_spec: Option<&action::ChannelSpec>,
+    ctx: &pane::PaneContext<'_>,
+) {
+    let frame = *transform.frame();
+    let painter = ui.painter_at(frame);
+    let palette = ctx.theme.palette();
+    let pos = transform.position_from_point(&egui_plot::PlotPoint::new(pt.east_m, pt.north_m));
+
+    let crosshair_stroke = egui::Stroke::new(
+        1.0_f32,
+        palette.muted_text.gamma_multiply(HOVER_CROSSHAIR_ALPHA),
+    );
+    painter.line_segment(
+        [
+            egui::pos2(frame.left(), pos.y),
+            egui::pos2(frame.right(), pos.y),
+        ],
+        crosshair_stroke,
+    );
+    painter.line_segment(
+        [
+            egui::pos2(pos.x, frame.top()),
+            egui::pos2(pos.x, frame.bottom()),
+        ],
+        crosshair_stroke,
+    );
+
+    let ring_color = pt.color.map_or(palette.trace_color(0), |(_, c)| c);
+    painter.circle_stroke(
+        pos,
+        HOVER_RING_RADIUS,
+        egui::Stroke::new(HOVER_RING_WIDTH, ring_color),
+    );
+
+    let mut label = format!("E: {:.1} m  N: {:.1} m", pt.east_m, pt.north_m);
+    if let (Some((val, _)), Some(spec)) = (pt.color, color_spec) {
+        let unit = ctx.resolve_unit(&spec.signal).unwrap_or("");
+        if unit.is_empty() {
+            label.push_str(&format!("\n{}: {val:.2}", spec.signal.as_str()));
+        } else {
+            label.push_str(&format!("\n{}: {val:.2} {unit}", spec.signal.as_str()));
+        }
+    }
+
+    let galley = painter.layout_no_wrap(label, egui::FontId::monospace(10.0), palette.axis_text);
+    let pad = egui::vec2(6.0, 4.0);
+    let rect = egui::Rect::from_min_size(
+        frame.left_top() + egui::vec2(8.0, 8.0),
+        galley.size() + pad * 2.0,
+    );
+    if rect.right() <= frame.right() && rect.bottom() <= frame.bottom() {
+        painter.rect(
+            rect,
+            4.0,
+            palette.panel_bg.gamma_multiply(HOVER_BADGE_BG_ALPHA),
+            egui::Stroke::new(1.0_f32, palette.grid_line),
+            egui::StrokeKind::Inside,
+        );
+        painter.galley(rect.min + pad, galley, palette.axis_text);
     }
 }
 
