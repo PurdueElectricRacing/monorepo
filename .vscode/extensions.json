@@ -21,6 +21,7 @@
         "redhat.vscode-yaml",
         "rust-lang.rust-analyzer",
         "samuelcolvin.jinjahtml",
+        "tamasfe.even-better-toml",
         "tomoki1207.pdf",
         "yocto-project.yocto-bitbake",
         "zainchen.json",
