@@ -288,6 +288,8 @@ fn show_plot(
             plot.show(ui, |plot_ui| {
                 if let Some(ov) = state.bounds_override.as_ref() {
                     plot_ui.set_plot_bounds(ov.bounds);
+                } else {
+                    plot_ui.set_auto_bounds(egui::Vec2b::TRUE);
                 }
 
                 if config.show_g_rings {
@@ -324,7 +326,7 @@ fn show_plot(
 }
 
 fn handle_plot_input(
-    plot_ui: &egui_plot::PlotUi<'_>,
+    plot_ui: &mut egui_plot::PlotUi<'_>,
     config: &ScatterPlot,
     axes: (&daqcore::query::SignalRef, &daqcore::query::SignalRef),
     points: &[align::ScatterPoint],
@@ -335,9 +337,10 @@ fn handle_plot_input(
         return;
     }
 
-    let response = plot_ui.response();
+    let response = plot_ui.response().clone();
     if response.double_clicked() {
         state.bounds_override = None;
+        plot_ui.set_auto_bounds(egui::Vec2b::TRUE);
         return;
     }
 
