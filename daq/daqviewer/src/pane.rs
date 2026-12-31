@@ -10,10 +10,22 @@ pub enum Pane {
     Custom { kind: String, id: String },
 }
 
-#[derive(Debug)]
-pub enum PaneState {
-    LinePlot(panes::line_plot::LinePlotState),
-    ScatterPlot(panes::scatter_plot::ScatterPlotState),
+#[derive(Debug, Default)]
+pub struct PaneStates {
+    pub line_plot: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
+    pub scatter_plot: HashMap<egui_tiles::TileId, panes::scatter_plot::ScatterPlotState>,
+}
+
+impl PaneStates {
+    pub fn remove(&mut self, tile_id: egui_tiles::TileId) {
+        self.line_plot.remove(&tile_id);
+        self.scatter_plot.remove(&tile_id);
+    }
+
+    pub fn retain_tiles(&mut self, tiles: &egui_tiles::Tiles<Pane>) {
+        self.line_plot.retain(|id, _| tiles.get(*id).is_some());
+        self.scatter_plot.retain(|id, _| tiles.get(*id).is_some());
+    }
 }
 
 pub struct PaneContext<'a> {
@@ -123,7 +135,7 @@ pub fn resolve_signal_unit<'a>(
 
 pub struct ViewerTileBehavior<'a> {
     pub custom_host: &'a mut dyn host::CustomPaneHost,
-    pub pane_states: &'a mut HashMap<egui_tiles::TileId, PaneState>,
+    pub pane_states: &'a mut PaneStates,
     pub ctx: PaneContext<'a>,
 }
 
@@ -136,27 +148,12 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
     ) -> egui_tiles::UiResponse {
         match pane {
             Pane::LinePlot { traces } => {
-                let state = self.pane_states.entry(tile_id).or_insert_with(|| {
-                    PaneState::LinePlot(panes::line_plot::LinePlotState::default())
-                });
-                if !matches!(state, PaneState::LinePlot(_)) {
-                    *state = PaneState::LinePlot(panes::line_plot::LinePlotState::default());
-                }
-                if let PaneState::LinePlot(state) = state {
-                    panes::line_plot::show(ui, tile_id, traces, state, &mut self.ctx);
-                }
+                let state = self.pane_states.line_plot.entry(tile_id).or_default();
+                panes::line_plot::show(ui, tile_id, traces, state, &mut self.ctx);
             }
             Pane::ScatterPlot(config) => {
-                let state = self.pane_states.entry(tile_id).or_insert_with(|| {
-                    PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default())
-                });
-                if !matches!(state, PaneState::ScatterPlot(_)) {
-                    *state =
-                        PaneState::ScatterPlot(panes::scatter_plot::ScatterPlotState::default());
-                }
-                if let PaneState::ScatterPlot(state) = state {
-                    panes::scatter_plot::show(ui, tile_id, config, state, &mut self.ctx);
-                }
+                let state = self.pane_states.scatter_plot.entry(tile_id).or_default();
+                panes::scatter_plot::show(ui, tile_id, config, state, &mut self.ctx);
             }
             Pane::GpsMap { .. } => {
                 ui.label("GPS Map");

@@ -117,7 +117,7 @@ pub struct ViewerModel {
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     top_bar: ui::top_bar::TopBar,
-    pane_states: HashMap<egui_tiles::TileId, pane::PaneState>,
+    pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -139,7 +139,7 @@ impl ViewerModel {
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             top_bar: ui::top_bar::TopBar::default(),
-            pane_states: HashMap::new(),
+            pane_states: pane::PaneStates::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -357,7 +357,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.layout.remove_recursively(pane_id);
-                self.pane_states.remove(&pane_id);
+                self.pane_states.remove(pane_id);
                 self.needs_repaint = true;
             }
             action::Action::OpenOverlay(modal) => {
@@ -570,8 +570,7 @@ impl ViewerModel {
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
-        self.pane_states
-            .retain(|id, _| self.layout.tiles.get(*id).is_some());
+        self.pane_states.retain_tiles(&self.layout.tiles);
     }
 
     fn record_undo(&mut self) {
