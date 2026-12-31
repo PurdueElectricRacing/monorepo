@@ -91,6 +91,15 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
             },
         ],
     });
+    let scatter = tiles.insert_pane(daqviewer::pane::Pane::ScatterPlot(
+        daqviewer::panes::scatter_plot::ScatterPlot {
+            x: Some(daqviewer::action::ChannelSpec::raw("Motor.Rpm")),
+            y: Some(daqviewer::action::ChannelSpec::raw("Bms.PackVoltage")),
+            color: None,
+            equal_aspect: false,
+            show_g_rings: false,
+        },
+    ));
     let state = tiles.insert_pane(daqviewer::pane::Pane::StateLane {
         channels: Vec::new(),
     });
@@ -99,7 +108,8 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
         kind: "Bootloader".to_owned(),
         id: "boot-1".to_owned(),
     });
-    let root = tiles.insert_tab_tile(vec![yt, state, gps, custom]);
+    let right_tabs = tiles.insert_tab_tile(vec![scatter, state, gps, custom]);
+    let root = tiles.insert_horizontal_tile(vec![yt, right_tabs]);
     viewer.layout = egui_tiles::Tree::new(egui::Id::unique("fuzz_layout"), root, tiles);
 
     viewer.on_host_event(daqviewer::effect::HostEvent::CatalogLoaded {
@@ -124,7 +134,7 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
         },
     });
 
-    (viewer, vec![yt, state, gps, custom])
+    (viewer, vec![yt, scatter, state, gps, custom])
 }
 
 pub fn assert_model_invariants(viewer: &daqviewer::model::ViewerModel, step: usize) {

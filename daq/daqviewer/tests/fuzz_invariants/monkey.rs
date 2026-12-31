@@ -6,6 +6,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
     let mut rng = fastrand::Rng::with_seed(42);
     let (mut viewer, pane_ids) = common::seed_viewer();
     let line_plot_id = pane_ids[0];
+    let scatter_plot_id = pane_ids[1];
     let mut custom_host = daqviewer::host::NoopPaneHost;
     let mut effects = Vec::new();
     viewer.apply(
@@ -34,7 +35,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
         let height = common::f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
 
-        match rng.usize(0..12) {
+        match rng.usize(0..13) {
             0 => {
                 let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(0..5)];
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
@@ -128,6 +129,36 @@ fn fuzz_egui_monkey_interaction_invariants() {
                         daqviewer::action::Action::RemoveTrace {
                             pane_id: line_plot_id,
                             channel_idx: rng.usize(0..4),
+                        },
+                        &mut effects,
+                    );
+                }
+            }
+            10 => {
+                if rng.bool() {
+                    let slot = match rng.usize(0..3) {
+                        0 => daqviewer::action::ScatterSlot::X,
+                        1 => daqviewer::action::ScatterSlot::Y,
+                        _ => daqviewer::action::ScatterSlot::Color,
+                    };
+                    let channel = rng.bool().then(|| daqviewer::action::ChannelSpec {
+                        signal: signals[rng.usize(0..signals.len())].clone(),
+                        dashed: false,
+                    });
+                    viewer.apply(
+                        daqviewer::action::Action::SetScatterChannel {
+                            pane_id: scatter_plot_id,
+                            slot,
+                            channel,
+                        },
+                        &mut effects,
+                    );
+                } else {
+                    viewer.apply(
+                        daqviewer::action::Action::SetScatterOptions {
+                            pane_id: scatter_plot_id,
+                            equal_aspect: rng.bool(),
+                            show_g_rings: rng.bool(),
                         },
                         &mut effects,
                     );
