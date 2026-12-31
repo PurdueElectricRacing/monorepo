@@ -1,5 +1,5 @@
 use crate::{action, effect, host, model, panes, ui};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Pane {
@@ -33,8 +33,7 @@ pub struct PaneContext<'a> {
     pub theme: ui::theme::Theme,
     pub partitions: &'a [daqcore::query::PartitionDescriptor],
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
-    pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
-    pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
+    pub tile_states: &'a mut HashMap<daqcore::query::tile::TileKey, model::TileLoadState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -52,13 +51,37 @@ impl PaneContext<'_> {
             lod,
         };
         let result = self.query_engine.query(self.partitions, &request);
-        model::enqueue_missing_tiles(
-            &result.missing_tiles,
-            self.failed_tiles,
-            self.in_flight_tiles,
-            self.effects,
-        );
+        model::enqueue_missing_tiles(&result.missing_tiles, self.tile_states, self.effects);
         result
+    }
+
+    pub fn show_tile_load_status<'a>(
+        &self,
+        ui: &mut egui::Ui,
+        results: impl IntoIterator<Item = &'a daqcore::query::QueryResult>,
+    ) {
+        let mut loading = false;
+        let mut has_failed = false;
+        for res in results {
+            for key in &res.missing_tiles {
+                match self.tile_states.get(key) {
+                    Some(model::TileLoadState::InFlight) => loading = true,
+                    Some(model::TileLoadState::Failed(_)) => has_failed = true,
+                    None => {}
+                }
+            }
+        }
+        if loading {
+            ui.label(egui::RichText::new("Loading...").italics().small().weak());
+        }
+        if has_failed {
+            ui.label(
+                egui::RichText::new("Tile load failed")
+                    .italics()
+                    .small()
+                    .color(self.theme.palette().fault_error),
+            );
+        }
     }
 
     pub fn resolve_unit(&self, signal: &daqcore::query::SignalRef) -> Option<&str> {

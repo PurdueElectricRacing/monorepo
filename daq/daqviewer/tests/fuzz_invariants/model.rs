@@ -148,17 +148,30 @@ fn fuzz_viewer_model_state_machine_invariants() {
             }
             13 => {
                 let signal = &signals[rng.usize(0..signals.len())];
+                let failed_before: Vec<_> = viewer
+                    .tile_states
+                    .iter()
+                    .filter_map(|(key, state)| {
+                        matches!(state, daqviewer::model::TileLoadState::Failed(_))
+                            .then_some(key.clone())
+                    })
+                    .collect();
                 let _ =
                     viewer.query_signal(signal, daqcore::query::LodSelection::Auto, &mut effects);
                 for eff in &effects {
                     let daqviewer::effect::Effect::FetchTile(key) = eff;
                     assert!(
-                        !viewer.failed_tiles.contains_key(key),
+                        !failed_before.contains(key),
                         "step {step}: FetchTile emitted for already-failed tile {key:?}"
                     );
                     assert!(
                         !in_flight.contains(key),
                         "step {step}: duplicate FetchTile emitted for in-flight tile {key:?}"
+                    );
+                    assert_eq!(
+                        viewer.tile_states.get(key),
+                        Some(&daqviewer::model::TileLoadState::InFlight),
+                        "step {step}: FetchTile must record tile {key:?} as InFlight"
                     );
                     in_flight.push(key.clone());
                 }
@@ -188,8 +201,11 @@ fn fuzz_viewer_model_state_machine_invariants() {
 
         if viewer.active_day != prev_day {
             assert!(
-                viewer.failed_tiles.is_empty(),
-                "step {step}: changing active_day ({prev_day:?} -> {:?}) must clear failed_tiles",
+                !viewer
+                    .tile_states
+                    .values()
+                    .any(|state| matches!(state, daqviewer::model::TileLoadState::Failed(_))),
+                "step {step}: changing active_day ({prev_day:?} -> {:?}) must clear failed tiles",
                 viewer.active_day,
             );
         }

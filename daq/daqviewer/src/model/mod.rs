@@ -101,6 +101,12 @@ pub struct UndoSnapshot {
     pub layout: egui_tiles::Tree<pane::Pane>,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TileLoadState {
+    InFlight,
+    Failed(String),
+}
+
 /// Platform-agnostic viewer state driven by Actions, HostEvents, and an Effect outbox.
 #[derive(Debug)]
 pub struct ViewerModel {
@@ -114,8 +120,7 @@ pub struct ViewerModel {
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
     pub theme: ui::theme::Theme,
-    pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
-    in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
+    pub tile_states: HashMap<daqcore::query::tile::TileKey, TileLoadState>,
     top_bar: ui::top_bar::TopBar,
     pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
@@ -136,8 +141,7 @@ impl ViewerModel {
             undo: undo::UndoHistory::new(max_undo_depth),
             zoom_factor: DEFAULT_ZOOM_FACTOR,
             theme: ui::theme::Theme::Light,
-            failed_tiles: HashMap::new(),
-            in_flight_tiles: HashSet::new(),
+            tile_states: HashMap::new(),
             top_bar: ui::top_bar::TopBar::default(),
             pane_states: pane::PaneStates::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
@@ -227,7 +231,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.active_day = Some(day_id);
-                self.failed_tiles.clear();
+                self.clear_failed_tiles();
                 self.timeline.playing = false;
                 self.timeline.set_range(0, 0);
                 self.timeline_needs_fit = true;
@@ -400,20 +404,18 @@ impl ViewerModel {
     pub fn on_host_event(&mut self, event: effect::HostEvent) {
         match event {
             effect::HostEvent::TileLoaded { key, series } => {
-                self.in_flight_tiles.remove(&key);
-                self.failed_tiles.remove(&key);
+                self.tile_states.remove(&key);
                 self.query_engine.tile_cache.insert(key, series);
             }
             effect::HostEvent::TileFailed { key, error } => {
-                self.in_flight_tiles.remove(&key);
-                self.failed_tiles.insert(key, error);
+                self.tile_states.insert(key, TileLoadState::Failed(error));
             }
             effect::HostEvent::CatalogLoaded { source, snapshot } => {
                 match source {
                     effect::CatalogSource::Local => self.local_catalog = snapshot,
                     effect::CatalogSource::Remote => self.remote_catalog = Some(snapshot),
                 }
-                self.failed_tiles.clear();
+                self.clear_failed_tiles();
                 self.sync_query_engine_assets();
                 if self.timeline_needs_fit {
                     self.fit_timeline_to_active_day();
@@ -441,12 +443,7 @@ impl ViewerModel {
             lod,
         };
         let result = self.query_engine.query(&partitions, &request);
-        enqueue_missing_tiles(
-            &result.missing_tiles,
-            &self.failed_tiles,
-            &mut self.in_flight_tiles,
-            effects,
-        );
+        enqueue_missing_tiles(&result.missing_tiles, &mut self.tile_states, effects);
         result
     }
 
@@ -505,8 +502,7 @@ impl ViewerModel {
                         theme: self.theme,
                         partitions: &partition_descriptors,
                         query_engine: &mut self.query_engine,
-                        in_flight_tiles: &mut self.in_flight_tiles,
-                        failed_tiles: &self.failed_tiles,
+                        tile_states: &mut self.tile_states,
                         effects,
                         pending_actions: &mut pending_actions,
                     },
@@ -563,7 +559,7 @@ impl ViewerModel {
 
     fn restore(&mut self, snapshot: UndoSnapshot) {
         if self.active_day != snapshot.active_day {
-            self.failed_tiles.clear();
+            self.clear_failed_tiles();
         }
         self.active_day = snapshot.active_day;
         self.timeline
@@ -644,16 +640,20 @@ impl ViewerModel {
             self.query_engine.assets.insert(id.clone(), asset.clone());
         }
     }
+    fn clear_failed_tiles(&mut self) {
+        self.tile_states
+            .retain(|_, state| !matches!(state, TileLoadState::Failed(_)));
+    }
 }
 
 pub fn enqueue_missing_tiles(
     missing: &[daqcore::query::tile::TileKey],
-    failed_tiles: &HashMap<daqcore::query::tile::TileKey, String>,
-    in_flight_tiles: &mut HashSet<daqcore::query::tile::TileKey>,
+    tile_states: &mut HashMap<daqcore::query::tile::TileKey, TileLoadState>,
     effects: &mut Vec<effect::Effect>,
 ) {
     for key in missing {
-        if !failed_tiles.contains_key(key) && in_flight_tiles.insert(key.clone()) {
+        if !tile_states.contains_key(key) {
+            tile_states.insert(key.clone(), TileLoadState::InFlight);
             effects.push(effect::Effect::FetchTile(key.clone()));
         }
     }

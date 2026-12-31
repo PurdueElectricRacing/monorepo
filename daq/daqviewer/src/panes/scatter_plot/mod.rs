@@ -79,17 +79,6 @@ fn show_header(
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let loading = queried.iter().flatten().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.in_flight_tiles.contains(key))
-    });
-    let has_failed = queried.iter().flatten().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.failed_tiles.contains_key(key))
-    });
-
     egui::ScrollArea::horizontal()
         .id_salt(("scatter_plot_header", tile_id))
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
@@ -123,18 +112,7 @@ fn show_header(
                     ctx,
                 );
                 show_options_menu(ui, tile_id, config, ctx);
-
-                if loading {
-                    ui.label(egui::RichText::new("Loading...").italics().small().weak());
-                }
-                if has_failed {
-                    ui.label(
-                        egui::RichText::new("Tile load failed")
-                            .italics()
-                            .small()
-                            .color(ctx.theme.palette().fault_error),
-                    );
-                }
+                ctx.show_tile_load_status(ui, queried.iter().flatten().copied());
             });
         });
 }

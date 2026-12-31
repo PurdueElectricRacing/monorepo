@@ -50,7 +50,6 @@ impl AxisDomain {
 pub struct LinePlotState {
     picker: ui::signal_picker::SignalPicker,
     hidden_traces: HashSet<daqcore::query::SignalRef>,
-    hovered_trace: Option<usize>,
     interaction: interaction::InteractionState,
 }
 
@@ -76,9 +75,9 @@ pub fn show(
         .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
         .collect();
 
-    show_trace_header(ui, tile_id, traces, &queried, state, ctx);
+    let hovered_trace = show_trace_header(ui, tile_id, traces, &queried, state, ctx);
     ui.separator();
-    show_plot(ui, tile_id, traces, &queried, state, ctx);
+    show_plot(ui, tile_id, traces, &queried, hovered_trace, state, ctx);
 }
 
 fn show_plot(
@@ -86,6 +85,7 @@ fn show_plot(
     tile_id: egui_tiles::TileId,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
+    hovered_trace: Option<&daqcore::query::SignalRef>,
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -145,7 +145,7 @@ fn show_plot(
                         };
                         let color = palette
                             .trace_color(idx)
-                            .gamma_multiply(focus_alpha(state.hovered_trace, idx));
+                            .gamma_multiply(focus_alpha(hovered_trace, &trace.signal));
                         let style = if trace.dashed {
                             egui_plot::LineStyle::dashed_dense()
                         } else {
@@ -187,6 +187,7 @@ fn show_plot(
             traces,
             queried,
             &y_layout,
+            hovered_trace,
             state,
             ctx,
         );
@@ -204,12 +205,14 @@ fn show_plot(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_playhead_markers(
     ui: &egui::Ui,
     transform: &egui_plot::PlotTransform,
     traces: &[action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
     y_layout: &axes::YAxisLayout,
+    hovered_trace: Option<&daqcore::query::SignalRef>,
     state: &LinePlotState,
     ctx: &pane::PaneContext<'_>,
 ) {
@@ -252,7 +255,7 @@ fn draw_playhead_markers(
             if frame.expand(2.0).contains(pos) {
                 let color = palette
                     .trace_color(idx)
-                    .gamma_multiply(focus_alpha(state.hovered_trace, idx));
+                    .gamma_multiply(focus_alpha(hovered_trace, &trace.signal));
                 painter.circle_filled(pos, PLAYHEAD_DOT_RADIUS, color);
                 painter.circle_stroke(
                     pos,
@@ -287,25 +290,14 @@ fn draw_playhead_markers(
     ));
 }
 
-fn show_trace_header(
+fn show_trace_header<'a>(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    traces: &[action::ChannelSpec],
+    traces: &'a [action::ChannelSpec],
     queried: &[daqcore::query::QueryResult],
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
-) {
-    let loading = queried.iter().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.in_flight_tiles.contains(key))
-    });
-    let has_failed = queried.iter().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.failed_tiles.contains_key(key))
-    });
-
+) -> Option<&'a daqcore::query::SignalRef> {
     let mut hovered_trace = None;
     egui::ScrollArea::horizontal()
         .id_salt(("line_plot_header", tile_id))
@@ -316,25 +308,15 @@ fn show_trace_header(
 
                 for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
                     if show_trace_chip(ui, tile_id, idx, trace, result, state, ctx) {
-                        hovered_trace = Some(idx);
+                        hovered_trace = Some(&trace.signal);
                     }
                 }
 
-                if loading {
-                    ui.label(egui::RichText::new("Loading...").italics().small().weak());
-                }
-                if has_failed {
-                    ui.label(
-                        egui::RichText::new("Tile load failed")
-                            .italics()
-                            .small()
-                            .color(ctx.theme.palette().fault_error),
-                    );
-                }
+                ctx.show_tile_load_status(ui, queried);
             });
         });
 
-    state.hovered_trace = hovered_trace;
+    hovered_trace
 }
 
 fn show_add_trace_button(
@@ -465,8 +447,11 @@ fn show_trace_chip(
     visible && ui.rect_contains_pointer(pill.response.rect)
 }
 
-fn focus_alpha(hovered: Option<usize>, trace_idx: usize) -> f32 {
-    if hovered.is_some_and(|focused| focused != trace_idx) {
+fn focus_alpha(
+    hovered: Option<&daqcore::query::SignalRef>,
+    signal: &daqcore::query::SignalRef,
+) -> f32 {
+    if hovered.is_some_and(|focused| focused != signal) {
         DIMMED_TRACE_ALPHA
     } else {
         1.0
