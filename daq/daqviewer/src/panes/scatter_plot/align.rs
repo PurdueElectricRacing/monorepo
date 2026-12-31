@@ -106,8 +106,10 @@ pub fn bin_color_points(
     if z_min.is_finite() && z_max.is_finite() {
         let z_span = (z_max - z_min).abs().max(1e-9);
         let mut raw_bins: Vec<Vec<[f64; 2]>> = vec![Vec::new(); GRADIENT_BINS];
+        let mut no_z: Vec<[f64; 2]> = Vec::new();
         for pt in points {
             let Some(z) = pt.z else {
+                no_z.push([pt.x, pt.y]);
                 continue;
             };
             let norm = ((z - z_min) / z_span).clamp(0.0, 1.0);
@@ -115,15 +117,17 @@ pub fn bin_color_points(
             raw_bins[bin].push([pt.x, pt.y]);
         }
 
-        let bins = raw_bins
-            .into_iter()
-            .enumerate()
-            .filter(|(_, pts)| !pts.is_empty())
-            .map(|(bin_idx, pts)| {
-                let t = bin_idx as f32 / (GRADIENT_BINS - 1) as f32;
-                (scalar_to_color(t).gamma_multiply(POINT_GRADIENT_ALPHA), pts)
-            })
-            .collect();
+        let mut bins = Vec::with_capacity(GRADIENT_BINS + 1);
+        if !no_z.is_empty() {
+            bins.push((default_color, no_z));
+        }
+        for (bin_idx, pts) in raw_bins.into_iter().enumerate() {
+            if pts.is_empty() {
+                continue;
+            }
+            let t = bin_idx as f32 / (GRADIENT_BINS - 1) as f32;
+            bins.push((scalar_to_color(t).gamma_multiply(POINT_GRADIENT_ALPHA), pts));
+        }
 
         return (bins, Some((z_min, z_max)));
     }
@@ -136,12 +140,15 @@ pub fn comet_slice(
     points: &[ScatterPoint],
     playhead_utc_ms: i64,
 ) -> Option<(usize, ops::RangeInclusive<usize>)> {
-    if points.is_empty() {
+    let hi = points.partition_point(|pt| pt.utc_ms <= playhead_utc_ms);
+    if hi == 0 {
         return None;
     }
-    let hi = points.partition_point(|pt| pt.utc_ms <= playhead_utc_ms);
-    let play_idx = hi.saturating_sub(1).min(points.len() - 1);
-    let trail_start = points[play_idx].utc_ms.saturating_sub(COMET_TRAIL_MS);
+    let play_idx = hi - 1;
+    let trail_start = playhead_utc_ms.saturating_sub(COMET_TRAIL_MS);
+    if points[play_idx].utc_ms < trail_start {
+        return None;
+    }
     let lo = points
         .partition_point(|pt| pt.utc_ms < trail_start)
         .min(play_idx);
