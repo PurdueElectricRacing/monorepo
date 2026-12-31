@@ -3,7 +3,6 @@ mod filter;
 use crate::{action, pane, panes, ui};
 use std::fmt;
 
-const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 const GPS_LAT_CANONICAL: &str = "gps.lat";
 const GPS_LON_CANONICAL: &str = "gps.lon";
 
@@ -163,55 +162,50 @@ fn show_options_menu(
     config: &GpsPlot,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    egui::containers::menu::MenuButton::new("…")
-        .config(
-            egui::containers::menu::MenuConfig::new()
-                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
-        )
-        .ui(ui, |ui| {
-            ui.label(egui::RichText::new("Outlier Radius").weak().small());
-            ui.horizontal(|ui| {
-                for radius in OutlierRadius::ALL {
-                    if ui
-                        .selectable_label(config.outlier_radius == radius, radius.label())
-                        .clicked()
-                    {
-                        ctx.pending_actions.push(action::Action::SetGpsOptions {
-                            pane_id: tile_id,
-                            outlier_radius: radius,
-                            lod_window: config.lod_window,
-                        });
-                    }
-                }
-            });
-
-            ui.label(egui::RichText::new("Full-Res LOD Window").weak().small());
-            ui.horizontal(|ui| {
-                for window in LodWindow::ALL {
-                    if ui
-                        .selectable_label(config.lod_window == window, window.label())
-                        .clicked()
-                    {
-                        ctx.pending_actions.push(action::Action::SetGpsOptions {
-                            pane_id: tile_id,
-                            outlier_radius: config.outlier_radius,
-                            lod_window: window,
-                        });
-                    }
-                }
-            });
-
-            if config.color.is_some() {
-                ui.separator();
-                if ui.button("Clear Color").clicked() {
-                    ctx.pending_actions.push(action::Action::SetGpsColor {
+    panes::show_options_menu(ui, |ui| {
+        ui.label(egui::RichText::new("Outlier Radius").weak().small());
+        ui.horizontal(|ui| {
+            for radius in OutlierRadius::ALL {
+                if ui
+                    .selectable_label(config.outlier_radius == radius, radius.label())
+                    .clicked()
+                {
+                    ctx.pending_actions.push(action::Action::SetGpsOptions {
                         pane_id: tile_id,
-                        channel: None,
+                        outlier_radius: radius,
+                        lod_window: config.lod_window,
                     });
-                    ui.close();
                 }
             }
         });
+
+        ui.label(egui::RichText::new("Full-Res LOD Window").weak().small());
+        ui.horizontal(|ui| {
+            for window in LodWindow::ALL {
+                if ui
+                    .selectable_label(config.lod_window == window, window.label())
+                    .clicked()
+                {
+                    ctx.pending_actions.push(action::Action::SetGpsOptions {
+                        pane_id: tile_id,
+                        outlier_radius: config.outlier_radius,
+                        lod_window: window,
+                    });
+                }
+            }
+        });
+
+        if config.color.is_some() {
+            ui.separator();
+            if ui.button("Clear Color").clicked() {
+                ctx.pending_actions.push(action::Action::SetGpsColor {
+                    pane_id: tile_id,
+                    channel: None,
+                });
+                ui.close();
+            }
+        }
+    });
 }
 
 fn show_plot(
@@ -256,8 +250,11 @@ fn show_plot(
 
     let plot_response = ui
         .scope(|ui| {
-            ui.visuals_mut().override_text_color =
-                Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
+            ui.visuals_mut().override_text_color = Some(
+                palette
+                    .muted_text
+                    .gamma_multiply(panes::PLOT_GRID_TEXT_ALPHA),
+            );
 
             egui_plot::Plot::new(("gps_plot", tile_id))
                 .x_axis_label("East [m]")

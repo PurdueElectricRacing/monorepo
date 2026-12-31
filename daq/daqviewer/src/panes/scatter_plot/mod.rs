@@ -3,7 +3,6 @@ mod align;
 use crate::{action, pane, panes, ui};
 use std::{f64, fmt};
 
-const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 const POINT_RADIUS: f32 = 2.4;
 const DEFAULT_POINT_ALPHA: f32 = 0.72;
 const G_RING_ALPHA: f32 = 0.35;
@@ -167,36 +166,31 @@ fn show_options_menu(
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    egui::containers::menu::MenuButton::new("…")
-        .config(
-            egui::containers::menu::MenuConfig::new()
-                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
-        )
-        .ui(ui, |ui| {
-            let mut equal_aspect = config.equal_aspect;
-            let mut show_g_rings = config.show_g_rings;
-            let changed_eq = ui.checkbox(&mut equal_aspect, "1:1 Aspect Ratio").changed();
-            let changed_rings = ui.checkbox(&mut show_g_rings, "Show G-Rings").changed();
-            if changed_eq || changed_rings {
-                ctx.pending_actions.push(action::Action::SetScatterOptions {
-                    pane_id: tile_id,
-                    equal_aspect,
-                    show_g_rings,
-                });
-            }
-            if state.bounds_override.is_some() && ui.button("Reset Axis Zoom").clicked() {
-                state.bounds_override = None;
-                ui.close();
-            }
-            if config.color.is_some() && ui.button("Clear Color (Z)").clicked() {
-                ctx.pending_actions.push(action::Action::SetScatterChannel {
-                    pane_id: tile_id,
-                    slot: action::ScatterSlot::Color,
-                    channel: None,
-                });
-                ui.close();
-            }
-        });
+    panes::show_options_menu(ui, |ui| {
+        let mut equal_aspect = config.equal_aspect;
+        let mut show_g_rings = config.show_g_rings;
+        let changed_eq = ui.checkbox(&mut equal_aspect, "1:1 Aspect Ratio").changed();
+        let changed_rings = ui.checkbox(&mut show_g_rings, "Show G-Rings").changed();
+        if changed_eq || changed_rings {
+            ctx.pending_actions.push(action::Action::SetScatterOptions {
+                pane_id: tile_id,
+                equal_aspect,
+                show_g_rings,
+            });
+        }
+        if state.bounds_override.is_some() && ui.button("Reset Axis Zoom").clicked() {
+            state.bounds_override = None;
+            ui.close();
+        }
+        if config.color.is_some() && ui.button("Clear Color (Z)").clicked() {
+            ctx.pending_actions.push(action::Action::SetScatterChannel {
+                pane_id: tile_id,
+                slot: action::ScatterSlot::Color,
+                channel: None,
+            });
+            ui.close();
+        }
+    });
 }
 
 fn show_plot(
@@ -242,8 +236,11 @@ fn show_plot(
     // keep them subdued so scatter points and the playhead comet stand out.
     let plot_response = ui
         .scope(|ui| {
-            ui.visuals_mut().override_text_color =
-                Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
+            ui.visuals_mut().override_text_color = Some(
+                palette
+                    .muted_text
+                    .gamma_multiply(panes::PLOT_GRID_TEXT_ALPHA),
+            );
 
             let mut plot = egui_plot::Plot::new(("scatter_plot", tile_id))
                 .x_axis_label(x_label)
