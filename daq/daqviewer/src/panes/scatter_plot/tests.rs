@@ -9,6 +9,37 @@ fn raw_series(samples: &[(i64, f64)]) -> daqcore::series::SignalSeries {
     )
 }
 
+fn scatter_app() -> test_support::TestViewer {
+    let mut app = test_support::TestViewer::with_day(0, 100_000, 0, 100_000);
+    let mut tiles = egui_tiles::Tiles::default();
+    let plot_id = tiles.insert_pane(pane::Pane::ScatterPlot(panes::scatter_plot::ScatterPlot {
+        x: Some(action::ChannelSpec::raw("Motor.Rpm")),
+        y: Some(action::ChannelSpec::raw("Bms.PackVoltage")),
+        color: None,
+        equal_aspect: false,
+        show_g_rings: false,
+    }));
+    app.viewer.layout =
+        egui_tiles::Tree::new(egui::Id::unique("scatter_plot_test_layout"), plot_id, tiles);
+
+    for (signal, samples) in [
+        ("Motor.Rpm", vec![(10_000, 0.0), (80_000, 100.0)]),
+        ("Bms.PackVoltage", vec![(10_000, 0.0), (80_000, 100.0)]),
+    ] {
+        app.viewer.on_host_event(effect::HostEvent::TileLoaded {
+            key: daqcore::query::tile::TileKey {
+                partition_id: "p1".to_owned(),
+                signal_key: signal.to_owned(),
+                lod: daqcore::series::LodTier::FullRes,
+            },
+            series: raw_series(&samples),
+        });
+    }
+
+    app.step(Vec::new());
+    app
+}
+
 #[test]
 fn align_scatter_interpolates_rejects_dropouts_caps_points_and_slices_comet() {
     let x = raw_series(&[
@@ -59,35 +90,9 @@ fn align_scatter_interpolates_rejects_dropouts_caps_points_and_slices_comet() {
 
 #[test]
 fn click_seeks_nearest_point_pauses_playback_and_respects_overlay() {
-    let mut app = test_support::TestViewer::with_day(0, 100_000, 0, 100_000);
-    let mut tiles = egui_tiles::Tiles::default();
-    let plot_id = tiles.insert_pane(pane::Pane::ScatterPlot(panes::scatter_plot::ScatterPlot {
-        x: Some(action::ChannelSpec::raw("Motor.Rpm")),
-        y: Some(action::ChannelSpec::raw("Bms.PackVoltage")),
-        color: None,
-        equal_aspect: false,
-        show_g_rings: false,
-    }));
-    app.viewer.layout =
-        egui_tiles::Tree::new(egui::Id::unique("scatter_plot_test_layout"), plot_id, tiles);
-
-    for (signal, samples) in [
-        ("Motor.Rpm", vec![(10_000, 0.0), (80_000, 100.0)]),
-        ("Bms.PackVoltage", vec![(10_000, 0.0), (80_000, 100.0)]),
-    ] {
-        app.viewer.on_host_event(effect::HostEvent::TileLoaded {
-            key: daqcore::query::tile::TileKey {
-                partition_id: "p1".to_owned(),
-                signal_key: signal.to_owned(),
-                lod: daqcore::series::LodTier::FullRes,
-            },
-            series: raw_series(&samples),
-        });
-    }
-
+    let mut app = scatter_app();
     app.apply(action::Action::SetPlayhead(10_000));
     app.apply(action::Action::SetPlaying(true));
-    app.step(Vec::new());
 
     app.click(egui::pos2(620.0, 160.0));
     assert!(
@@ -104,5 +109,36 @@ fn click_seeks_nearest_point_pauses_playback_and_respects_overlay() {
     assert_eq!(
         app.viewer.timeline.playhead_utc_ms, 80_000,
         "clicking scatter plot while overlay is open must not move playhead"
+    );
+}
+
+#[test]
+fn double_click_resets_zoom_back_to_auto_bounds() {
+    let mut app = scatter_app();
+    let lower_left = egui::pos2(180.0, 440.0);
+    let upper_right = egui::pos2(620.0, 160.0);
+
+    // Zoom deeply into the lower-left point so the upper-right pixel is still closer to (0, 0).
+    for _ in 0..10 {
+        app.wheel(lower_left, 4.0);
+    }
+    app.apply(action::Action::SetPlayhead(80_000));
+    app.click(upper_right);
+    assert_eq!(
+        app.viewer.timeline.playhead_utc_ms, 10_000,
+        "zoomed-in upper-right click should still resolve to the lower-left point"
+    );
+
+    // Advance past egui's multi-click window, then double-click to reset back to auto-bounds.
+    let center = egui::pos2(400.0, 300.0);
+    app.step_at(2.0, Vec::new());
+    app.click(center);
+    app.click(center);
+    app.step_at(4.0, Vec::new());
+
+    app.click(upper_right);
+    assert_eq!(
+        app.viewer.timeline.playhead_utc_ms, 80_000,
+        "double-click reset must restore egui_plot auto_bounds covering both points"
     );
 }
