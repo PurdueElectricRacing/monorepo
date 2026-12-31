@@ -16,16 +16,12 @@
 
 ## Build Instructions
 1. Follow Yocto quickstart [link](https://docs.yoctoproject.org/wrynose/brief-yoctoprojectqs/)
-2. Clone this repo with submodules
-```bash
-git submodule update --init --recursive
-```
-3. Build the image
+2. Build the image from the monorepo's `yocto/` directory
 ```bash
 source ./setup-build.sh
 bitbake torque-vectoring-image
 ```
-4. Decompress the image into flashable format `torque-vectoring.img` at the repo root
+3. Decompress the image into flashable format `torque-vectoring.img` in the monorepo's `yocto/` directory
 ```bash
 ../extract-build.sh
 ```
