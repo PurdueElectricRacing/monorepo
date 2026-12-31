@@ -1,5 +1,4 @@
 use crate::panes;
-use std::f64;
 
 pub const DEFAULT_MAX_DISTANCE_M: u32 = 500;
 pub const MIN_MAX_DISTANCE_M: u32 = 50;
@@ -105,7 +104,7 @@ pub fn build_track(
         return GpsTrack::default();
     };
 
-    let lat_scale = (f64::consts::PI / 180.0) * EARTH_RADIUS_METERS;
+    let lat_scale = 1.0_f64.to_radians() * EARTH_RADIUS_METERS;
     let lon_scale = lat_scale * origin_lat.to_radians().cos();
     let max_dist = f64::from(max_distance_m);
 
