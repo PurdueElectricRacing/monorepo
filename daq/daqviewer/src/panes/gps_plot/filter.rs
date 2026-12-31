@@ -2,13 +2,17 @@ use crate::panes;
 
 const OVERVIEW_10HZ_MULTIPLIER: i64 = 6;
 const EARTH_RADIUS_METERS: f64 = 6_371_008.8;
+const MAX_ABS_LAT_DEG: f64 = 90.0;
+const MAX_ABS_LON_DEG: f64 = 180.0;
 const MIN_NONZERO_DEG: f64 = 1e-4;
 const MAX_OVERVIEW_BUCKET_SPAN_DEG: f64 = 0.01;
 const MAX_GPS_STEP_SPEED_MPS: f64 = 80.0;
+const MIN_STEP_DT_SECS: f64 = 0.02;
 const MAX_CONTIGUOUS_GAP_MS: i64 = 2_500;
 const MAX_CONTIGUOUS_STEP_METERS: f64 = 50.0;
 const MIN_GPS_STALENESS_MS: i64 = 1_000;
 const MAX_TRAIL_POINTS: usize = 2_048;
+const MIN_COLOR_SPAN: f64 = 1e-9;
 
 const PAST_ALPHA: f32 = 0.92;
 const FUTURE_ALPHA: f32 = 0.30;
@@ -50,8 +54,8 @@ pub fn build_track(
     color_series: Option<&daqcore::series::SignalSeries>,
     max_distance_m: f64,
 ) -> (Vec<TrackPoint>, Option<(f64, f64)>) {
-    let clean_lat = sanitize_coordinate_series(lat_series, 90.0);
-    let clean_lon = sanitize_coordinate_series(lon_series, 180.0);
+    let clean_lat = sanitize_coordinate_series(lat_series, MAX_ABS_LAT_DEG);
+    let clean_lon = sanitize_coordinate_series(lon_series, MAX_ABS_LON_DEG);
     let candidates: Vec<(i64, f64, f64)> =
         panes::resample::align_pair(&clean_lat, &clean_lon, MIN_GPS_STALENESS_MS)
             .into_iter()
@@ -80,7 +84,7 @@ pub fn build_track(
             let dt_ms = utc_ms.saturating_sub(prev_t);
             if dt_ms > 0 && dt_ms <= MAX_CONTIGUOUS_GAP_MS {
                 let step_m = (east_m - prev_e).hypot(north_m - prev_n);
-                let dt_s = (dt_ms as f64 / 1000.0).max(0.02);
+                let dt_s = (dt_ms as f64 / 1000.0).max(MIN_STEP_DT_SECS);
                 if step_m / dt_s > MAX_GPS_STEP_SPEED_MPS {
                     continue;
                 }
@@ -238,7 +242,7 @@ fn attach_color(
         return None;
     }
 
-    let span = (max_v - min_v).abs().max(1e-9);
+    let span = (max_v - min_v).abs().max(MIN_COLOR_SPAN);
     for (pt, val) in points.iter_mut().zip(resampled) {
         pt.norm_color = val.map(|v| ((v - min_v) / span).clamp(0.0, 1.0) as f32);
     }

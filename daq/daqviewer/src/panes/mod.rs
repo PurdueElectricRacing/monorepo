@@ -4,16 +4,22 @@ pub mod line_plot;
 pub mod resample;
 pub mod scatter_plot;
 
+const BULLSEYE_FILL_RADIUS: f32 = 5.4;
+const BULLSEYE_INNER_RING_RADIUS: f32 = 6.0;
+const BULLSEYE_INNER_RING_WIDTH: f32 = 1.6;
+const BULLSEYE_OUTER_RING_RADIUS: f32 = 7.2;
+const BULLSEYE_OUTER_RING_WIDTH: f32 = 1.2;
+
 pub fn draw_playhead_bullseye(painter: &egui::Painter, center: egui::Pos2, color: egui::Color32) {
-    painter.circle_filled(center, 5.4_f32, color);
+    painter.circle_filled(center, BULLSEYE_FILL_RADIUS, color);
     painter.circle_stroke(
         center,
-        6.0_f32,
-        egui::Stroke::new(1.6_f32, egui::Color32::BLACK),
+        BULLSEYE_INNER_RING_RADIUS,
+        egui::Stroke::new(BULLSEYE_INNER_RING_WIDTH, egui::Color32::BLACK),
     );
     painter.circle_stroke(
         center,
-        7.2_f32,
-        egui::Stroke::new(1.2_f32, egui::Color32::WHITE),
+        BULLSEYE_OUTER_RING_RADIUS,
+        egui::Stroke::new(BULLSEYE_OUTER_RING_WIDTH, egui::Color32::WHITE),
     );
 }

@@ -117,15 +117,7 @@ pub fn show(
     let queried = [Some(&lat_res), Some(&lon_res), color_res.as_ref()];
     show_header(ui, tile_id, config, &queried, state, ctx);
     ui.separator();
-    show_plot(
-        ui,
-        tile_id,
-        config,
-        &lat_res,
-        &lon_res,
-        color_res.as_ref(),
-        ctx,
-    );
+    show_plot(ui, tile_id, config, queried, ctx);
 }
 
 fn show_header(
@@ -226,12 +218,14 @@ fn show_plot(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     config: &GpsPlot,
-    lat_res: &daqcore::query::QueryResult,
-    lon_res: &daqcore::query::QueryResult,
-    color_res: Option<&daqcore::query::QueryResult>,
+    queried: [Option<&daqcore::query::QueryResult>; 3],
     ctx: &pane::PaneContext<'_>,
 ) {
-    let (points, color_range) = match (lat_res.series.as_ref(), lon_res.series.as_ref()) {
+    let [lat_res, lon_res, color_res] = queried;
+    let (points, color_range) = match (
+        lat_res.and_then(|res| res.series.as_ref()),
+        lon_res.and_then(|res| res.series.as_ref()),
+    ) {
         (Some(lat), Some(lon)) => filter::build_track(
             lat,
             lon,
