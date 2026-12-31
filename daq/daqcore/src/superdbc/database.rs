@@ -500,6 +500,10 @@ impl Bus {
     }
 }
 
+const FLOAT32_BITS: num::NonZeroU64 = num::NonZeroU64::new(32).expect("32 is non-zero");
+const DEFAULT_BAUD_RATE: num::NonZeroU64 =
+    num::NonZeroU64::new(500_000).expect("500_000 is non-zero");
+
 /// Lightweight builder for constructing a validated SuperDBC database in code without hand-writing JSON.
 #[derive(Default)]
 pub struct DatabaseBuilder {
@@ -549,7 +553,7 @@ impl DatabaseBuilder {
                     })?,
                     raw_type: superdbc::model::RawType::Float32,
                     start_bit: (sig_idx as i64) * 32,
-                    bit_length: num::NonZeroU64::new(32).expect("non-zero"),
+                    bit_length: FLOAT32_BITS,
                     byte_order: superdbc::model::ByteOrder::LittleEndian,
                     scale: 1.0,
                     offset: 0.0,
@@ -561,7 +565,13 @@ impl DatabaseBuilder {
                     fault_priority: None,
                 });
             }
-            let length_bytes = ((compiled_sigs.len() as i64) * 4).clamp(1, 64);
+            let length_bytes = (compiled_sigs.len() as i64) * 4;
+            if length_bytes > 64 {
+                return Err(superdbc::error::ParseError::definition(
+                    &msg_name,
+                    "a message holds at most 16 float32 signals",
+                ));
+            }
             messages.push(superdbc::model::MessageModel {
                 id: 100 + idx as i64,
                 is_extended_id: false,
@@ -586,7 +596,7 @@ impl DatabaseBuilder {
                 .map_err(|e| superdbc::error::ParseError::definition("VCAN", e.to_string()))?,
             superdbc::model::BusExport {
                 bus_id: 0,
-                baud_rate: num::NonZeroU64::new(500_000).expect("non-zero"),
+                baud_rate: DEFAULT_BAUD_RATE,
                 nodes: vec![superdbc::model::NodeExport {
                     name: superdbc::model::Name::try_from("TEST").map_err(|e| {
                         superdbc::error::ParseError::definition("VCAN", e.to_string())
