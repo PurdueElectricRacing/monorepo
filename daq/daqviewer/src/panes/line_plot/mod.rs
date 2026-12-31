@@ -232,6 +232,9 @@ fn draw_playhead_markers(
     }
 
     let frame = *transform.frame();
+    if frame.width() < 3.0 || frame.height() < 3.0 {
+        return;
+    }
     let painter = ui.painter_at(frame);
     let palette = ctx.theme.palette();
     let playhead = ctx.timeline.playhead_utc_ms;
