@@ -1,22 +1,31 @@
-#include "can.hpp"
-
 #include <chrono>
 #include <cstring>
 #include <iostream>
 #include <thread>
 
-int count = 0;
+#include "can.hpp"
+#include "serial.hpp"
 
-inline bool send_count(int fd, canid_t id, int count) {
+int g_count = 0;
+
+inline bool send_CAN(int fd, canid_t id) {
     can_frame frame = {
         .can_id = id,
-        .can_dlc = sizeof(count),
+        .can_dlc = sizeof(g_count),
         .data = {},
     };
 
-    std::memcpy(frame.data, &count, sizeof(int));
+    std::memcpy(frame.data, &g_count, sizeof(g_count));
 
     return write(fd, &frame, sizeof(frame)) == CAN_MTU;
+}
+
+inline bool send_UART(int fd) {
+    if (fd < 0) {
+        return false;
+    }
+
+    return write(fd, &g_count, sizeof(g_count)) == sizeof(g_count);
 }
 
 
@@ -25,21 +34,31 @@ int main() {
     int mcan_fd = open_can("mcan");
     int scan_fd = open_can("scan");
 
+    // todo rename to ttyGPSR and ttyGPSB
+    const int rover_fd = open_serial("/dev/ttyAMA0", B115200);
+    const int base_fd = open_serial("/dev/ttyAMA1", B115200);
+
     while (true) {
-        std::cout << "hello world " << count << std::endl;
+        std::cout << "hello world " << g_count << std::endl;
         std::this_thread::sleep_for(std::chrono::seconds(1));
 
-        if (!send_count(vcan_fd, 0x1, count)) {
+        if (!send_CAN(vcan_fd, 0x1)) {
             std::cout << "fail on vcan" << std::endl;
         }
-        if (!send_count(mcan_fd, 0x2, count)) {
+        if (!send_CAN(mcan_fd, 0x2)) {
             std::cout << "fail on mcan" << std::endl;
         }
-        if (!send_count(scan_fd, 0x3, count)) {
+        if (!send_CAN(scan_fd, 0x3)) {
             std::cout << "fail on scan" << std::endl;
         }
+        if (!send_UART(rover_fd)) {
+            std::cout << "fail on rover UART" << std::endl;
+        }
+        if (!send_UART(base_fd)) {
+            std::cout << "fail on base UART" << std::endl;
+        }
 
-        count++;
+        g_count++;
     }
 
     return 0;
