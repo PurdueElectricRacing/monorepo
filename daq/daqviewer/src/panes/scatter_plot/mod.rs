@@ -1,6 +1,6 @@
 mod align;
 
-use crate::{action, pane, ui};
+use crate::{action, pane, panes, ui};
 use std::{f64, fmt};
 
 const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
@@ -9,10 +9,6 @@ const DEFAULT_POINT_ALPHA: f32 = 0.72;
 const G_RING_ALPHA: f32 = 0.35;
 const G_RING_SEGMENTS: usize = 64;
 const G_RING_RADII: [f64; 3] = [0.5, 1.0, 1.5];
-const COLORBAR_STEPS: usize = 24;
-const COLORBAR_WIDTH: f32 = 96.0;
-const COLORBAR_HEIGHT: f32 = 8.0;
-const BADGE_BG_ALPHA: f32 = 0.90;
 const MIN_AXIS_SPAN: f64 = 1e-6;
 const MAX_AXIS_SPAN: f64 = 1e9;
 
@@ -302,7 +298,7 @@ fn show_plot(
     draw_playhead_comet(ui, &plot_response.transform, &points, ctx);
     if let (Some(z_spec), Some((z_min, z_max))) = (config.color.as_ref(), z_range) {
         let z_unit = ctx.resolve_unit(&z_spec.signal).unwrap_or("");
-        draw_z_colorbar(ui, frame, z_min, z_max, z_unit, palette);
+        panes::color_scale::draw_colorbar(ui, frame, z_min, z_max, z_unit, palette);
     }
 }
 
@@ -476,61 +472,6 @@ fn draw_playhead_comet(
         head,
         7.0_f32,
         egui::Stroke::new(1.2_f32, egui::Color32::WHITE),
-    );
-}
-
-fn draw_z_colorbar(
-    ui: &egui::Ui,
-    frame: egui::Rect,
-    z_min: f64,
-    z_max: f64,
-    unit: &str,
-    palette: &ui::theme::Palette,
-) {
-    if frame.width() < COLORBAR_WIDTH + 32.0 || frame.height() < 48.0 {
-        return;
-    }
-    let painter = ui.painter_at(frame);
-    let label = if unit.is_empty() {
-        format!("{z_min:.2} .. {z_max:.2}")
-    } else {
-        format!("{z_min:.2} .. {z_max:.2} {unit}")
-    };
-    let galley = painter.layout_no_wrap(label, egui::FontId::monospace(10.0), palette.axis_text);
-    let pad = egui::vec2(6.0, 4.0);
-    let content_w = COLORBAR_WIDTH.max(galley.size().x);
-    let box_size = egui::vec2(
-        content_w + pad.x * 2.0,
-        COLORBAR_HEIGHT + galley.size().y + pad.y * 2.0 + 3.0,
-    );
-    let rect = egui::Rect::from_min_size(
-        egui::pos2(frame.right() - box_size.x - 8.0, frame.top() + 8.0),
-        box_size,
-    );
-    painter.rect(
-        rect,
-        4.0,
-        palette.panel_bg.gamma_multiply(BADGE_BG_ALPHA),
-        egui::Stroke::new(1.0_f32, palette.grid_line),
-        egui::StrokeKind::Inside,
-    );
-
-    let bar_left = rect.left() + pad.x;
-    let bar_top = rect.top() + pad.y;
-    let step_w = content_w / COLORBAR_STEPS as f32;
-    for i in 0..COLORBAR_STEPS {
-        let t = i as f32 / (COLORBAR_STEPS - 1) as f32;
-        let seg = egui::Rect::from_min_size(
-            egui::pos2(bar_left + i as f32 * step_w, bar_top),
-            egui::vec2(step_w + 0.5, COLORBAR_HEIGHT),
-        );
-        painter.rect_filled(seg, 0.0, align::scalar_to_color(t));
-    }
-
-    painter.galley(
-        egui::pos2(bar_left, bar_top + COLORBAR_HEIGHT + 3.0),
-        galley,
-        palette.axis_text,
     );
 }
 
