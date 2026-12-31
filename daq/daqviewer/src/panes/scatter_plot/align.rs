@@ -19,38 +19,13 @@ pub fn align_scatter(
 ) -> Vec<ScatterPoint> {
     let x_pts = extract_raw_points(x_series);
     let y_pts = extract_raw_points(y_series);
-    if x_pts.is_empty() || y_pts.is_empty() {
-        return Vec::new();
-    }
-
-    let mut grid = Vec::with_capacity(x_pts.len() + y_pts.len());
-    grid.extend(x_pts.iter().map(|&(t, _)| t));
-    grid.extend(y_pts.iter().map(|&(t, _)| t));
-    grid.sort_unstable();
-    grid.dedup();
-
-    let x_resampled = panes::resample::resample_linear(
-        &x_pts,
-        &grid,
-        panes::resample::infer_staleness_ms(&x_pts),
-    );
-    let y_resampled = panes::resample::resample_linear(
-        &y_pts,
-        &grid,
-        panes::resample::infer_staleness_ms(&y_pts),
-    );
-
-    let mut points: Vec<ScatterPoint> = grid
+    let mut points: Vec<ScatterPoint> = panes::resample::align_pair(&x_pts, &y_pts, 0)
         .into_iter()
-        .zip(x_resampled)
-        .zip(y_resampled)
-        .filter_map(|((utc_ms, x), y)| {
-            Some(ScatterPoint {
-                utc_ms,
-                x: x?,
-                y: y?,
-                z: None,
-            })
+        .map(|(utc_ms, x, y)| ScatterPoint {
+            utc_ms,
+            x,
+            y,
+            z: None,
         })
         .collect();
 

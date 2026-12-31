@@ -67,31 +67,11 @@ pub fn build_track(
 ) -> GpsTrack {
     let clean_lat = sanitize_coordinate_series(lat_series, 90.0);
     let clean_lon = sanitize_coordinate_series(lon_series, 180.0);
-    if clean_lat.is_empty() || clean_lon.is_empty() {
-        return GpsTrack::default();
-    }
-
-    let mut grid = Vec::with_capacity(clean_lat.len() + clean_lon.len());
-    grid.extend(clean_lat.iter().map(|&(t, _)| t));
-    grid.extend(clean_lon.iter().map(|&(t, _)| t));
-    grid.sort_unstable();
-    grid.dedup();
-
-    let lat_staleness = panes::resample::infer_staleness_ms(&clean_lat).max(MIN_GPS_STALENESS_MS);
-    let lon_staleness = panes::resample::infer_staleness_ms(&clean_lon).max(MIN_GPS_STALENESS_MS);
-    let lat_resampled = panes::resample::resample_linear(&clean_lat, &grid, lat_staleness);
-    let lon_resampled = panes::resample::resample_linear(&clean_lon, &grid, lon_staleness);
-
-    let candidates: Vec<(i64, f64, f64)> = grid
-        .into_iter()
-        .zip(lat_resampled)
-        .zip(lon_resampled)
-        .filter_map(|((utc_ms, lat), lon)| {
-            let (lat, lon) = (lat?, lon?);
-            (lat.abs() > MIN_NONZERO_DEG && lon.abs() > MIN_NONZERO_DEG)
-                .then_some((utc_ms, lat, lon))
-        })
-        .collect();
+    let candidates: Vec<(i64, f64, f64)> =
+        panes::resample::align_pair(&clean_lat, &clean_lon, MIN_GPS_STALENESS_MS)
+            .into_iter()
+            .filter(|&(_, lat, lon)| lat.abs() > MIN_NONZERO_DEG && lon.abs() > MIN_NONZERO_DEG)
+            .collect();
 
     if candidates.is_empty() {
         return GpsTrack::default();

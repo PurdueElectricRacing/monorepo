@@ -17,6 +17,31 @@ pub fn infer_staleness_ms(points: &[(i64, f64)]) -> i64 {
     DEFAULT_STALENESS_MS.max(median_dt.saturating_mul(3).min(MAX_INFERRED_STALENESS_MS))
 }
 
+pub fn align_pair(
+    a: &[(i64, f64)],
+    b: &[(i64, f64)],
+    min_staleness_ms: i64,
+) -> Vec<(i64, f64, f64)> {
+    if a.is_empty() || b.is_empty() {
+        return Vec::new();
+    }
+
+    let mut grid = Vec::with_capacity(a.len() + b.len());
+    grid.extend(a.iter().map(|&(t, _)| t));
+    grid.extend(b.iter().map(|&(t, _)| t));
+    grid.sort_unstable();
+    grid.dedup();
+
+    let a_resampled = resample_linear(a, &grid, infer_staleness_ms(a).max(min_staleness_ms));
+    let b_resampled = resample_linear(b, &grid, infer_staleness_ms(b).max(min_staleness_ms));
+
+    grid.into_iter()
+        .zip(a_resampled)
+        .zip(b_resampled)
+        .filter_map(|((utc_ms, va), vb)| Some((utc_ms, va?, vb?)))
+        .collect()
+}
+
 pub fn resample_linear(points: &[(i64, f64)], grid: &[i64], staleness_ms: i64) -> Vec<Option<f64>> {
     let mut out = Vec::with_capacity(grid.len());
     if points.is_empty() {
