@@ -45,6 +45,51 @@ impl TimelineViewport {
     pub fn set_playhead(&mut self, utc_ms: i64) {
         self.playhead_utc_ms = utc_ms.clamp(self.start_utc_ms, self.end_utc_ms);
     }
+
+    pub fn union_bounds(&self, ranges: impl IntoIterator<Item = (i64, i64)>) -> (i64, i64) {
+        let mut acc =
+            (self.end_utc_ms > self.start_utc_ms).then_some((self.start_utc_ms, self.end_utc_ms));
+        for (start, end) in ranges {
+            acc = Some(match acc {
+                Some((lo, hi)) => (lo.min(start), hi.max(end)),
+                None => (start, end),
+            });
+        }
+        acc.unwrap_or((self.start_utc_ms, self.end_utc_ms))
+    }
+
+    pub fn clamped_range(ideal_start: i64, span: i64, bounds: (i64, i64)) -> (i64, i64) {
+        let max_start = bounds.1.saturating_sub(span).max(bounds.0);
+        let start = ideal_start.clamp(bounds.0, max_start);
+        (start, start.saturating_add(span))
+    }
+
+    pub fn panned_range(current: (i64, i64), delta_ms: i64, bounds: (i64, i64)) -> (i64, i64) {
+        let span = current.1.saturating_sub(current.0);
+        Self::clamped_range(current.0.saturating_add(delta_ms), span, bounds)
+    }
+
+    pub fn zoomed_range(
+        current: (i64, i64),
+        anchor_utc_ms: i64,
+        scale: f64,
+        min_span_ms: i64,
+        bounds: (i64, i64),
+    ) -> (i64, i64) {
+        let day_span = bounds.1.saturating_sub(bounds.0).max(min_span_ms);
+        let current_span = current
+            .1
+            .saturating_sub(current.0)
+            .clamp(min_span_ms, day_span);
+        let target_span = ((current_span as f64) * scale)
+            .round()
+            .clamp(min_span_ms as f64, day_span as f64) as i64;
+        let anchor_ratio = ((anchor_utc_ms.saturating_sub(current.0)) as f64 / current_span as f64)
+            .clamp(0.0, 1.0);
+        let ideal_start =
+            anchor_utc_ms.saturating_sub(((target_span as f64) * anchor_ratio).round() as i64);
+        Self::clamped_range(ideal_start, target_span, bounds)
+    }
 }
 
 /// Undoable domain state captured only when applying user actions.
@@ -198,6 +243,18 @@ impl ViewerModel {
                 self.timeline_needs_fit = false;
                 if lo != self.timeline.start_utc_ms || hi != self.timeline.end_utc_ms {
                     self.record_undo();
+                    self.timeline.set_range(lo, hi);
+                    self.needs_repaint = true;
+                }
+            }
+            action::Action::PreviewViewport {
+                start_utc_ms,
+                end_utc_ms,
+            } => {
+                let lo = start_utc_ms.min(end_utc_ms);
+                let hi = start_utc_ms.max(end_utc_ms);
+                self.timeline_needs_fit = false;
+                if lo != self.timeline.start_utc_ms || hi != self.timeline.end_utc_ms {
                     self.timeline.set_range(lo, hi);
                     self.needs_repaint = true;
                 }

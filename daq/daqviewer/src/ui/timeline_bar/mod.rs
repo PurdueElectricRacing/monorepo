@@ -56,12 +56,9 @@ impl TimeRange {
     }
 
     fn clamped_window(ideal_start: i64, span: i64, bounds: Self) -> Self {
-        let max_start = (bounds.end - span).max(bounds.start);
-        let start = ideal_start.clamp(bounds.start, max_start);
-        Self {
-            start,
-            end: start + span,
-        }
+        let (start, end) =
+            model::TimelineViewport::clamped_range(ideal_start, span, (bounds.start, bounds.end));
+        Self { start, end }
     }
 
     fn centered_on(center_utc_ms: i64, span: i64, bounds: Self) -> Self {
@@ -133,7 +130,15 @@ impl TimelineBar {
         pending_actions: &mut Vec<action::Action>,
     ) {
         let palette = theme.palette();
-        let day_bounds = resolve_day_bounds(partitions, timeline);
+        let (day_start, day_end) = timeline.union_bounds(
+            partitions
+                .iter()
+                .map(|part| (part.descriptor.start_utc_ms, part.descriptor.end_utc_ms)),
+        );
+        let day_bounds = TimeRange {
+            start: day_start,
+            end: day_end,
+        };
 
         egui::TopBottomPanel::bottom("daqviewer_timeline_bar")
             .exact_height(TIMELINE_PANEL_HEIGHT)
@@ -355,7 +360,14 @@ impl TimelineBar {
                     .map(|pos| projection.x_to_time(pos.x))
                     .unwrap_or_else(|| visible.midpoint());
                 let scale = (-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp();
-                let zoomed = zoom_viewport_around(visible, anchor, scale, projection.bounds);
+                let (start, end) = model::TimelineViewport::zoomed_range(
+                    (visible.start, visible.end),
+                    anchor,
+                    scale,
+                    MIN_VIEWPORT_SPAN_MS,
+                    (projection.bounds.start, projection.bounds.end),
+                );
+                let zoomed = TimeRange { start, end };
                 if zoomed != visible {
                     pending_actions.push(zoomed.into_action());
                 }
@@ -664,48 +676,6 @@ fn compute_drag_range(drag: ActiveDrag, pointer_utc_ms: i64, bounds: TimeRange) 
             } else {
                 TimeRange::centered_on(pointer_utc_ms, drag.initial.span(), bounds)
             }
-        }
-    }
-}
-
-fn zoom_viewport_around(
-    visible: TimeRange,
-    anchor_utc_ms: i64,
-    scale: f64,
-    bounds: TimeRange,
-) -> TimeRange {
-    let day_span = bounds.span();
-    let current_span = visible.span().clamp(MIN_VIEWPORT_SPAN_MS, day_span);
-    let target_span = ((current_span as f64) * scale)
-        .round()
-        .clamp(MIN_VIEWPORT_SPAN_MS as f64, day_span as f64) as i64;
-
-    let anchor_ratio =
-        ((anchor_utc_ms - visible.start) as f64 / current_span as f64).clamp(0.0, 1.0);
-    let ideal_start = anchor_utc_ms - ((target_span as f64) * anchor_ratio).round() as i64;
-    TimeRange::clamped_window(ideal_start, target_span, bounds)
-}
-
-fn resolve_day_bounds(
-    partitions: &[daqcore::catalog::PartitionSummary],
-    timeline: &model::TimelineViewport,
-) -> TimeRange {
-    if let Some(first) = partitions.first() {
-        let mut lo = first.descriptor.start_utc_ms;
-        let mut hi = first.descriptor.end_utc_ms;
-        for part in &partitions[1..] {
-            lo = lo.min(part.descriptor.start_utc_ms);
-            hi = hi.max(part.descriptor.end_utc_ms);
-        }
-        if timeline.end_utc_ms > timeline.start_utc_ms {
-            lo = lo.min(timeline.start_utc_ms);
-            hi = hi.max(timeline.end_utc_ms);
-        }
-        TimeRange { start: lo, end: hi }
-    } else {
-        TimeRange {
-            start: timeline.start_utc_ms,
-            end: timeline.end_utc_ms,
         }
     }
 }
