@@ -15,6 +15,7 @@ pub struct PaneStates {
     pub line_plot: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
     pub scatter_plot: HashMap<egui_tiles::TileId, panes::scatter_plot::ScatterPlotState>,
     pub gps_plot: HashMap<egui_tiles::TileId, panes::gps_plot::GpsPlotState>,
+    pub state_lane: HashMap<egui_tiles::TileId, panes::state_lane::StateLaneState>,
 }
 
 impl PaneStates {
@@ -22,12 +23,14 @@ impl PaneStates {
         self.line_plot.remove(&tile_id);
         self.scatter_plot.remove(&tile_id);
         self.gps_plot.remove(&tile_id);
+        self.state_lane.remove(&tile_id);
     }
 
     pub fn retain_tiles(&mut self, tiles: &egui_tiles::Tiles<Pane>) {
         self.line_plot.retain(|id, _| tiles.get(*id).is_some());
         self.scatter_plot.retain(|id, _| tiles.get(*id).is_some());
         self.gps_plot.retain(|id, _| tiles.get(*id).is_some());
+        self.state_lane.retain(|id, _| tiles.get(*id).is_some());
     }
 }
 
@@ -97,50 +100,60 @@ impl PaneContext<'_> {
     }
 
     pub fn resolve_playhead_unit(&self, signal: &daqcore::query::SignalRef) -> Option<&str> {
-        unit_at_playhead(
+        signal_at_playhead(
             signal,
             self.timeline.playhead_utc_ms,
             self.partitions,
             &self.query_engine.superdbcs,
         )
+        .map(|sig| sig.unit().trim())
+    }
+
+    pub fn resolve_fault_priority(
+        &self,
+        signal: &daqcore::query::SignalRef,
+    ) -> Option<daqcore::superdbc::message::FaultPriority> {
+        resolve_signal_def(
+            signal,
+            self.timeline,
+            self.partitions,
+            &self.query_engine.superdbcs,
+        )
+        .and_then(daqcore::superdbc::message::SignalDefinition::fault_priority)
     }
 }
 
-fn lookup_unit_in_db<'a>(
+fn lookup_signal_in_db<'a>(
     db: &'a daqcore::superdbc::database::Database,
     signal: &daqcore::query::SignalRef,
-) -> Option<&'a str> {
+) -> Option<&'a daqcore::superdbc::message::SignalDefinition> {
     match signal {
-        daqcore::query::SignalRef::Raw(raw) => {
-            db.signal_by_raw_name(raw).map(|sig| sig.unit().trim())
-        }
-        daqcore::query::SignalRef::Canonical(canonical) => db
-            .signal_by_canonical(canonical)
-            .map(|sig| sig.unit().trim()),
+        daqcore::query::SignalRef::Raw(raw) => db.signal_by_raw_name(raw),
+        daqcore::query::SignalRef::Canonical(canonical) => db.signal_by_canonical(canonical),
     }
 }
 
-fn unit_at_playhead<'a>(
+fn signal_at_playhead<'a>(
     signal: &daqcore::query::SignalRef,
     playhead_utc_ms: i64,
     partitions: &[daqcore::query::PartitionDescriptor],
     superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
-) -> Option<&'a str> {
+) -> Option<&'a daqcore::superdbc::message::SignalDefinition> {
     partitions
         .iter()
         .find(|part| part.start_utc_ms <= playhead_utc_ms && playhead_utc_ms <= part.end_utc_ms)
         .and_then(|part| superdbcs.get(&part.superdbc_hash))
-        .and_then(|db| lookup_unit_in_db(db, signal))
+        .and_then(|db| lookup_signal_in_db(db, signal))
 }
 
-pub fn resolve_signal_unit<'a>(
+fn resolve_signal_def<'a>(
     signal: &daqcore::query::SignalRef,
     timeline: &model::TimelineViewport,
     partitions: &[daqcore::query::PartitionDescriptor],
     superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
-) -> Option<&'a str> {
-    if let Some(unit) = unit_at_playhead(signal, timeline.playhead_utc_ms, partitions, superdbcs) {
-        return Some(unit);
+) -> Option<&'a daqcore::superdbc::message::SignalDefinition> {
+    if let Some(def) = signal_at_playhead(signal, timeline.playhead_utc_ms, partitions, superdbcs) {
+        return Some(def);
     }
 
     let has_window = timeline.end_utc_ms > timeline.start_utc_ms;
@@ -151,12 +164,21 @@ pub fn resolve_signal_unit<'a>(
             continue;
         }
         if let Some(db) = superdbcs.get(&part.superdbc_hash)
-            && let Some(unit) = lookup_unit_in_db(db, signal)
+            && let Some(def) = lookup_signal_in_db(db, signal)
         {
-            return Some(unit);
+            return Some(def);
         }
     }
     None
+}
+
+pub fn resolve_signal_unit<'a>(
+    signal: &daqcore::query::SignalRef,
+    timeline: &model::TimelineViewport,
+    partitions: &[daqcore::query::PartitionDescriptor],
+    superdbcs: &'a HashMap<String, daqcore::superdbc::database::Database>,
+) -> Option<&'a str> {
+    resolve_signal_def(signal, timeline, partitions, superdbcs).map(|sig| sig.unit().trim())
 }
 
 pub struct ViewerTileBehavior<'a> {
@@ -186,7 +208,8 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
                 panes::gps_plot::show(ui, tile_id, config, state, &mut self.ctx);
             }
             Pane::StateLane { channels } => {
-                ui.label(format!("State Lane ({} channels)", channels.len()));
+                let state = self.pane_states.state_lane.entry(tile_id).or_default();
+                panes::state_lane::show(ui, tile_id, channels, state, &mut self.ctx);
             }
             Pane::Custom { kind, id } => {
                 self.custom_host.show_custom_pane(ui, kind, id);
