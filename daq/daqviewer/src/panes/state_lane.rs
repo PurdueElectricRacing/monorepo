@@ -384,7 +384,11 @@ fn resolve_label(
     interval: &daqcore::series::DiscreteInterval,
     fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
 ) -> Cow<'_, str> {
-    if !interval.label.is_empty() && !interval.label.starts_with("UNKNOWN_") {
+    if !interval.label.is_empty()
+        && !interval
+            .label
+            .starts_with(daqcore::ingest::states::UNKNOWN_LABEL_PREFIX)
+    {
         return Cow::Borrowed(&interval.label);
     }
 
