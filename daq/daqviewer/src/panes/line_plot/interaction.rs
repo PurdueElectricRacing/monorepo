@@ -4,7 +4,6 @@ use std::collections::HashSet;
 const DRAG_THRESHOLD_PX: f32 = 5.0;
 const PLAYHEAD_HIT_PX: f32 = 7.5;
 const MIN_ZOOM_SPAN_MS: i64 = 10;
-const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const ZOOM_PREVIEW_FILL_ALPHA: f32 = 0.14;
 const STATS_CARD_BG_ALPHA: f32 = 0.92;
 
@@ -371,15 +370,7 @@ fn handle_scroll_zoom(
         })
         .unwrap_or(gctx.timeline.playhead_utc_ms);
 
-    let zoom_scale = if (input.zoom_delta - 1.0).abs() > 1e-3 {
-        Some((1.0 / f64::from(input.zoom_delta)).clamp(0.25, 4.0))
-    } else if input.scroll.y != 0.0 {
-        Some((-f64::from(input.scroll.y) * WHEEL_ZOOM_SENSITIVITY).exp())
-    } else {
-        None
-    };
-
-    if let Some(scale) = zoom_scale {
+    if let Some(scale) = ui::zoom_scale(input.scroll.y, input.zoom_delta) {
         gctx.emit_zoom(anchor_ms, scale, pending_actions);
     } else if input.scroll.x.abs() > 0.5 {
         let width = plot_ui.transform().frame().width().max(1.0);

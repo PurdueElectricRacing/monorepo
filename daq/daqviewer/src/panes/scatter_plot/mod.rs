@@ -15,7 +15,6 @@ const COLORBAR_STEPS: usize = 24;
 const COLORBAR_WIDTH: f32 = 96.0;
 const COLORBAR_HEIGHT: f32 = 8.0;
 const BADGE_BG_ALPHA: f32 = 0.90;
-const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const MIN_AXIS_SPAN: f64 = 1e-6;
 const MAX_AXIS_SPAN: f64 = 1e9;
 
@@ -355,13 +354,7 @@ fn handle_plot_input(
     let zoom_scale = if response.hovered() {
         let scroll_y = ui::raw_scroll_delta(plot_ui.ctx()).y;
         let zoom_delta = plot_ui.ctx().input(|input| input.zoom_delta());
-        if (zoom_delta - 1.0).abs() > 1e-3 {
-            Some((1.0 / f64::from(zoom_delta)).clamp(0.25, 4.0))
-        } else if scroll_y != 0.0 {
-            Some((-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp())
-        } else {
-            None
-        }
+        ui::zoom_scale(scroll_y, zoom_delta)
     } else {
         None
     };
