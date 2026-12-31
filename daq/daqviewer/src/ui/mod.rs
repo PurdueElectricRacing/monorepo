@@ -6,18 +6,19 @@ pub mod top_bar;
 
 const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const PINCH_ZOOM_EPSILON: f32 = 1e-3;
-const MIN_PINCH_ZOOM_SCALE: f64 = 0.25;
-const MAX_PINCH_ZOOM_SCALE: f64 = 4.0;
+const MIN_ZOOM_SCALE_PER_FRAME: f64 = 0.25;
+const MAX_ZOOM_SCALE_PER_FRAME: f64 = 4.0;
 
 /// Convert a frame's wheel scroll or pinch delta into a span multiplier (`< 1` zooms in).
 pub fn zoom_scale(scroll_y: f32, zoom_delta: f32) -> Option<f64> {
-    if (zoom_delta - 1.0).abs() > PINCH_ZOOM_EPSILON {
-        Some((1.0 / f64::from(zoom_delta)).clamp(MIN_PINCH_ZOOM_SCALE, MAX_PINCH_ZOOM_SCALE))
+    let raw = if (zoom_delta - 1.0).abs() > PINCH_ZOOM_EPSILON {
+        1.0 / f64::from(zoom_delta)
     } else if scroll_y != 0.0 {
-        Some((-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp())
+        (-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp()
     } else {
-        None
-    }
+        return None;
+    };
+    Some(raw.clamp(MIN_ZOOM_SCALE_PER_FRAME, MAX_ZOOM_SCALE_PER_FRAME))
 }
 
 /// Sum unsmoothed scroll deltas from this frame's wheel events so discrete
