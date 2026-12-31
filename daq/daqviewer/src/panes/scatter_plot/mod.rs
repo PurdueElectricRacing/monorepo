@@ -15,10 +15,40 @@ const COLORBAR_STEPS: usize = 24;
 const COLORBAR_WIDTH: f32 = 96.0;
 const COLORBAR_HEIGHT: f32 = 8.0;
 const BADGE_BG_ALPHA: f32 = 0.90;
+const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
+const MIN_AXIS_SPAN: f64 = 1e-6;
+const MAX_AXIS_SPAN: f64 = 1e9;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ScatterBounds {
+    x: [f64; 2],
+    y: [f64; 2],
+}
+
+#[derive(Default, PartialEq, Eq)]
+struct BoundsKey {
+    x: Option<daqcore::query::SignalRef>,
+    y: Option<daqcore::query::SignalRef>,
+    equal_aspect: bool,
+    show_g_rings: bool,
+}
+
+impl BoundsKey {
+    fn from_config(config: &ScatterPlot) -> Self {
+        Self {
+            x: config.x.as_ref().map(|spec| spec.signal.clone()),
+            y: config.y.as_ref().map(|spec| spec.signal.clone()),
+            equal_aspect: config.equal_aspect,
+            show_g_rings: config.show_g_rings,
+        }
+    }
+}
 
 #[derive(Default)]
 pub struct ScatterPlotState {
     picker: ui::signal_picker::SignalPicker,
+    bounds_override: Option<ScatterBounds>,
+    bounds_key: BoundsKey,
 }
 
 impl fmt::Debug for ScatterPlotState {
@@ -43,6 +73,12 @@ pub fn show(
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
+    let bounds_key = BoundsKey::from_config(config);
+    if state.bounds_key != bounds_key {
+        state.bounds_override = None;
+        state.bounds_key = bounds_key;
+    }
+
     let full_res = daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes);
     let x_res = config
         .x
@@ -67,6 +103,7 @@ pub fn show(
         x_res.as_ref(),
         y_res.as_ref(),
         z_res.as_ref(),
+        state,
         ctx,
     );
 }
@@ -111,7 +148,7 @@ fn show_header(
                     state,
                     ctx,
                 );
-                show_options_menu(ui, tile_id, config, ctx);
+                show_options_menu(ui, tile_id, config, state, ctx);
                 ctx.show_tile_load_status(ui, queried.iter().flatten().copied());
             });
         });
@@ -166,6 +203,7 @@ fn show_options_menu(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     config: &ScatterPlot,
+    state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     egui::containers::menu::MenuButton::new("…")
@@ -185,6 +223,10 @@ fn show_options_menu(
                     show_g_rings,
                 });
             }
+            if state.bounds_override.is_some() && ui.button("Reset Axis Zoom").clicked() {
+                state.bounds_override = None;
+                ui.close();
+            }
             if config.color.is_some() && ui.button("Clear Color (Z)").clicked() {
                 ctx.pending_actions.push(action::Action::SetScatterChannel {
                     pane_id: tile_id,
@@ -196,6 +238,7 @@ fn show_options_menu(
         });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn show_plot(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
@@ -203,7 +246,8 @@ fn show_plot(
     x_res: Option<&daqcore::query::QueryResult>,
     y_res: Option<&daqcore::query::QueryResult>,
     z_res: Option<&daqcore::query::QueryResult>,
-    ctx: &pane::PaneContext<'_>,
+    state: &mut ScatterPlotState,
+    ctx: &mut pane::PaneContext<'_>,
 ) {
     let (Some(x_spec), Some(y_spec)) = (config.x.as_ref(), config.y.as_ref()) else {
         ui.centered_and_justified(|ui| {
@@ -233,6 +277,7 @@ fn show_plot(
 
     let x_label = format_axis_label(&x_spec.signal, ctx.resolve_unit(&x_spec.signal));
     let y_label = format_axis_label(&y_spec.signal, ctx.resolve_unit(&y_spec.signal));
+    let auto_bounds = state.bounds_override.is_none();
 
     // egui_plot derives grid strokes and axis tick colors from override_text_color;
     // keep them subdued so scatter points and the playhead comet stand out.
@@ -244,7 +289,7 @@ fn show_plot(
             let mut plot = egui_plot::Plot::new(("scatter_plot", tile_id))
                 .x_axis_label(x_label)
                 .y_axis_label(y_label)
-                .auto_bounds(egui::Vec2b::TRUE)
+                .auto_bounds(egui::Vec2b::new(auto_bounds, auto_bounds))
                 .allow_drag(false)
                 .allow_zoom(false)
                 .allow_scroll(false)
@@ -259,6 +304,11 @@ fn show_plot(
             }
 
             plot.show(ui, |plot_ui| {
+                if let Some(bounds) = state.bounds_override {
+                    plot_ui.set_plot_bounds_x(bounds.x[0]..=bounds.x[1]);
+                    plot_ui.set_plot_bounds_y(bounds.y[0]..=bounds.y[1]);
+                }
+
                 if config.show_g_rings {
                     draw_g_rings(plot_ui, palette.muted_text.gamma_multiply(G_RING_ALPHA));
                 }
@@ -271,6 +321,8 @@ fn show_plot(
                             .allow_hover(false),
                     );
                 }
+
+                handle_plot_input(plot_ui, &points, state, ctx);
             })
         })
         .inner;
@@ -281,6 +333,97 @@ fn show_plot(
         let z_unit = ctx.resolve_unit(&z_spec.signal).unwrap_or("");
         draw_z_colorbar(ui, frame, z_min, z_max, z_unit, palette);
     }
+}
+
+fn handle_plot_input(
+    plot_ui: &egui_plot::PlotUi<'_>,
+    points: &[align::ScatterPoint],
+    state: &mut ScatterPlotState,
+    ctx: &mut pane::PaneContext<'_>,
+) {
+    if ui::overlay::blocks_canvas_input(plot_ui.ctx()) {
+        return;
+    }
+
+    let response = plot_ui.response();
+    if response.double_clicked() {
+        state.bounds_override = None;
+        return;
+    }
+
+    let bounds = plot_ui.plot_bounds();
+    let (x_min, x_max) = (bounds.min()[0], bounds.max()[0]);
+    let (y_min, y_max) = (bounds.min()[1], bounds.max()[1]);
+    if !(x_min.is_finite() && x_max.is_finite() && y_min.is_finite() && y_max.is_finite()) {
+        return;
+    }
+    let x_span = (x_max - x_min).abs().max(MIN_AXIS_SPAN);
+    let y_span = (y_max - y_min).abs().max(MIN_AXIS_SPAN);
+
+    let zoom_scale = if response.hovered() {
+        let scroll_y = ui::raw_scroll_delta(plot_ui.ctx()).y;
+        let zoom_delta = plot_ui.ctx().input(|input| input.zoom_delta());
+        if (zoom_delta - 1.0).abs() > 1e-3 {
+            Some((1.0 / f64::from(zoom_delta)).clamp(0.25, 4.0))
+        } else if scroll_y != 0.0 {
+            Some((-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp())
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    if let Some(scale) = zoom_scale {
+        let anchor = plot_ui.pointer_coordinate().unwrap_or_else(|| {
+            egui_plot::PlotPoint::new(0.5 * (x_min + x_max), 0.5 * (y_min + y_max))
+        });
+        let new_x_span = (x_span * scale).clamp(MIN_AXIS_SPAN, MAX_AXIS_SPAN);
+        let new_y_span = (y_span * scale).clamp(MIN_AXIS_SPAN, MAX_AXIS_SPAN);
+        let rx = ((anchor.x - x_min) / x_span).clamp(0.0, 1.0);
+        let ry = ((anchor.y - y_min) / y_span).clamp(0.0, 1.0);
+        let nx_min = anchor.x - rx * new_x_span;
+        let ny_min = anchor.y - ry * new_y_span;
+        state.bounds_override = Some(ScatterBounds {
+            x: [nx_min, nx_min + new_x_span],
+            y: [ny_min, ny_min + new_y_span],
+        });
+    } else if response.dragged_by(egui::PointerButton::Primary) {
+        let delta = response.drag_delta();
+        let frame = *plot_ui.transform().frame();
+        if (delta.x != 0.0 || delta.y != 0.0) && frame.width() > 0.0 && frame.height() > 0.0 {
+            let dx = -f64::from(delta.x) / f64::from(frame.width()) * x_span;
+            let dy = f64::from(delta.y) / f64::from(frame.height()) * y_span;
+            state.bounds_override = Some(ScatterBounds {
+                x: [x_min + dx, x_max + dx],
+                y: [y_min + dy, y_max + dy],
+            });
+        }
+    }
+
+    if response.clicked()
+        && let Some(coord) = plot_ui.pointer_coordinate()
+        && let Some(nearest) = nearest_point(points, coord, x_span, y_span)
+    {
+        if ctx.timeline.playing {
+            ctx.pending_actions.push(action::Action::SetPlaying(false));
+        }
+        ctx.pending_actions
+            .push(action::Action::SetPlayhead(nearest.utc_ms));
+    }
+}
+
+fn nearest_point(
+    points: &[align::ScatterPoint],
+    coord: egui_plot::PlotPoint,
+    x_span: f64,
+    y_span: f64,
+) -> Option<&align::ScatterPoint> {
+    points.iter().min_by(|a, b| {
+        let da = ((a.x - coord.x) / x_span).powi(2) + ((a.y - coord.y) / y_span).powi(2);
+        let db = ((b.x - coord.x) / x_span).powi(2) + ((b.y - coord.y) / y_span).powi(2);
+        da.total_cmp(&db)
+    })
 }
 
 fn draw_g_rings(plot_ui: &mut egui_plot::PlotUi<'_>, color: egui::Color32) {
