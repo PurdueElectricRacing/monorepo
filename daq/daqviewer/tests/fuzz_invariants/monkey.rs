@@ -150,6 +150,8 @@ fn fuzz_egui_monkey_interaction_invariants() {
 
         let overlay_open_before = viewer.overlay.is_some();
         let viewport_before = (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms);
+        let playing_before = viewer.timeline.playing;
+        let playhead_before = viewer.timeline.playhead_utc_ms;
 
         time += common::f32_range(&mut rng, 0.016, 0.5) as f64;
         let input = egui::RawInput {
@@ -195,6 +197,12 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 viewport_before,
                 "frame {frame}: timeline viewport changed while overlay was open"
             );
+            if !playing_before {
+                assert_eq!(
+                    viewer.timeline.playhead_utc_ms, playhead_before,
+                    "frame {frame}: playhead changed while overlay was open"
+                );
+            }
         }
     }
 

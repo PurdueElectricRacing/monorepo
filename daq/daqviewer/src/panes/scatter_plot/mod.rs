@@ -562,3 +562,6 @@ fn format_axis_label(signal: &daqcore::query::SignalRef, unit: Option<&str>) -> 
         _ => signal.as_str().to_owned(),
     }
 }
+
+#[cfg(test)]
+mod tests;
