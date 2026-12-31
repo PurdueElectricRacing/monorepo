@@ -122,7 +122,7 @@ pub struct ViewerModel {
     pub theme: ui::theme::Theme,
     pub tile_states: HashMap<daqcore::query::tile::TileKey, TileLoadState>,
     top_bar: ui::top_bar::TopBar,
-    pane_states: pane::PaneStates,
+    pub(crate) pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
