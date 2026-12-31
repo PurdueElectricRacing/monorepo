@@ -305,21 +305,9 @@ static void write_rega_spi(adbms6380_t *dev, SPI_InitConfig_t *spi) {
     transfer_tx_spi(dev, spi);
 }
 
-static size_t count_valid_packets(const uint8_t *rx_buf, size_t max_chips) {
-    size_t valid = 0U;
-    for (size_t i = 0U; i < max_chips; i++) {
-        const uint8_t *chip_data = &rx_buf[i * ADBMS6380_SINGLE_DATA_PKT_SIZE];
-        if (!check_data_pec(chip_data, ADBMS6380_SINGLE_DATA_PKT_SIZE)) {
-            break;
-        }
-        valid++;
-    }
-    return valid;
-}
-
-// Probe the CCW chain (and CW chain if a break is found) during CONNECTING to count
-// how many contiguous chips are reachable from each end, waking/writing CW if needed.
-static void discover_chain_topology(adbms6380_t *dev) {
+// Probe the CCW chain during CONNECTING to count how many contiguous chips
+// are reachable in the CCW direction, and wake/write the remaining CW segment if a break is found.
+static void discover_ccw_chip_count(adbms6380_t *dev) {
     strbuf_clear(&dev->tx_strbuf);
     prepare_command(&dev->tx_strbuf, ADBMS6380_CMD_RDCFGA);
 
@@ -332,46 +320,29 @@ static void discover_chain_topology(adbms6380_t *dev) {
             ADBMS_CHIP_COUNT * ADBMS6380_SINGLE_DATA_PKT_SIZE
         );
 
-        valid_ccw = count_valid_packets(dev->rx_buf, ADBMS_CHIP_COUNT);
+        valid_ccw = 0U;
+        for (size_t i = 0U; i < ADBMS_CHIP_COUNT; i++) {
+            const uint8_t *chip_data = &dev->rx_buf[i * ADBMS6380_SINGLE_DATA_PKT_SIZE];
+            if (!check_data_pec(chip_data, ADBMS6380_SINGLE_DATA_PKT_SIZE)) {
+                break;
+            }
+            valid_ccw++;
+        }
+
         if (valid_ccw >= dev->ccw_chip_count) {
             break;
         }
     }
 
-    if (valid_ccw == ADBMS_CHIP_COUNT) {
-        dev->ccw_chip_count = (uint8_t)ADBMS_CHIP_COUNT;
-        dev->cw_chip_count  = 0U;
-        return;
-    }
-
-    size_t cw_max = ADBMS_CHIP_COUNT - valid_ccw;
-    RTOS_delay_ms(ADBMS6380_PORT_REVERSE_DELAY_MS);
     if (valid_ccw < dev->ccw_chip_count) {
         // More chips now lie on the CW side of the break: wake and write REGA to CW
-        wake_spi(dev->spi_cw, cw_max);
+        size_t cw_count = ADBMS_CHIP_COUNT - valid_ccw;
+        RTOS_delay_ms(ADBMS6380_PORT_REVERSE_DELAY_MS);
+        wake_spi(dev->spi_cw, cw_count);
         write_rega_spi(dev, dev->spi_cw);
     }
 
-    strbuf_clear(&dev->tx_strbuf);
-    prepare_command(&dev->tx_strbuf, ADBMS6380_CMD_RDCFGA);
-
-    size_t valid_cw = 0U;
-    for (size_t attempt = 0U; attempt < ADBMS6380_PEC_FAIL_MAX_RETRIES; attempt++) {
-        read_spi_packets(
-            dev,
-            dev->spi_cw,
-            dev->rx_buf,
-            cw_max * ADBMS6380_SINGLE_DATA_PKT_SIZE
-        );
-
-        valid_cw = count_valid_packets(dev->rx_buf, cw_max);
-        if (valid_cw == cw_max) {
-            break;
-        }
-    }
-
     dev->ccw_chip_count = (uint8_t)valid_ccw;
-    dev->cw_chip_count  = (uint8_t)valid_cw;
 }
 
 void ADBMS6380_init(adbms6380_t *dev, SPI_InitConfig_t *spi_ccw, SPI_InitConfig_t *spi_cw) {
@@ -415,24 +386,25 @@ void ADBMS6380_write_rega(adbms6380_t *dev, const adbms6380_rega_config_t *cfg) 
 }
 
 bool ADBMS6380_verify_rega(adbms6380_t *dev) {
-    discover_chain_topology(dev);
-
-    if ((size_t)dev->ccw_chip_count + (size_t)dev->cw_chip_count < ADBMS_CHIP_COUNT) {
-        dev->err_rega_pec = true;
-        return false;
-    }
-
-    if (dev->ccw_chip_count > 0U && dev->cw_chip_count > 0U) {
-        RTOS_delay_ms(ADBMS6380_PORT_REVERSE_DELAY_MS);
-    }
+    discover_ccw_chip_count(dev);
 
     strbuf_clear(&dev->tx_strbuf);
     prepare_command(&dev->tx_strbuf, ADBMS6380_CMD_RDCFGA);
     if (!read_data_with_retries(dev)) {
-        dev->err_rega_pec = true;
+        size_t valid_cw = 0U;
+        for (size_t i = ADBMS_CHIP_COUNT; i > dev->ccw_chip_count; i--) {
+            const uint8_t *chip_data = &dev->rx_buf[(i - 1U) * ADBMS6380_SINGLE_DATA_PKT_SIZE];
+            if (!check_data_pec(chip_data, ADBMS6380_SINGLE_DATA_PKT_SIZE)) {
+                break;
+            }
+            valid_cw++;
+        }
+        dev->cw_chip_count = (uint8_t)valid_cw;
+        dev->err_rega_pec  = true;
         return false;
     }
-    dev->err_rega_pec = false;
+    dev->cw_chip_count = (uint8_t)(ADBMS_CHIP_COUNT - dev->ccw_chip_count);
+    dev->err_rega_pec  = false;
 
     for (size_t i = 0U; i < ADBMS_CHIP_COUNT; i++) {
         const uint8_t *chip_data = &dev->rx_buf[i * ADBMS6380_SINGLE_DATA_PKT_SIZE];
