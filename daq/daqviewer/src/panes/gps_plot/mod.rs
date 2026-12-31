@@ -88,6 +88,24 @@ pub struct GpsPlot {
     pub lod_window: LodWindow,
 }
 
+struct QueriedGps<'a> {
+    lat: &'a daqcore::query::QueryResult,
+    lon: &'a daqcore::query::QueryResult,
+    color: Option<(&'a action::ChannelSpec, &'a daqcore::query::QueryResult)>,
+}
+
+impl<'a> QueriedGps<'a> {
+    fn results(&self) -> impl IntoIterator<Item = &'a daqcore::query::QueryResult> {
+        [
+            Some(self.lat),
+            Some(self.lon),
+            self.color.map(|(_, res)| res),
+        ]
+        .into_iter()
+        .flatten()
+    }
+}
+
 pub fn show(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
@@ -111,19 +129,23 @@ pub fn show(
     let color_res = config
         .color
         .as_ref()
-        .map(|spec| ctx.query_signal(&spec.signal, lod));
+        .map(|spec| (spec, ctx.query_signal(&spec.signal, lod)));
 
-    let queried = [Some(&lat_res), Some(&lon_res), color_res.as_ref()];
+    let queried = QueriedGps {
+        lat: &lat_res,
+        lon: &lon_res,
+        color: color_res.as_ref().map(|(spec, res)| (*spec, res)),
+    };
     show_header(ui, tile_id, config, &queried, state, ctx);
     ui.separator();
-    show_plot(ui, tile_id, config, queried, ctx);
+    show_plot(ui, tile_id, config, &queried, ctx);
 }
 
 fn show_header(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     config: &GpsPlot,
-    queried: &[Option<&daqcore::query::QueryResult>],
+    queried: &QueriedGps<'_>,
     state: &mut GpsPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -151,7 +173,7 @@ fn show_header(
                 }
 
                 show_options_menu(ui, tile_id, config, ctx);
-                ctx.show_tile_load_status(ui, queried.iter().flatten().copied());
+                ctx.show_tile_load_status(ui, queried.results());
             });
         });
 }
@@ -212,18 +234,14 @@ fn show_plot(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     config: &GpsPlot,
-    queried: [Option<&daqcore::query::QueryResult>; 3],
+    queried: &QueriedGps<'_>,
     ctx: &pane::PaneContext<'_>,
 ) {
-    let [lat_res, lon_res, color_res] = queried;
-    let (points, color_range) = match (
-        lat_res.and_then(|res| res.series.as_ref()),
-        lon_res.and_then(|res| res.series.as_ref()),
-    ) {
+    let (points, color_range) = match (queried.lat.series.as_ref(), queried.lon.series.as_ref()) {
         (Some(lat), Some(lon)) => filter::build_track(
             lat,
             lon,
-            color_res.and_then(|res| res.series.as_ref()),
+            queried.color.and_then(|(_, res)| res.series.as_ref()),
             config.outlier_radius.meters(),
         ),
         _ => (Vec::new(), None),
@@ -285,7 +303,7 @@ fn show_plot(
 
     let frame = *plot_response.transform.frame();
     draw_playhead_marker(ui, &plot_response.transform, &points, ctx);
-    if let (Some(color_spec), Some(range)) = (config.color.as_ref(), color_range) {
+    if let (Some((color_spec, _)), Some(range)) = (queried.color, color_range) {
         let unit = ctx.resolve_unit(&color_spec.signal).unwrap_or("");
         panes::color_scale::draw_colorbar(ui, frame, range, unit, palette);
     }
