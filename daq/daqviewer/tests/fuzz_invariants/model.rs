@@ -5,7 +5,6 @@ fn fuzz_viewer_model_state_machine_invariants() {
     let mut rng = fastrand::Rng::with_seed(42);
     let (mut viewer, pane_ids) = common::seed_viewer();
     let mut in_flight = Vec::new();
-    let mut failed = Vec::new();
     let mut effects = Vec::new();
 
     let signals = [
@@ -149,12 +148,20 @@ fn fuzz_viewer_model_state_machine_invariants() {
             }
             13 => {
                 let signal = &signals[rng.usize(0..signals.len())];
+                let failed_before: Vec<_> = viewer
+                    .tile_states
+                    .iter()
+                    .filter_map(|(key, state)| {
+                        matches!(state, daqviewer::model::TileLoadState::Failed(_))
+                            .then_some(key.clone())
+                    })
+                    .collect();
                 let _ =
                     viewer.query_signal(signal, daqcore::query::LodSelection::Auto, &mut effects);
                 for eff in &effects {
                     let daqviewer::effect::Effect::FetchTile(key) = eff;
                     assert!(
-                        !failed.contains(key),
+                        !failed_before.contains(key),
                         "step {step}: FetchTile emitted for already-failed tile {key:?}"
                     );
                     assert!(
@@ -180,7 +187,6 @@ fn fuzz_viewer_model_state_machine_invariants() {
                             series,
                         });
                     } else {
-                        failed.push(key.clone());
                         viewer.on_host_event(daqviewer::effect::HostEvent::TileFailed {
                             key,
                             error: "network error".to_owned(),
@@ -194,7 +200,6 @@ fn fuzz_viewer_model_state_machine_invariants() {
         }
 
         if viewer.active_day != prev_day {
-            failed.clear();
             assert!(
                 !viewer
                     .tile_states
