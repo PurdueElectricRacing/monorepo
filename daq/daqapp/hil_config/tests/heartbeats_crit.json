@@ -1,5 +1,5 @@
 {
-	"$schema": "../schema.json",
+	"$schema": "../hil_test.schema.json",
 
 	"name": "Critical Heartbeats",
 	"description": "Check that we receive a heartbeat (version hash) from every drive critical board",
