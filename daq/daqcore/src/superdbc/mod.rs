@@ -17,4 +17,4 @@ pub mod error;
 pub mod message;
 
 mod extract;
-mod model;
+pub mod model;

@@ -64,7 +64,8 @@ impl Database {
         superdbc::builder::DatabaseBuilder::default()
     }
 
-    pub(super) fn from_document(
+    /// Compile a deserialized or programmatically constructed SuperDBC document.
+    pub fn from_document(
         document: superdbc::model::Document,
     ) -> Result<Self, superdbc::error::ParseError> {
         // Keep definitions in document order; indexes point into the owned vectors
