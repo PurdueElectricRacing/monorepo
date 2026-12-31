@@ -6,18 +6,68 @@ use std::fmt;
 const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 const GPS_LAT_CANONICAL: &str = "gps.lat";
 const GPS_LON_CANONICAL: &str = "gps.lon";
-const OUTLIER_RADIUS_PRESETS: &[(&str, u32)] = &[
-    ("250 m", 250),
-    ("500 m", 500),
-    ("1 km", 1_000),
-    ("5 km", 5_000),
-];
-const FULL_RES_LOD_PRESETS: &[(&str, u32)] = &[
-    ("1 min", 60),
-    ("5 min", 300),
-    ("15 min", 900),
-    ("30 min", 1_800),
-];
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum OutlierRadius {
+    M250,
+    #[default]
+    M500,
+    Km1,
+    Km5,
+}
+
+impl OutlierRadius {
+    const ALL: [Self; 4] = [Self::M250, Self::M500, Self::Km1, Self::Km5];
+
+    fn meters(self) -> f64 {
+        match self {
+            Self::M250 => 250.0,
+            Self::M500 => 500.0,
+            Self::Km1 => 1_000.0,
+            Self::Km5 => 5_000.0,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::M250 => "250 m",
+            Self::M500 => "500 m",
+            Self::Km1 => "1 km",
+            Self::Km5 => "5 km",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum LodWindow {
+    Min1,
+    #[default]
+    Min5,
+    Min15,
+    Min30,
+}
+
+impl LodWindow {
+    const ALL: [Self; 4] = [Self::Min1, Self::Min5, Self::Min15, Self::Min30];
+
+    fn full_res_ms(self) -> i64 {
+        match self {
+            Self::Min1 => 60_000,
+            Self::Min5 => 300_000,
+            Self::Min15 => 900_000,
+            Self::Min30 => 1_800_000,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Min1 => "1 min",
+            Self::Min5 => "5 min",
+            Self::Min15 => "15 min",
+            Self::Min30 => "30 min",
+        }
+    }
+}
 
 #[derive(Default)]
 pub struct GpsPlotState {
@@ -30,43 +80,13 @@ impl fmt::Debug for GpsPlotState {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GpsPlot {
     pub color: Option<action::ChannelSpec>,
-    #[serde(default = "default_max_distance_m")]
-    pub max_distance_m: u32,
-    #[serde(default = "default_full_res_threshold_secs")]
-    pub full_res_threshold_secs: u32,
-}
-
-impl GpsPlot {
-    pub fn clamp_options(max_distance_m: u32, full_res_threshold_secs: u32) -> (u32, u32) {
-        (
-            max_distance_m.clamp(filter::MIN_MAX_DISTANCE_M, filter::MAX_MAX_DISTANCE_M),
-            full_res_threshold_secs.clamp(
-                filter::MIN_LOD_THRESHOLD_SECS,
-                filter::MAX_LOD_THRESHOLD_SECS,
-            ),
-        )
-    }
-}
-
-impl Default for GpsPlot {
-    fn default() -> Self {
-        Self {
-            color: None,
-            max_distance_m: default_max_distance_m(),
-            full_res_threshold_secs: default_full_res_threshold_secs(),
-        }
-    }
-}
-
-fn default_max_distance_m() -> u32 {
-    filter::DEFAULT_MAX_DISTANCE_M
-}
-
-fn default_full_res_threshold_secs() -> u32 {
-    filter::DEFAULT_FULL_RES_THRESHOLD_SECS
+    #[serde(default)]
+    pub outlier_radius: OutlierRadius,
+    #[serde(default)]
+    pub lod_window: LodWindow,
 }
 
 pub fn show(
@@ -82,7 +102,7 @@ pub fn show(
         .saturating_sub(ctx.timeline.start_utc_ms);
     let lod = daqcore::query::LodSelection::Forced(filter::lod_for_span(
         span_ms,
-        config.full_res_threshold_secs,
+        config.lod_window.full_res_ms(),
     ));
 
     let lat_ref = daqcore::query::SignalRef::Canonical(GPS_LAT_CANONICAL.to_owned());
@@ -159,15 +179,15 @@ fn show_options_menu(
         .ui(ui, |ui| {
             ui.label(egui::RichText::new("Outlier Radius").weak().small());
             ui.horizontal(|ui| {
-                for &(label, meters) in OUTLIER_RADIUS_PRESETS {
+                for radius in OutlierRadius::ALL {
                     if ui
-                        .selectable_label(config.max_distance_m == meters, label)
+                        .selectable_label(config.outlier_radius == radius, radius.label())
                         .clicked()
                     {
                         ctx.pending_actions.push(action::Action::SetGpsOptions {
                             pane_id: tile_id,
-                            max_distance_m: meters,
-                            full_res_threshold_secs: config.full_res_threshold_secs,
+                            outlier_radius: radius,
+                            lod_window: config.lod_window,
                         });
                     }
                 }
@@ -175,15 +195,15 @@ fn show_options_menu(
 
             ui.label(egui::RichText::new("Full-Res LOD Window").weak().small());
             ui.horizontal(|ui| {
-                for &(label, secs) in FULL_RES_LOD_PRESETS {
+                for window in LodWindow::ALL {
                     if ui
-                        .selectable_label(config.full_res_threshold_secs == secs, label)
+                        .selectable_label(config.lod_window == window, window.label())
                         .clicked()
                     {
                         ctx.pending_actions.push(action::Action::SetGpsOptions {
                             pane_id: tile_id,
-                            max_distance_m: config.max_distance_m,
-                            full_res_threshold_secs: secs,
+                            outlier_radius: config.outlier_radius,
+                            lod_window: window,
                         });
                     }
                 }
@@ -211,17 +231,17 @@ fn show_plot(
     color_res: Option<&daqcore::query::QueryResult>,
     ctx: &pane::PaneContext<'_>,
 ) {
-    let track = match (lat_res.series.as_ref(), lon_res.series.as_ref()) {
+    let (points, color_range) = match (lat_res.series.as_ref(), lon_res.series.as_ref()) {
         (Some(lat), Some(lon)) => filter::build_track(
             lat,
             lon,
             color_res.and_then(|res| res.series.as_ref()),
-            config.max_distance_m,
+            config.outlier_radius.meters(),
         ),
-        _ => filter::GpsTrack::default(),
+        _ => (Vec::new(), None),
     };
 
-    if track.points.is_empty() {
+    if points.is_empty() {
         ui.centered_and_justified(|ui| {
             ui.label(
                 egui::RichText::new("No GPS fix in active window")
@@ -235,7 +255,7 @@ fn show_plot(
     let palette = ctx.theme.palette();
     let blocked = ui::overlay::blocks_canvas_input(ui.ctx());
     let polylines = filter::build_polylines(
-        &track.points,
+        &points,
         ctx.timeline.playhead_utc_ms,
         palette.trace_color(0),
     );
@@ -273,8 +293,8 @@ fn show_plot(
         .inner;
 
     let frame = *plot_response.transform.frame();
-    draw_playhead_marker(ui, &plot_response.transform, &track.points, ctx);
-    if let (Some(color_spec), Some((min_v, max_v))) = (config.color.as_ref(), track.color_range) {
+    draw_playhead_marker(ui, &plot_response.transform, &points, ctx);
+    if let (Some(color_spec), Some((min_v, max_v))) = (config.color.as_ref(), color_range) {
         let unit = ctx.resolve_unit(&color_spec.signal).unwrap_or("");
         panes::color_scale::draw_colorbar(ui, frame, min_v, max_v, unit, palette);
     }
@@ -286,7 +306,10 @@ fn draw_playhead_marker(
     points: &[filter::TrackPoint],
     ctx: &pane::PaneContext<'_>,
 ) {
-    let Some(play_idx) = filter::point_at_or_before(points, ctx.timeline.playhead_utc_ms) else {
+    let Some(play_idx) = points
+        .partition_point(|pt| pt.utc_ms <= ctx.timeline.playhead_utc_ms)
+        .checked_sub(1)
+    else {
         return;
     };
 

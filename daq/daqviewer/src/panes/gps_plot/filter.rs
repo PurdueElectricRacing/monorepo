@@ -1,14 +1,6 @@
 use crate::panes;
 
-pub const DEFAULT_MAX_DISTANCE_M: u32 = 500;
-pub const MIN_MAX_DISTANCE_M: u32 = 50;
-pub const MAX_MAX_DISTANCE_M: u32 = 50_000;
-
-pub const DEFAULT_FULL_RES_THRESHOLD_SECS: u32 = 300;
-pub const MIN_LOD_THRESHOLD_SECS: u32 = 10;
-pub const MAX_LOD_THRESHOLD_SECS: u32 = 7_200;
 const OVERVIEW_10HZ_MULTIPLIER: i64 = 6;
-
 const EARTH_RADIUS_METERS: f64 = 6_371_008.8;
 const MIN_NONZERO_DEG: f64 = 1e-4;
 const MAX_OVERVIEW_BUCKET_SPAN_DEG: f64 = 0.01;
@@ -32,12 +24,6 @@ pub struct TrackPoint {
     pub gap_before: bool,
 }
 
-#[derive(Default)]
-pub struct GpsTrack {
-    pub points: Vec<TrackPoint>,
-    pub color_range: Option<(f64, f64)>,
-}
-
 pub struct StyledPolyline {
     pub color: egui::Color32,
     pub width: f32,
@@ -46,11 +32,10 @@ pub struct StyledPolyline {
 
 /// Choose GPS query resolution from the viewport time span alone, since a 2D map's
 /// pixel width does not correspond to time.
-pub fn lod_for_span(span_ms: i64, full_res_threshold_secs: u32) -> daqcore::series::LodTier {
+pub fn lod_for_span(span_ms: i64, full_res_ms: i64) -> daqcore::series::LodTier {
     let span_ms = span_ms.max(0);
-    let full_ms = i64::from(full_res_threshold_secs) * 1_000;
-    let ten_hz_ms = full_ms.saturating_mul(OVERVIEW_10HZ_MULTIPLIER);
-    if span_ms <= full_ms {
+    let ten_hz_ms = full_res_ms.saturating_mul(OVERVIEW_10HZ_MULTIPLIER);
+    if span_ms <= full_res_ms {
         daqcore::series::LodTier::FullRes
     } else if span_ms <= ten_hz_ms {
         daqcore::series::LodTier::Overview10Hz
@@ -63,8 +48,8 @@ pub fn build_track(
     lat_series: &daqcore::series::SignalSeries,
     lon_series: &daqcore::series::SignalSeries,
     color_series: Option<&daqcore::series::SignalSeries>,
-    max_distance_m: u32,
-) -> GpsTrack {
+    max_distance_m: f64,
+) -> (Vec<TrackPoint>, Option<(f64, f64)>) {
     let clean_lat = sanitize_coordinate_series(lat_series, 90.0);
     let clean_lon = sanitize_coordinate_series(lon_series, 180.0);
     let candidates: Vec<(i64, f64, f64)> =
@@ -73,26 +58,21 @@ pub fn build_track(
             .filter(|&(_, lat, lon)| lat.abs() > MIN_NONZERO_DEG && lon.abs() > MIN_NONZERO_DEG)
             .collect();
 
-    if candidates.is_empty() {
-        return GpsTrack::default();
-    }
-
     let Some(origin_lat) = median_f64(candidates.iter().map(|&(_, lat, _)| lat).collect()) else {
-        return GpsTrack::default();
+        return (Vec::new(), None);
     };
     let Some(origin_lon) = median_f64(candidates.iter().map(|&(_, _, lon)| lon).collect()) else {
-        return GpsTrack::default();
+        return (Vec::new(), None);
     };
 
     let lat_scale = 1.0_f64.to_radians() * EARTH_RADIUS_METERS;
     let lon_scale = lat_scale * origin_lat.to_radians().cos();
-    let max_dist = f64::from(max_distance_m);
 
     let mut filtered: Vec<(i64, f64, f64)> = Vec::with_capacity(candidates.len());
     for (utc_ms, lat, lon) in candidates {
         let east_m = (lon - origin_lon) * lon_scale;
         let north_m = (lat - origin_lat) * lat_scale;
-        if east_m.hypot(north_m) > max_dist {
+        if east_m.hypot(north_m) > max_distance_m {
             continue;
         }
 
@@ -111,7 +91,7 @@ pub fn build_track(
     }
 
     if filtered.is_empty() {
-        return GpsTrack::default();
+        return (Vec::new(), None);
     }
 
     let stride = filtered.len().div_ceil(MAX_TRAIL_POINTS).max(1);
@@ -139,15 +119,7 @@ pub fn build_track(
     }
 
     let color_range = color_series.and_then(|series| attach_color(&mut points, series));
-    GpsTrack {
-        points,
-        color_range,
-    }
-}
-
-pub fn point_at_or_before(points: &[TrackPoint], target_utc_ms: i64) -> Option<usize> {
-    let hi = points.partition_point(|pt| pt.utc_ms <= target_utc_ms);
-    hi.checked_sub(1)
+    (points, color_range)
 }
 
 pub fn build_polylines(
@@ -233,7 +205,19 @@ fn attach_color(
     points: &mut [TrackPoint],
     series: &daqcore::series::SignalSeries,
 ) -> Option<(f64, f64)> {
-    let samples = extract_scalar_samples(series);
+    let samples: Vec<(i64, f64)> = match series {
+        daqcore::series::SignalSeries::Raw(raw) => raw
+            .iter()
+            .filter(|s| s.value.is_finite())
+            .map(|s| (s.utc_ms, s.value))
+            .collect(),
+        daqcore::series::SignalSeries::Envelope(buckets) => buckets
+            .iter()
+            .filter(|b| b.mean.is_finite())
+            .map(|b| (b.bucket_utc_ms, b.mean))
+            .collect(),
+        daqcore::series::SignalSeries::Discrete(_) => return None,
+    };
     if samples.is_empty() || points.is_empty() {
         return None;
     }
@@ -260,22 +244,6 @@ fn attach_color(
     }
 
     Some((min_v, max_v))
-}
-
-fn extract_scalar_samples(series: &daqcore::series::SignalSeries) -> Vec<(i64, f64)> {
-    match series {
-        daqcore::series::SignalSeries::Raw(samples) => samples
-            .iter()
-            .filter(|s| s.value.is_finite())
-            .map(|s| (s.utc_ms, s.value))
-            .collect(),
-        daqcore::series::SignalSeries::Envelope(buckets) => buckets
-            .iter()
-            .filter(|b| b.mean.is_finite())
-            .map(|b| (b.bucket_utc_ms, b.mean))
-            .collect(),
-        daqcore::series::SignalSeries::Discrete(_) => Vec::new(),
-    }
 }
 
 fn median_f64(mut values: Vec<f64>) -> Option<f64> {

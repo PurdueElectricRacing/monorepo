@@ -367,24 +367,19 @@ impl ViewerModel {
             }
             action::Action::SetGpsOptions {
                 pane_id,
-                max_distance_m,
-                full_res_threshold_secs,
+                outlier_radius,
+                lod_window,
             } => {
-                let (max_distance_m, full_res) = panes::gps_plot::GpsPlot::clamp_options(
-                    max_distance_m,
-                    full_res_threshold_secs,
-                );
                 let Some(plot) = self.pane_gps(pane_id) else {
                     return;
                 };
-                if plot.max_distance_m == max_distance_m && plot.full_res_threshold_secs == full_res
-                {
+                if plot.outlier_radius == outlier_radius && plot.lod_window == lod_window {
                     return;
                 }
                 self.record_undo();
                 if let Some(plot) = self.pane_gps_mut(pane_id) {
-                    plot.max_distance_m = max_distance_m;
-                    plot.full_res_threshold_secs = full_res;
+                    plot.outlier_radius = outlier_radius;
+                    plot.lod_window = lod_window;
                 }
                 self.needs_repaint = true;
             }
