@@ -21,7 +21,7 @@
 source ./setup-build.sh
 bitbake torque-vectoring-image
 ```
-3. Stage the compressed image and decompress it into `artifacts/yocto/` at the monorepo root
+3. Decompress the image into a flashable format at `artifacts/yocto/torque-vectoring_<hash>.img`
 ```bash
 python3 ../extract-build.py
 ```
