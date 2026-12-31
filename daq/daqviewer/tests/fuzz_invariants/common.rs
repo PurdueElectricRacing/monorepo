@@ -116,7 +116,7 @@ pub fn make_fuzz_series(
             }
             daqcore::series::SignalSeries::Raw(samples)
         }
-        _ => {
+        daqcore::series::LodTier::Overview1Hz | daqcore::series::LodTier::Overview10Hz => {
             let mut buckets = Vec::with_capacity(count);
             for i in 0..count {
                 let (min, max, mean) = if rng.usize(0..20) == 0 {
@@ -136,6 +136,20 @@ pub fn make_fuzz_series(
                 });
             }
             daqcore::series::SignalSeries::Envelope(buckets)
+        }
+        daqcore::series::LodTier::Discrete => {
+            let mut intervals = Vec::with_capacity(count);
+            for i in 0..count {
+                let start = base_ms + i as i64 * step_ms;
+                let raw_int = rng.i64(0..4);
+                intervals.push(daqcore::series::DiscreteInterval {
+                    start_utc_ms: start,
+                    end_utc_ms: start + step_ms,
+                    raw_int,
+                    label: format!("STATE_{raw_int}"),
+                });
+            }
+            daqcore::series::SignalSeries::Discrete(intervals)
         }
     }
 }

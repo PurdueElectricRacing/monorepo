@@ -1,7 +1,5 @@
-mod style;
-
 use crate::{action, model, pane, panes, ui};
-use std::fmt;
+use std::{borrow::Cow, fmt};
 
 const ROW_HEIGHT: f32 = 24.0;
 const ROW_SPACING: f32 = 2.0;
@@ -41,6 +39,15 @@ struct QueriedLane<'a> {
     fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
 }
 
+impl QueriedLane<'_> {
+    fn intervals(&self) -> &[daqcore::series::DiscreteInterval] {
+        match &self.result.series {
+            Some(daqcore::series::SignalSeries::Discrete(ivs)) => ivs.as_slice(),
+            _ => &[],
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 struct StripWindow {
     start_ms: i64,
@@ -56,7 +63,7 @@ impl StripWindow {
         Self {
             start_ms,
             end_ms,
-            span_ms: (end_ms.saturating_sub(start_ms)).max(1) as f64,
+            span_ms: end_ms.saturating_sub(start_ms).max(1) as f64,
             playhead_ms: timeline.playhead_utc_ms,
         }
     }
@@ -146,6 +153,9 @@ fn show_lanes(
 ) {
     let window = StripWindow::from_timeline(ctx.timeline);
     let palette = ctx.theme.palette();
+    let has_active_part = ctx.partitions.iter().any(|part| {
+        part.start_utc_ms <= window.playhead_ms && window.playhead_ms <= part.end_utc_ms
+    });
 
     let avail_w = ui
         .available_width()
@@ -158,15 +168,9 @@ fn show_lanes(
         .auto_shrink([false, false])
         .show(ui, |ui| {
             for (idx, lane) in lanes.iter().enumerate() {
-                let intervals = match &lane.result.series {
-                    Some(daqcore::series::SignalSeries::Discrete(ivs)) => ivs.as_slice(),
-                    _ => &[],
-                };
-                let active = style::active_interval_at(intervals, window.playhead_ms);
-
                 ui.horizontal(|ui| {
-                    show_lane_label(ui, tile_id, idx, lane, active, label_col_w, ctx);
-                    show_lane_strip(ui, intervals, lane.fault_priority, window, palette);
+                    show_lane_label(ui, tile_id, idx, lane, has_active_part, label_col_w, ctx);
+                    show_lane_strip(ui, lane, window, palette);
                 });
                 ui.add_space(ROW_SPACING);
             }
@@ -180,7 +184,7 @@ fn show_lane_label(
     tile_id: egui_tiles::TileId,
     idx: usize,
     lane: &QueriedLane<'_>,
-    active: Option<&daqcore::series::DiscreteInterval>,
+    has_active_part: bool,
     label_col_w: f32,
     ctx: &mut pane::PaneContext<'_>,
 ) {
@@ -206,18 +210,21 @@ fn show_lane_label(
         });
     }
 
-    let badge = active.map(|iv| {
-        let resolved = style::resolve_label(iv, lane.fault_priority);
-        let color = style::interval_color(&resolved, iv.raw_int, lane.fault_priority, palette);
-        (resolved, color)
-    });
+    let badge = has_active_part
+        .then(|| active_interval_at(lane.intervals(), ctx.timeline.playhead_utc_ms))
+        .flatten()
+        .map(|iv| {
+            let resolved = resolve_label(iv, lane.fault_priority);
+            let color = interval_color(iv.raw_int, lane.fault_priority, palette);
+            (resolved, color)
+        });
 
     let title_resp =
         label_ui.add(egui::Label::new(egui::RichText::new(sig_name).strong().small()).truncate());
     title_resp.on_hover_ui(|ui| {
         ui.label(sig_name);
         if let Some(priority) = lane.fault_priority {
-            ui.label(format!("Fault severity: {}", style::fault_badge(priority)));
+            ui.label(format!("Fault severity: {}", fault_badge(priority)));
         }
         if let Some((badge_text, _)) = &badge {
             ui.label(format!("At playhead: {badge_text}"));
@@ -234,8 +241,7 @@ fn show_lane_label(
 
 fn show_lane_strip(
     ui: &mut egui::Ui,
-    intervals: &[daqcore::series::DiscreteInterval],
-    fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
+    lane: &QueriedLane<'_>,
     window: StripWindow,
     palette: &ui::theme::Palette,
 ) {
@@ -251,10 +257,7 @@ fn show_lane_strip(
         egui::StrokeKind::Inside,
     );
 
-    for iv in intervals {
-        if iv.end_utc_ms < window.start_ms || iv.start_utc_ms > window.end_ms {
-            continue;
-        }
+    for iv in lane.intervals() {
         let x0 = window.time_to_x(strip_rect, iv.start_utc_ms);
         let x1 = window
             .time_to_x(strip_rect, iv.end_utc_ms)
@@ -265,8 +268,8 @@ fn show_lane_strip(
             egui::pos2(x1, strip_rect.bottom() - BAR_VERTICAL_INSET),
         );
 
-        let label = style::resolve_label(iv, fault_priority);
-        let fill = style::interval_color(&label, iv.raw_int, fault_priority, palette);
+        let label = resolve_label(iv, lane.fault_priority);
+        let fill = interval_color(iv.raw_int, lane.fault_priority, palette);
         painter.rect_filled(
             bar_rect,
             BAR_CORNER_RADIUS,
@@ -289,9 +292,9 @@ fn show_lane_strip(
                 .text(
                     text_clip.left_center(),
                     egui::Align2::LEFT_CENTER,
-                    &label,
+                    label.as_ref(),
                     egui::FontId::proportional(BAR_FONT_SIZE),
-                    style::bar_text_color(fill),
+                    bar_text_color(fill),
                 );
         }
     }
@@ -344,4 +347,82 @@ fn show_time_ruler(
             );
         }
     });
+}
+
+fn fault_badge(priority: daqcore::superdbc::message::FaultPriority) -> &'static str {
+    match priority {
+        daqcore::superdbc::message::FaultPriority::Warning => "WARN",
+        daqcore::superdbc::message::FaultPriority::Error => "ERROR",
+        daqcore::superdbc::message::FaultPriority::Fatal => "FATAL",
+    }
+}
+
+fn fault_color(
+    priority: daqcore::superdbc::message::FaultPriority,
+    palette: &ui::theme::Palette,
+) -> egui::Color32 {
+    match priority {
+        daqcore::superdbc::message::FaultPriority::Warning => palette.fault_warn,
+        daqcore::superdbc::message::FaultPriority::Error => palette.fault_error,
+        daqcore::superdbc::message::FaultPriority::Fatal => palette.fault_critical,
+    }
+}
+
+fn resolve_label(
+    interval: &daqcore::series::DiscreteInterval,
+    fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
+) -> Cow<'_, str> {
+    if !interval.label.is_empty() && !interval.label.starts_with("UNKNOWN_") {
+        return Cow::Borrowed(&interval.label);
+    }
+
+    if let Some(priority) = fault_priority {
+        if interval.raw_int == 0 {
+            Cow::Borrowed("OK (0)")
+        } else {
+            Cow::Owned(format!("{} ({})", fault_badge(priority), interval.raw_int))
+        }
+    } else {
+        Cow::Owned(interval.raw_int.to_string())
+    }
+}
+
+fn interval_color(
+    raw_int: i64,
+    fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
+    palette: &ui::theme::Palette,
+) -> egui::Color32 {
+    if let Some(priority) = fault_priority {
+        return if raw_int == 0 {
+            palette.success
+        } else {
+            fault_color(priority, palette)
+        };
+    }
+
+    if raw_int == 0 {
+        palette.muted_text
+    } else {
+        palette.trace_color(raw_int.unsigned_abs() as usize)
+    }
+}
+
+fn active_interval_at(
+    intervals: &[daqcore::series::DiscreteInterval],
+    utc_ms: i64,
+) -> Option<&daqcore::series::DiscreteInterval> {
+    intervals
+        .iter()
+        .rfind(|iv| iv.start_utc_ms <= utc_ms && utc_ms <= iv.end_utc_ms)
+}
+
+/// Choose dark or light foreground text for readable contrast against a filled state bar.
+fn bar_text_color(fill: egui::Color32) -> egui::Color32 {
+    let luminance =
+        0.299 * f32::from(fill.r()) + 0.587 * f32::from(fill.g()) + 0.114 * f32::from(fill.b());
+    if luminance > 165.0 {
+        egui::Color32::from_rgb(15, 23, 42)
+    } else {
+        egui::Color32::WHITE
+    }
 }
