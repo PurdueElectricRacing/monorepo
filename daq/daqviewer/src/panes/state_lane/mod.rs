@@ -1,4 +1,4 @@
-pub(crate) mod style;
+mod style;
 
 use crate::{action, model, pane, panes, ui};
 use std::fmt;
