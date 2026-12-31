@@ -6,3 +6,6 @@ pub mod pane;
 pub mod panes;
 pub mod ui;
 pub mod undo;
+
+#[cfg(test)]
+mod test_support;

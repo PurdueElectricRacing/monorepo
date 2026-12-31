@@ -1,0 +1,163 @@
+use std::num;
+
+pub fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
+    lo + rng.f32() * (hi - lo)
+}
+
+fn make_partition(
+    day_id: &str,
+    partition_id: &str,
+    start_utc_ms: i64,
+    end_utc_ms: i64,
+) -> daqcore::catalog::PartitionSummary {
+    daqcore::catalog::PartitionSummary {
+        day_id: day_id.to_owned(),
+        descriptor: daqcore::query::PartitionDescriptor {
+            partition_id: partition_id.to_owned(),
+            asset_id: "per27".to_owned(),
+            superdbc_hash: "a".repeat(64),
+            start_utc_ms,
+            end_utc_ms,
+        },
+        clock_confidence: daqcore::ingest::clock::ClockConfidence::GpsSynced,
+    }
+}
+
+pub fn make_fuzz_series(
+    rng: &mut fastrand::Rng,
+    lod: daqcore::series::LodTier,
+) -> daqcore::series::SignalSeries {
+    let base_ms = 10_000_i64;
+    let step_ms = 2_000_i64;
+    let count = rng.usize(0..16);
+    let flat = rng.usize(0..6) == 0;
+    let base_val = f32_range(rng, -500.0, 500.0) as f64;
+
+    match lod {
+        daqcore::series::LodTier::FullRes => {
+            let mut samples = Vec::with_capacity(count);
+            for i in 0..count {
+                let value = if rng.usize(0..20) == 0 {
+                    if rng.bool() { f64::NAN } else { f64::INFINITY }
+                } else if flat {
+                    base_val
+                } else {
+                    base_val + f32_range(rng, -50.0, 50.0) as f64
+                };
+                samples.push(daqcore::series::RawSample {
+                    utc_ms: base_ms + i as i64 * step_ms,
+                    value,
+                });
+            }
+            daqcore::series::SignalSeries::Raw(samples)
+        }
+        _ => {
+            let mut buckets = Vec::with_capacity(count);
+            for i in 0..count {
+                let (min, max, mean) = if rng.usize(0..20) == 0 {
+                    (f64::NAN, f64::NAN, f64::NAN)
+                } else if flat {
+                    (base_val, base_val, base_val)
+                } else {
+                    let spread = f32_range(rng, 0.0, 40.0) as f64;
+                    let mid = base_val + f32_range(rng, -30.0, 30.0) as f64;
+                    (mid - spread, mid + spread, mid)
+                };
+                buckets.push(daqcore::series::EnvelopeBucket {
+                    bucket_utc_ms: base_ms + i as i64 * step_ms,
+                    min,
+                    max,
+                    mean,
+                });
+            }
+            daqcore::series::SignalSeries::Envelope(buckets)
+        }
+    }
+}
+
+pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>) {
+    let mut viewer = daqviewer::model::ViewerModel::new(
+        num::NonZeroUsize::new(32).expect("non-zero"),
+        num::NonZeroUsize::new(32).expect("non-zero"),
+    );
+
+    let mut tiles = egui_tiles::Tiles::default();
+    let yt = tiles.insert_pane(daqviewer::pane::Pane::LinePlot {
+        traces: vec![
+            daqviewer::action::ChannelSpec::raw("Motor.Rpm"),
+            daqviewer::action::ChannelSpec {
+                signal: daqcore::query::SignalRef::Raw("Bms.PackVoltage".to_owned()),
+                dashed: true,
+            },
+        ],
+    });
+    let state = tiles.insert_pane(daqviewer::pane::Pane::StateLane {
+        channels: Vec::new(),
+    });
+    let gps = tiles.insert_pane(daqviewer::pane::Pane::GpsMap { color: None });
+    let custom = tiles.insert_pane(daqviewer::pane::Pane::Custom {
+        kind: "Bootloader".to_owned(),
+        id: "boot-1".to_owned(),
+    });
+    let root = tiles.insert_tab_tile(vec![yt, state, gps, custom]);
+    viewer.layout = egui_tiles::Tree::new("fuzz_layout", root, tiles);
+
+    viewer.on_host_event(daqviewer::effect::HostEvent::CatalogLoaded {
+        source: daqviewer::effect::CatalogSource::Local,
+        snapshot: daqcore::catalog::CatalogSnapshot {
+            partitions: vec![
+                make_partition("day-1", "p1", 10_000, 60_000),
+                make_partition("day-1", "p2", 65_000, 120_000),
+                make_partition("day-2", "p3", 200_000, 260_000),
+            ],
+            ..Default::default()
+        },
+    });
+    viewer.on_host_event(daqviewer::effect::HostEvent::CatalogLoaded {
+        source: daqviewer::effect::CatalogSource::Remote,
+        snapshot: daqcore::catalog::CatalogSnapshot {
+            partitions: vec![
+                make_partition("day-1", "p2", 65_000, 120_000),
+                make_partition("day-1", "p4", 125_000, 150_000),
+            ],
+            ..Default::default()
+        },
+    });
+
+    (viewer, vec![yt, state, gps, custom])
+}
+
+pub fn assert_model_invariants(viewer: &daqviewer::model::ViewerModel, step: usize) {
+    assert!(
+        viewer.timeline.start_utc_ms <= viewer.timeline.end_utc_ms,
+        "step {step}: inverted timeline range {}..{}",
+        viewer.timeline.start_utc_ms,
+        viewer.timeline.end_utc_ms,
+    );
+    assert!(
+        viewer.timeline.playhead_utc_ms >= viewer.timeline.start_utc_ms
+            && viewer.timeline.playhead_utc_ms <= viewer.timeline.end_utc_ms,
+        "step {step}: playhead {} outside {}..{}",
+        viewer.timeline.playhead_utc_ms,
+        viewer.timeline.start_utc_ms,
+        viewer.timeline.end_utc_ms,
+    );
+    assert!(
+        viewer.zoom_factor.is_finite()
+            && (daqviewer::model::MIN_ZOOM_FACTOR..=daqviewer::model::MAX_ZOOM_FACTOR)
+                .contains(&viewer.zoom_factor),
+        "step {step}: invalid zoom_factor {}",
+        viewer.zoom_factor,
+    );
+    assert!(
+        viewer.timeline.playback_rate.is_finite() && viewer.timeline.playback_rate > 0.0,
+        "step {step}: invalid playback_rate {}",
+        viewer.timeline.playback_rate,
+    );
+    assert!(
+        !(viewer.timeline.playing && viewer.timeline.end_utc_ms <= viewer.timeline.start_utc_ms),
+        "step {step}: playback cannot stay active on empty timeline {}..{}",
+        viewer.timeline.start_utc_ms,
+        viewer.timeline.end_utc_ms,
+    );
+}
