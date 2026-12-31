@@ -202,6 +202,20 @@ static inline uint8_t ADBMS_get_break_index(const adbms_bms_t *bms) {
     return ADBMS_is_break_detected(bms) ? bms->dev.ccw_chip_count : ADBMS6380_NO_BREAK_INDEX;
 }
 
+/// Check whether all chips in a specific battery module are reachable from CCW or CW
+static inline bool ADBMS_is_module_reachable(const adbms_bms_t *bms, size_t module_idx) {
+    size_t base_chip_idx = module_idx * ADBMS_CHIPS_PER_MODULE;
+    for (size_t i = 0U; i < ADBMS_CHIPS_PER_MODULE; i++) {
+        size_t chip_idx = base_chip_idx + i;
+        bool on_ccw     = chip_idx < bms->dev.ccw_chip_count;
+        bool on_cw      = chip_idx >= (ADBMS_CHIP_COUNT - bms->dev.cw_chip_count);
+        if (!on_ccw && !on_cw) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /// Get the current ADBMS driver state
 static inline adbms_state_t ADBMS_get_state(const adbms_bms_t *bms) {
     return bms->state;

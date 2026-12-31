@@ -159,6 +159,11 @@ typedef struct {
      * The remaining (ADBMS_CHIP_COUNT - ccw_chip_count) chips are serviced in the CW direction.
      */
     uint8_t ccw_chip_count;
+    /**
+     * Number of contiguous chips confirmed reachable in the CW direction
+     * (0..ADBMS_CHIP_COUNT - ccw_chip_count). Equals 0 when all chips are reached via CCW.
+     */
+    uint8_t cw_chip_count;
 } adbms6380_t;
 
 /**
@@ -192,7 +197,7 @@ void ADBMS6380_wake(adbms6380_t *dev);
 void ADBMS6380_write_rega(adbms6380_t *dev, const adbms6380_rega_config_t *cfg);
 
 /**
- * @brief Discover the active CCW/CW split point, read back REGA from all chips,
+ * @brief Discover CCW/CW chip reachability, read back REGA from all chips,
  * and compare with cached configuration.
  *
  * Sets per-chip mismatch or PEC flags when the read-back fails or does not
