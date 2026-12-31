@@ -285,9 +285,9 @@ fn show_plot(
 
     let frame = *plot_response.transform.frame();
     draw_playhead_marker(ui, &plot_response.transform, &points, ctx);
-    if let (Some(color_spec), Some((min_v, max_v))) = (config.color.as_ref(), color_range) {
+    if let (Some(color_spec), Some(range)) = (config.color.as_ref(), color_range) {
         let unit = ctx.resolve_unit(&color_spec.signal).unwrap_or("");
-        panes::color_scale::draw_colorbar(ui, frame, min_v, max_v, unit, palette);
+        panes::color_scale::draw_colorbar(ui, frame, range, unit, palette);
     }
 }
 

@@ -12,7 +12,6 @@ const MAX_CONTIGUOUS_GAP_MS: i64 = 2_500;
 const MAX_CONTIGUOUS_STEP_METERS: f64 = 50.0;
 const MIN_GPS_STALENESS_MS: i64 = 1_000;
 const MAX_TRAIL_POINTS: usize = 2_048;
-const MIN_COLOR_SPAN: f64 = 1e-9;
 
 const PAST_ALPHA: f32 = 0.92;
 const FUTURE_ALPHA: f32 = 0.30;
@@ -24,7 +23,7 @@ pub struct TrackPoint {
     pub utc_ms: i64,
     pub east_m: f64,
     pub north_m: f64,
-    pub norm_color: Option<f32>,
+    pub color: Option<egui::Color32>,
     pub gap_before: bool,
 }
 
@@ -53,7 +52,7 @@ pub fn build_track(
     lon_series: &daqcore::series::SignalSeries,
     color_series: Option<&daqcore::series::SignalSeries>,
     max_distance_m: f64,
-) -> (Vec<TrackPoint>, Option<(f64, f64)>) {
+) -> (Vec<TrackPoint>, Option<panes::color_scale::ColorRange>) {
     let clean_lat = sanitize_coordinate_series(lat_series, MAX_ABS_LAT_DEG);
     let clean_lon = sanitize_coordinate_series(lon_series, MAX_ABS_LON_DEG);
     let candidates: Vec<(i64, f64, f64)> =
@@ -117,7 +116,7 @@ pub fn build_track(
             utc_ms,
             east_m,
             north_m,
-            norm_color: None,
+            color: None,
             gap_before,
         });
     }
@@ -132,7 +131,6 @@ pub fn build_polylines(
     default_color: egui::Color32,
 ) -> Vec<StyledPolyline> {
     let mut out: Vec<StyledPolyline> = Vec::new();
-    let bins = panes::color_scale::GRADIENT_BINS;
 
     for pair in points.windows(2) {
         let [prev, curr] = [pair[0], pair[1]];
@@ -141,13 +139,7 @@ pub fn build_polylines(
         }
 
         let is_past = curr.utc_ms <= playhead_utc_ms;
-        let base_color = match curr.norm_color {
-            Some(v) => {
-                let bin = ((v.clamp(0.0, 1.0) * (bins - 1) as f32).round() as usize).min(bins - 1);
-                panes::color_scale::scalar_to_color(bin as f32 / (bins - 1) as f32)
-            }
-            None => default_color,
-        };
+        let base_color = curr.color.unwrap_or(default_color);
         let color = base_color.gamma_multiply(if is_past { PAST_ALPHA } else { FUTURE_ALPHA });
         let width = if is_past { PAST_WIDTH } else { FUTURE_WIDTH };
         let p0 = [prev.east_m, prev.north_m];
@@ -208,7 +200,7 @@ fn sanitize_coordinate_series(
 fn attach_color(
     points: &mut [TrackPoint],
     series: &daqcore::series::SignalSeries,
-) -> Option<(f64, f64)> {
+) -> Option<panes::color_scale::ColorRange> {
     let samples: Vec<(i64, f64)> = match series {
         daqcore::series::SignalSeries::Raw(raw) => raw
             .iter()
@@ -229,25 +221,13 @@ fn attach_color(
     let grid: Vec<i64> = points.iter().map(|pt| pt.utc_ms).collect();
     let staleness = panes::resample::infer_staleness_ms(&samples).max(MIN_GPS_STALENESS_MS);
     let resampled = panes::resample::resample_linear(&samples, &grid, staleness);
+    let range = panes::color_scale::ColorRange::from_values(resampled.iter().flatten().copied())?;
 
-    let (min_v, max_v) = resampled
-        .iter()
-        .flatten()
-        .copied()
-        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
-            (lo.min(v), hi.max(v))
-        });
-
-    if !(min_v.is_finite() && max_v.is_finite()) {
-        return None;
-    }
-
-    let span = (max_v - min_v).abs().max(MIN_COLOR_SPAN);
     for (pt, val) in points.iter_mut().zip(resampled) {
-        pt.norm_color = val.map(|v| ((v - min_v) / span).clamp(0.0, 1.0) as f32);
+        pt.color = val.map(|v| range.bin_color(v));
     }
 
-    Some((min_v, max_v))
+    Some(range)
 }
 
 fn median_f64(mut values: Vec<f64>) -> Option<f64> {

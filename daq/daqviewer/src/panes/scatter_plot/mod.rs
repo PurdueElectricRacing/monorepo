@@ -293,9 +293,9 @@ fn show_plot(
 
     let frame = *plot_response.transform.frame();
     draw_playhead_comet(ui, &plot_response.transform, &points, ctx);
-    if let (Some(z_spec), Some((z_min, z_max))) = (config.color.as_ref(), z_range) {
+    if let (Some(z_spec), Some(range)) = (config.color.as_ref(), z_range) {
         let z_unit = ctx.resolve_unit(&z_spec.signal).unwrap_or("");
-        panes::color_scale::draw_colorbar(ui, frame, z_min, z_max, z_unit, palette);
+        panes::color_scale::draw_colorbar(ui, frame, range, z_unit, palette);
     }
 }
 

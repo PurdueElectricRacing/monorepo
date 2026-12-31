@@ -57,31 +57,22 @@ pub type ColorBin = (egui::Color32, Vec<[f64; 2]>);
 pub fn bin_color_points(
     points: &[ScatterPoint],
     default_color: egui::Color32,
-) -> (Vec<ColorBin>, Option<(f64, f64)>) {
+) -> (Vec<ColorBin>, Option<panes::color_scale::ColorRange>) {
     if points.is_empty() {
         return (Vec::new(), None);
     }
 
-    let (z_min, z_max) = points
-        .iter()
-        .filter_map(|pt| pt.z)
-        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), z| {
-            (lo.min(z), hi.max(z))
-        });
-
-    if z_min.is_finite() && z_max.is_finite() {
-        let z_span = (z_max - z_min).abs().max(1e-9);
+    if let Some(range) =
+        panes::color_scale::ColorRange::from_values(points.iter().filter_map(|pt| pt.z))
+    {
         let bins_count = panes::color_scale::GRADIENT_BINS;
         let mut raw_bins: Vec<Vec<[f64; 2]>> = vec![Vec::new(); bins_count];
         let mut no_z: Vec<[f64; 2]> = Vec::new();
         for pt in points {
-            let Some(z) = pt.z else {
-                no_z.push([pt.x, pt.y]);
-                continue;
-            };
-            let norm = ((z - z_min) / z_span).clamp(0.0, 1.0);
-            let bin = ((norm * (bins_count - 1) as f64).round() as usize).min(bins_count - 1);
-            raw_bins[bin].push([pt.x, pt.y]);
+            match pt.z {
+                Some(z) => raw_bins[range.bin_index(z)].push([pt.x, pt.y]),
+                None => no_z.push([pt.x, pt.y]),
+            }
         }
 
         let mut bins = Vec::with_capacity(bins_count + 1);
@@ -99,7 +90,7 @@ pub fn bin_color_points(
             ));
         }
 
-        return (bins, Some((z_min, z_max)));
+        return (bins, Some(range));
     }
 
     let all_pts = points.iter().map(|pt| [pt.x, pt.y]).collect();
