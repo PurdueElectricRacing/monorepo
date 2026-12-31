@@ -1,7 +1,7 @@
 use crate::app;
 
-pub fn show(app: &mut app::DAQApp, ctx: &eframe::egui::Context) {
-    eframe::egui::TopBottomPanel::top("shared_timeline").show(ctx, |ui| {
+pub fn show(app: &mut app::DAQApp, ui: &mut eframe::egui::Ui) {
+    eframe::egui::Panel::top("shared_timeline").show(ui, |ui| {
         let captured = app.session.cache().time_span();
         let previous_span = app.session.timeline().window_secs();
         let timeline = app.session.timeline_mut();
@@ -170,7 +170,7 @@ fn ruler(
         let response = ui
             .interact(
                 handle,
-                ui.id().with(("timeline_marker", field)),
+                ui.scope_id().with(("timeline_marker", field)),
                 eframe::egui::Sense::drag(),
             )
             .on_hover_text(format!("Drag {name}: {}", value.label()));

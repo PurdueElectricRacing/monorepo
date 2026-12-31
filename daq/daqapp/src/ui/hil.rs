@@ -349,7 +349,7 @@ impl Hil {
         let mut rows = Vec::new();
         let mut expanded = Vec::new();
         for (index, ipe) in expects.iter().enumerate() {
-            let id = ui.id().with((id_salt, "history", index));
+            let id = ui.scope_id().with((id_salt, "history", index));
             let other_count = ipe
                 .messages
                 .len()

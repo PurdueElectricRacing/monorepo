@@ -57,7 +57,8 @@ impl TestViewer {
         let plot_id = tiles.insert_pane(pane::Pane::LinePlot {
             traces: vec![action::ChannelSpec::raw("Motor.Rpm")],
         });
-        harness.viewer.layout = egui_tiles::Tree::new("line_plot_test_layout", plot_id, tiles);
+        harness.viewer.layout =
+            egui_tiles::Tree::new(egui::Id::unique("line_plot_test_layout"), plot_id, tiles);
         harness
     }
 
@@ -83,9 +84,10 @@ impl TestViewer {
             events,
             ..Default::default()
         };
-        let _ = self.ctx.run(input, |ctx| {
-            self.viewer.show(ctx, &mut custom_host, &mut effects);
+        let mut output = self.ctx.run_ui(input, |ui| {
+            self.viewer.show(ui, &mut custom_host, &mut effects);
         });
+        output.textures_delta.clear();
     }
 
     pub fn step(&mut self, events: Vec<egui::Event>) {
@@ -134,6 +136,8 @@ impl TestViewer {
             egui::Event::MouseWheel {
                 unit: egui::MouseWheelUnit::Line,
                 delta: egui::vec2(0.0, dy),
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Unknown,
                 modifiers: egui::Modifiers::NONE,
             },
         ]);

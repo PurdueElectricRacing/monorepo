@@ -10,7 +10,7 @@ daqcore.workspace = true
 egui.workspace = true
 egui_plot.workspace = true
 egui_tiles.workspace = true
-nucleo-matcher = "0.3.1"
+nucleo-matcher = "0.3"
 serde.workspace = true
 
 [dev-dependencies]

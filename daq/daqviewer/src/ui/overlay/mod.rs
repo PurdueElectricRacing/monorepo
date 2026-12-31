@@ -16,7 +16,7 @@ impl Modal {
                 let closed = show_dialog(
                     ctx,
                     DialogConfig {
-                        id: egui::Id::new("daqviewer_notice_overlay"),
+                        id: egui::Id::unique("daqviewer_notice_overlay"),
                         title,
                         default_size: NOTICE_DEFAULT_SIZE,
                     },
@@ -139,7 +139,7 @@ pub fn show_dialog(
 }
 
 fn active_pass_id() -> egui::Id {
-    egui::Id::new("daqviewer_overlay_active_pass")
+    egui::Id::unique("daqviewer_overlay_active_pass")
 }
 
 fn safe_rect(ctx: &egui::Context) -> egui::Rect {

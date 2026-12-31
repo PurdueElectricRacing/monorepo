@@ -29,15 +29,15 @@ fn contains_rect(outer: egui::Rect, inner: egui::Rect) -> bool {
 #[test]
 fn escape_does_not_close_modal_while_popup_is_open() {
     let ctx = egui::Context::default();
-    let dialog_id = egui::Id::new("escape_popup_test_dialog");
-    let popup_id = egui::Id::new("escape_popup_test_menu");
+    let dialog_id = egui::Id::unique("escape_popup_test_dialog");
+    let popup_id = egui::Id::unique("escape_popup_test_menu");
     let viewport = egui::vec2(800.0, 600.0);
 
     let run_dialog = |ctx: &egui::Context, escape: bool| -> bool {
         let mut closed = false;
-        let _ = ctx.run(raw_input(viewport, escape), |ctx| {
+        let mut output = ctx.run_ui(raw_input(viewport, escape), |ui| {
             closed = ui::overlay::show_dialog(
-                ctx,
+                ui.ctx(),
                 ui::overlay::DialogConfig {
                     id: dialog_id,
                     title: "Modal",
@@ -52,6 +52,7 @@ fn escape_does_not_close_modal_while_popup_is_open() {
                 },
             );
         });
+        output.textures_delta.clear();
         closed
     };
 
@@ -75,12 +76,13 @@ fn dialog_stays_within_safe_rect_across_zooms_and_small_viewports() {
 
     for (zoom, viewport) in cases {
         let ctx = egui::Context::default();
-        let dialog_id = egui::Id::new("safe_rect_test_dialog");
+        let dialog_id = egui::Id::unique("safe_rect_test_dialog");
         let mut safe = egui::Rect::NOTHING;
         let mut footer = egui::Rect::NOTHING;
 
         for _ in 0..3 {
-            let _ = ctx.run(raw_input(viewport, false), |ctx| {
+            let mut output = ctx.run_ui(raw_input(viewport, false), |ui| {
+                let ctx = ui.ctx();
                 ctx.set_zoom_factor(zoom);
                 safe = ui::overlay::safe_rect(ctx);
                 let _ = ui::overlay::show_dialog(
@@ -101,6 +103,7 @@ fn dialog_stays_within_safe_rect_across_zooms_and_small_viewports() {
                     },
                 );
             });
+            output.textures_delta.clear();
         }
 
         let window = ctx

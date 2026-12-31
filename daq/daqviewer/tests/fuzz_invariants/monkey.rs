@@ -98,6 +98,8 @@ fn fuzz_egui_monkey_interaction_invariants() {
                     events.push(egui::Event::MouseWheel {
                         unit: egui::MouseWheelUnit::Line,
                         delta: egui::vec2(dx, dy),
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Unknown,
                         modifiers: egui::Modifiers::NONE,
                     });
                 }
@@ -157,10 +159,11 @@ fn fuzz_egui_monkey_interaction_invariants() {
 
         effects.clear();
         let mut blocked_during_frame = false;
-        let _ = ctx.run(input, |ctx| {
-            viewer.show(ctx, &mut custom_host, &mut effects);
-            blocked_during_frame = daqviewer::ui::overlay::blocks_canvas_input(ctx);
+        let mut output = ctx.run_ui(input, |ui| {
+            viewer.show(ui, &mut custom_host, &mut effects);
+            blocked_during_frame = daqviewer::ui::overlay::blocks_canvas_input(ui.ctx());
         });
+        output.textures_delta.clear();
 
         for effect in effects.drain(..) {
             let daqviewer::effect::Effect::FetchTile(key) = effect;
@@ -205,7 +208,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
         .collect();
     cleanup_events.push(egui::Event::PointerGone);
     time += 0.016;
-    let _ = ctx.run(
+    let mut output = ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -215,10 +218,11 @@ fn fuzz_egui_monkey_interaction_invariants() {
             events: cleanup_events,
             ..Default::default()
         },
-        |ctx| {
-            viewer.show(ctx, &mut custom_host, &mut effects);
+        |ui| {
+            viewer.show(ui, &mut custom_host, &mut effects);
         },
     );
+    output.textures_delta.clear();
     viewer.apply(daqviewer::action::Action::SetPlaying(false), &mut effects);
     viewer.apply(daqviewer::action::Action::CloseOverlay, &mut effects);
     let mut last_delay = time::Duration::ZERO;
@@ -228,7 +232,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
     const IDLE_SETTLE_FRAMES: usize = (EGUI_ANIMATION_SECS / IDLE_FRAME_DT_SECS) as usize + 2;
     for _ in 0..IDLE_SETTLE_FRAMES {
         time += IDLE_FRAME_DT_SECS;
-        let output = ctx.run(
+        let mut output = ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -237,10 +241,11 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 time: Some(time),
                 ..Default::default()
             },
-            |ctx| {
-                viewer.show(ctx, &mut custom_host, &mut effects);
+            |ui| {
+                viewer.show(ui, &mut custom_host, &mut effects);
             },
         );
+        output.textures_delta.clear();
         last_delay = output
             .viewport_output
             .get(&egui::ViewportId::ROOT)

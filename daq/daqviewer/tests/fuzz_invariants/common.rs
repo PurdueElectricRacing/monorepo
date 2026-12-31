@@ -100,7 +100,7 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
         id: "boot-1".to_owned(),
     });
     let root = tiles.insert_tab_tile(vec![yt, state, gps, custom]);
-    viewer.layout = egui_tiles::Tree::new("fuzz_layout", root, tiles);
+    viewer.layout = egui_tiles::Tree::new(egui::Id::unique("fuzz_layout"), root, tiles);
 
     viewer.on_host_event(daqviewer::effect::HostEvent::CatalogLoaded {
         source: daqviewer::effect::CatalogSource::Local,

@@ -1,8 +1,5 @@
 use crate::model;
-use std::{
-    collections::{BTreeMap, HashMap, HashSet},
-    hash,
-};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 const MAX_RESULTS: usize = 200;
 const MIN_SEARCH_WIDTH: f32 = 80.0;
@@ -87,7 +84,7 @@ impl SignalPicker {
     pub fn show(
         &mut self,
         ui: &mut egui::Ui,
-        id_salt: impl hash::Hash,
+        id_salt: impl egui::AsIdSalt,
         candidates: &[SignalCandidate],
     ) -> Option<SignalCandidate> {
         let search_response = ui.add(

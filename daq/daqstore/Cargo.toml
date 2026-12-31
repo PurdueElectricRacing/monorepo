@@ -10,9 +10,9 @@ log.workspace = true
 arrow.workspace = true
 parquet.workspace = true
 
-diesel = { version = "2.3.14", default-features = false, features = ["sqlite", "r2d2"] }
-diesel_migrations = { version = "2.3.2", features = ["sqlite"] }
-libsqlite3-sys = { version = "0.38.2", features = ["bundled"] }
+diesel = { version = "2", default-features = false, features = ["sqlite", "r2d2"] }
+diesel_migrations = { version = "2", features = ["sqlite"] }
+libsqlite3-sys = { version = "0.40", features = ["bundled"] }
 
-sha2 = "0.10.9"
-thiserror = "2.0.20"
+sha2 = "0.11"
+thiserror = "2"

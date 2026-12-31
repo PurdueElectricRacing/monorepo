@@ -162,7 +162,7 @@ impl Database {
         Ok(Self {
             content_hash: document.content_hash.into(),
             version_hash: document.versions.hash.into(),
-            schema_version: document.versions.schema_version,
+            schema_version: document.versions.schema_version.to_string(),
             buses,
             bus_names,
             bus_ids,

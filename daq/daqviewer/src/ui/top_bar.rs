@@ -251,15 +251,15 @@ fn parse_iso_date(raw: &str) -> Option<chrono::NaiveDate> {
 impl TopBar {
     pub fn show(
         &mut self,
-        ctx: &egui::Context,
+        ui: &mut egui::Ui,
         input: TopBarInput<'_>,
         pending_actions: &mut Vec<action::Action>,
     ) {
         let palette = input.theme.palette();
 
-        egui::TopBottomPanel::top("daqviewer_top_bar")
-            .exact_height(TOP_BAR_HEIGHT)
-            .show(ctx, |ui| {
+        egui::Panel::top("daqviewer_top_bar")
+            .exact_size(TOP_BAR_HEIGHT)
+            .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
                     self.show_day_navigator(ui, input, palette, pending_actions);
 

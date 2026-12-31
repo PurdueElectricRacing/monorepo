@@ -10,7 +10,7 @@ bytemuck.workspace = true
 chrono.workspace = true
 indexmap.workspace = true
 log.workspace = true
-rand = { version = "0.10.1" }
+rand = "0.10"
 rusb.workspace = true
 serde.workspace = true
 serde_json.workspace = true

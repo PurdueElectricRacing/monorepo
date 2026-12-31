@@ -366,7 +366,7 @@ impl Bootloader {
     ) {
         eframe::egui::Frame::group(ui.style()).show(ui, |ui| {
             eframe::egui::ScrollArea::horizontal().show(ui, |ui| {
-                eframe::egui::Grid::new(eframe::egui::Id::new(("bootloader-targets", &self.title)))
+                eframe::egui::Grid::new(("bootloader-targets", &self.title))
                     .striped(true)
                     .num_columns(7)
                     .spacing([14.0, 8.0])

@@ -79,14 +79,17 @@ pub fn generate(schema: &str) -> Result<String> {
     // These are deserialization models, so builders are unnecessary
     // IndexMap preserves bus and signal orders from the artifact
     let mut settings = typify::TypeSpaceSettings::default();
-    settings
-        .with_struct_builder(false)
-        .with_map_type("::indexmap::IndexMap");
+    settings.map_typespace_settings(|s| {
+        s.with_struct_builder(false).with_map_type(
+            typify::typespace::settings::ContainerType::hash_map()
+                .with_path("::indexmap::IndexMap"),
+        )
+    });
     let mut types = typify::TypeSpace::new(&settings);
     types.add_root_schema(serde_json::from_value(schema)?)?;
 
     // Format Typify's tokens as readable, deterministic source for code review.
-    let syntax = syn::parse2::<syn::File>(types.to_stream())?;
+    let syntax = syn::parse2::<syn::File>(types.to_stream()?)?;
     Ok(format!(
         "// Generated from canpiler's Pydantic SuperDBC schema. Do not edit manually.\n\
          // HOWEVER MAKE SURE THIS IS CHECKED IN TO GIT!\n\n\

@@ -13,6 +13,7 @@ daqviewer.workspace = true
 eframe.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wasm-bindgen = "0.2"
+# Must match wasm-bindgen-cli in Dockerfile and nix_flake/flake.nix.
+wasm-bindgen = "=0.2.128"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = ["Document", "Element", "HtmlCanvasElement", "Window"] }

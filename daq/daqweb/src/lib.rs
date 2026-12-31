@@ -21,9 +21,9 @@ impl Default for WebApp {
 }
 
 impl eframe::App for WebApp {
-    fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
         self.viewer
-            .show(ctx, &mut self.custom_host, &mut self.effects);
+            .show(ui, &mut self.custom_host, &mut self.effects);
         // TODO: HTTP effect execution and BrowserEnv wiring land.
         self.effects.clear();
     }
