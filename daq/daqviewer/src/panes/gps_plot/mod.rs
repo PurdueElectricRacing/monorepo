@@ -474,3 +474,6 @@ fn draw_playhead_marker(
     let head = transform.position_from_point(&egui_plot::PlotPoint::new(pt.east_m, pt.north_m));
     panes::draw_playhead_bullseye(&painter, head, ctx.theme.palette().playhead);
 }
+
+#[cfg(test)]
+mod tests;

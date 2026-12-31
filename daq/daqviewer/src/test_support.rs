@@ -156,6 +156,15 @@ impl TestViewer {
     }
 }
 
+pub fn raw_series(samples: &[(i64, f64)]) -> daqcore::series::SignalSeries {
+    daqcore::series::SignalSeries::Raw(
+        samples
+            .iter()
+            .map(|&(utc_ms, value)| daqcore::series::RawSample { utc_ms, value })
+            .collect(),
+    )
+}
+
 fn pointer_button(pos: egui::Pos2, button: egui::PointerButton, pressed: bool) -> egui::Event {
     egui::Event::PointerButton {
         pos,

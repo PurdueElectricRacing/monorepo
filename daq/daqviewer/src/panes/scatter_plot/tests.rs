@@ -1,14 +1,5 @@
 use crate::{action, effect, pane, panes, test_support, ui};
 
-fn raw_series(samples: &[(i64, f64)]) -> daqcore::series::SignalSeries {
-    daqcore::series::SignalSeries::Raw(
-        samples
-            .iter()
-            .map(|&(utc_ms, value)| daqcore::series::RawSample { utc_ms, value })
-            .collect(),
-    )
-}
-
 fn scatter_app() -> test_support::TestViewer {
     let mut app = test_support::TestViewer::with_pane(
         0,
@@ -34,7 +25,7 @@ fn scatter_app() -> test_support::TestViewer {
                 signal_key: signal.to_owned(),
                 lod: daqcore::series::LodTier::FullRes,
             },
-            series: raw_series(&samples),
+            series: test_support::raw_series(&samples),
         });
     }
 
@@ -44,14 +35,14 @@ fn scatter_app() -> test_support::TestViewer {
 
 #[test]
 fn align_scatter_interpolates_rejects_dropouts_caps_points_and_slices_comet() {
-    let x = raw_series(&[
+    let x = test_support::raw_series(&[
         (0, 0.0),
         (100, 10.0),
         (150, f64::NAN),
         (200, 20.0),
         (20_000, 200.0),
     ]);
-    let y = raw_series(&[(50, 10.0), (150, 30.0), (250, 50.0), (20_000, 400.0)]);
+    let y = test_support::raw_series(&[(50, 10.0), (150, 30.0), (250, 50.0), (20_000, 400.0)]);
 
     let pts = panes::scatter_plot::align::align_scatter(&x, &y, None);
     let at = |t: i64| pts.iter().find(|p| p.utc_ms == t);
@@ -77,7 +68,7 @@ fn align_scatter_interpolates_rejects_dropouts_caps_points_and_slices_comet() {
     assert!(panes::scatter_plot::align::align_scatter(&env, &y, None).is_empty());
 
     let dense: Vec<(i64, f64)> = (0..5_000).map(|i| (i * 10, i as f64)).collect();
-    let dense_series = raw_series(&dense);
+    let dense_series = test_support::raw_series(&dense);
     let capped = panes::scatter_plot::align::align_scatter(&dense_series, &dense_series, None);
     assert!(capped.len() <= 4_000 && !capped.is_empty());
 
