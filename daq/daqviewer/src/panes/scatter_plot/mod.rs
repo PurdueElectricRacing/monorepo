@@ -20,27 +20,17 @@ const MIN_AXIS_SPAN: f64 = 1e-6;
 const MAX_AXIS_SPAN: f64 = 1e9;
 
 struct BoundsOverride {
-    x: Option<daqcore::query::SignalRef>,
-    y: Option<daqcore::query::SignalRef>,
+    x: daqcore::query::SignalRef,
+    y: daqcore::query::SignalRef,
     equal_aspect: bool,
     show_g_rings: bool,
     bounds: egui_plot::PlotBounds,
 }
 
 impl BoundsOverride {
-    fn new(config: &ScatterPlot, bounds: egui_plot::PlotBounds) -> Self {
-        Self {
-            x: config.x.as_ref().map(|spec| spec.signal.clone()),
-            y: config.y.as_ref().map(|spec| spec.signal.clone()),
-            equal_aspect: config.equal_aspect,
-            show_g_rings: config.show_g_rings,
-            bounds,
-        }
-    }
-
     fn matches(&self, config: &ScatterPlot) -> bool {
-        self.x.as_ref() == config.x.as_ref().map(|spec| &spec.signal)
-            && self.y.as_ref() == config.y.as_ref().map(|spec| &spec.signal)
+        config.x.as_ref().is_some_and(|spec| spec.signal == self.x)
+            && config.y.as_ref().is_some_and(|spec| spec.signal == self.y)
             && self.equal_aspect == config.equal_aspect
             && self.show_g_rings == config.show_g_rings
     }
@@ -313,7 +303,14 @@ fn show_plot(
                     );
                 }
 
-                handle_plot_input(plot_ui, config, &points, state, ctx);
+                handle_plot_input(
+                    plot_ui,
+                    config,
+                    (&x_spec.signal, &y_spec.signal),
+                    &points,
+                    state,
+                    ctx,
+                );
             })
         })
         .inner;
@@ -329,6 +326,7 @@ fn show_plot(
 fn handle_plot_input(
     plot_ui: &egui_plot::PlotUi<'_>,
     config: &ScatterPlot,
+    axes: (&daqcore::query::SignalRef, &daqcore::query::SignalRef),
     points: &[align::ScatterPoint],
     state: &mut ScatterPlotState,
     ctx: &mut pane::PaneContext<'_>,
@@ -343,14 +341,13 @@ fn handle_plot_input(
         return;
     }
 
-    let bounds = plot_ui.plot_bounds();
-    let (x_min, x_max) = (bounds.min()[0], bounds.max()[0]);
-    let (y_min, y_max) = (bounds.min()[1], bounds.max()[1]);
-    if !(x_min.is_finite() && x_max.is_finite() && y_min.is_finite() && y_max.is_finite()) {
+    let mut bounds = plot_ui.plot_bounds();
+    if !(bounds.is_valid() && bounds.width().is_finite() && bounds.height().is_finite()) {
         return;
     }
-    let x_span = (x_max - x_min).abs().max(MIN_AXIS_SPAN);
-    let y_span = (y_max - y_min).abs().max(MIN_AXIS_SPAN);
+    let [x_min, y_min] = bounds.min();
+    let x_span = bounds.width().max(MIN_AXIS_SPAN);
+    let y_span = bounds.height().max(MIN_AXIS_SPAN);
 
     let zoom_scale = if response.hovered() {
         let scroll_y = ui::raw_scroll_delta(plot_ui.ctx()).y;
@@ -367,9 +364,9 @@ fn handle_plot_input(
     };
 
     if let Some(scale) = zoom_scale {
-        let anchor = plot_ui.pointer_coordinate().unwrap_or_else(|| {
-            egui_plot::PlotPoint::new(0.5 * (x_min + x_max), 0.5 * (y_min + y_max))
-        });
+        let anchor = plot_ui
+            .pointer_coordinate()
+            .unwrap_or_else(|| bounds.center());
         let new_x_span = (x_span * scale).clamp(MIN_AXIS_SPAN, MAX_AXIS_SPAN);
         let new_y_span = (y_span * scale).clamp(MIN_AXIS_SPAN, MAX_AXIS_SPAN);
         let rx = ((anchor.x - x_min) / x_span).clamp(0.0, 1.0);
@@ -379,6 +376,7 @@ fn handle_plot_input(
         set_bounds_override(
             state,
             config,
+            axes,
             egui_plot::PlotBounds::from_min_max(
                 [nx_min, ny_min],
                 [nx_min + new_x_span, ny_min + new_y_span],
@@ -390,14 +388,8 @@ fn handle_plot_input(
         if (delta.x != 0.0 || delta.y != 0.0) && frame.width() > 0.0 && frame.height() > 0.0 {
             let dx = -f64::from(delta.x) / f64::from(frame.width()) * x_span;
             let dy = f64::from(delta.y) / f64::from(frame.height()) * y_span;
-            set_bounds_override(
-                state,
-                config,
-                egui_plot::PlotBounds::from_min_max(
-                    [x_min + dx, y_min + dy],
-                    [x_max + dx, y_max + dy],
-                ),
-            );
+            bounds.translate((dx, dy));
+            set_bounds_override(state, config, axes, bounds);
         }
     }
 
@@ -416,12 +408,19 @@ fn handle_plot_input(
 fn set_bounds_override(
     state: &mut ScatterPlotState,
     config: &ScatterPlot,
+    (x, y): (&daqcore::query::SignalRef, &daqcore::query::SignalRef),
     bounds: egui_plot::PlotBounds,
 ) {
     if let Some(ov) = state.bounds_override.as_mut() {
         ov.bounds = bounds;
     } else {
-        state.bounds_override = Some(BoundsOverride::new(config, bounds));
+        state.bounds_override = Some(BoundsOverride {
+            x: x.clone(),
+            y: y.clone(),
+            equal_aspect: config.equal_aspect,
+            show_g_rings: config.show_g_rings,
+            bounds,
+        });
     }
 }
 
