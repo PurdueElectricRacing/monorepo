@@ -82,9 +82,7 @@ impl fmt::Debug for GpsPlotState {
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GpsPlot {
     pub color: Option<action::ChannelSpec>,
-    #[serde(default)]
     pub outlier_radius: OutlierRadius,
-    #[serde(default)]
     pub lod_window: LodWindow,
 }
 
