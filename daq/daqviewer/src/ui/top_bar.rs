@@ -182,7 +182,7 @@ fn playhead_clock_badge(
         None => (
             "Unlogged",
             palette.muted_text,
-            "Playhead is over an unlogged gap or no track day is active",
+            "Playhead is over an unlogged gap",
         ),
     }
 }
@@ -263,9 +263,11 @@ impl TopBar {
                 ui.horizontal_centered(|ui| {
                     self.show_day_navigator(ui, input, palette, pending_actions);
 
-                    let (label, color, tooltip) =
-                        playhead_clock_badge(input.playhead_confidence, palette);
-                    show_badge(ui, label, color, tooltip);
+                    if input.active_day.is_some() {
+                        let (label, color, tooltip) =
+                            playhead_clock_badge(input.playhead_confidence, palette);
+                        show_badge(ui, label, color, tooltip);
+                    }
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         show_right_controls(ui, input, palette, pending_actions);

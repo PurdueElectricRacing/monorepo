@@ -26,7 +26,6 @@ impl SignalCandidate {
 }
 
 /// Collect deduplicated bus-agnostic signals across the active day's loaded SuperDBCs.
-/// Falls back to all loaded SuperDBCs when no active day partitions have a loaded database.
 pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidate> {
     collect_signals(&viewer.active_partitions(), &viewer.query_engine.superdbcs)
 }
@@ -44,12 +43,6 @@ pub fn collect_signals(
         {
             databases.push(db);
         }
-    }
-
-    if databases.is_empty() {
-        let mut fallback: Vec<_> = superdbcs.iter().collect();
-        fallback.sort_by_key(|(hash, _)| *hash);
-        databases.extend(fallback.into_iter().map(|(_, db)| db));
     }
 
     let mut by_raw_name: BTreeMap<String, SignalCandidate> = BTreeMap::new();
