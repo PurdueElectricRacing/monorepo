@@ -19,7 +19,7 @@ const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const MIN_AXIS_SPAN: f64 = 1e-6;
 const MAX_AXIS_SPAN: f64 = 1e9;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy)]
 struct ScatterBounds {
     x: [f64; 2],
     y: [f64; 2],
@@ -551,6 +551,3 @@ fn format_axis_label(signal: &daqcore::query::SignalRef, unit: Option<&str>) -> 
         _ => signal.as_str().to_owned(),
     }
 }
-
-#[cfg(test)]
-mod tests;

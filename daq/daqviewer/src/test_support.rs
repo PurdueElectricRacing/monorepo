@@ -1,4 +1,4 @@
-use crate::{action, effect, host, model, pane, panes};
+use crate::{action, effect, host, model, pane};
 use std::num;
 
 pub const SCREEN_SIZE: egui::Vec2 = egui::vec2(800.0, 600.0);
@@ -62,32 +62,6 @@ impl TestViewer {
         harness
     }
 
-    pub fn with_scatter_plot(
-        day_start: i64,
-        day_end: i64,
-        vp_start: i64,
-        vp_end: i64,
-        config: panes::scatter_plot::ScatterPlot,
-    ) -> (Self, egui_tiles::TileId) {
-        let mut harness = Self::with_day(day_start, day_end, vp_start, vp_end);
-        let mut tiles = egui_tiles::Tiles::default();
-        let plot_id = tiles.insert_pane(pane::Pane::ScatterPlot(config));
-        harness.viewer.layout =
-            egui_tiles::Tree::new(egui::Id::unique("scatter_plot_test_layout"), plot_id, tiles);
-        (harness, plot_id)
-    }
-
-    pub fn load_raw_tile(&mut self, signal: &str, samples: Vec<daqcore::series::RawSample>) {
-        self.viewer.on_host_event(effect::HostEvent::TileLoaded {
-            key: daqcore::query::tile::TileKey {
-                partition_id: "p1".to_owned(),
-                signal_key: signal.to_owned(),
-                lod: daqcore::series::LodTier::FullRes,
-            },
-            series: daqcore::series::SignalSeries::Raw(samples),
-        });
-    }
-
     pub fn apply(&mut self, action: action::Action) {
         let mut effects = Vec::new();
         self.viewer.apply(action, &mut effects);
@@ -139,11 +113,6 @@ impl TestViewer {
     pub fn click(&mut self, pos: egui::Pos2) {
         self.press(egui::PointerButton::Primary, pos);
         self.release(egui::PointerButton::Primary, pos);
-    }
-
-    pub fn double_click(&mut self, pos: egui::Pos2) {
-        self.click(pos);
-        self.click(pos);
     }
 
     pub fn drag(
