@@ -21,12 +21,12 @@
 source ./setup-build.sh
 bitbake torque-vectoring-image
 ```
-3. Decompress the image into flashable format `torque-vectoring.img` in the monorepo's `yocto/` directory
+3. Stage the compressed image and decompress it into `artifacts/yocto/` at the monorepo root
 ```bash
-../extract-build.sh
+python3 ../extract-build.py
 ```
 
 ## Flashing Instructions
-1. Flash `torque-vectoring.img` onto a USB drive using [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
+1. Flash `artifacts/yocto/torque-vectoring_<hash>.img` onto a USB drive using [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
 2. Plug the USB drive into the CM5 carrier and power on
 3. Log in as `root` over serial or SSH
