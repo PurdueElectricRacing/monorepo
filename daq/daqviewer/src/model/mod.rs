@@ -352,6 +352,37 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::SetGpsColor { pane_id, channel } => {
+                let Some(plot) = self.pane_gps(pane_id) else {
+                    return;
+                };
+                if plot.color == channel {
+                    return;
+                }
+                self.record_undo();
+                if let Some(plot) = self.pane_gps_mut(pane_id) {
+                    plot.color = channel;
+                }
+                self.needs_repaint = true;
+            }
+            action::Action::SetGpsOptions {
+                pane_id,
+                outlier_radius,
+                lod_window,
+            } => {
+                let Some(plot) = self.pane_gps(pane_id) else {
+                    return;
+                };
+                if plot.outlier_radius == outlier_radius && plot.lod_window == lod_window {
+                    return;
+                }
+                self.record_undo();
+                if let Some(plot) = self.pane_gps_mut(pane_id) {
+                    plot.outlier_radius = outlier_radius;
+                    plot.lod_window = lod_window;
+                }
+                self.needs_repaint = true;
+            }
             action::Action::RemovePane(pane_id) => {
                 if !matches!(
                     self.layout.tiles.get(pane_id),
@@ -609,6 +640,23 @@ impl ViewerModel {
     ) -> Option<&mut panes::scatter_plot::ScatterPlot> {
         match self.layout.tiles.get_mut(pane_id)? {
             egui_tiles::Tile::Pane(pane::Pane::ScatterPlot(plot)) => Some(plot),
+            _ => None,
+        }
+    }
+
+    fn pane_gps(&self, pane_id: egui_tiles::TileId) -> Option<&panes::gps_plot::GpsPlot> {
+        match self.layout.tiles.get(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::GpsPlot(plot)) => Some(plot),
+            _ => None,
+        }
+    }
+
+    fn pane_gps_mut(
+        &mut self,
+        pane_id: egui_tiles::TileId,
+    ) -> Option<&mut panes::gps_plot::GpsPlot> {
+        match self.layout.tiles.get_mut(pane_id)? {
+            egui_tiles::Tile::Pane(pane::Pane::GpsPlot(plot)) => Some(plot),
             _ => None,
         }
     }

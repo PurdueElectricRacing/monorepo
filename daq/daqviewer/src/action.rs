@@ -1,4 +1,4 @@
-use crate::ui;
+use crate::{panes, ui};
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ChannelSpec {
@@ -62,6 +62,15 @@ pub enum Action {
         pane_id: egui_tiles::TileId,
         equal_aspect: bool,
         show_g_rings: bool,
+    },
+    SetGpsColor {
+        pane_id: egui_tiles::TileId,
+        channel: Option<ChannelSpec>,
+    },
+    SetGpsOptions {
+        pane_id: egui_tiles::TileId,
+        outlier_radius: panes::gps_plot::OutlierRadius,
+        lod_window: panes::gps_plot::LodWindow,
     },
     RemovePane(egui_tiles::TileId),
     OpenOverlay(ui::overlay::Modal),

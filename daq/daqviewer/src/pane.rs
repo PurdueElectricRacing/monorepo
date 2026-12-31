@@ -5,7 +5,7 @@ use std::collections::HashMap;
 pub enum Pane {
     LinePlot { traces: Vec<action::ChannelSpec> },
     ScatterPlot(panes::scatter_plot::ScatterPlot),
-    GpsMap { color: Option<action::ChannelSpec> },
+    GpsPlot(panes::gps_plot::GpsPlot),
     StateLane { channels: Vec<action::ChannelSpec> },
     Custom { kind: String, id: String },
 }
@@ -14,17 +14,20 @@ pub enum Pane {
 pub struct PaneStates {
     pub line_plot: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
     pub scatter_plot: HashMap<egui_tiles::TileId, panes::scatter_plot::ScatterPlotState>,
+    pub gps_plot: HashMap<egui_tiles::TileId, panes::gps_plot::GpsPlotState>,
 }
 
 impl PaneStates {
     pub fn remove(&mut self, tile_id: egui_tiles::TileId) {
         self.line_plot.remove(&tile_id);
         self.scatter_plot.remove(&tile_id);
+        self.gps_plot.remove(&tile_id);
     }
 
     pub fn retain_tiles(&mut self, tiles: &egui_tiles::Tiles<Pane>) {
         self.line_plot.retain(|id, _| tiles.get(*id).is_some());
         self.scatter_plot.retain(|id, _| tiles.get(*id).is_some());
+        self.gps_plot.retain(|id, _| tiles.get(*id).is_some());
     }
 }
 
@@ -178,8 +181,9 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
                 let state = self.pane_states.scatter_plot.entry(tile_id).or_default();
                 panes::scatter_plot::show(ui, tile_id, config, state, &mut self.ctx);
             }
-            Pane::GpsMap { .. } => {
-                ui.label("GPS Map");
+            Pane::GpsPlot(config) => {
+                let state = self.pane_states.gps_plot.entry(tile_id).or_default();
+                panes::gps_plot::show(ui, tile_id, config, state, &mut self.ctx);
             }
             Pane::StateLane { channels } => {
                 ui.label(format!("State Lane ({} channels)", channels.len()));
@@ -195,7 +199,7 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
         match pane {
             Pane::LinePlot { .. } => "Line Plot".into(),
             Pane::ScatterPlot { .. } => "Scatter Plot".into(),
-            Pane::GpsMap { .. } => "GPS Map".into(),
+            Pane::GpsPlot { .. } => "GPS Plot".into(),
             Pane::StateLane { .. } => "State Lane".into(),
             Pane::Custom { kind, .. } => kind.as_str().into(),
         }

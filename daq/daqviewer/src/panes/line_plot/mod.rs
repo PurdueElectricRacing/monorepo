@@ -1,7 +1,7 @@
 mod axes;
 mod interaction;
 
-use crate::{action, pane, ui};
+use crate::{action, pane, panes, ui};
 use std::{collections::HashSet, fmt};
 
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
@@ -15,7 +15,6 @@ const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
 const EYE_BUTTON_SIZE: egui::Vec2 = egui::vec2(14.0, 14.0);
 const COMPACT_Y_HEIGHT: f32 = 180.0;
-const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 const DIMMED_TRACE_ALPHA: f32 = 0.22;
 const HIDDEN_SWATCH_ALPHA: f32 = 0.35;
 const PILL_BORDER_ALPHA: f32 = 0.55;
@@ -120,8 +119,11 @@ fn show_plot(
     // keep them subdued so explicit trace and envelope colors stand out.
     let plot_response = ui
         .scope(|ui| {
-            ui.visuals_mut().override_text_color =
-                Some(palette.muted_text.gamma_multiply(PLOT_GRID_TEXT_ALPHA));
+            ui.visuals_mut().override_text_color = Some(
+                palette
+                    .muted_text
+                    .gamma_multiply(panes::PLOT_GRID_TEXT_ALPHA),
+            );
 
             egui_plot::Plot::new(("line_plot", tile_id))
                 .allow_drag(false)
