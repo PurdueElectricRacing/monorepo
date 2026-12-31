@@ -12,8 +12,6 @@ const PLAYHEAD_HANDLE_HALF_W: f32 = 5.0;
 const PLAYHEAD_HANDLE_HEIGHT: f32 = 7.0;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
-const PICKER_WIDTH: f32 = 260.0;
-const PICKER_MAX_HEIGHT: f32 = 260.0;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
 const EYE_BUTTON_SIZE: egui::Vec2 = egui::vec2(14.0, 14.0);
 const COMPACT_Y_HEIGHT: f32 = 180.0;
@@ -46,6 +44,11 @@ impl AxisDomain {
     }
 }
 
+pub struct QueriedTrace<'a> {
+    pub spec: &'a action::ChannelSpec,
+    pub result: daqcore::query::QueryResult,
+}
+
 #[derive(Default)]
 pub struct LinePlotState {
     picker: ui::signal_picker::SignalPicker,
@@ -70,21 +73,23 @@ pub fn show(
         .hidden_traces
         .retain(|sig| traces.iter().any(|trace| trace.signal == *sig));
 
-    let queried: Vec<_> = traces
+    let traces: Vec<_> = traces
         .iter()
-        .map(|trace| ctx.query_signal(&trace.signal, daqcore::query::LodSelection::Auto))
+        .map(|spec| QueriedTrace {
+            spec,
+            result: ctx.query_signal(&spec.signal, daqcore::query::LodSelection::Auto),
+        })
         .collect();
 
-    let hovered_trace = show_trace_header(ui, tile_id, traces, &queried, state, ctx);
+    let hovered_trace = show_trace_header(ui, tile_id, &traces, state, ctx);
     ui.separator();
-    show_plot(ui, tile_id, traces, &queried, hovered_trace, state, ctx);
+    show_plot(ui, tile_id, &traces, hovered_trace, state, ctx);
 }
 
 fn show_plot(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    traces: &[action::ChannelSpec],
-    queried: &[daqcore::query::QueryResult],
+    traces: &[QueriedTrace<'_>],
     hovered_trace: Option<&daqcore::query::SignalRef>,
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
@@ -102,7 +107,6 @@ fn show_plot(
 
     let y_layout = axes::YAxisLayout::build(
         traces,
-        queried,
         &state.hidden_traces,
         ctx.timeline,
         ctx.partitions,
@@ -136,22 +140,22 @@ fn show_plot(
                     plot_ui
                         .set_plot_bounds_y(y_layout.primary_bounds.0..=y_layout.primary_bounds.1);
 
-                    for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                        if state.hidden_traces.contains(&trace.signal) {
+                    for (idx, trace) in traces.iter().enumerate() {
+                        if state.hidden_traces.contains(&trace.spec.signal) {
                             continue;
                         }
-                        let Some(series) = &result.series else {
+                        let Some(series) = &trace.result.series else {
                             continue;
                         };
                         let color = palette
                             .trace_color(idx)
-                            .gamma_multiply(focus_alpha(hovered_trace, &trace.signal));
-                        let style = if trace.dashed {
+                            .gamma_multiply(focus_alpha(hovered_trace, &trace.spec.signal));
+                        let style = if trace.spec.dashed {
                             egui_plot::LineStyle::dashed_dense()
                         } else {
                             egui_plot::LineStyle::Solid
                         };
-                        let label = trace.signal.as_str();
+                        let label = trace.spec.signal.as_str();
                         let transform = y_layout.transform_for_trace(idx);
                         draw_series(plot_ui, series, domain, transform, label, color, style);
                     }
@@ -185,7 +189,6 @@ fn show_plot(
             ui,
             &plot_response.transform,
             traces,
-            queried,
             &y_layout,
             hovered_trace,
             state,
@@ -198,19 +201,16 @@ fn show_plot(
             frame,
             selection,
             traces,
-            queried,
             &state.hidden_traces,
             ctx,
         );
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn draw_playhead_markers(
     ui: &egui::Ui,
     transform: &egui_plot::PlotTransform,
-    traces: &[action::ChannelSpec],
-    queried: &[daqcore::query::QueryResult],
+    traces: &[QueriedTrace<'_>],
     y_layout: &axes::YAxisLayout,
     hovered_trace: Option<&daqcore::query::SignalRef>,
     state: &LinePlotState,
@@ -239,11 +239,12 @@ fn draw_playhead_markers(
         .any(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
 
     if has_active_part {
-        for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-            if state.hidden_traces.contains(&trace.signal) {
+        for (idx, trace) in traces.iter().enumerate() {
+            if state.hidden_traces.contains(&trace.spec.signal) {
                 continue;
             }
-            let Some(val) = result
+            let Some(val) = trace
+                .result
                 .series
                 .as_ref()
                 .and_then(|series| sample_at_utc_ms(series, playhead))
@@ -255,7 +256,7 @@ fn draw_playhead_markers(
             if frame.expand(2.0).contains(pos) {
                 let color = palette
                     .trace_color(idx)
-                    .gamma_multiply(focus_alpha(hovered_trace, &trace.signal));
+                    .gamma_multiply(focus_alpha(hovered_trace, &trace.spec.signal));
                 painter.circle_filled(pos, PLAYHEAD_DOT_RADIUS, color);
                 painter.circle_stroke(
                     pos,
@@ -293,8 +294,7 @@ fn draw_playhead_markers(
 fn show_trace_header<'a>(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    traces: &'a [action::ChannelSpec],
-    queried: &[daqcore::query::QueryResult],
+    traces: &[QueriedTrace<'a>],
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) -> Option<&'a daqcore::query::SignalRef> {
@@ -306,13 +306,13 @@ fn show_trace_header<'a>(
             ui.horizontal(|ui| {
                 show_add_trace_button(ui, tile_id, state, ctx);
 
-                for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-                    if show_trace_chip(ui, tile_id, idx, trace, result, state, ctx) {
-                        hovered_trace = Some(&trace.signal);
+                for (idx, trace) in traces.iter().enumerate() {
+                    if show_trace_chip(ui, tile_id, idx, trace, state, ctx) {
+                        hovered_trace = Some(&trace.spec.signal);
                     }
                 }
 
-                ctx.show_tile_load_status(ui, queried);
+                ctx.show_tile_load_status(ui, traces.iter().map(|trace| &trace.result));
             });
         });
 
@@ -325,57 +325,42 @@ fn show_add_trace_button(
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let popup_id = ui.make_persistent_id(("line_plot_add_signal", tile_id));
     let add_response = ui.button("+ Add");
-
-    egui::Popup::from_toggle_button_response(&add_response)
-        .id(popup_id)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            ui.set_min_width(PICKER_WIDTH);
-            ui.set_max_width(PICKER_WIDTH);
-            ui.set_max_height(PICKER_MAX_HEIGHT);
-            let candidates =
-                ui::signal_picker::collect_signals(ctx.partitions, &ctx.query_engine.superdbcs);
-            if let Some(candidate) =
-                state
-                    .picker
-                    .show(ui, ("line_plot_picker_scroll", tile_id), &candidates)
-            {
-                let channel = match candidate.canonical {
-                    Some(canonical) => action::ChannelSpec::canonical(canonical),
-                    None => action::ChannelSpec::raw(candidate.raw_name),
-                };
-                ctx.pending_actions.push(action::Action::AddTrace {
-                    pane_id: tile_id,
-                    channel,
-                });
-                state.picker.clear();
-                egui::Popup::close_id(ui.ctx(), popup_id);
-            }
+    if let Some(channel) = state.picker.show_popup(
+        ui,
+        &add_response,
+        ("line_plot_add_signal", tile_id),
+        ctx.partitions,
+        &ctx.query_engine.superdbcs,
+    ) {
+        ctx.pending_actions.push(action::Action::AddTrace {
+            pane_id: tile_id,
+            channel,
         });
+    }
 }
 
 fn show_trace_chip(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     idx: usize,
-    trace: &action::ChannelSpec,
-    result: &daqcore::query::QueryResult,
+    trace: &QueriedTrace<'_>,
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) -> bool {
+    let spec = trace.spec;
+    let result = &trace.result;
     let palette = ctx.theme.palette();
     let color = palette.trace_color(idx);
-    let mut visible = !state.hidden_traces.contains(&trace.signal);
+    let mut visible = !state.hidden_traces.contains(&spec.signal);
 
-    let label = trace.signal.as_str();
+    let label = spec.signal.as_str();
     let playhead = ctx.timeline.playhead_utc_ms;
     let active_part = ctx
         .partitions
         .iter()
         .find(|part| part.start_utc_ms <= playhead && playhead <= part.end_utc_ms);
-    let unit = ctx.resolve_playhead_unit(&trace.signal).unwrap_or("");
+    let unit = ctx.resolve_playhead_unit(&spec.signal).unwrap_or("");
     let chip_text = match active_part
         .and(result.series.as_ref())
         .and_then(|series| sample_at_utc_ms(series, playhead))
@@ -409,7 +394,7 @@ fn show_trace_chip(
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
-                paint_trace_swatch(ui, swatch_color, trace.dashed);
+                paint_trace_swatch(ui, swatch_color, spec.dashed);
                 ui.label(
                     egui::RichText::new(chip_text)
                         .monospace()
@@ -424,9 +409,9 @@ fn show_trace_chip(
                     eye_resp.on_hover_text(if visible { "Hide trace" } else { "Show trace" });
                 if eye_resp.clicked() {
                     if visible {
-                        state.hidden_traces.insert(trace.signal.clone());
+                        state.hidden_traces.insert(spec.signal.clone());
                     } else {
-                        state.hidden_traces.remove(&trace.signal);
+                        state.hidden_traces.remove(&spec.signal);
                     }
                     visible = !visible;
                 }

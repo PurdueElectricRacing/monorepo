@@ -51,14 +51,18 @@ impl TestViewer {
         harness
     }
 
-    pub fn with_line_plot(day_start: i64, day_end: i64, vp_start: i64, vp_end: i64) -> Self {
+    pub fn with_pane(
+        day_start: i64,
+        day_end: i64,
+        vp_start: i64,
+        vp_end: i64,
+        pane: pane::Pane,
+    ) -> Self {
         let mut harness = Self::with_day(day_start, day_end, vp_start, vp_end);
         let mut tiles = egui_tiles::Tiles::default();
-        let plot_id = tiles.insert_pane(pane::Pane::LinePlot {
-            traces: vec![action::ChannelSpec::raw("Motor.Rpm")],
-        });
+        let pane_id = tiles.insert_pane(pane);
         harness.viewer.layout =
-            egui_tiles::Tree::new(egui::Id::unique("line_plot_test_layout"), plot_id, tiles);
+            egui_tiles::Tree::new(egui::Id::unique("test_pane_layout"), pane_id, tiles);
         harness
     }
 
@@ -113,6 +117,14 @@ impl TestViewer {
     pub fn click(&mut self, pos: egui::Pos2) {
         self.press(egui::PointerButton::Primary, pos);
         self.release(egui::PointerButton::Primary, pos);
+    }
+
+    pub fn double_click(&mut self, pos: egui::Pos2) {
+        // Step past egui's multi-click window before and after so adjacent clicks stay isolated.
+        self.step_at(self.time + 1.0, Vec::new());
+        self.click(pos);
+        self.click(pos);
+        self.step_at(self.time + 1.0, Vec::new());
     }
 
     pub fn drag(

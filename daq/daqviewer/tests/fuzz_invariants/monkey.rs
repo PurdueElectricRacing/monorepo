@@ -6,6 +6,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
     let mut rng = fastrand::Rng::with_seed(42);
     let (mut viewer, pane_ids) = common::seed_viewer();
     let line_plot_id = pane_ids[0];
+    let scatter_plot_id = pane_ids[1];
     let mut custom_host = daqviewer::host::NoopPaneHost;
     let mut effects = Vec::new();
     viewer.apply(
@@ -34,7 +35,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
         let height = common::f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
 
-        match rng.usize(0..12) {
+        match rng.usize(0..13) {
             0 => {
                 let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(0..5)];
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
@@ -133,6 +134,10 @@ fn fuzz_egui_monkey_interaction_invariants() {
                     );
                 }
             }
+            10 => {
+                let action = common::random_scatter_action(&mut rng, scatter_plot_id, &signals);
+                viewer.apply(action, &mut effects);
+            }
             _ => {
                 let action = if rng.bool() {
                     daqviewer::action::Action::Undo
@@ -145,6 +150,8 @@ fn fuzz_egui_monkey_interaction_invariants() {
 
         let overlay_open_before = viewer.overlay.is_some();
         let viewport_before = (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms);
+        let playing_before = viewer.timeline.playing;
+        let playhead_before = viewer.timeline.playhead_utc_ms;
 
         time += common::f32_range(&mut rng, 0.016, 0.5) as f64;
         let input = egui::RawInput {
@@ -184,12 +191,17 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 blocked_during_frame,
                 "frame {frame}: blocks_canvas_input must be true while overlay stays open"
             );
-            // Background drags/wheel events must not mutate timeline viewport while modal is open.
             assert_eq!(
                 (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
                 viewport_before,
                 "frame {frame}: timeline viewport changed while overlay was open"
             );
+            if !playing_before {
+                assert_eq!(
+                    viewer.timeline.playhead_utc_ms, playhead_before,
+                    "frame {frame}: playhead changed while overlay was open"
+                );
+            }
         }
     }
 

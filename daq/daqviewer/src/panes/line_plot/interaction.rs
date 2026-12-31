@@ -4,7 +4,6 @@ use std::collections::HashSet;
 const DRAG_THRESHOLD_PX: f32 = 5.0;
 const PLAYHEAD_HIT_PX: f32 = 7.5;
 const MIN_ZOOM_SPAN_MS: i64 = 10;
-const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const ZOOM_PREVIEW_FILL_ALPHA: f32 = 0.14;
 const STATS_CARD_BG_ALPHA: f32 = 0.92;
 
@@ -371,15 +370,7 @@ fn handle_scroll_zoom(
         })
         .unwrap_or(gctx.timeline.playhead_utc_ms);
 
-    let zoom_scale = if (input.zoom_delta - 1.0).abs() > 1e-3 {
-        Some((1.0 / f64::from(input.zoom_delta)).clamp(0.25, 4.0))
-    } else if input.scroll.y != 0.0 {
-        Some((-f64::from(input.scroll.y) * WHEEL_ZOOM_SENSITIVITY).exp())
-    } else {
-        None
-    };
-
-    if let Some(scale) = zoom_scale {
+    if let Some(scale) = ui::zoom_scale(input.scroll.y, input.zoom_delta) {
         gctx.emit_zoom(anchor_ms, scale, pending_actions);
     } else if input.scroll.x.abs() > 0.5 {
         let width = plot_ui.transform().frame().width().max(1.0);
@@ -453,8 +444,7 @@ pub fn draw_selection_stats_overlay(
     ui: &mut egui::Ui,
     frame: egui::Rect,
     selection: (i64, i64),
-    traces: &[action::ChannelSpec],
-    queried: &[daqcore::query::QueryResult],
+    traces: &[panes::line_plot::QueriedTrace<'_>],
     hidden: &HashSet<daqcore::query::SignalRef>,
     ctx: &pane::PaneContext<'_>,
 ) {
@@ -469,19 +459,20 @@ pub fn draw_selection_stats_overlay(
 
     let palette = ctx.theme.palette();
     let mut rows = Vec::new();
-    for (idx, (trace, result)) in traces.iter().zip(queried).enumerate() {
-        if hidden.contains(&trace.signal) {
+    for (idx, trace) in traces.iter().enumerate() {
+        if hidden.contains(&trace.spec.signal) {
             continue;
         }
-        let Some(stats) = result
+        let Some(stats) = trace
+            .result
             .series
             .as_ref()
             .and_then(|series| compute_section_stats(series, sel_start_ms, sel_end_ms))
         else {
             continue;
         };
-        let label = trace.signal.as_str();
-        let unit = ctx.resolve_unit(&trace.signal).unwrap_or("");
+        let label = trace.spec.signal.as_str();
+        let unit = ctx.resolve_unit(&trace.spec.signal).unwrap_or("");
         let unit_suffix = if unit.is_empty() {
             String::new()
         } else {

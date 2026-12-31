@@ -1,4 +1,4 @@
-use crate::{action, model, panes, test_support, ui};
+use crate::{action, model, pane, panes, test_support, ui};
 use std::collections::{HashMap, HashSet};
 
 const PLOT_Y: f32 = 300.0;
@@ -18,40 +18,49 @@ fn query_result(series: daqcore::series::SignalSeries) -> daqcore::query::QueryR
 
 #[test]
 fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
-    let traces = vec![
+    let specs = [
         action::ChannelSpec::raw("Bms.PackVoltage"),
         action::ChannelSpec::raw("Bms.CellTemp"),
         action::ChannelSpec::raw("Hidden.Signal"),
     ];
-    let queried = vec![
-        query_result(daqcore::series::SignalSeries::Raw(vec![
-            daqcore::series::RawSample {
-                utc_ms: 1_000,
-                value: 400.0,
-            },
-            daqcore::series::RawSample {
-                utc_ms: 2_000,
-                value: 400.0,
-            },
-            daqcore::series::RawSample {
-                utc_ms: 3_000,
-                value: f64::NAN,
-            },
-        ])),
-        query_result(daqcore::series::SignalSeries::Envelope(vec![
-            daqcore::series::EnvelopeBucket {
-                bucket_utc_ms: 1_000,
-                min: 10.0,
-                max: 50.0,
-                mean: 30.0,
-            },
-        ])),
-        query_result(daqcore::series::SignalSeries::Raw(vec![
-            daqcore::series::RawSample {
-                utc_ms: 1_000,
-                value: 1e9,
-            },
-        ])),
+    let traces = [
+        panes::line_plot::QueriedTrace {
+            spec: &specs[0],
+            result: query_result(daqcore::series::SignalSeries::Raw(vec![
+                daqcore::series::RawSample {
+                    utc_ms: 1_000,
+                    value: 400.0,
+                },
+                daqcore::series::RawSample {
+                    utc_ms: 2_000,
+                    value: 400.0,
+                },
+                daqcore::series::RawSample {
+                    utc_ms: 3_000,
+                    value: f64::NAN,
+                },
+            ])),
+        },
+        panes::line_plot::QueriedTrace {
+            spec: &specs[1],
+            result: query_result(daqcore::series::SignalSeries::Envelope(vec![
+                daqcore::series::EnvelopeBucket {
+                    bucket_utc_ms: 1_000,
+                    min: 10.0,
+                    max: 50.0,
+                    mean: 30.0,
+                },
+            ])),
+        },
+        panes::line_plot::QueriedTrace {
+            spec: &specs[2],
+            result: query_result(daqcore::series::SignalSeries::Raw(vec![
+                daqcore::series::RawSample {
+                    utc_ms: 1_000,
+                    value: 1e9,
+                },
+            ])),
+        },
     ];
 
     let mut hidden = HashSet::new();
@@ -59,14 +68,8 @@ fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
     let timeline = model::TimelineViewport::default();
     let superdbcs = HashMap::new();
 
-    let layout = panes::line_plot::axes::YAxisLayout::build(
-        &traces,
-        &queried,
-        &hidden,
-        &timeline,
-        &[],
-        &superdbcs,
-    );
+    let layout =
+        panes::line_plot::axes::YAxisLayout::build(&traces, &hidden, &timeline, &[], &superdbcs);
 
     assert!(
         layout.is_multi_unit(),
@@ -88,9 +91,21 @@ fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
     );
 }
 
+fn line_plot_app() -> test_support::TestViewer {
+    test_support::TestViewer::with_pane(
+        0,
+        100_000,
+        0,
+        100_000,
+        pane::Pane::LinePlot {
+            traces: vec![action::ChannelSpec::raw("Motor.Rpm")],
+        },
+    )
+}
+
 #[test]
 fn right_drag_box_zoom_and_middle_pan_commit_single_undo_and_pause_playback() {
-    let mut app = test_support::TestViewer::with_line_plot(0, 100_000, 0, 100_000);
+    let mut app = line_plot_app();
     app.apply(action::Action::SetPlaying(true));
     app.step(Vec::new());
 
@@ -122,7 +137,7 @@ fn right_drag_box_zoom_and_middle_pan_commit_single_undo_and_pause_playback() {
 
 #[test]
 fn overlay_cancels_plot_gesture_and_blocks_wheel_zoom() {
-    let mut app = test_support::TestViewer::with_line_plot(0, 100_000, 0, 100_000);
+    let mut app = line_plot_app();
     app.step(Vec::new());
 
     app.press(egui::PointerButton::Secondary, plot(250.0));

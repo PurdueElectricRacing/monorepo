@@ -16,7 +16,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     for step in 0..5_000 {
         let prev_day = viewer.active_day.clone();
         effects.clear();
-        match rng.usize(0..16) {
+        match rng.usize(0..17) {
             0 => {
                 let day = match rng.usize(0..3) {
                     0 => "day-1",
@@ -127,7 +127,6 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 viewer.apply(daqviewer::action::Action::CloseOverlay, &mut effects);
             }
             12 => {
-                // Verify Undo -> Redo round-trips domain snapshot cleanly when undo is available.
                 if viewer.undo.can_undo() {
                     let before = (
                         viewer.active_day.clone(),
@@ -156,8 +155,12 @@ fn fuzz_viewer_model_state_machine_invariants() {
                             .then_some(key.clone())
                     })
                     .collect();
-                let _ =
-                    viewer.query_signal(signal, daqcore::query::LodSelection::Auto, &mut effects);
+                let lod = if rng.bool() {
+                    daqcore::query::LodSelection::Auto
+                } else {
+                    daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes)
+                };
+                let _ = viewer.query_signal(signal, lod, &mut effects);
                 for eff in &effects {
                     let daqviewer::effect::Effect::FetchTile(key) = eff;
                     assert!(
@@ -193,6 +196,11 @@ fn fuzz_viewer_model_state_machine_invariants() {
                         });
                     }
                 }
+            }
+            15 => {
+                let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
+                let action = common::random_scatter_action(&mut rng, pane_id, &signals);
+                viewer.apply(action, &mut effects);
             }
             _ => {
                 viewer.apply(daqviewer::action::Action::Undo, &mut effects);

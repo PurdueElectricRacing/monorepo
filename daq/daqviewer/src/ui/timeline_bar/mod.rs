@@ -19,7 +19,6 @@ const PLAY_FILL_ALPHA: f32 = 0.18;
 const PLAY_STROKE_ALPHA: f32 = 0.75;
 const EMPTY_TIMESTAMP: &str = "----/--/--  --:--:--.---";
 const HANDLE_HIT_PX: f32 = 8.0;
-const WHEEL_ZOOM_SENSITIVITY: f64 = 0.004;
 const PARTITION_FILL_ALPHA: f32 = 0.30;
 const VIEWPORT_STRIP_ALPHA: f32 = 0.75;
 const PLAYBACK_RATES: [f32; 5] = [0.25, 0.5, 1.0, 2.0, 4.0];
@@ -358,12 +357,12 @@ impl TimelineBar {
 
         if response.hovered() {
             let scroll_y = ui::raw_scroll_delta(ui.ctx()).y;
-            if scroll_y != 0.0 {
+            let zoom_delta = ui.ctx().input(|input| input.zoom_delta());
+            if let Some(scale) = ui::zoom_scale(scroll_y, zoom_delta) {
                 let anchor = response
                     .hover_pos()
                     .map(|pos| projection.x_to_time(pos.x))
                     .unwrap_or_else(|| visible.midpoint());
-                let scale = (-f64::from(scroll_y) * WHEEL_ZOOM_SENSITIVITY).exp();
                 let (start, end) = model::TimelineViewport::zoomed_range(
                     (visible.start, visible.end),
                     anchor,
