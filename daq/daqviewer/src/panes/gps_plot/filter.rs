@@ -1,5 +1,5 @@
 use crate::panes;
-use std::{f64, mem};
+use std::f64;
 
 pub const DEFAULT_MAX_DISTANCE_M: u32 = 500;
 pub const MIN_MAX_DISTANCE_M: u32 = 50;
@@ -93,17 +93,8 @@ pub fn build_track(
         .zip(lon_resampled)
         .filter_map(|((utc_ms, lat), lon)| {
             let (lat, lon) = (lat?, lon?);
-            if lat.is_finite()
-                && lon.is_finite()
-                && lat.abs() > MIN_NONZERO_DEG
-                && lon.abs() > MIN_NONZERO_DEG
-                && lat.abs() <= 90.0
-                && lon.abs() <= 180.0
-            {
-                Some((utc_ms, lat, lon))
-            } else {
-                None
-            }
+            (lat.abs() > MIN_NONZERO_DEG && lon.abs() > MIN_NONZERO_DEG)
+                .then_some((utc_ms, lat, lon))
         })
         .collect();
 
@@ -152,7 +143,10 @@ pub fn build_track(
     let mut points = Vec::with_capacity(filtered.len() / stride + 2);
     let mut prev_kept: Option<(i64, f64, f64)> = None;
 
-    for &(utc_ms, east_m, north_m) in filtered.iter().step_by(stride) {
+    for (idx, &(utc_ms, east_m, north_m)) in filtered.iter().enumerate() {
+        if idx % stride != 0 && idx + 1 != filtered.len() {
+            continue;
+        }
         let gap_before = prev_kept.is_some_and(|(pt, pe, pn)| {
             let dt_ms = utc_ms.saturating_sub(pt);
             let step_m = (east_m - pe).hypot(north_m - pn);
@@ -160,23 +154,6 @@ pub fn build_track(
                 || step_m > MAX_CONTIGUOUS_STEP_METERS * (stride as f64)
         });
         prev_kept = Some((utc_ms, east_m, north_m));
-        points.push(TrackPoint {
-            utc_ms,
-            east_m,
-            north_m,
-            norm_color: None,
-            gap_before,
-        });
-    }
-
-    if let Some(&(utc_ms, east_m, north_m)) = filtered.last()
-        && points.last().is_none_or(|pt| pt.utc_ms != utc_ms)
-    {
-        let gap_before = prev_kept.is_some_and(|(pt, pe, pn)| {
-            let dt_ms = utc_ms.saturating_sub(pt);
-            let step_m = (east_m - pe).hypot(north_m - pn);
-            dt_ms > MAX_CONTIGUOUS_GAP_MS || step_m > MAX_CONTIGUOUS_STEP_METERS
-        });
         points.push(TrackPoint {
             utc_ms,
             east_m,
@@ -203,74 +180,42 @@ pub fn build_polylines(
     playhead_utc_ms: i64,
     default_color: egui::Color32,
 ) -> Vec<StyledPolyline> {
-    if points.len() < 2 {
-        return Vec::new();
-    }
-
-    let mut out = Vec::new();
-    let mut batch: Vec<[f64; 2]> = Vec::new();
-    let mut active_key: Option<(u8, bool)> = None;
-    let mut active_style: Option<(egui::Color32, f32)> = None;
-
-    let flush = |out: &mut Vec<StyledPolyline>,
-                 batch: &mut Vec<[f64; 2]>,
-                 key: &mut Option<(u8, bool)>,
-                 style: &mut Option<(egui::Color32, f32)>| {
-        if batch.len() >= 2
-            && let Some((color, width)) = *style
-        {
-            out.push(StyledPolyline {
-                color,
-                width,
-                points: mem::take(batch),
-            });
-        } else {
-            batch.clear();
-        }
-        *key = None;
-        *style = None;
-    };
-
+    let mut out: Vec<StyledPolyline> = Vec::new();
     let bins = panes::color_scale::GRADIENT_BINS;
-    for i in 1..points.len() {
-        let prev = points[i - 1];
-        let curr = points[i];
+
+    for pair in points.windows(2) {
+        let [prev, curr] = [pair[0], pair[1]];
         if curr.gap_before {
-            flush(&mut out, &mut batch, &mut active_key, &mut active_style);
             continue;
         }
 
         let is_past = curr.utc_ms <= playhead_utc_ms;
-        let color_bin = match curr.norm_color {
+        let base_color = match curr.norm_color {
             Some(v) => {
-                ((v.clamp(0.0, 1.0) * (bins - 1) as f32).round() as usize).min(bins - 1) as u8
+                let bin = ((v.clamp(0.0, 1.0) * (bins - 1) as f32).round() as usize).min(bins - 1);
+                panes::color_scale::scalar_to_color(bin as f32 / (bins - 1) as f32)
             }
-            None => u8::MAX,
+            None => default_color,
         };
-        let key = (color_bin, is_past);
-
-        let base_color = if color_bin == u8::MAX {
-            default_color
-        } else {
-            panes::color_scale::scalar_to_color(f32::from(color_bin) / (bins - 1) as f32)
-        };
-        let alpha = if is_past { PAST_ALPHA } else { FUTURE_ALPHA };
+        let color = base_color.gamma_multiply(if is_past { PAST_ALPHA } else { FUTURE_ALPHA });
         let width = if is_past { PAST_WIDTH } else { FUTURE_WIDTH };
-
         let p0 = [prev.east_m, prev.north_m];
         let p1 = [curr.east_m, curr.north_m];
 
-        if active_key == Some(key) && batch.last() == Some(&p0) {
-            batch.push(p1);
+        if let Some(last) = out.last_mut()
+            && last.color == color
+            && last.width == width
+            && last.points.last() == Some(&p0)
+        {
+            last.points.push(p1);
         } else {
-            flush(&mut out, &mut batch, &mut active_key, &mut active_style);
-            batch.push(p0);
-            batch.push(p1);
-            active_key = Some(key);
-            active_style = Some((base_color.gamma_multiply(alpha), width));
+            out.push(StyledPolyline {
+                color,
+                width,
+                points: vec![p0, p1],
+            });
         }
     }
-    flush(&mut out, &mut batch, &mut active_key, &mut active_style);
     out
 }
 
