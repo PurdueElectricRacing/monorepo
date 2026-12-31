@@ -1,0 +1,122 @@
+name: Build Yocto Image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - irving/yocto-CI
+    paths:
+      - 'yocto/**'
+      - '.github/workflows/build_yocto.yml'
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.built.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: built
+        uses: ./.github/actions/docker_image
+
+  build:
+    needs: image
+    runs-on: ${{ vars.YOCTO_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 360
+    container:
+      image: ${{ needs.image.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+      options: --security-opt seccomp=unconfined
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Fix git ownership
+        run: |
+          git config --system --add safe.directory "$GITHUB_WORKSPACE"
+          git config --system --add safe.directory "$GITHUB_WORKSPACE/yocto/layers/*"
+
+      - name: Initialize Yocto layers
+        run: git submodule update --init --recursive -- yocto/layers
+
+      - name: Get cache keys
+        id: cache
+        run: |
+          echo "prefix=yocto-v1-${RUNNER_ARCH}-${{ hashFiles('Dockerfile', 'requirements.txt') }}-" >> "$GITHUB_OUTPUT"
+          echo "inputs=$(git rev-parse HEAD:yocto)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Yocto cache
+        id: yocto_cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            yocto/build/downloads
+            yocto/build/sstate-cache
+          key: ${{ steps.cache.outputs.prefix }}${{ steps.cache.outputs.inputs }}
+          restore-keys: ${{ steps.cache.outputs.prefix }}
+
+      - name: Create the build user
+        run: |
+          useradd --create-home --user-group yocto
+
+      - name: Prepare Yocto workspace
+        working-directory: yocto
+        run: |
+          mkdir -p build
+          chown -R yocto:yocto build
+          df -h .
+
+      - name: Build the image
+        working-directory: yocto
+        run: |
+          runuser -u yocto -- env LANG=en_US.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin bash -e <<'BUILD'
+          source ./setup-build.sh
+          # workaround for a known issue with gmp downloads returning a bad checksum in CI
+          echo 'PREMIRRORS:prepend = "https://gmplib.org/download/gmp/ https://ftpmirror.gnu.org/gnu/gmp/ "' >> conf/local.conf
+          bitbake torque-vectoring-image
+          BUILD
+
+      - name: Stage the image
+        working-directory: yocto
+        run: |
+          machine=raspberrypi-cm5-io-board
+          image=torque-vectoring-image
+          mkdir -p build/artifacts
+          cp "build/tmp/deploy/images/$machine/$image-$machine.rootfs.wic.bz2" build/artifacts/torque-vectoring.img.bz2
+
+      - name: Upload the image
+        uses: actions/upload-artifact@v7
+        with:
+          name: yocto-cm5-${{ github.sha }}
+          path: yocto/build/artifacts/torque-vectoring.img.bz2
+          if-no-files-found: error
+          retention-days: ${{ github.ref == 'refs/heads/master' && 90 || 7 }}
+
+      - name: Measure Yocto cache
+        if: github.ref == 'refs/heads/master' && steps.yocto_cache.outputs.cache-hit != 'true'
+        run: du -sh yocto/build/downloads yocto/build/sstate-cache
+
+      - name: Save Yocto cache
+        if: github.ref == 'refs/heads/master' && steps.yocto_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            yocto/build/downloads
+            yocto/build/sstate-cache
+          key: ${{ steps.yocto_cache.outputs.cache-primary-key }}

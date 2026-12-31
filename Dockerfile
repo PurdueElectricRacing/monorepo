@@ -5,20 +5,30 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # install deps
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    bzip2 \
     ca-certificates \
+    chrpath \
     clang \
     clang-format \
     cmake \
+    cpio \
     cppcheck \
     curl \
+    debianutils \
+    diffstat \
+    file \
     g++ \
     g++-aarch64-linux-gnu \
+    gawk \
     gcc \
     gcc-arm-none-eabi \
     git \
     lcov \
-    libgtest-dev \
+    libacl1 \
     libclang-rt-dev \
+    libcrypt-dev \
+    libgtest-dev \
     libnewlib-arm-none-eabi \
     libssl-dev \
     libudev-dev \
@@ -27,11 +37,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxcb-xfixes0-dev \
     libxkbcommon-dev \
     llvm \
+    locales \
     make \
     ninja-build \
     pkg-config \
     python3 \
+    python3-git \
+    python3-jinja2 \
+    python3-pexpect \
     python3-venv \
+    socat \
+    texinfo \
+    unzip \
+    wget \
+    xz-utils \
+    zstd \
+    && echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen \
+    && locale-gen \
     && rm -rf /var/lib/apt/lists/*
 
 # setup python environment
