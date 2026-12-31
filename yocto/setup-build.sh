@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-    printf '%s\n' 'Run source ./setup-build from the repo root in Bash.' >&2
+    printf '%s\n' 'From monorepo/yocto, run source ./setup-build.sh in Bash.' >&2
     exit 1
 fi
 
 if [[ ! -f layers/openembedded-core/oe-init-build-env || ! -x layers/bitbake/bin/bitbake ]]; then
-    printf '%s\n' 'From the repo root, run git submodule update --init --recursive, then source ./setup-build.' >&2
+    printf '%s\n' 'From monorepo/yocto, run git submodule update --init --recursive -- layers, then source ./setup-build.sh.' >&2
     return 1
 fi
 
