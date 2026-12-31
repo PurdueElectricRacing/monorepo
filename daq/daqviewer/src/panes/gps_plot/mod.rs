@@ -291,20 +291,7 @@ fn draw_playhead_marker(
     };
 
     let pt = points[play_idx];
-    let frame = *transform.frame();
-    let painter = ui.painter_at(frame);
+    let painter = ui.painter_at(*transform.frame());
     let head = transform.position_from_point(&egui_plot::PlotPoint::new(pt.east_m, pt.north_m));
-    let playhead_color = ctx.theme.palette().playhead;
-
-    painter.circle_filled(head, 5.6_f32, playhead_color);
-    painter.circle_stroke(
-        head,
-        6.2_f32,
-        egui::Stroke::new(1.8_f32, egui::Color32::BLACK),
-    );
-    painter.circle_stroke(
-        head,
-        7.6_f32,
-        egui::Stroke::new(1.2_f32, egui::Color32::WHITE),
-    );
+    panes::draw_playhead_bullseye(&painter, head, ctx.theme.palette().playhead);
 }

@@ -462,17 +462,7 @@ fn draw_playhead_comet(
 
     let head_pt = &points[play_idx];
     let head = transform.position_from_point(&egui_plot::PlotPoint::new(head_pt.x, head_pt.y));
-    painter.circle_filled(head, 5.2_f32, playhead_color);
-    painter.circle_stroke(
-        head,
-        5.8_f32,
-        egui::Stroke::new(1.6_f32, egui::Color32::BLACK),
-    );
-    painter.circle_stroke(
-        head,
-        7.0_f32,
-        egui::Stroke::new(1.2_f32, egui::Color32::WHITE),
-    );
+    panes::draw_playhead_bullseye(&painter, head, playhead_color);
 }
 
 fn format_axis_label(signal: &daqcore::query::SignalRef, unit: Option<&str>) -> String {
