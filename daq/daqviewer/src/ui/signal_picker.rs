@@ -1,6 +1,6 @@
 use crate::model;
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     hash,
 };
 
@@ -28,19 +28,26 @@ impl SignalCandidate {
 /// Collect deduplicated bus-agnostic signals across the active day's loaded SuperDBCs.
 /// Falls back to all loaded SuperDBCs when no active day partitions have a loaded database.
 pub fn collect_active_signals(viewer: &model::ViewerModel) -> Vec<SignalCandidate> {
+    collect_signals(&viewer.active_partitions(), &viewer.query_engine.superdbcs)
+}
+
+pub fn collect_signals(
+    partitions: &[daqcore::query::PartitionDescriptor],
+    superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
+) -> Vec<SignalCandidate> {
     let mut hashes = HashSet::new();
     let mut databases = Vec::new();
 
-    for part in viewer.active_partitions() {
-        if let Some(db) = viewer.query_engine.superdbcs.get(&part.superdbc_hash)
-            && hashes.insert(part.superdbc_hash)
+    for part in partitions {
+        if let Some(db) = superdbcs.get(&part.superdbc_hash)
+            && hashes.insert(part.superdbc_hash.as_str())
         {
             databases.push(db);
         }
     }
 
     if databases.is_empty() {
-        let mut fallback: Vec<_> = viewer.query_engine.superdbcs.iter().collect();
+        let mut fallback: Vec<_> = superdbcs.iter().collect();
         fallback.sort_by_key(|(hash, _)| *hash);
         databases.extend(fallback.into_iter().map(|(_, db)| db));
     }

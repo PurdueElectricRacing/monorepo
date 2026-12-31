@@ -1,4 +1,4 @@
-use crate::{action, effect, host, pane, ui, undo};
+use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
     num,
@@ -72,6 +72,7 @@ pub struct ViewerModel {
     pub failed_tiles: HashMap<daqcore::query::tile::TileKey, String>,
     in_flight_tiles: HashSet<daqcore::query::tile::TileKey>,
     top_bar: ui::top_bar::TopBar,
+    line_plot_states: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
     timeline_bar: ui::timeline_bar::TimelineBar,
     timeline_needs_fit: bool,
     needs_repaint: bool,
@@ -93,6 +94,7 @@ impl ViewerModel {
             failed_tiles: HashMap::new(),
             in_flight_tiles: HashSet::new(),
             top_bar: ui::top_bar::TopBar::default(),
+            line_plot_states: HashMap::new(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
             timeline_needs_fit: false,
             needs_repaint: false,
@@ -231,9 +233,9 @@ impl ViewerModel {
                 pane_id,
                 channel_idx,
             } => {
-                if !self
+                if self
                     .pane_traces(pane_id)
-                    .is_some_and(|traces| channel_idx < traces.len())
+                    .is_none_or(|traces| channel_idx >= traces.len())
                 {
                     return;
                 }
@@ -252,6 +254,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.layout.remove_recursively(pane_id);
+                self.line_plot_states.remove(&pane_id);
                 self.needs_repaint = true;
             }
             action::Action::OpenOverlay(modal) => {
@@ -335,11 +338,12 @@ impl ViewerModel {
             lod,
         };
         let result = self.query_engine.query(&partitions, &request);
-        for key in &result.missing_tiles {
-            if !self.failed_tiles.contains_key(key) && self.in_flight_tiles.insert(key.clone()) {
-                effects.push(effect::Effect::FetchTile(key.clone()));
-            }
-        }
+        enqueue_missing_tiles(
+            &result.missing_tiles,
+            &self.failed_tiles,
+            &mut self.in_flight_tiles,
+            effects,
+        );
         result
     }
 
@@ -379,6 +383,9 @@ impl ViewerModel {
             &mut pending_actions,
         );
 
+        let partition_descriptors: Vec<_> =
+            partitions.into_iter().map(|part| part.descriptor).collect();
+
         egui::CentralPanel::default().show(ctx, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
@@ -388,7 +395,17 @@ impl ViewerModel {
             } else {
                 let mut behavior = pane::ViewerTileBehavior {
                     custom_host,
-                    pending_actions: &mut pending_actions,
+                    ctx: pane::PaneContext {
+                        timeline: &self.timeline,
+                        theme: self.theme,
+                        partitions: &partition_descriptors,
+                        query_engine: &mut self.query_engine,
+                        in_flight_tiles: &mut self.in_flight_tiles,
+                        failed_tiles: &self.failed_tiles,
+                        line_plot_states: &mut self.line_plot_states,
+                        effects,
+                        pending_actions: &mut pending_actions,
+                    },
                 };
                 self.layout.ui(&mut behavior, ui);
             }
@@ -449,6 +466,8 @@ impl ViewerModel {
             .set_range(snapshot.start_utc_ms, snapshot.end_utc_ms);
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
+        self.line_plot_states
+            .retain(|id, _| self.layout.tiles.get(*id).is_some());
     }
 
     fn record_undo(&mut self) {
@@ -458,7 +477,7 @@ impl ViewerModel {
 
     fn pane_traces(&self, pane_id: egui_tiles::TileId) -> Option<&[action::ChannelSpec]> {
         match self.layout.tiles.get(pane_id)? {
-            egui_tiles::Tile::Pane(pane::Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(pane::Pane::LinePlot { traces }) => Some(traces),
             egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
             _ => None,
         }
@@ -469,7 +488,7 @@ impl ViewerModel {
         pane_id: egui_tiles::TileId,
     ) -> Option<&mut Vec<action::ChannelSpec>> {
         match self.layout.tiles.get_mut(pane_id)? {
-            egui_tiles::Tile::Pane(pane::Pane::YtPlot { traces }) => Some(traces),
+            egui_tiles::Tile::Pane(pane::Pane::LinePlot { traces }) => Some(traces),
             egui_tiles::Tile::Pane(pane::Pane::StateLane { channels }) => Some(channels),
             _ => None,
         }
@@ -500,6 +519,19 @@ impl ViewerModel {
         }
         for (id, asset) in &self.local_catalog.assets {
             self.query_engine.assets.insert(id.clone(), asset.clone());
+        }
+    }
+}
+
+pub fn enqueue_missing_tiles(
+    missing: &[daqcore::query::tile::TileKey],
+    failed_tiles: &HashMap<daqcore::query::tile::TileKey, String>,
+    in_flight_tiles: &mut HashSet<daqcore::query::tile::TileKey>,
+    effects: &mut Vec<effect::Effect>,
+) {
+    for key in missing {
+        if !failed_tiles.contains_key(key) && in_flight_tiles.insert(key.clone()) {
+            effects.push(effect::Effect::FetchTile(key.clone()));
         }
     }
 }

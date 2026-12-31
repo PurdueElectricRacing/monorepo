@@ -1,8 +1,9 @@
-use crate::{action, host};
+use crate::{action, effect, host, model, panes, ui};
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Pane {
-    YtPlot {
+    LinePlot {
         traces: Vec<action::ChannelSpec>,
     },
     XyScatter {
@@ -22,21 +23,56 @@ pub enum Pane {
     },
 }
 
+pub struct PaneContext<'a> {
+    pub timeline: &'a model::TimelineViewport,
+    pub theme: ui::theme::Theme,
+    pub partitions: &'a [daqcore::query::PartitionDescriptor],
+    pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
+    pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
+    pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
+    pub line_plot_states: &'a mut HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
+    pub effects: &'a mut Vec<effect::Effect>,
+    pub pending_actions: &'a mut Vec<action::Action>,
+}
+
+impl PaneContext<'_> {
+    pub fn query_signal(
+        &mut self,
+        signal: &daqcore::query::SignalRef,
+        lod: daqcore::query::LodSelection,
+    ) -> daqcore::query::QueryResult {
+        let request = daqcore::query::QueryRequest {
+            signal,
+            start_utc_ms: self.timeline.start_utc_ms,
+            end_utc_ms: self.timeline.end_utc_ms,
+            lod,
+        };
+        let result = self.query_engine.query(self.partitions, &request);
+        model::enqueue_missing_tiles(
+            &result.missing_tiles,
+            self.failed_tiles,
+            self.in_flight_tiles,
+            self.effects,
+        );
+        result
+    }
+}
+
 pub struct ViewerTileBehavior<'a> {
     pub custom_host: &'a mut dyn host::CustomPaneHost,
-    pub pending_actions: &'a mut Vec<action::Action>,
+    pub ctx: PaneContext<'a>,
 }
 
 impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
     fn pane_ui(
         &mut self,
         ui: &mut egui::Ui,
-        _tile_id: egui_tiles::TileId,
+        tile_id: egui_tiles::TileId,
         pane: &mut Pane,
     ) -> egui_tiles::UiResponse {
         match pane {
-            Pane::YtPlot { traces } => {
-                ui.label(format!("Y-T Plot ({} traces)", traces.len()));
+            Pane::LinePlot { traces } => {
+                panes::line_plot::show(ui, tile_id, traces, &mut self.ctx);
             }
             Pane::XyScatter { .. } => {
                 ui.label("X-Y Scatter");
@@ -56,7 +92,7 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
 
     fn tab_title_for_pane(&mut self, pane: &Pane) -> egui::WidgetText {
         match pane {
-            Pane::YtPlot { .. } => "Y-T Plot".into(),
+            Pane::LinePlot { .. } => "Line Plot".into(),
             Pane::XyScatter { .. } => "X-Y Scatter".into(),
             Pane::GpsMap { .. } => "GPS Map".into(),
             Pane::StateLane { .. } => "State Lane".into(),
@@ -84,7 +120,8 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
         _tiles: &mut egui_tiles::Tiles<Pane>,
         tile_id: egui_tiles::TileId,
     ) -> bool {
-        self.pending_actions
+        self.ctx
+            .pending_actions
             .push(action::Action::RemovePane(tile_id));
         // Defer removal to ViewerModel::apply so closing a tab records an undo checkpoint.
         false

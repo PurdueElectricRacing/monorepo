@@ -30,7 +30,7 @@ fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>) {
     );
 
     let mut tiles = egui_tiles::Tiles::default();
-    let yt = tiles.insert_pane(daqviewer::pane::Pane::YtPlot { traces: Vec::new() });
+    let yt = tiles.insert_pane(daqviewer::pane::Pane::LinePlot { traces: Vec::new() });
     let state = tiles.insert_pane(daqviewer::pane::Pane::StateLane {
         channels: Vec::new(),
     });
@@ -416,8 +416,12 @@ fn fuzz_egui_monkey_interaction_invariants() {
     viewer.apply(daqviewer::action::Action::SetPlaying(false), &mut effects);
     viewer.apply(daqviewer::action::Action::CloseOverlay, &mut effects);
     let mut last_delay = time::Duration::ZERO;
-    for _ in 0..4 {
-        time += 0.016;
+    const IDLE_FRAME_DT_SECS: f64 = 0.016;
+    const EGUI_ANIMATION_SECS: f64 = 1.0 / 12.0;
+    // Step past egui's default Area fade-in animation for hover tooltips.
+    const IDLE_SETTLE_FRAMES: usize = (EGUI_ANIMATION_SECS / IDLE_FRAME_DT_SECS) as usize + 2;
+    for _ in 0..IDLE_SETTLE_FRAMES {
+        time += IDLE_FRAME_DT_SECS;
         let output = ctx.run(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
