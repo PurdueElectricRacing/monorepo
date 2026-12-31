@@ -37,9 +37,9 @@ inline bool send_UART(int fd) {
 
 
 int main() {
-    int vcan_fd = open_can("vcan");
-    int mcan_fd = open_can("mcan");
-    int scan_fd = open_can("scan");
+    const int vcan_fd = open_can("vcan");
+    const int mcan_fd = open_can("mcan");
+    const int scan_fd = open_can("scan");
 
     // todo rename to ttyGPSR and ttyGPSB
     const int rover_fd = open_serial("/dev/ttyAMA0", B115200);
