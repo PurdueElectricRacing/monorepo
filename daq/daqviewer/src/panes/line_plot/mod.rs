@@ -1,7 +1,7 @@
 mod axes;
 mod interaction;
 
-use crate::{action, pane, ui};
+use crate::{action, model, pane, ui};
 use std::{collections::HashSet, fmt};
 
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
@@ -296,14 +296,20 @@ fn show_trace_header(
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let loading = queried.iter().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.in_flight_tiles.contains(key))
+        res.missing_tiles.iter().any(|key| {
+            matches!(
+                ctx.tile_states.get(key),
+                Some(model::TileLoadState::InFlight)
+            )
+        })
     });
     let has_failed = queried.iter().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.failed_tiles.contains_key(key))
+        res.missing_tiles.iter().any(|key| {
+            matches!(
+                ctx.tile_states.get(key),
+                Some(model::TileLoadState::Failed(_))
+            )
+        })
     });
 
     let mut hovered_trace = None;

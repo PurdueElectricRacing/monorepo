@@ -153,7 +153,10 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 for eff in &effects {
                     let daqviewer::effect::Effect::FetchTile(key) = eff;
                     assert!(
-                        !viewer.failed_tiles.contains_key(key),
+                        !matches!(
+                            viewer.tile_states.get(key),
+                            Some(daqviewer::model::TileLoadState::Failed(_))
+                        ),
                         "step {step}: FetchTile emitted for already-failed tile {key:?}"
                     );
                     assert!(
@@ -188,8 +191,11 @@ fn fuzz_viewer_model_state_machine_invariants() {
 
         if viewer.active_day != prev_day {
             assert!(
-                viewer.failed_tiles.is_empty(),
-                "step {step}: changing active_day ({prev_day:?} -> {:?}) must clear failed_tiles",
+                !viewer
+                    .tile_states
+                    .values()
+                    .any(|state| matches!(state, daqviewer::model::TileLoadState::Failed(_))),
+                "step {step}: changing active_day ({prev_day:?} -> {:?}) must clear failed tiles",
                 viewer.active_day,
             );
         }

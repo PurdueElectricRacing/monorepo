@@ -1,6 +1,6 @@
 mod align;
 
-use crate::{action, pane, ui};
+use crate::{action, model, pane, ui};
 use std::{f64, fmt};
 
 const PICKER_WIDTH: f32 = 260.0;
@@ -80,14 +80,20 @@ fn show_header(
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let loading = queried.iter().flatten().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.in_flight_tiles.contains(key))
+        res.missing_tiles.iter().any(|key| {
+            matches!(
+                ctx.tile_states.get(key),
+                Some(model::TileLoadState::InFlight)
+            )
+        })
     });
     let has_failed = queried.iter().flatten().any(|res| {
-        res.missing_tiles
-            .iter()
-            .any(|key| ctx.failed_tiles.contains_key(key))
+        res.missing_tiles.iter().any(|key| {
+            matches!(
+                ctx.tile_states.get(key),
+                Some(model::TileLoadState::Failed(_))
+            )
+        })
     });
 
     egui::ScrollArea::horizontal()

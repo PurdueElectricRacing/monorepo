@@ -1,5 +1,5 @@
 use crate::{action, effect, host, model, panes, ui};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Pane {
@@ -33,8 +33,7 @@ pub struct PaneContext<'a> {
     pub theme: ui::theme::Theme,
     pub partitions: &'a [daqcore::query::PartitionDescriptor],
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
-    pub in_flight_tiles: &'a mut HashSet<daqcore::query::tile::TileKey>,
-    pub failed_tiles: &'a HashMap<daqcore::query::tile::TileKey, String>,
+    pub tile_states: &'a mut HashMap<daqcore::query::tile::TileKey, model::TileLoadState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -52,12 +51,7 @@ impl PaneContext<'_> {
             lod,
         };
         let result = self.query_engine.query(self.partitions, &request);
-        model::enqueue_missing_tiles(
-            &result.missing_tiles,
-            self.failed_tiles,
-            self.in_flight_tiles,
-            self.effects,
-        );
+        model::enqueue_missing_tiles(&result.missing_tiles, self.tile_states, self.effects);
         result
     }
 
