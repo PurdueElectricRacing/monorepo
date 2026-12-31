@@ -91,6 +91,29 @@ impl SignalPicker {
         partitions: &[daqcore::query::PartitionDescriptor],
         superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
     ) -> Option<action::ChannelSpec> {
+        self.show_popup_filtered(ui, toggle_response, id_salt, partitions, superdbcs, false)
+    }
+
+    pub fn show_discrete_popup(
+        &mut self,
+        ui: &egui::Ui,
+        toggle_response: &egui::Response,
+        id_salt: impl egui::AsIdSalt,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
+    ) -> Option<action::ChannelSpec> {
+        self.show_popup_filtered(ui, toggle_response, id_salt, partitions, superdbcs, true)
+    }
+
+    fn show_popup_filtered(
+        &mut self,
+        ui: &egui::Ui,
+        toggle_response: &egui::Response,
+        id_salt: impl egui::AsIdSalt,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
+        discrete_only: bool,
+    ) -> Option<action::ChannelSpec> {
         let popup_id = ui.make_persistent_id(id_salt);
         let mut selected = None;
         egui::Popup::from_toggle_button_response(toggle_response)
@@ -100,7 +123,10 @@ impl SignalPicker {
                 ui.set_min_width(POPUP_WIDTH);
                 ui.set_max_width(POPUP_WIDTH);
                 ui.set_max_height(POPUP_MAX_HEIGHT);
-                let candidates = collect_signals(partitions, superdbcs);
+                let mut candidates = collect_signals(partitions, superdbcs);
+                if discrete_only {
+                    candidates.retain(|cand| cand.is_discrete);
+                }
                 if let Some(candidate) = self.show(ui, popup_id.with("scroll"), &candidates) {
                     selected = Some(match candidate.canonical {
                         Some(canonical) => action::ChannelSpec::canonical(canonical),
