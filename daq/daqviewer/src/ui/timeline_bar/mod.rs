@@ -90,6 +90,7 @@ struct ActiveDrag {
     kind: DragKind,
     anchor_utc_ms: i64,
     initial: TimeRange,
+    preview: Option<DragPreview>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -102,12 +103,12 @@ struct DragPreview {
 #[derive(Debug, Default)]
 pub struct TimelineBar {
     active_drag: Option<ActiveDrag>,
-    drag_preview: Option<DragPreview>,
 }
 
 impl TimelineBar {
     fn visible_range(&self, timeline: &model::TimelineViewport) -> TimeRange {
-        self.drag_preview
+        self.active_drag
+            .and_then(|drag| drag.preview)
             .map(|preview| preview.range)
             .unwrap_or(TimeRange {
                 start: timeline.start_utc_ms,
@@ -116,7 +117,8 @@ impl TimelineBar {
     }
 
     fn visible_playhead(&self, timeline: &model::TimelineViewport) -> i64 {
-        self.drag_preview
+        self.active_drag
+            .and_then(|drag| drag.preview)
             .and_then(|preview| preview.playhead_utc_ms)
             .unwrap_or(timeline.playhead_utc_ms)
     }
@@ -188,7 +190,6 @@ impl TimelineBar {
             self.handle_track_interaction(ui, &response, projection, visible, pending_actions);
         } else if input_blocked {
             self.active_drag = None;
-            self.drag_preview = None;
         }
 
         let painted = self.visible_range(timeline);
@@ -304,34 +305,37 @@ impl TimelineBar {
         {
             let kind = hit_test_track(projection, pos.x, visible);
             let anchor_utc_ms = projection.x_to_time(pos.x);
-            let drag = ActiveDrag {
+            let mut drag = ActiveDrag {
                 kind,
                 anchor_utc_ms,
                 initial: visible,
+                preview: None,
             };
-            self.active_drag = Some(drag);
             if kind == DragKind::ScrubPlayhead {
-                self.drag_preview = Some(DragPreview {
+                drag.preview = Some(DragPreview {
                     range: compute_drag_range(drag, anchor_utc_ms, projection.bounds),
                     playhead_utc_ms: Some(anchor_utc_ms),
                 });
             }
+            self.active_drag = Some(drag);
         }
 
         if response.dragged_by(egui::PointerButton::Primary)
-            && let (Some(drag), Some(pos)) = (self.active_drag, response.interact_pointer_pos())
+            && let (Some(drag), Some(pos)) =
+                (self.active_drag.as_mut(), response.interact_pointer_pos())
         {
             let pointer_utc = projection.x_to_time(pos.x);
-            self.drag_preview = Some(DragPreview {
-                range: compute_drag_range(drag, pointer_utc, projection.bounds),
+            drag.preview = Some(DragPreview {
+                range: compute_drag_range(*drag, pointer_utc, projection.bounds),
                 playhead_utc_ms: (drag.kind == DragKind::ScrubPlayhead).then_some(pointer_utc),
             });
         }
 
         if response.drag_stopped_by(egui::PointerButton::Primary) {
-            let initial = self.active_drag.take().map(|drag| drag.initial);
-            if let Some(preview) = self.drag_preview.take() {
-                if initial != Some(preview.range) {
+            if let Some(drag) = self.active_drag.take()
+                && let Some(preview) = drag.preview
+            {
+                if drag.initial != preview.range {
                     pending_actions.push(preview.range.into_action());
                 }
                 if let Some(playhead_utc_ms) = preview.playhead_utc_ms {
