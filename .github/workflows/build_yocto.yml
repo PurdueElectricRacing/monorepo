@@ -87,6 +87,8 @@ jobs:
         run: |
           runuser -u yocto -- env LANG=en_US.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin bash -e <<'BUILD'
           source ./setup-build.sh
+          # workaround for a known issue with gmp downloads returning a bad checksum in CI
+          echo 'PREMIRRORS:prepend = "https://gmplib[.]org/download/gmp/ https://ftpmirror.gnu.org/gnu/gmp/ "' >> conf/local.conf
           bitbake torque-vectoring-image
           BUILD
 
