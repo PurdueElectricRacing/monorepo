@@ -11,17 +11,19 @@
 #include <termios.h>
 #include <unistd.h>
 
-inline int open_serial(const char *path, speed_t baud) {
+#include <optional>
+
+inline std::optional<int> open_serial(const char *path, speed_t baud) {
     // todo RDONLY for the real thing
     const int fd = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
     if (fd < 0) {
-        return -1;
+        return std::nullopt;
     }
 
     termios config = {};
     if (tcgetattr(fd, &config) < 0) {
         close(fd);
-        return -1;
+        return std::nullopt;
     }
 
     cfmakeraw(&config);
@@ -30,7 +32,7 @@ inline int open_serial(const char *path, speed_t baud) {
 
     if (cfsetspeed(&config, baud) < 0 || tcsetattr(fd, TCSANOW, &config) < 0) {
         close(fd);
-        return -1;
+        return std::nullopt;
     }
 
     return fd;

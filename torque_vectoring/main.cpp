@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstring>
 #include <iostream>
+#include <optional>
 #include <thread>
 
 #include "can.hpp"
@@ -15,8 +16,8 @@
 
 int g_count = 0;
 
-inline bool send_CAN(int fd, canid_t id) {
-    if (fd < 0) {
+inline bool send_CAN(std::optional<int> fd, canid_t id) {
+    if (!fd) {
         return false;
     }
 
@@ -28,26 +29,26 @@ inline bool send_CAN(int fd, canid_t id) {
 
     std::memcpy(frame.data, &g_count, sizeof(g_count));
 
-    return write(fd, &frame, sizeof(frame)) == CAN_MTU;
+    return write(*fd, &frame, sizeof(frame)) == CAN_MTU;
 }
 
-inline bool send_UART(int fd) {
-    if (fd < 0) {
+inline bool send_UART(std::optional<int> fd) {
+    if (!fd) {
         return false;
     }
 
-    return write(fd, &g_count, sizeof(g_count)) == sizeof(g_count);
+    return write(*fd, &g_count, sizeof(g_count)) == sizeof(g_count);
 }
 
 
 int main() {
-    const int vcan_fd = open_can("vcan");
-    const int mcan_fd = open_can("mcan");
-    const int scan_fd = open_can("scan");
+    const auto vcan_fd = open_can("vcan");
+    const auto mcan_fd = open_can("mcan");
+    const auto scan_fd = open_can("scan");
 
     // todo rename to ttyGPSR and ttyGPSB
-    const int rover_fd = open_serial("/dev/ttyAMA0", B115200);
-    const int base_fd = open_serial("/dev/ttyAMA1", B115200);
+    const auto rover_fd = open_serial("/dev/ttyAMA0", B115200);
+    const auto base_fd = open_serial("/dev/ttyAMA1", B115200);
 
     while (true) {
         std::cout << "hello world " << g_count << std::endl;
