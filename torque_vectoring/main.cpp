@@ -16,6 +16,10 @@
 int g_count = 0;
 
 inline bool send_CAN(int fd, canid_t id) {
+    if (fd < 0) {
+        return false;
+    }
+
     can_frame frame = {
         .can_id = id,
         .can_dlc = sizeof(g_count),
