@@ -24,7 +24,7 @@ pub struct TrackPoint {
     pub utc_ms: i64,
     pub east_m: f64,
     pub north_m: f64,
-    pub color: Option<egui::Color32>,
+    pub color: Option<(f64, egui::Color32)>,
     pub gap_before: bool,
 }
 
@@ -147,7 +147,7 @@ pub fn build_polylines(
         }
 
         let is_past = curr.utc_ms <= playhead_utc_ms;
-        let base_color = curr.color.unwrap_or(default_color);
+        let base_color = curr.color.map_or(default_color, |(_, c)| c);
         let color = base_color.gamma_multiply(if is_past { PAST_ALPHA } else { FUTURE_ALPHA });
         let width = if is_past { PAST_WIDTH } else { FUTURE_WIDTH };
         let p0 = [prev.east_m, prev.north_m];
@@ -232,7 +232,7 @@ fn attach_color(
     let range = panes::color_scale::ColorRange::from_values(resampled.iter().flatten().copied())?;
 
     for (pt, val) in points.iter_mut().zip(resampled) {
-        pt.color = val.map(|v| range.bin_color(v));
+        pt.color = val.map(|v| (v, range.bin_color(v)));
     }
 
     Some(range)

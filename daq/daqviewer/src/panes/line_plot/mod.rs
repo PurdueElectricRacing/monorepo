@@ -7,6 +7,7 @@ use std::{collections::HashSet, fmt};
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
 const TRACE_WIDTH: f32 = 1.6;
 const PLAYHEAD_WIDTH: f32 = 1.5;
+const PLAYHEAD_EDGE_INSET: f32 = 1.5;
 const PLAYHEAD_DOT_RADIUS: f32 = 3.8;
 const PLAYHEAD_HANDLE_HALF_W: f32 = 5.0;
 const PLAYHEAD_HANDLE_HEIGHT: f32 = 7.0;
@@ -232,6 +233,9 @@ fn draw_playhead_markers(
     }
 
     let frame = *transform.frame();
+    if frame.width() < PLAYHEAD_EDGE_INSET * 2.0 || frame.height() < PLAYHEAD_EDGE_INSET * 2.0 {
+        return;
+    }
     let painter = ui.painter_at(frame);
     let palette = ctx.theme.palette();
     let playhead = ctx.timeline.playhead_utc_ms;
@@ -272,7 +276,10 @@ fn draw_playhead_markers(
     let screen_x = transform
         .position_from_point(&egui_plot::PlotPoint::new(playhead_x, 0.0))
         .x
-        .clamp(frame.left() + 1.5, frame.right() - 1.5);
+        .clamp(
+            frame.left() + PLAYHEAD_EDGE_INSET,
+            frame.right() - PLAYHEAD_EDGE_INSET,
+        );
     if screen_x <= frame.left() + 4.0 || screen_x >= frame.right() - 4.0 {
         painter.line_segment(
             [
