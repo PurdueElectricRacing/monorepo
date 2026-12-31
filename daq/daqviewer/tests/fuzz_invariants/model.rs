@@ -5,6 +5,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     let mut rng = fastrand::Rng::with_seed(42);
     let (mut viewer, pane_ids) = common::seed_viewer();
     let mut in_flight = Vec::new();
+    let mut failed = Vec::new();
     let mut effects = Vec::new();
 
     let signals = [
@@ -153,15 +154,17 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 for eff in &effects {
                     let daqviewer::effect::Effect::FetchTile(key) = eff;
                     assert!(
-                        !matches!(
-                            viewer.tile_states.get(key),
-                            Some(daqviewer::model::TileLoadState::Failed(_))
-                        ),
+                        !failed.contains(key),
                         "step {step}: FetchTile emitted for already-failed tile {key:?}"
                     );
                     assert!(
                         !in_flight.contains(key),
                         "step {step}: duplicate FetchTile emitted for in-flight tile {key:?}"
+                    );
+                    assert_eq!(
+                        viewer.tile_states.get(key),
+                        Some(&daqviewer::model::TileLoadState::InFlight),
+                        "step {step}: FetchTile must record tile {key:?} as InFlight"
                     );
                     in_flight.push(key.clone());
                 }
@@ -177,6 +180,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                             series,
                         });
                     } else {
+                        failed.push(key.clone());
                         viewer.on_host_event(daqviewer::effect::HostEvent::TileFailed {
                             key,
                             error: "network error".to_owned(),
@@ -190,6 +194,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
         }
 
         if viewer.active_day != prev_day {
+            failed.clear();
             assert!(
                 !viewer
                     .tile_states

@@ -1,7 +1,7 @@
 mod axes;
 mod interaction;
 
-use crate::{action, model, pane, ui};
+use crate::{action, pane, ui};
 use std::{collections::HashSet, fmt};
 
 const ENVELOPE_FILL_ALPHA: f32 = 0.18;
@@ -298,23 +298,6 @@ fn show_trace_header<'a>(
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) -> Option<&'a daqcore::query::SignalRef> {
-    let loading = queried.iter().any(|res| {
-        res.missing_tiles.iter().any(|key| {
-            matches!(
-                ctx.tile_states.get(key),
-                Some(model::TileLoadState::InFlight)
-            )
-        })
-    });
-    let has_failed = queried.iter().any(|res| {
-        res.missing_tiles.iter().any(|key| {
-            matches!(
-                ctx.tile_states.get(key),
-                Some(model::TileLoadState::Failed(_))
-            )
-        })
-    });
-
     let mut hovered_trace = None;
     egui::ScrollArea::horizontal()
         .id_salt(("line_plot_header", tile_id))
@@ -329,17 +312,7 @@ fn show_trace_header<'a>(
                     }
                 }
 
-                if loading {
-                    ui.label(egui::RichText::new("Loading...").italics().small().weak());
-                }
-                if has_failed {
-                    ui.label(
-                        egui::RichText::new("Tile load failed")
-                            .italics()
-                            .small()
-                            .color(ctx.theme.palette().fault_error),
-                    );
-                }
+                ctx.show_tile_load_status(ui, queried);
             });
         });
 

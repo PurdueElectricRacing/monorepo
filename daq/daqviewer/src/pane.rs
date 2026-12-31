@@ -55,6 +55,35 @@ impl PaneContext<'_> {
         result
     }
 
+    pub fn show_tile_load_status<'a>(
+        &self,
+        ui: &mut egui::Ui,
+        results: impl IntoIterator<Item = &'a daqcore::query::QueryResult>,
+    ) {
+        let mut loading = false;
+        let mut has_failed = false;
+        for res in results {
+            for key in &res.missing_tiles {
+                match self.tile_states.get(key) {
+                    Some(model::TileLoadState::InFlight) => loading = true,
+                    Some(model::TileLoadState::Failed(_)) => has_failed = true,
+                    None => {}
+                }
+            }
+        }
+        if loading {
+            ui.label(egui::RichText::new("Loading...").italics().small().weak());
+        }
+        if has_failed {
+            ui.label(
+                egui::RichText::new("Tile load failed")
+                    .italics()
+                    .small()
+                    .color(self.theme.palette().fault_error),
+            );
+        }
+    }
+
     pub fn resolve_unit(&self, signal: &daqcore::query::SignalRef) -> Option<&str> {
         resolve_signal_unit(
             signal,
