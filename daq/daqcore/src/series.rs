@@ -12,6 +12,8 @@ pub enum LodTier {
     Overview10Hz,
     /// Native CAN sample rate.
     FullRes,
+    /// Run-length encoded enum and fault state intervals.
+    Discrete,
 }
 
 impl LodTier {
