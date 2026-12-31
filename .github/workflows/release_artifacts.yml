@@ -19,6 +19,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository }}
     concurrency:
       group: release-artifacts-${{ github.event.workflow_run.head_sha }}
+      queue: max
 
     steps:
       - name: Get short SHA
