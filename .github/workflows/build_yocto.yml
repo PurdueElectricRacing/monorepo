@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+      - irving/yocto-CI
     paths:
       - 'yocto/**'
       - '.github/workflows/build_yocto.yml'
