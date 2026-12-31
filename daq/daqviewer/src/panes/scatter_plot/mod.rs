@@ -3,8 +3,6 @@ mod align;
 use crate::{action, pane, ui};
 use std::{f64, fmt};
 
-const PICKER_WIDTH: f32 = 260.0;
-const PICKER_MAX_HEIGHT: f32 = 260.0;
 const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 const POINT_RADIUS: f32 = 2.4;
 const DEFAULT_POINT_ALPHA: f32 = 0.72;
@@ -150,36 +148,20 @@ fn show_channel_pill(
         Some(spec) => format!("{prefix}: {}", spec.signal.as_str()),
         None => format!("{prefix}: None"),
     };
-    let popup_id = ui.make_persistent_id(("scatter_plot_picker", tile_id, prefix));
     let response = ui.button(egui::RichText::new(label).monospace().small());
-
-    egui::Popup::from_toggle_button_response(&response)
-        .id(popup_id)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            ui.set_min_width(PICKER_WIDTH);
-            ui.set_max_width(PICKER_WIDTH);
-            ui.set_max_height(PICKER_MAX_HEIGHT);
-            let candidates =
-                ui::signal_picker::collect_signals(ctx.partitions, &ctx.query_engine.superdbcs);
-            if let Some(candidate) = state.picker.show(
-                ui,
-                ("scatter_plot_picker_scroll", tile_id, prefix),
-                &candidates,
-            ) {
-                let spec = match candidate.canonical {
-                    Some(canonical) => action::ChannelSpec::canonical(canonical),
-                    None => action::ChannelSpec::raw(candidate.raw_name),
-                };
-                ctx.pending_actions.push(action::Action::SetScatterChannel {
-                    pane_id: tile_id,
-                    slot,
-                    channel: Some(spec),
-                });
-                state.picker.clear();
-                egui::Popup::close_id(ui.ctx(), popup_id);
-            }
+    if let Some(spec) = state.picker.show_popup(
+        ui,
+        &response,
+        ("scatter_plot_picker", tile_id, prefix),
+        ctx.partitions,
+        &ctx.query_engine.superdbcs,
+    ) {
+        ctx.pending_actions.push(action::Action::SetScatterChannel {
+            pane_id: tile_id,
+            slot,
+            channel: Some(spec),
         });
+    }
 }
 
 fn show_options_menu(

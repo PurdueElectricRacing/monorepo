@@ -12,8 +12,6 @@ const PLAYHEAD_HANDLE_HALF_W: f32 = 5.0;
 const PLAYHEAD_HANDLE_HEIGHT: f32 = 7.0;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
-const PICKER_WIDTH: f32 = 260.0;
-const PICKER_MAX_HEIGHT: f32 = 260.0;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
 const EYE_BUTTON_SIZE: egui::Vec2 = egui::vec2(14.0, 14.0);
 const COMPACT_Y_HEIGHT: f32 = 180.0;
@@ -327,35 +325,19 @@ fn show_add_trace_button(
     state: &mut LinePlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let popup_id = ui.make_persistent_id(("line_plot_add_signal", tile_id));
     let add_response = ui.button("+ Add");
-
-    egui::Popup::from_toggle_button_response(&add_response)
-        .id(popup_id)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            ui.set_min_width(PICKER_WIDTH);
-            ui.set_max_width(PICKER_WIDTH);
-            ui.set_max_height(PICKER_MAX_HEIGHT);
-            let candidates =
-                ui::signal_picker::collect_signals(ctx.partitions, &ctx.query_engine.superdbcs);
-            if let Some(candidate) =
-                state
-                    .picker
-                    .show(ui, ("line_plot_picker_scroll", tile_id), &candidates)
-            {
-                let channel = match candidate.canonical {
-                    Some(canonical) => action::ChannelSpec::canonical(canonical),
-                    None => action::ChannelSpec::raw(candidate.raw_name),
-                };
-                ctx.pending_actions.push(action::Action::AddTrace {
-                    pane_id: tile_id,
-                    channel,
-                });
-                state.picker.clear();
-                egui::Popup::close_id(ui.ctx(), popup_id);
-            }
+    if let Some(channel) = state.picker.show_popup(
+        ui,
+        &add_response,
+        ("line_plot_add_signal", tile_id),
+        ctx.partitions,
+        &ctx.query_engine.superdbcs,
+    ) {
+        ctx.pending_actions.push(action::Action::AddTrace {
+            pane_id: tile_id,
+            channel,
         });
+    }
 }
 
 fn show_trace_chip(

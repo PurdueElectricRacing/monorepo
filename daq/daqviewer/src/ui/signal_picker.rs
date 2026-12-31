@@ -1,8 +1,10 @@
-use crate::model;
+use crate::{action, model};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 const MAX_RESULTS: usize = 200;
 const MIN_SEARCH_WIDTH: f32 = 80.0;
+const POPUP_WIDTH: f32 = 260.0;
+const POPUP_MAX_HEIGHT: f32 = 260.0;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignalCandidate {
@@ -79,6 +81,36 @@ impl Default for SignalPicker {
 impl SignalPicker {
     pub fn clear(&mut self) {
         self.query.clear();
+    }
+
+    pub fn show_popup(
+        &mut self,
+        ui: &egui::Ui,
+        toggle_response: &egui::Response,
+        id_salt: impl egui::AsIdSalt,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
+    ) -> Option<action::ChannelSpec> {
+        let popup_id = ui.make_persistent_id(id_salt);
+        let mut selected = None;
+        egui::Popup::from_toggle_button_response(toggle_response)
+            .id(popup_id)
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            .show(|ui| {
+                ui.set_min_width(POPUP_WIDTH);
+                ui.set_max_width(POPUP_WIDTH);
+                ui.set_max_height(POPUP_MAX_HEIGHT);
+                let candidates = collect_signals(partitions, superdbcs);
+                if let Some(candidate) = self.show(ui, popup_id.with("scroll"), &candidates) {
+                    selected = Some(match candidate.canonical {
+                        Some(canonical) => action::ChannelSpec::canonical(canonical),
+                        None => action::ChannelSpec::raw(candidate.raw_name),
+                    });
+                    self.clear();
+                    egui::Popup::close_id(ui.ctx(), popup_id);
+                }
+            });
+        selected
     }
 
     pub fn show(
