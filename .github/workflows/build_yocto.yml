@@ -47,6 +47,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Fix git ownership
+        run: |
+          git config --system --add safe.directory "$GITHUB_WORKSPACE"
+          git config --system --add safe.directory "$GITHUB_WORKSPACE/yocto/layers/*"
+
       - name: Initialize Yocto layers
         run: git submodule update --init --recursive -- yocto/layers
 
@@ -69,8 +74,6 @@ jobs:
       - name: Create the build user
         run: |
           useradd --create-home --user-group yocto
-          git config --system --add safe.directory "$GITHUB_WORKSPACE"
-          git config --system --add safe.directory "$GITHUB_WORKSPACE/yocto/layers/*"
 
       - name: Prepare Yocto workspace
         working-directory: yocto
