@@ -10,17 +10,19 @@ fn raw_series(samples: &[(i64, f64)]) -> daqcore::series::SignalSeries {
 }
 
 fn scatter_app() -> test_support::TestViewer {
-    let mut app = test_support::TestViewer::with_day(0, 100_000, 0, 100_000);
-    let mut tiles = egui_tiles::Tiles::default();
-    let plot_id = tiles.insert_pane(pane::Pane::ScatterPlot(panes::scatter_plot::ScatterPlot {
-        x: Some(action::ChannelSpec::raw("Motor.Rpm")),
-        y: Some(action::ChannelSpec::raw("Bms.PackVoltage")),
-        color: None,
-        equal_aspect: false,
-        show_g_rings: false,
-    }));
-    app.viewer.layout =
-        egui_tiles::Tree::new(egui::Id::unique("scatter_plot_test_layout"), plot_id, tiles);
+    let mut app = test_support::TestViewer::with_pane(
+        0,
+        100_000,
+        0,
+        100_000,
+        pane::Pane::ScatterPlot(panes::scatter_plot::ScatterPlot {
+            x: Some(action::ChannelSpec::raw("Motor.Rpm")),
+            y: Some(action::ChannelSpec::raw("Bms.PackVoltage")),
+            color: None,
+            equal_aspect: false,
+            show_g_rings: false,
+        }),
+    );
 
     for (signal, samples) in [
         ("Motor.Rpm", vec![(10_000, 0.0), (80_000, 100.0)]),
@@ -129,13 +131,7 @@ fn double_click_resets_zoom_back_to_auto_bounds() {
         "zoomed-in upper-right click should still resolve to the lower-left point"
     );
 
-    // Advance past egui's multi-click window, then double-click to reset back to auto-bounds.
-    let center = egui::pos2(400.0, 300.0);
-    app.step_at(2.0, Vec::new());
-    app.click(center);
-    app.click(center);
-    app.step_at(4.0, Vec::new());
-
+    app.double_click(egui::pos2(400.0, 300.0));
     app.click(upper_right);
     assert_eq!(
         app.viewer.timeline.playhead_utc_ms, 80_000,

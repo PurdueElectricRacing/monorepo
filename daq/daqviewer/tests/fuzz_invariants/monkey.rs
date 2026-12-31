@@ -191,7 +191,6 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 blocked_during_frame,
                 "frame {frame}: blocks_canvas_input must be true while overlay stays open"
             );
-            // Background drags/wheel events must not mutate timeline viewport while modal is open.
             assert_eq!(
                 (viewer.timeline.start_utc_ms, viewer.timeline.end_utc_ms),
                 viewport_before,

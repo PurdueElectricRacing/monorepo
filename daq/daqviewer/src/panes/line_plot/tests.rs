@@ -1,4 +1,4 @@
-use crate::{action, model, panes, test_support, ui};
+use crate::{action, model, pane, panes, test_support, ui};
 use std::collections::{HashMap, HashSet};
 
 const PLOT_Y: f32 = 300.0;
@@ -91,9 +91,21 @@ fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
     );
 }
 
+fn line_plot_app() -> test_support::TestViewer {
+    test_support::TestViewer::with_pane(
+        0,
+        100_000,
+        0,
+        100_000,
+        pane::Pane::LinePlot {
+            traces: vec![action::ChannelSpec::raw("Motor.Rpm")],
+        },
+    )
+}
+
 #[test]
 fn right_drag_box_zoom_and_middle_pan_commit_single_undo_and_pause_playback() {
-    let mut app = test_support::TestViewer::with_line_plot(0, 100_000, 0, 100_000);
+    let mut app = line_plot_app();
     app.apply(action::Action::SetPlaying(true));
     app.step(Vec::new());
 
@@ -125,7 +137,7 @@ fn right_drag_box_zoom_and_middle_pan_commit_single_undo_and_pause_playback() {
 
 #[test]
 fn overlay_cancels_plot_gesture_and_blocks_wheel_zoom() {
-    let mut app = test_support::TestViewer::with_line_plot(0, 100_000, 0, 100_000);
+    let mut app = line_plot_app();
     app.step(Vec::new());
 
     app.press(egui::PointerButton::Secondary, plot(250.0));

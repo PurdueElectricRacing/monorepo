@@ -127,7 +127,6 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 viewer.apply(daqviewer::action::Action::CloseOverlay, &mut effects);
             }
             12 => {
-                // Verify Undo -> Redo round-trips domain snapshot cleanly when undo is available.
                 if viewer.undo.can_undo() {
                     let before = (
                         viewer.active_day.clone(),
