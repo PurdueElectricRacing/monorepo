@@ -8,8 +8,6 @@ const DEFAULT_POINT_ALPHA: f32 = 0.72;
 const G_RING_ALPHA: f32 = 0.35;
 const G_RING_SEGMENTS: usize = 64;
 const G_RING_RADII: [f64; 3] = [0.5, 1.0, 1.5];
-const MIN_AXIS_SPAN: f64 = 1e-6;
-const MAX_AXIS_SPAN: f64 = 1e9;
 
 struct BoundsOverride {
     x: daqcore::query::SignalRef,
@@ -311,68 +309,23 @@ fn handle_plot_input(
         return;
     }
 
-    let response = plot_ui.response().clone();
-    if response.double_clicked() {
-        state.bounds_override = None;
-        plot_ui.set_auto_bounds(egui::Vec2b::TRUE);
-        return;
-    }
-
-    let mut bounds = plot_ui.plot_bounds();
-    if !(bounds.is_valid() && bounds.width().is_finite() && bounds.height().is_finite()) {
-        return;
-    }
-    let [x_min, y_min] = bounds.min();
-    let x_span = bounds.width().max(MIN_AXIS_SPAN);
-    let y_span = bounds.height().max(MIN_AXIS_SPAN);
-
-    let zoom_scale = if response.hovered() {
-        let scroll_y = ui::raw_scroll_delta(plot_ui.ctx()).y;
-        let zoom_delta = plot_ui.ctx().input(|input| input.zoom_delta());
-        ui::zoom_scale(scroll_y, zoom_delta)
-    } else {
-        None
-    };
-
-    if let Some(scale) = zoom_scale {
-        let anchor = plot_ui
-            .pointer_coordinate()
-            .unwrap_or_else(|| bounds.center());
-        let new_x_span = (x_span * scale).clamp(MIN_AXIS_SPAN, MAX_AXIS_SPAN);
-        let new_y_span = (y_span * scale).clamp(MIN_AXIS_SPAN, MAX_AXIS_SPAN);
-        let rx = ((anchor.x - x_min) / x_span).clamp(0.0, 1.0);
-        let ry = ((anchor.y - y_min) / y_span).clamp(0.0, 1.0);
-        let nx_min = anchor.x - rx * new_x_span;
-        let ny_min = anchor.y - ry * new_y_span;
-        set_bounds_override(
-            state,
-            config,
-            axes,
-            egui_plot::PlotBounds::from_min_max(
-                [nx_min, ny_min],
-                [nx_min + new_x_span, ny_min + new_y_span],
-            ),
-        );
-    } else if response.dragged_by(egui::PointerButton::Primary) {
-        let delta = response.drag_delta();
-        let frame = *plot_ui.transform().frame();
-        if (delta.x != 0.0 || delta.y != 0.0) && frame.width() > 0.0 && frame.height() > 0.0 {
-            let dx = -f64::from(delta.x) / f64::from(frame.width()) * x_span;
-            let dy = f64::from(delta.y) / f64::from(frame.height()) * y_span;
-            bounds.translate((dx, dy));
+    match panes::handle_2d_pan_zoom(plot_ui) {
+        Some(panes::PlotNavAction::Reset) => {
+            state.bounds_override = None;
+            return;
+        }
+        Some(panes::PlotNavAction::SetBounds(bounds)) => {
             set_bounds_override(state, config, axes, bounds);
         }
+        None => {}
     }
 
-    if response.clicked()
+    let bounds = plot_ui.plot_bounds();
+    if plot_ui.response().clicked()
         && let Some(coord) = plot_ui.pointer_coordinate()
-        && let Some(nearest) = nearest_point(points, coord, x_span, y_span)
+        && let Some(idx) = panes::nearest_point_index(points, coord, &bounds, |pt| (pt.x, pt.y))
     {
-        if ctx.timeline.playing {
-            ctx.pending_actions.push(action::Action::SetPlaying(false));
-        }
-        ctx.pending_actions
-            .push(action::Action::SetPlayhead(nearest.utc_ms));
+        panes::seek_playhead(ctx, points[idx].utc_ms);
     }
 }
 
@@ -393,19 +346,6 @@ fn set_bounds_override(
             bounds,
         });
     }
-}
-
-fn nearest_point(
-    points: &[align::ScatterPoint],
-    coord: egui_plot::PlotPoint,
-    x_span: f64,
-    y_span: f64,
-) -> Option<&align::ScatterPoint> {
-    points.iter().min_by(|a, b| {
-        let da = ((a.x - coord.x) / x_span).powi(2) + ((a.y - coord.y) / y_span).powi(2);
-        let db = ((b.x - coord.x) / x_span).powi(2) + ((b.y - coord.y) / y_span).powi(2);
-        da.total_cmp(&db)
-    })
 }
 
 fn draw_g_rings(plot_ui: &mut egui_plot::PlotUi<'_>, color: egui::Color32) {
