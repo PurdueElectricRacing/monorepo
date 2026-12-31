@@ -3,7 +3,8 @@ name: Build Yocto Image
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches:
+      - master
     paths:
       - 'yocto/**'
       - '.github/workflows/build_yocto.yml'
@@ -39,6 +40,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ github.token }}
       options: --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,12 +65,15 @@ jobs:
           key: ${{ steps.cache.outputs.prefix }}${{ steps.cache.outputs.inputs }}
           restore-keys: ${{ steps.cache.outputs.prefix }}
 
-      - name: Prepare Yocto workspace
-        working-directory: yocto
+      - name: Create the build user
         run: |
           useradd --create-home --user-group yocto
           git config --system --add safe.directory "$GITHUB_WORKSPACE"
           git config --system --add safe.directory "$GITHUB_WORKSPACE/yocto/layers/*"
+
+      - name: Prepare Yocto workspace
+        working-directory: yocto
+        run: |
           mkdir -p build
           chown -R yocto:yocto build
           df -h .
@@ -80,15 +85,26 @@ jobs:
           source ./setup-build.sh
           bitbake torque-vectoring-image
           BUILD
-          du -sh build/downloads build/sstate-cache
+
+      - name: Stage the image
+        working-directory: yocto
+        run: |
+          machine=raspberrypi-cm5-io-board
+          image=torque-vectoring-image
+          mkdir -p build/artifacts
+          cp "build/tmp/deploy/images/$machine/$image-$machine.rootfs.wic.bz2" build/artifacts/torque-vectoring.img.bz2
 
       - name: Upload the image
         uses: actions/upload-artifact@v7
         with:
           name: yocto-cm5-${{ github.sha }}
-          path: yocto/build/tmp/deploy/images/raspberrypi-cm5-io-board/torque-vectoring-image-raspberrypi-cm5-io-board.rootfs.wic.bz2
+          path: yocto/build/artifacts/torque-vectoring.img.bz2
           if-no-files-found: error
           retention-days: ${{ github.ref == 'refs/heads/master' && 90 || 7 }}
+
+      - name: Measure Yocto cache
+        if: github.ref == 'refs/heads/master' && steps.yocto_cache.outputs.cache-hit != 'true'
+        run: du -sh yocto/build/downloads yocto/build/sstate-cache
 
       - name: Save Yocto cache
         if: github.ref == 'refs/heads/master' && steps.yocto_cache.outputs.cache-hit != 'true'
