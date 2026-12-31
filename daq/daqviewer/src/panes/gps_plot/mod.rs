@@ -73,9 +73,38 @@ impl LodWindow {
     }
 }
 
+struct GpsViewKey {
+    outlier_radius: OutlierRadius,
+    partitions: Vec<String>,
+}
+
+impl GpsViewKey {
+    fn from_context(config: &GpsPlot, partitions: &[daqcore::query::PartitionDescriptor]) -> Self {
+        Self {
+            outlier_radius: config.outlier_radius,
+            partitions: partitions.iter().map(|p| p.partition_id.clone()).collect(),
+        }
+    }
+
+    fn matches(
+        &self,
+        config: &GpsPlot,
+        partitions: &[daqcore::query::PartitionDescriptor],
+    ) -> bool {
+        self.outlier_radius == config.outlier_radius
+            && self.partitions.len() == partitions.len()
+            && self
+                .partitions
+                .iter()
+                .zip(partitions)
+                .all(|(id, p)| id == &p.partition_id)
+    }
+}
+
 #[derive(Default)]
 pub struct GpsPlotState {
     picker: ui::signal_picker::SignalPicker,
+    last_view: Option<GpsViewKey>,
     is_zoomed: bool,
     reset_bounds: bool,
 }
@@ -118,6 +147,15 @@ pub fn show(
     state: &mut GpsPlotState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
+    if !state
+        .last_view
+        .as_ref()
+        .is_some_and(|view| view.matches(config, ctx.partitions))
+    {
+        state.last_view = Some(GpsViewKey::from_context(config, ctx.partitions));
+        state.reset_bounds = true;
+    }
+
     let span_ms = ctx
         .timeline
         .end_utc_ms
