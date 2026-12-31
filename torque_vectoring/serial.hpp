@@ -1,4 +1,12 @@
+/**
+ * @file serial.hpp
+ * @brief Linux serial interface wrapper
+ *
+ * @author Irving Wang (irvingw@purdue.edu)
+ */
+
 #pragma once
+
 #include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>

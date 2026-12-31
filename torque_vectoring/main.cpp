@@ -1,3 +1,10 @@
+/**
+ * @file main.cpp
+ * @brief "Torque Vectoring" node source code
+ *
+ * @author Irving Wang (irvingw@purdue.edu)
+ */
+
 #include <chrono>
 #include <cstring>
 #include <iostream>

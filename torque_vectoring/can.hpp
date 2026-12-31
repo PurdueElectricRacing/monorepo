@@ -1,3 +1,10 @@
+/**
+ * @file can.hpp
+ * @brief Linux CAN interface wrapper
+ *
+ * @author Irving Wang (irvingw@purdue.edu)
+ */
+
 #pragma once
 
 #include <linux/can.h>
