@@ -150,6 +150,7 @@ fn show_channel_pill(
         ("scatter_plot_picker", tile_id, prefix),
         ctx.partitions,
         &ctx.query_engine.superdbcs,
+        ui::signal_picker::SignalFilter::All,
     ) {
         ctx.pending_actions.push(action::Action::SetScatterChannel {
             pane_id: tile_id,

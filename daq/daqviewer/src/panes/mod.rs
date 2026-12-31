@@ -10,6 +10,7 @@ use crate::{action, pane, ui};
 pub const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
 
 const MIN_AXIS_SPAN: f64 = 1e-6;
+const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 
 const BULLSEYE_FILL_RADIUS: f32 = 5.4;
 const BULLSEYE_INNER_RING_RADIUS: f32 = 6.0;
@@ -84,4 +85,28 @@ pub fn draw_playhead_bullseye(painter: &egui::Painter, center: egui::Pos2, color
         BULLSEYE_OUTER_RING_RADIUS,
         egui::Stroke::new(BULLSEYE_OUTER_RING_WIDTH, egui::Color32::WHITE),
     );
+}
+
+pub fn format_time_tick(origin_utc_ms: i64, rel_secs: f64, step_secs: f64) -> String {
+    if origin_utc_ms >= EPOCH_MS_ONE_DAY {
+        let utc_ms = origin_utc_ms.saturating_add((rel_secs * 1_000.0).round() as i64);
+        if let Some(dt) = chrono::DateTime::from_timestamp_millis(utc_ms) {
+            return if step_secs < 1.0 {
+                dt.format("%H:%M:%S%.3f").to_string()
+            } else {
+                dt.format("%H:%M:%S").to_string()
+            };
+        }
+    }
+
+    let decimals = if step_secs >= 1.0 {
+        0
+    } else if step_secs >= 0.1 {
+        1
+    } else if step_secs >= 0.01 {
+        2
+    } else {
+        3
+    };
+    format!("{rel_secs:.decimals$}s")
 }

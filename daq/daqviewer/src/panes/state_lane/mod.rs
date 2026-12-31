@@ -23,7 +23,6 @@ const PLAYHEAD_WIDTH: f32 = 1.6;
 const RULER_HEIGHT: f32 = 18.0;
 const RULER_TICK_SPACING: f32 = 140.0;
 const RULER_FONT_SIZE: f32 = 10.0;
-const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 
 #[derive(Default)]
 pub struct StateLaneState {
@@ -117,12 +116,13 @@ fn show_header(
                 let add_button = ui
                     .small_button("+ Lane")
                     .on_hover_text("Add a discrete enum or fault state lane");
-                if let Some(channel) = state.picker.show_discrete_popup(
+                if let Some(channel) = state.picker.show_popup(
                     ui,
                     &add_button,
                     ("state_lane_picker", tile_id),
                     ctx.partitions,
                     &ctx.query_engine.superdbcs,
+                    ui::signal_picker::SignalFilter::Discrete,
                 ) && !channels
                     .iter()
                     .any(|existing| existing.signal == channel.signal)
@@ -132,21 +132,6 @@ fn show_header(
                         channel,
                     });
                 }
-
-                panes::show_options_menu(ui, |ui| {
-                    if ui
-                        .add_enabled(!channels.is_empty(), egui::Button::new("Clear All Lanes"))
-                        .clicked()
-                    {
-                        for channel_idx in (0..channels.len()).rev() {
-                            ctx.pending_actions.push(action::Action::RemoveTrace {
-                                pane_id: tile_id,
-                                channel_idx,
-                            });
-                        }
-                        ui.close();
-                    }
-                });
 
                 ctx.show_tile_load_status(ui, lanes.iter().map(|lane| &lane.result));
             });
@@ -229,15 +214,15 @@ fn show_lane_label(
 
     let title_resp =
         label_ui.add(egui::Label::new(egui::RichText::new(sig_name).strong().small()).truncate());
-
-    let mut hover_lines = vec![sig_name.to_owned()];
-    if let Some(priority) = lane.fault_priority {
-        hover_lines.push(format!("Fault severity: {}", style::fault_badge(priority)));
-    }
-    if let Some((badge_text, _)) = &badge {
-        hover_lines.push(format!("At playhead: {badge_text}"));
-    }
-    title_resp.on_hover_text(hover_lines.join("\n"));
+    title_resp.on_hover_ui(|ui| {
+        ui.label(sig_name);
+        if let Some(priority) = lane.fault_priority {
+            ui.label(format!("Fault severity: {}", style::fault_badge(priority)));
+        }
+        if let Some((badge_text, _)) = &badge {
+            ui.label(format!("At playhead: {badge_text}"));
+        }
+    });
 
     if let Some((badge_text, badge_color)) = &badge {
         label_ui.colored_label(
@@ -336,14 +321,13 @@ fn show_time_ruler(
             ui.allocate_exact_size(egui::vec2(strip_w, RULER_HEIGHT), egui::Sense::hover());
         let painter = ui.painter_at(ruler_rect);
         let tick_count = ((strip_w / RULER_TICK_SPACING).floor() as usize).clamp(2, 8);
-        let step_ms = window.end_ms.saturating_sub(window.start_ms) / tick_count as i64;
+        let span_secs = window.span_ms / 1_000.0;
+        let step_secs = span_secs / tick_count as f64;
 
         for i in 0..=tick_count {
             let frac = i as f32 / tick_count as f32;
             let x = ruler_rect.left() + frac * ruler_rect.width();
-            let t_ms = window
-                .start_ms
-                .saturating_add((f64::from(frac) * window.span_ms).round() as i64);
+            let rel_secs = f64::from(frac) * span_secs;
             let align = if i == 0 {
                 egui::Align2::LEFT_TOP
             } else if i == tick_count {
@@ -354,31 +338,10 @@ fn show_time_ruler(
             painter.text(
                 egui::pos2(x, ruler_rect.top() + 2.0),
                 align,
-                format_ruler_tick(window.start_ms, t_ms, step_ms),
+                panes::format_time_tick(window.start_ms, rel_secs, step_secs),
                 egui::FontId::monospace(RULER_FONT_SIZE),
                 palette.muted_text,
             );
         }
     });
-}
-
-fn format_ruler_tick(origin_utc_ms: i64, utc_ms: i64, step_ms: i64) -> String {
-    if origin_utc_ms >= EPOCH_MS_ONE_DAY
-        && let Some(dt) = chrono::DateTime::from_timestamp_millis(utc_ms)
-    {
-        return if step_ms < 1_000 {
-            dt.format("%H:%M:%S%.3f").to_string()
-        } else {
-            dt.format("%H:%M:%S").to_string()
-        };
-    }
-
-    let rel_s = (utc_ms.saturating_sub(origin_utc_ms)) as f64 / 1_000.0;
-    if step_ms >= 1_000 {
-        format!("{rel_s:.0}s")
-    } else if step_ms >= 100 {
-        format!("{rel_s:.1}s")
-    } else {
-        format!("{rel_s:.2}s")
-    }
 }

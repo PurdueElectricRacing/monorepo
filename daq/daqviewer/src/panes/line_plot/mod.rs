@@ -11,7 +11,6 @@ const PLAYHEAD_EDGE_INSET: f32 = 1.5;
 const PLAYHEAD_DOT_RADIUS: f32 = 3.8;
 const PLAYHEAD_HANDLE_HALF_W: f32 = 5.0;
 const PLAYHEAD_HANDLE_HEIGHT: f32 = 7.0;
-const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
 const PLAYHEAD_READOUT_MAX_GAP_MS: u64 = 2_000;
 const SWATCH_SIZE: egui::Vec2 = egui::vec2(14.0, 10.0);
 const EYE_BUTTON_SIZE: egui::Vec2 = egui::vec2(14.0, 14.0);
@@ -341,6 +340,7 @@ fn show_add_trace_button(
         ("line_plot_add_signal", tile_id),
         ctx.partitions,
         &ctx.query_engine.superdbcs,
+        ui::signal_picker::SignalFilter::All,
     ) {
         ctx.pending_actions.push(action::Action::AddTrace {
             pane_id: tile_id,
@@ -643,26 +643,7 @@ fn nearest_value<T>(
 fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {
     match domain {
         AxisDomain::TimeUtcMs { origin_utc_ms } => {
-            if origin_utc_ms >= EPOCH_MS_ONE_DAY {
-                let utc_ms = domain.unproject_x(value);
-                if let Some(dt) = chrono::DateTime::from_timestamp_millis(utc_ms) {
-                    return if step_size < 1.0 {
-                        dt.format("%H:%M:%S%.3f").to_string()
-                    } else {
-                        dt.format("%H:%M:%S").to_string()
-                    };
-                }
-            }
-            let decimals = if step_size >= 1.0 {
-                0
-            } else if step_size >= 0.1 {
-                1
-            } else if step_size >= 0.01 {
-                2
-            } else {
-                3
-            };
-            format!("{value:.decimals$}s")
+            panes::format_time_tick(origin_utc_ms, value, step_size)
         }
     }
 }

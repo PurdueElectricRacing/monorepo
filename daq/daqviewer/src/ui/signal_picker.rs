@@ -6,6 +6,12 @@ const MIN_SEARCH_WIDTH: f32 = 80.0;
 const POPUP_WIDTH: f32 = 260.0;
 const POPUP_MAX_HEIGHT: f32 = 260.0;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SignalFilter {
+    All,
+    Discrete,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignalCandidate {
     pub raw_name: String,
@@ -90,29 +96,7 @@ impl SignalPicker {
         id_salt: impl egui::AsIdSalt,
         partitions: &[daqcore::query::PartitionDescriptor],
         superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
-    ) -> Option<action::ChannelSpec> {
-        self.show_popup_filtered(ui, toggle_response, id_salt, partitions, superdbcs, false)
-    }
-
-    pub fn show_discrete_popup(
-        &mut self,
-        ui: &egui::Ui,
-        toggle_response: &egui::Response,
-        id_salt: impl egui::AsIdSalt,
-        partitions: &[daqcore::query::PartitionDescriptor],
-        superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
-    ) -> Option<action::ChannelSpec> {
-        self.show_popup_filtered(ui, toggle_response, id_salt, partitions, superdbcs, true)
-    }
-
-    fn show_popup_filtered(
-        &mut self,
-        ui: &egui::Ui,
-        toggle_response: &egui::Response,
-        id_salt: impl egui::AsIdSalt,
-        partitions: &[daqcore::query::PartitionDescriptor],
-        superdbcs: &HashMap<String, daqcore::superdbc::database::Database>,
-        discrete_only: bool,
+        filter: SignalFilter,
     ) -> Option<action::ChannelSpec> {
         let popup_id = ui.make_persistent_id(id_salt);
         let mut selected = None;
@@ -124,7 +108,7 @@ impl SignalPicker {
                 ui.set_max_width(POPUP_WIDTH);
                 ui.set_max_height(POPUP_MAX_HEIGHT);
                 let mut candidates = collect_signals(partitions, superdbcs);
-                if discrete_only {
+                if filter == SignalFilter::Discrete {
                     candidates.retain(|cand| cand.is_discrete);
                 }
                 if let Some(candidate) = self.show(ui, popup_id.with("scroll"), &candidates) {

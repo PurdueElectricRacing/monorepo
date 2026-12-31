@@ -8,7 +8,7 @@ pub fn fault_badge(priority: daqcore::superdbc::message::FaultPriority) -> &'sta
     }
 }
 
-pub fn fault_color(
+fn fault_color(
     priority: daqcore::superdbc::message::FaultPriority,
     palette: &ui::theme::Palette,
 ) -> egui::Color32 {
