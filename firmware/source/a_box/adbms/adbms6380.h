@@ -161,7 +161,7 @@ typedef struct {
     uint8_t ccw_chip_count;
     /**
      * Number of contiguous chips confirmed reachable in the CW direction
-     * (0..ADBMS_CHIP_COUNT - ccw_chip_count). Equals 0 when all chips are reached via CCW.
+     * (0..ADBMS_CHIP_COUNT - ccw_chip_count).
      */
     uint8_t cw_chip_count;
 } adbms6380_t;
