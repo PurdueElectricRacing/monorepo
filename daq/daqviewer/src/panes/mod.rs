@@ -67,15 +67,26 @@ pub fn handle_2d_pan_zoom(plot_ui: &mut egui_plot::PlotUi<'_>) -> Option<PlotNav
         ));
     }
 
-    if response.dragged_by(egui::PointerButton::Primary) {
-        let delta = response.drag_delta();
-        let frame = *plot_ui.transform().frame();
-        if (delta.x != 0.0 || delta.y != 0.0) && frame.width() > 0.0 && frame.height() > 0.0 {
-            let dx = -f64::from(delta.x) / f64::from(frame.width()) * x_span;
-            let dy = f64::from(delta.y) / f64::from(frame.height()) * y_span;
-            bounds.translate((dx, dy));
-            return Some(PlotNavAction::SetBounds(bounds));
+    // egui_plot disables Sense::drag() when allow_drag(false), so track primary
+    // drags directly via pointer press_origin and frame delta (skipping the initial
+    // press frame whose delta is the pre-click move).
+    let frame = *plot_ui.transform().frame();
+    let drag_delta = plot_ui.ctx().input(|input| {
+        let started_in_frame = input
+            .pointer
+            .press_origin()
+            .is_some_and(|origin| frame.contains(origin));
+        if started_in_frame && input.pointer.primary_down() && !input.pointer.primary_pressed() {
+            input.pointer.delta()
+        } else {
+            egui::Vec2::ZERO
         }
+    });
+    if (drag_delta.x != 0.0 || drag_delta.y != 0.0) && frame.width() > 0.0 && frame.height() > 0.0 {
+        let dx = -f64::from(drag_delta.x) / f64::from(frame.width()) * x_span;
+        let dy = f64::from(drag_delta.y) / f64::from(frame.height()) * y_span;
+        bounds.translate((dx, dy));
+        return Some(PlotNavAction::SetBounds(bounds));
     }
 
     None
