@@ -1,11 +1,13 @@
+mod interaction;
+
 use crate::{action, model, pane, panes, ui};
-use std::{borrow::Cow, fmt, num};
+use std::{borrow, fmt, iter, num};
 
 const ROW_HEIGHT: f32 = 24.0;
 const ROW_SPACING: f32 = 2.0;
-const LABEL_COL_FRACTION: f32 = 0.30;
-const MIN_LABEL_COL_WIDTH: f32 = 120.0;
-const MAX_LABEL_COL_WIDTH: f32 = 240.0;
+const LABEL_COL_FRACTION: f32 = 0.34;
+const MIN_LABEL_COL_WIDTH: f32 = 160.0;
+const MAX_LABEL_COL_WIDTH: f32 = 300.0;
 const MIN_STRIP_WIDTH: f32 = 40.0;
 const STRIP_CORNER_RADIUS: f32 = 3.0;
 const BAR_CORNER_RADIUS: f32 = 2.5;
@@ -25,6 +27,7 @@ const RULER_FONT_SIZE: f32 = 10.0;
 #[derive(Default)]
 pub struct StateLaneState {
     picker: ui::signal_picker::SignalPicker,
+    interaction: interaction::InteractionState,
 }
 
 impl fmt::Debug for StateLaneState {
@@ -45,6 +48,10 @@ impl QueriedLane<'_> {
             Some(daqcore::series::SignalSeries::Discrete(ivs)) => ivs.as_slice(),
             _ => &[],
         }
+    }
+
+    fn occurrences(&self) -> Option<NonEmptyOccurrences<'_>> {
+        NonEmptyOccurrences::from_intervals(self.intervals(), self.fault_priority.is_some())
     }
 }
 
@@ -75,6 +82,17 @@ impl StripWindow {
 
     fn span_secs(self) -> f64 {
         self.span_ms.get() as f64 / 1_000.0
+    }
+
+    fn midpoint_ms(self) -> i64 {
+        self.start_ms
+            .saturating_add_unsigned(self.span_ms.get() / 2)
+    }
+
+    fn x_to_time(self, strip_rect: egui::Rect, x: f32) -> i64 {
+        let frac = ((x - strip_rect.left()) / strip_rect.width().max(1.0)).clamp(0.0, 1.0) as f64;
+        self.start_ms
+            .saturating_add((frac * self.span_ms.get() as f64).round() as i64)
     }
 
     fn project_bar(
@@ -112,12 +130,13 @@ pub fn show(
     state: &mut StateLaneState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
+    let day_bounds = ctx.timeline.partition_bounds(ctx.partitions);
     let lod = daqcore::query::LodSelection::Forced(daqcore::series::LodTier::Discrete);
     let lanes: Vec<_> = channels
         .iter()
         .map(|spec| QueriedLane {
             spec,
-            result: ctx.query_signal(&spec.signal, lod),
+            result: ctx.query_signal_range(&spec.signal, day_bounds.0, day_bounds.1, lod),
             fault_priority: ctx.resolve_fault_priority(&spec.signal),
         })
         .collect();
@@ -135,7 +154,7 @@ pub fn show(
         return;
     }
 
-    show_lanes(ui, tile_id, &lanes, ctx);
+    show_lanes(ui, tile_id, &lanes, day_bounds, &mut state.interaction, ctx);
 }
 
 fn show_header(
@@ -173,26 +192,38 @@ fn show_header(
         });
 }
 
+#[derive(Clone, Copy)]
+struct LaneLayout {
+    tile_id: egui_tiles::TileId,
+    window: StripWindow,
+    day_bounds: (i64, i64),
+    active_playhead_ms: Option<i64>,
+    label_col_w: f32,
+}
+
 fn show_lanes(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
     lanes: &[QueriedLane<'_>],
+    day_bounds: (i64, i64),
+    interaction_state: &mut interaction::InteractionState,
     ctx: &mut pane::PaneContext<'_>,
 ) {
-    let window = StripWindow::from_timeline(ctx.timeline);
-    let palette = ctx.theme.palette();
     let playhead_ms = ctx.timeline.playhead_utc_ms;
-    let active_playhead_ms = ctx
-        .partitions
-        .iter()
-        .any(|part| part.start_utc_ms <= playhead_ms && playhead_ms <= part.end_utc_ms)
-        .then_some(playhead_ms);
-
     let avail_w = ui
         .available_width()
         .max(MIN_LABEL_COL_WIDTH + MIN_STRIP_WIDTH);
-    let label_col_w =
-        (avail_w * LABEL_COL_FRACTION).clamp(MIN_LABEL_COL_WIDTH, MAX_LABEL_COL_WIDTH);
+    let layout = LaneLayout {
+        tile_id,
+        window: StripWindow::from_timeline(ctx.timeline),
+        day_bounds,
+        active_playhead_ms: ctx
+            .partitions
+            .iter()
+            .any(|part| part.start_utc_ms <= playhead_ms && playhead_ms <= part.end_utc_ms)
+            .then_some(playhead_ms),
+        label_col_w: (avail_w * LABEL_COL_FRACTION).clamp(MIN_LABEL_COL_WIDTH, MAX_LABEL_COL_WIDTH),
+    };
 
     egui::ScrollArea::vertical()
         .id_salt(("state_lane_scroll", tile_id))
@@ -200,28 +231,28 @@ fn show_lanes(
         .show(ui, |ui| {
             for (idx, lane) in lanes.iter().enumerate() {
                 ui.horizontal(|ui| {
-                    show_lane_label(ui, tile_id, idx, lane, active_playhead_ms, label_col_w, ctx);
-                    show_lane_strip(ui, lane, window, palette);
+                    show_lane_label(ui, idx, lane, &layout, ctx);
+                    show_lane_strip(ui, idx, lane, &layout, interaction_state, ctx);
                 });
                 ui.add_space(ROW_SPACING);
             }
 
-            show_time_ruler(ui, label_col_w, window, palette);
+            show_time_ruler(ui, &layout, ctx.theme.palette());
         });
 }
 
 fn show_lane_label(
     ui: &mut egui::Ui,
-    tile_id: egui_tiles::TileId,
     idx: usize,
     lane: &QueriedLane<'_>,
-    active_playhead_ms: Option<i64>,
-    label_col_w: f32,
+    layout: &LaneLayout,
     ctx: &mut pane::PaneContext<'_>,
 ) {
     let palette = ctx.theme.palette();
-    let (label_rect, _) =
-        ui.allocate_exact_size(egui::vec2(label_col_w, ROW_HEIGHT), egui::Sense::hover());
+    let (label_rect, _) = ui.allocate_exact_size(
+        egui::vec2(layout.label_col_w, ROW_HEIGHT),
+        egui::Sense::hover(),
+    );
     let mut label_ui = ui.new_child(
         egui::UiBuilder::new()
             .max_rect(label_rect)
@@ -236,12 +267,15 @@ fn show_lane_label(
         .clicked()
     {
         ctx.pending_actions.push(action::Action::RemoveTrace {
-            pane_id: tile_id,
+            pane_id: layout.tile_id,
             channel_idx: idx,
         });
     }
 
-    let badge = active_playhead_ms
+    let occs = lane.occurrences();
+    let playhead_ms = ctx.timeline.playhead_utc_ms;
+    let badge = layout
+        .active_playhead_ms
         .and_then(|utc_ms| active_interval_at(lane.intervals(), utc_ms))
         .map(|iv| {
             let resolved = resolve_label(iv);
@@ -250,6 +284,42 @@ fn show_lane_label(
         });
 
     label_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        let active_nav = occs
+            .as_ref()
+            .filter(|_| !ui::overlay::blocks_canvas_input(ui.ctx()));
+        if ui
+            .add_enabled(active_nav.is_some(), egui::Button::new("▶").small())
+            .on_hover_text("Jump to next occurrence")
+            .clicked()
+            && let Some(nav) = active_nav
+        {
+            interaction::jump_to_occurrence(
+                nav.next(playhead_ms),
+                layout.day_bounds,
+                ctx.timeline,
+                ctx.pending_actions,
+            );
+        }
+
+        let counter = occs
+            .as_ref()
+            .map_or_else(|| "0/0".to_owned(), |nav| nav.counter(playhead_ms));
+        ui.label(egui::RichText::new(counter).monospace().small().weak());
+
+        if ui
+            .add_enabled(active_nav.is_some(), egui::Button::new("◀").small())
+            .on_hover_text("Jump to previous occurrence")
+            .clicked()
+            && let Some(nav) = active_nav
+        {
+            interaction::jump_to_occurrence(
+                nav.prev(playhead_ms),
+                layout.day_bounds,
+                ctx.timeline,
+                ctx.pending_actions,
+            );
+        }
+
         if let Some((badge_text, badge_color)) = &badge {
             ui.colored_label(
                 *badge_color,
@@ -268,6 +338,10 @@ fn show_lane_label(
                 if let Some((badge_text, _)) = &badge {
                     ui.label(format!("At playhead: {badge_text}"));
                 }
+                ui.label(format!(
+                    "Occurrences in day: {}",
+                    occs.as_ref().map_or(0, NonEmptyOccurrences::len)
+                ));
             });
         });
     });
@@ -275,13 +349,18 @@ fn show_lane_label(
 
 fn show_lane_strip(
     ui: &mut egui::Ui,
+    lane_idx: usize,
     lane: &QueriedLane<'_>,
-    window: StripWindow,
-    palette: &ui::theme::Palette,
+    layout: &LaneLayout,
+    interaction_state: &mut interaction::InteractionState,
+    ctx: &mut pane::PaneContext<'_>,
 ) {
+    let palette = ctx.theme.palette();
     let strip_w = ui.available_width().max(MIN_STRIP_WIDTH);
-    let (strip_rect, _) =
-        ui.allocate_exact_size(egui::vec2(strip_w, ROW_HEIGHT), egui::Sense::hover());
+    let (strip_rect, strip_resp) = ui.allocate_exact_size(
+        egui::vec2(strip_w, ROW_HEIGHT),
+        egui::Sense::click_and_drag(),
+    );
     let painter = ui.painter_at(strip_rect);
     painter.rect_filled(strip_rect, STRIP_CORNER_RADIUS, palette.faint_bg);
     painter.rect_stroke(
@@ -292,7 +371,7 @@ fn show_lane_strip(
     );
 
     for iv in lane.intervals() {
-        let Some(bar_rect) = window.project_bar(strip_rect, iv) else {
+        let Some(bar_rect) = layout.window.project_bar(strip_rect, iv) else {
             continue;
         };
 
@@ -327,7 +406,7 @@ fn show_lane_strip(
         }
     }
 
-    if let Some(frac) = window.playhead_frac {
+    if let Some(frac) = layout.window.playhead_frac {
         let px = strip_rect.left() + frac * strip_rect.width();
         painter.line_segment(
             [
@@ -337,22 +416,30 @@ fn show_lane_strip(
             egui::Stroke::new(PLAYHEAD_WIDTH, palette.playhead),
         );
     }
+
+    interaction::handle_strip_input(
+        ui,
+        lane_idx,
+        lane,
+        strip_resp,
+        layout,
+        interaction_state,
+        ctx,
+    );
 }
 
-fn show_time_ruler(
-    ui: &mut egui::Ui,
-    label_col_w: f32,
-    window: StripWindow,
-    palette: &ui::theme::Palette,
-) {
+fn show_time_ruler(ui: &mut egui::Ui, layout: &LaneLayout, palette: &ui::theme::Palette) {
     ui.horizontal(|ui| {
-        ui.allocate_exact_size(egui::vec2(label_col_w, RULER_HEIGHT), egui::Sense::hover());
+        ui.allocate_exact_size(
+            egui::vec2(layout.label_col_w, RULER_HEIGHT),
+            egui::Sense::hover(),
+        );
         let strip_w = ui.available_width().max(MIN_STRIP_WIDTH);
         let (ruler_rect, _) =
             ui.allocate_exact_size(egui::vec2(strip_w, RULER_HEIGHT), egui::Sense::hover());
         let painter = ui.painter_at(ruler_rect);
         let tick_count = ((strip_w / RULER_TICK_SPACING).floor() as usize).clamp(2, 8);
-        let span_secs = window.span_secs();
+        let span_secs = layout.window.span_secs();
         let step_secs = span_secs / tick_count as f64;
 
         for i in 0..=tick_count {
@@ -369,12 +456,88 @@ fn show_time_ruler(
             painter.text(
                 egui::pos2(x, ruler_rect.top() + 2.0),
                 align,
-                panes::format_time_tick(window.start_ms, rel_secs, step_secs),
+                panes::format_time_tick(layout.window.start_ms, rel_secs, step_secs),
                 egui::FontId::monospace(RULER_FONT_SIZE),
                 palette.muted_text,
             );
         }
     });
+}
+
+struct NonEmptyOccurrences<'a> {
+    first: &'a daqcore::series::DiscreteInterval,
+    rest: Vec<&'a daqcore::series::DiscreteInterval>,
+}
+
+impl<'a> NonEmptyOccurrences<'a> {
+    fn from_intervals(
+        intervals: &'a [daqcore::series::DiscreteInterval],
+        is_fault: bool,
+    ) -> Option<Self> {
+        let mut iter = intervals.iter().filter(|iv| !is_fault || iv.raw_int != 0);
+        let first = iter.next()?;
+        Some(Self {
+            first,
+            rest: iter.collect(),
+        })
+    }
+
+    fn len(&self) -> usize {
+        1 + self.rest.len()
+    }
+
+    fn get(&self, idx: usize) -> &'a daqcore::series::DiscreteInterval {
+        if idx == 0 {
+            self.first
+        } else {
+            self.rest[idx - 1]
+        }
+    }
+
+    fn last(&self) -> &'a daqcore::series::DiscreteInterval {
+        self.rest.last().copied().unwrap_or(self.first)
+    }
+
+    fn iter(&self) -> impl DoubleEndedIterator<Item = &'a daqcore::series::DiscreteInterval> + '_ {
+        iter::once(self.first).chain(self.rest.iter().copied())
+    }
+
+    fn current_index(&self, playhead_ms: i64) -> Option<usize> {
+        let contains = |iv: &daqcore::series::DiscreteInterval| {
+            iv.start_utc_ms <= playhead_ms && playhead_ms <= iv.end_utc_ms
+        };
+        self.rest
+            .iter()
+            .rposition(|iv| contains(iv))
+            .map(|i| i + 1)
+            .or_else(|| contains(self.first).then_some(0))
+    }
+
+    fn counter(&self, playhead_ms: i64) -> String {
+        let total = self.len();
+        match self.current_index(playhead_ms) {
+            Some(idx) => format!("{}/{total}", idx + 1),
+            None => format!("-/{total}"),
+        }
+    }
+
+    fn prev(&self, playhead_ms: i64) -> &'a daqcore::series::DiscreteInterval {
+        if let Some(idx) = self.current_index(playhead_ms) {
+            return self.get((idx + self.len() - 1) % self.len());
+        }
+        self.iter()
+            .rfind(|iv| iv.start_utc_ms < playhead_ms)
+            .unwrap_or_else(|| self.last())
+    }
+
+    fn next(&self, playhead_ms: i64) -> &'a daqcore::series::DiscreteInterval {
+        if let Some(idx) = self.current_index(playhead_ms) {
+            return self.get((idx + 1) % self.len());
+        }
+        self.iter()
+            .find(|iv| iv.start_utc_ms > playhead_ms)
+            .unwrap_or(self.first)
+    }
 }
 
 fn fault_badge(priority: daqcore::superdbc::message::FaultPriority) -> &'static str {
@@ -396,15 +559,15 @@ fn fault_color(
     }
 }
 
-fn resolve_label(interval: &daqcore::series::DiscreteInterval) -> Cow<'_, str> {
+fn resolve_label(interval: &daqcore::series::DiscreteInterval) -> borrow::Cow<'_, str> {
     if !interval.label.is_empty()
         && !interval
             .label
             .starts_with(daqcore::ingest::states::UNKNOWN_LABEL_PREFIX)
     {
-        Cow::Borrowed(&interval.label)
+        borrow::Cow::Borrowed(&interval.label)
     } else {
-        Cow::Owned(interval.raw_int.to_string())
+        borrow::Cow::Owned(interval.raw_int.to_string())
     }
 }
 

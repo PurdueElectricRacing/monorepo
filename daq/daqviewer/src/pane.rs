@@ -50,10 +50,25 @@ impl PaneContext<'_> {
         signal: &daqcore::query::SignalRef,
         lod: daqcore::query::LodSelection,
     ) -> daqcore::query::QueryResult {
+        self.query_signal_range(
+            signal,
+            self.timeline.start_utc_ms,
+            self.timeline.end_utc_ms,
+            lod,
+        )
+    }
+
+    pub fn query_signal_range(
+        &mut self,
+        signal: &daqcore::query::SignalRef,
+        start_utc_ms: i64,
+        end_utc_ms: i64,
+        lod: daqcore::query::LodSelection,
+    ) -> daqcore::query::QueryResult {
         let request = daqcore::query::QueryRequest {
             signal,
-            start_utc_ms: self.timeline.start_utc_ms,
-            end_utc_ms: self.timeline.end_utc_ms,
+            start_utc_ms,
+            end_utc_ms,
             lod,
         };
         let result = self.query_engine.query(self.partitions, &request);

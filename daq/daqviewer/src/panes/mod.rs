@@ -5,9 +5,10 @@ pub mod resample;
 pub mod scatter_plot;
 pub mod state_lane;
 
-use crate::{action, pane, ui};
+use crate::{action, model, pane, ui};
 
 pub const PLOT_GRID_TEXT_ALPHA: f32 = 0.72;
+pub const MIN_ZOOM_SPAN_MS: i64 = 10;
 
 const MIN_AXIS_SPAN: f64 = 1e-6;
 const EPOCH_MS_ONE_DAY: i64 = 86_400_000;
@@ -56,12 +57,73 @@ pub fn nearest_point_index<T>(
         .map(|(idx, _)| idx)
 }
 
-pub fn seek_playhead(ctx: &mut pane::PaneContext<'_>, utc_ms: i64) {
-    if ctx.timeline.playing {
-        ctx.pending_actions.push(action::Action::SetPlaying(false));
+pub fn pause_if_playing(
+    timeline: &model::TimelineViewport,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    if timeline.playing {
+        pending_actions.push(action::Action::SetPlaying(false));
     }
+}
+
+pub fn seek_playhead(ctx: &mut pane::PaneContext<'_>, utc_ms: i64) {
+    pause_if_playing(ctx.timeline, ctx.pending_actions);
     ctx.pending_actions
         .push(action::Action::SetPlayhead(utc_ms));
+}
+
+pub fn emit_pan(
+    timeline: &model::TimelineViewport,
+    delta_ms: i64,
+    bounds: (i64, i64),
+    record_undo: bool,
+    pending_actions: &mut Vec<action::Action>,
+) -> bool {
+    if delta_ms == 0 {
+        return false;
+    }
+    let (start_utc_ms, end_utc_ms) = model::TimelineViewport::panned_range(
+        (timeline.start_utc_ms, timeline.end_utc_ms),
+        delta_ms,
+        bounds,
+    );
+    if start_utc_ms == timeline.start_utc_ms && end_utc_ms == timeline.end_utc_ms {
+        return false;
+    }
+    pending_actions.push(if record_undo {
+        action::Action::SetViewport {
+            start_utc_ms,
+            end_utc_ms,
+        }
+    } else {
+        action::Action::PreviewViewport {
+            start_utc_ms,
+            end_utc_ms,
+        }
+    });
+    true
+}
+
+pub fn emit_zoom(
+    timeline: &model::TimelineViewport,
+    anchor_ms: i64,
+    scale: f64,
+    bounds: (i64, i64),
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let (start_utc_ms, end_utc_ms) = model::TimelineViewport::zoomed_range(
+        (timeline.start_utc_ms, timeline.end_utc_ms),
+        anchor_ms,
+        scale,
+        MIN_ZOOM_SPAN_MS,
+        bounds,
+    );
+    if start_utc_ms != timeline.start_utc_ms || end_utc_ms != timeline.end_utc_ms {
+        pending_actions.push(action::Action::SetViewport {
+            start_utc_ms,
+            end_utc_ms,
+        });
+    }
 }
 
 pub fn show_options_menu(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui)) {
