@@ -36,6 +36,7 @@ typedef struct {
 } fault_t;
 
 // API
+void fault_library_clear_local_faults(void);
 void update_fault(fault_id_t fault_id, float value);
 bool is_latched(fault_id_t fault_id);
 bool is_clear(fault_id_t fault_id);
