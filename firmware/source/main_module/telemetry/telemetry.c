@@ -11,6 +11,7 @@
 #include "can_library/generated/can_version.h"
 #include "bootloader/bootloader_common.h"
 #include "phal_G4/adc/adc.h"
+#include "utils/clamp.h"
 #include "main.h"
 #include "powertrain.h"
 
@@ -49,9 +50,15 @@ void report_telemetry_8hz(void) {
         return;
     }
 
-    uint16_t max_cell_temp = (uint16_t)(can_data.bms_temps.max_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MAX_CELL_TEMP);
-    uint16_t min_cell_temp = (uint16_t)(can_data.bms_temps.min_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MIN_CELL_TEMP);
-    uint16_t avg_cell_temp = (uint16_t)(can_data.bms_temps.avg_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_AVG_CELL_TEMP);
+    uint16_t max_cell_temp = (uint16_t)CLAMP(
+        can_data.bms_temps.max_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MAX_CELL_TEMP, 0.0f, (float)UINT16_MAX
+    );
+    uint16_t min_cell_temp = (uint16_t)CLAMP(
+        can_data.bms_temps.min_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MIN_CELL_TEMP, 0.0f, (float)UINT16_MAX
+    );
+    uint16_t avg_cell_temp = (uint16_t)CLAMP(
+        can_data.bms_temps.avg_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_AVG_CELL_TEMP, 0.0f, (float)UINT16_MAX
+    );
 
     CAN_SEND_e_meter_temperature(max_cell_temp, min_cell_temp, avg_cell_temp);
 }
