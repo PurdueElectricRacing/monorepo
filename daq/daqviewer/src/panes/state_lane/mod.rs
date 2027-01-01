@@ -36,14 +36,14 @@ impl fmt::Debug for StateLaneState {
     }
 }
 
-pub struct QueriedLane<'a> {
-    pub spec: &'a action::ChannelSpec,
-    pub result: daqcore::query::QueryResult,
-    pub fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
+struct QueriedLane<'a> {
+    spec: &'a action::ChannelSpec,
+    result: daqcore::query::QueryResult,
+    fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
 }
 
 impl QueriedLane<'_> {
-    pub fn intervals(&self) -> &[daqcore::series::DiscreteInterval] {
+    fn intervals(&self) -> &[daqcore::series::DiscreteInterval] {
         match &self.result.series {
             Some(daqcore::series::SignalSeries::Discrete(ivs)) => ivs.as_slice(),
             _ => &[],
@@ -56,10 +56,10 @@ impl QueriedLane<'_> {
 }
 
 #[derive(Clone, Copy)]
-pub struct StripWindow {
-    pub start_ms: i64,
-    pub span_ms: num::NonZeroU64,
-    pub playhead_frac: Option<f32>,
+struct StripWindow {
+    start_ms: i64,
+    span_ms: num::NonZeroU64,
+    playhead_frac: Option<f32>,
 }
 
 impl StripWindow {
@@ -84,12 +84,12 @@ impl StripWindow {
         self.span_ms.get() as f64 / 1_000.0
     }
 
-    pub fn midpoint_ms(self) -> i64 {
+    fn midpoint_ms(self) -> i64 {
         self.start_ms
             .saturating_add_unsigned(self.span_ms.get() / 2)
     }
 
-    pub fn x_to_time(self, strip_rect: egui::Rect, x: f32) -> i64 {
+    fn x_to_time(self, strip_rect: egui::Rect, x: f32) -> i64 {
         let frac = ((x - strip_rect.left()) / strip_rect.width().max(1.0)).clamp(0.0, 1.0) as f64;
         self.start_ms
             .saturating_add((frac * self.span_ms.get() as f64).round() as i64)
@@ -193,10 +193,10 @@ fn show_header(
 }
 
 #[derive(Clone, Copy)]
-pub struct LaneLayout {
+struct LaneLayout {
     tile_id: egui_tiles::TileId,
-    pub window: StripWindow,
-    pub day_bounds: (i64, i64),
+    window: StripWindow,
+    day_bounds: (i64, i64),
     active_playhead_ms: Option<i64>,
     label_col_w: f32,
 }
@@ -530,7 +530,7 @@ impl<'a> NonEmptyOccurrences<'a> {
     }
 }
 
-pub fn fault_badge(priority: daqcore::superdbc::message::FaultPriority) -> &'static str {
+fn fault_badge(priority: daqcore::superdbc::message::FaultPriority) -> &'static str {
     match priority {
         daqcore::superdbc::message::FaultPriority::Warning => "WARN",
         daqcore::superdbc::message::FaultPriority::Error => "ERROR",
@@ -549,7 +549,7 @@ fn fault_color(
     }
 }
 
-pub fn resolve_label(interval: &daqcore::series::DiscreteInterval) -> borrow::Cow<'_, str> {
+fn resolve_label(interval: &daqcore::series::DiscreteInterval) -> borrow::Cow<'_, str> {
     if !interval.label.is_empty()
         && !interval
             .label
@@ -573,7 +573,7 @@ fn interval_color(
     }
 }
 
-pub fn active_interval_at(
+fn active_interval_at(
     intervals: &[daqcore::series::DiscreteInterval],
     utc_ms: i64,
 ) -> Option<&daqcore::series::DiscreteInterval> {
