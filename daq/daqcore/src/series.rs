@@ -27,6 +27,25 @@ impl LodTier {
             Self::FullRes
         }
     }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Overview1Hz => "1hz",
+            Self::Overview10Hz => "10hz",
+            Self::FullRes => "full_res",
+            Self::Discrete => "discrete",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "1hz" => Some(Self::Overview1Hz),
+            "10hz" => Some(Self::Overview10Hz),
+            "full_res" => Some(Self::FullRes),
+            "discrete" => Some(Self::Discrete),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -87,5 +106,24 @@ impl SignalSeries {
     /// Decode a series from postcard wire bytes.
     pub fn from_postcard_bytes(bytes: &[u8]) -> Result<Self, postcard::Error> {
         postcard::from_bytes(bytes)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::series;
+
+    #[test]
+    fn lod_tier_str_round_trip() {
+        for tier in [
+            series::LodTier::Overview1Hz,
+            series::LodTier::Overview10Hz,
+            series::LodTier::FullRes,
+            series::LodTier::Discrete,
+        ] {
+            assert_eq!(series::LodTier::parse(tier.as_str()), Some(tier));
+        }
+        assert_eq!(series::LodTier::parse(""), None);
+        assert_eq!(series::LodTier::parse("fullres"), None);
     }
 }
