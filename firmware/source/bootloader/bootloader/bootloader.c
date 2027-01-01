@@ -29,6 +29,28 @@
 #define BL_RAM_START 0x20000000U
 #define BL_RAM_END   0x2001FFFFU
 
+/* Bootloader IWDG timeout (~2 s at 32 kHz LSI / 32) */
+#define BL_IWDG_TIMEOUT_MS   2000U
+
+/* Flash erase chunk size. */
+#define BL_FLASH_ERASE_CHUNK 4096U
+
+static void bl_watchdog_pet(void) {
+    IWDG->KR = 0xAAAAU;
+}
+
+static void bl_watchdog_init(void) {
+    DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_IWDG_STOP;
+    IWDG->KR  = 0xCCCCU; /* start IWDG (also enables LSI) */
+    IWDG->KR  = 0x5555U; /* unlock PR and RLR */
+    IWDG->PR  = (IWDG_PR_PR_1 | IWDG_PR_PR_0); /* /32 -> ~1 kHz from 32 kHz LSI */
+    IWDG->RLR = BL_IWDG_TIMEOUT_MS;
+    while (IWDG->SR != 0U) {
+        __asm__("nop");
+    }
+    bl_watchdog_pet();
+}
+
 typedef enum {
     BL_STATE_STARTUP,
     BL_STATE_READY,
@@ -233,10 +255,25 @@ static bool bl_begin_update(uint32_t size_bytes) {
     bl_update_active      = false;
     bl_pending_word_valid = false;
 
-    if (!bl_invalidate_metadata() || !PHAL_FLASH_erase(BL_APP_ADDRESS, physical_size)) {
+    bl_watchdog_pet();
+    if (!bl_invalidate_metadata()) {
         bl_send_status(BOOTLOADER_STATUS_ERROR, BLERROR_FLASH);
         return false;
     }
+
+    // Erase in chunks so the watchdog can be periodically pet
+    for (uint32_t offset = 0U; offset < physical_size; offset += BL_FLASH_ERASE_CHUNK) {
+        uint32_t chunk_size = physical_size - offset;
+        if (chunk_size > BL_FLASH_ERASE_CHUNK) {
+            chunk_size = BL_FLASH_ERASE_CHUNK;
+        }
+        bl_watchdog_pet();
+        if (!PHAL_FLASH_erase(BL_APP_ADDRESS + offset, chunk_size)) {
+            bl_send_status(BOOTLOADER_STATUS_ERROR, BLERROR_FLASH);
+            return false;
+        }
+    }
+    bl_watchdog_pet();
 
     bl_firmware_size    = size_bytes;
     bl_total_words      = size_bytes / BL_WORD_SIZE;
@@ -369,6 +406,7 @@ bool BL_checkAndBoot(void) {
     SysTick->LOAD = 0U;
     SysTick->VAL  = 0U;
 
+    bl_watchdog_pet();
     __disable_irq();
     SCB->VTOR = metadata.address;
     __set_MSP(*(const volatile uint32_t *)(uintptr_t)metadata.address);
@@ -466,6 +504,7 @@ static void bl_update_LEDs(void)
 }
 
 void BL_poll(void) {
+    bl_watchdog_pet();
     current_state = next_state;
     next_state    = current_state;
 
@@ -543,6 +582,7 @@ static void bl_enable_irq(FDCAN_GlobalTypeDef *peripheral) {
 }
 
 void BL_init(void) {
+    bl_watchdog_init();
     bl_rx_head = 0U;
     bl_rx_tail = 0U;
 

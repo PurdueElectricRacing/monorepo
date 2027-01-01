@@ -20,11 +20,12 @@ not authenticate firmware.
 | [`node_defs.h`](node_defs.h) | Per-board single-transport configuration. |
 | [`../../common/bootloader/`](../../common/bootloader/) | Shared protocol, metadata, and application reset callback. |
 
-After a watchdog reset, the bootloader immediately validates metadata, vectors,
-and CRC and launches a valid application without opening the update window. On
-other resets, it initializes CAN, advertises READY, and polls for START for 500
-ms before validating and launching. A START that fails size or erase validation
-enters recovery; an invalid image remains resident.
+On reset, the bootloader starts a 2s IWDG, brings up CAN, advertises READY, and
+listens for START for 500 ms before validating metadata, vectors, and CRC and
+launching the application. Watchdog resets follow the same path so a crashing
+application remains recoverable + `RCC->CSR` flags are left for the application.
+A START that fails size or erase checks enters recovery; an invalid image stays
+resident.
 
 ## Update flow
 
