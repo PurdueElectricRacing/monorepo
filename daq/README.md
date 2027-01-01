@@ -30,7 +30,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
 - [`daqapp`](daqapp/README.md) - Native desktop application for live CAN monitoring, flashing, HIL testing, and log viewing
 - `daqweb` - Browser web shell hosting the telemetry viewer
 - [`daqcli`](daqcli/README.md) - Headless CLI for recorded log parsing and CSV export
-- `daqcloud` - HTTP backend service over local telemetry storage
+- [`daqcloud`](daqcloud/README.md) - Stateless HTTP server over `daqstore` (catalog, `postcard` tiles, SuperDBCs, gzip, rate limiting, and optional `daqweb` SPA hosting)
 
 ## Data Path
 
