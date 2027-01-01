@@ -5,7 +5,7 @@ mod tiles;
 use crate::{error, state};
 
 pub fn router(app_state: state::AppState) -> axum::Router {
-    let api_v1 = axum::Router::new()
+    let api = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(
             "/partitions/{id}/series",
@@ -14,10 +14,7 @@ pub fn router(app_state: state::AppState) -> axum::Router {
         .route(
             "/superdbcs/{sha256}",
             axum::routing::get(superdbcs::get_superdbc),
-        );
-
-    let api = axum::Router::new()
-        .nest("/v1", api_v1)
+        )
         .fallback(api_not_found);
 
     axum::Router::new()
