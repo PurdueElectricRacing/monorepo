@@ -1,0 +1,62 @@
+name: Release Artifacts
+
+on:
+  workflow_run:
+    workflows:
+      - CI
+      - Build Yocto Image
+    types: [completed]
+    branches:
+      - master
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    concurrency:
+      group: release-artifacts-${{ github.event.workflow_run.head_sha }}
+      queue: max
+
+    steps:
+      - name: Get short SHA
+        id: git_info
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "short_sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Download firmware and SuperDBC
+        if: github.event.workflow_run.name == 'CI'
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: firmware-master-*
+          merge-multiple: true
+          path: ./artifacts
+
+      - name: Download the Yocto image
+        if: github.event.workflow_run.name == 'Build Yocto Image'
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: yocto-cm5-${{ github.event.workflow_run.head_sha }}
+          path: ./artifacts/yocto
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-${{ steps.git_info.outputs.short_sha }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          name: Release ${{ steps.git_info.outputs.short_sha }}
+          files: |
+            ./artifacts/**/*.tar.gz
+            ./artifacts/**/superdbc_*.json
+            ./artifacts/**/superdbc.schema.json
+            ./artifacts/yocto/torque-vectoring_*.img.bz2
+          overwrite_files: false
+          prerelease: true
