@@ -293,7 +293,7 @@ void bms_task(void) {
     bool bms_in_fatal = adbms_state == ADBMS_STATE_FATAL;
     update_fault(FAULT_ID_BMS_DISCONNECTED, bms_in_fatal);
 
-    // Only update pack/cell voltage & temperature faults after a completed, validated READ_LOOP cycle
+    // Only update after a completed + validated READ_LOOP cycle
     bool has_valid_reading = (prev_adbms_state == ADBMS_STATE_READ_LOOP) && (adbms_state == ADBMS_STATE_READ_LOOP);
     if (has_valid_reading) {
         update_fault(FAULT_ID_PACK_FULL, sum_voltage);
