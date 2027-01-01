@@ -3,7 +3,6 @@ use std::collections::HashSet;
 
 const DRAG_THRESHOLD_PX: f32 = 5.0;
 const PLAYHEAD_HIT_PX: f32 = 7.5;
-const MIN_ZOOM_SPAN_MS: i64 = 10;
 const ZOOM_PREVIEW_FILL_ALPHA: f32 = 0.14;
 const STATS_CARD_BG_ALPHA: f32 = 0.92;
 
@@ -104,9 +103,7 @@ impl<'a> GestureContext<'a> {
     }
 
     fn pause_if_playing(&self, pending_actions: &mut Vec<action::Action>) {
-        if self.timeline.playing {
-            pending_actions.push(action::Action::SetPlaying(false));
-        }
+        panes::pause_if_playing(self.timeline, pending_actions);
     }
 
     fn emit_pan(
@@ -115,45 +112,23 @@ impl<'a> GestureContext<'a> {
         record_undo: bool,
         pending_actions: &mut Vec<action::Action>,
     ) -> bool {
-        if delta_ms == 0 {
-            return false;
-        }
-        let (start_utc_ms, end_utc_ms) = model::TimelineViewport::panned_range(
-            (self.timeline.start_utc_ms, self.timeline.end_utc_ms),
+        panes::emit_pan(
+            self.timeline,
             delta_ms,
             self.bounds,
-        );
-        if start_utc_ms == self.timeline.start_utc_ms && end_utc_ms == self.timeline.end_utc_ms {
-            return false;
-        }
-        pending_actions.push(if record_undo {
-            action::Action::SetViewport {
-                start_utc_ms,
-                end_utc_ms,
-            }
-        } else {
-            action::Action::PreviewViewport {
-                start_utc_ms,
-                end_utc_ms,
-            }
-        });
-        true
+            record_undo,
+            pending_actions,
+        )
     }
 
     fn emit_zoom(&self, anchor_ms: i64, scale: f64, pending_actions: &mut Vec<action::Action>) {
-        let (start_utc_ms, end_utc_ms) = model::TimelineViewport::zoomed_range(
-            (self.timeline.start_utc_ms, self.timeline.end_utc_ms),
+        panes::emit_zoom(
+            self.timeline,
             anchor_ms,
             scale,
-            MIN_ZOOM_SPAN_MS,
             self.bounds,
+            pending_actions,
         );
-        if start_utc_ms != self.timeline.start_utc_ms || end_utc_ms != self.timeline.end_utc_ms {
-            pending_actions.push(action::Action::SetViewport {
-                start_utc_ms,
-                end_utc_ms,
-            });
-        }
     }
 }
 
@@ -175,11 +150,7 @@ pub fn handle_plot_input(
     let gctx = GestureContext {
         domain,
         timeline,
-        bounds: timeline.union_bounds(
-            partitions
-                .iter()
-                .map(|part| (part.start_utc_ms, part.end_utc_ms)),
-        ),
+        bounds: timeline.partition_bounds(partitions),
         span_ms,
         span_s: span_ms as f64 / 1_000.0,
     };
@@ -328,7 +299,7 @@ fn update_gesture(
                 state.selection = None;
                 let lo = (*start_ms).min(*end_ms);
                 let hi = (*start_ms).max(*end_ms);
-                if hi.saturating_sub(lo) >= MIN_ZOOM_SPAN_MS {
+                if hi.saturating_sub(lo) >= panes::MIN_ZOOM_SPAN_MS {
                     pending_actions.push(action::Action::SetViewport {
                         start_utc_ms: lo,
                         end_utc_ms: hi,

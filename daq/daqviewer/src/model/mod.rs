@@ -46,6 +46,17 @@ impl TimelineViewport {
         self.playhead_utc_ms = utc_ms.clamp(self.start_utc_ms, self.end_utc_ms);
     }
 
+    pub fn partition_bounds(
+        &self,
+        partitions: &[daqcore::query::PartitionDescriptor],
+    ) -> (i64, i64) {
+        self.union_bounds(
+            partitions
+                .iter()
+                .map(|part| (part.start_utc_ms, part.end_utc_ms)),
+        )
+    }
+
     pub fn union_bounds(&self, ranges: impl IntoIterator<Item = (i64, i64)>) -> (i64, i64) {
         let mut acc =
             (self.end_utc_ms > self.start_utc_ms).then_some((self.start_utc_ms, self.end_utc_ms));
