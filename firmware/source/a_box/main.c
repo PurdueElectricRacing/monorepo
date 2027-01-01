@@ -158,9 +158,9 @@ PHAL_GPIO_InitConfig_t gpio_config[] = {
 
 adbms_bms_t g_bms = {0};
 
-static constexpr float MIN_V_FOR_BALANCE         = 3.2f; // hardstop to prevent cell drain
-static constexpr float MIN_DELTA_FOR_BALANCE     = 0.05f; // ~3% diff
-static constexpr uint32_t BMS_SDC_PRE_BLANKING_MS = 650U; // > 0.56 s worst-case PRE\ release on SDC_27 & Charger_27
+static constexpr float MIN_V_FOR_BALANCE          = 3.2f;  // hardstop to prevent cell drain
+static constexpr float MIN_DELTA_FOR_BALANCE      = 0.05f; // ~3% diff
+static constexpr uint32_t BMS_SDC_PRE_BLANKING_MS = 650U; // > 0.56s preset release on SDC27 & Charger27
 
 extern void HardFault_Handler(void);
 void bms_task(void);
@@ -296,22 +296,17 @@ void bms_task(void) {
     // Only update pack/cell voltage & temperature faults after a completed, validated READ_LOOP cycle
     bool has_valid_reading = (prev_adbms_state == ADBMS_STATE_READ_LOOP) && (adbms_state == ADBMS_STATE_READ_LOOP);
     if (has_valid_reading) {
-        // Pack voltage checks
         update_fault(FAULT_ID_PACK_FULL, sum_voltage);
         update_fault(FAULT_ID_PACK_EMPTY, sum_voltage);
-
-        // Cell voltage bounds
         update_fault(FAULT_ID_CELL_UNDERVOLTAGE, min_voltage);
         update_fault(FAULT_ID_CELL_OVERVOLTAGE, max_voltage);
-
-        // Temperature related
         update_fault(FAULT_ID_PACK_OVERTEMP, max_cell_temp);
         update_fault(FAULT_ID_PACK_WARM, max_cell_temp);
         update_fault(FAULT_ID_PACK_COLD, min_cell_temp);
     }
 
-    // Output high for fault (EV.7.3.4); hold LOW during hardware PRE\ release window
-    // so any boot-time fault produces a clean 0->1 rising edge after PRE\ goes HIGH
+    // Output high for fault (EV.7.3.4)
+    // Hold low during SDC preset
     bool bms_fault = is_latched(FAULT_ID_BMS_DISCONNECTED)
                   || is_latched(FAULT_ID_CELL_OVERVOLTAGE)
                   || is_latched(FAULT_ID_CELL_UNDERVOLTAGE)
