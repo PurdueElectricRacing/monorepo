@@ -10,6 +10,8 @@ fn fuzz_viewer_model_state_machine_invariants() {
     let signals = [
         daqcore::query::SignalRef::Raw("Motor.Rpm".to_owned()),
         daqcore::query::SignalRef::Raw("Bms.PackVoltage".to_owned()),
+        daqcore::query::SignalRef::Raw("Faults.OverTemp".to_owned()),
+        daqcore::query::SignalRef::Raw("Main.CarState".to_owned()),
         daqcore::query::SignalRef::Canonical("vehicle_speed".to_owned()),
     ];
 
@@ -155,10 +157,10 @@ fn fuzz_viewer_model_state_machine_invariants() {
                             .then_some(key.clone())
                     })
                     .collect();
-                let lod = if rng.bool() {
-                    daqcore::query::LodSelection::Auto
-                } else {
-                    daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes)
+                let lod = match rng.usize(0..3) {
+                    0 => daqcore::query::LodSelection::Auto,
+                    1 => daqcore::query::LodSelection::Forced(daqcore::series::LodTier::FullRes),
+                    _ => daqcore::query::LodSelection::Forced(daqcore::series::LodTier::Discrete),
                 };
                 let _ = viewer.query_signal(signal, lod, &mut effects);
                 for eff in &effects {
