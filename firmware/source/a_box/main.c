@@ -187,7 +187,7 @@ int main(void) {
     if (!PHAL_GPIO_init(gpio_config, countof(gpio_config))) {
         HardFault_Handler();
     }
-    // Hold BMS_SDC_CTRL LOW (no fault) at boot until after hardware PRE\ releases
+    // Hold low (no fault) until SDC/Charger preset clears
     PHAL_GPIO_write(BMS_SDC_CTRL_PORT, BMS_SDC_CTRL_PIN, false);
     imd_init();
 
