@@ -4,6 +4,27 @@ pub fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
     lo + rng.f32() * (hi - lo)
 }
 
+pub fn random_trace_action(
+    rng: &mut fastrand::Rng,
+    pane_id: egui_tiles::TileId,
+    signals: &[daqcore::query::SignalRef],
+    allow_dashed: bool,
+    max_remove_idx: usize,
+) -> daqviewer::action::Action {
+    if rng.bool() {
+        let channel = daqviewer::action::ChannelSpec {
+            signal: signals[rng.usize(0..signals.len())].clone(),
+            dashed: allow_dashed && rng.bool(),
+        };
+        daqviewer::action::Action::AddTrace { pane_id, channel }
+    } else {
+        daqviewer::action::Action::RemoveTrace {
+            pane_id,
+            channel_idx: rng.usize(0..max_remove_idx),
+        }
+    }
+}
+
 pub fn random_gps_action(
     rng: &mut fastrand::Rng,
     pane_id: egui_tiles::TileId,
@@ -139,15 +160,25 @@ pub fn make_fuzz_series(
         }
         daqcore::series::LodTier::Discrete => {
             let mut intervals = Vec::with_capacity(count);
-            for i in 0..count {
-                let start = base_ms + i as i64 * step_ms;
+            let mut cursor = base_ms;
+            for _ in 0..count {
+                if rng.usize(0..4) == 0 {
+                    cursor += rng.i64(500..4_000);
+                }
+                let duration = if rng.usize(0..6) == 0 { 0 } else { step_ms };
                 let raw_int = rng.i64(0..4);
+                let label = match rng.usize(0..8) {
+                    0 => String::new(),
+                    1 => format!("{}{raw_int}", daqcore::ingest::states::UNKNOWN_LABEL_PREFIX),
+                    _ => format!("STATE_{raw_int}"),
+                };
                 intervals.push(daqcore::series::DiscreteInterval {
-                    start_utc_ms: start,
-                    end_utc_ms: start + step_ms,
+                    start_utc_ms: cursor,
+                    end_utc_ms: cursor + duration,
                     raw_int,
-                    label: format!("STATE_{raw_int}"),
+                    label,
                 });
+                cursor += duration.max(1);
             }
             daqcore::series::SignalSeries::Discrete(intervals)
         }
@@ -180,7 +211,10 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
         },
     ));
     let state = tiles.insert_pane(daqviewer::pane::Pane::StateLane {
-        channels: Vec::new(),
+        channels: vec![
+            daqviewer::action::ChannelSpec::raw("Faults.OverTemp"),
+            daqviewer::action::ChannelSpec::raw("Main.CarState"),
+        ],
     });
     let gps = tiles.insert_pane(daqviewer::pane::Pane::GpsPlot(
         daqviewer::panes::gps_plot::GpsPlot::default(),
@@ -218,6 +252,18 @@ pub fn seed_viewer() -> (daqviewer::model::ViewerModel, Vec<egui_tiles::TileId>)
     let database = daqcore::superdbc::database::Database::builder()
         .signal("gps_coordinates", "latitude", "deg", Some("gps.lat"))
         .signal("gps_coordinates", "longitude", "deg", Some("gps.lon"))
+        .fault_signal(
+            "Faults",
+            "OverTemp",
+            daqcore::superdbc::message::FaultPriority::Error,
+            None,
+        )
+        .enum_signal(
+            "Main",
+            "CarState",
+            &[(0, "IDLE"), (1, "READY"), (2, "DRIVE")],
+            None,
+        )
         .build()
         .expect("valid fuzz superdbc");
     viewer.on_host_event(daqviewer::effect::HostEvent::SuperDbcLoaded {

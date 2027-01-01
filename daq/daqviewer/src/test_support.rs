@@ -1,4 +1,4 @@
-use crate::{action, effect, host, model, pane};
+use crate::{action, effect, host, model, pane, ui};
 use std::num;
 
 pub const SCREEN_SIZE: egui::Vec2 = egui::vec2(800.0, 600.0);
@@ -69,6 +69,29 @@ impl TestViewer {
     pub fn apply(&mut self, action: action::Action) {
         let mut effects = Vec::new();
         self.viewer.apply(action, &mut effects);
+    }
+
+    pub fn load_tile(
+        &mut self,
+        signal_key: &str,
+        lod: daqcore::series::LodTier,
+        series: daqcore::series::SignalSeries,
+    ) {
+        self.viewer.on_host_event(effect::HostEvent::TileLoaded {
+            key: daqcore::query::tile::TileKey {
+                partition_id: "p1".to_owned(),
+                signal_key: signal_key.to_owned(),
+                lod,
+            },
+            series,
+        });
+    }
+
+    pub fn open_notice_overlay(&mut self) {
+        self.apply(action::Action::OpenOverlay(ui::overlay::Modal::Notice {
+            title: "Busy".to_owned(),
+            body: "Modal open".to_owned(),
+        }));
     }
 
     pub fn viewport(&self) -> (i64, i64) {

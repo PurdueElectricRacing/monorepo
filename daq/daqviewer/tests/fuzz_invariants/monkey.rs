@@ -7,6 +7,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
     let (mut viewer, pane_ids) = common::seed_viewer();
     let line_plot_id = pane_ids[0];
     let scatter_plot_id = pane_ids[1];
+    let state_lane_id = pane_ids[2];
     let gps_plot_id = pane_ids[3];
     let mut custom_host = daqviewer::host::NoopPaneHost;
     let mut effects = Vec::new();
@@ -19,7 +20,13 @@ fn fuzz_egui_monkey_interaction_invariants() {
         daqcore::query::SignalRef::Raw("Motor.Rpm".to_owned()),
         daqcore::query::SignalRef::Raw("Bms.PackVoltage".to_owned()),
         daqcore::query::SignalRef::Raw("Bms.CellTemp".to_owned()),
+        daqcore::query::SignalRef::Raw("Faults.OverTemp".to_owned()),
+        daqcore::query::SignalRef::Raw("Main.CarState".to_owned()),
         daqcore::query::SignalRef::Canonical("vehicle_speed".to_owned()),
+    ];
+    let discrete_signals = [
+        daqcore::query::SignalRef::Raw("Faults.OverTemp".to_owned()),
+        daqcore::query::SignalRef::Raw("Main.CarState".to_owned()),
     ];
     let buttons = [
         egui::PointerButton::Primary,
@@ -36,7 +43,7 @@ fn fuzz_egui_monkey_interaction_invariants() {
         let height = common::f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
 
-        match rng.usize(0..14) {
+        match rng.usize(0..15) {
             0 => {
                 let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(0..5)];
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
@@ -113,27 +120,8 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 );
             }
             9 => {
-                if rng.bool() {
-                    let channel = daqviewer::action::ChannelSpec {
-                        signal: signals[rng.usize(0..signals.len())].clone(),
-                        dashed: rng.bool(),
-                    };
-                    viewer.apply(
-                        daqviewer::action::Action::AddTrace {
-                            pane_id: line_plot_id,
-                            channel,
-                        },
-                        &mut effects,
-                    );
-                } else {
-                    viewer.apply(
-                        daqviewer::action::Action::RemoveTrace {
-                            pane_id: line_plot_id,
-                            channel_idx: rng.usize(0..4),
-                        },
-                        &mut effects,
-                    );
-                }
+                let action = common::random_trace_action(&mut rng, line_plot_id, &signals, true, 4);
+                viewer.apply(action, &mut effects);
             }
             10 => {
                 let action = common::random_scatter_action(&mut rng, scatter_plot_id, &signals);
@@ -144,6 +132,17 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 let action = common::random_gps_action(&mut rng, gps_plot_id, &signals);
                 viewer.apply(action, &mut effects);
                 viewer.layout.make_active(|id, _| id == gps_plot_id);
+            }
+            12 => {
+                let action = common::random_trace_action(
+                    &mut rng,
+                    state_lane_id,
+                    &discrete_signals,
+                    false,
+                    3,
+                );
+                viewer.apply(action, &mut effects);
+                viewer.layout.make_active(|id, _| id == state_lane_id);
             }
             _ => {
                 let action = if rng.bool() {

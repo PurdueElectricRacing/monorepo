@@ -3,76 +3,149 @@
 use crate::superdbc;
 use std::num;
 
-const FLOAT32_BITS: num::NonZeroU64 = num::NonZeroU64::new(32).expect("32 is non-zero");
+const SLOT_BITS: num::NonZeroU64 = num::NonZeroU64::new(32).expect("32 is non-zero");
 const DEFAULT_BAUD_RATE: num::NonZeroU64 =
     num::NonZeroU64::new(500_000).expect("500_000 is non-zero");
+
+enum SignalKind {
+    Float32(String),
+    Fault(superdbc::message::FaultPriority),
+    Enum(indexmap::IndexMap<String, String>),
+}
+
+struct BuilderSignal {
+    name: String,
+    canonical: Option<String>,
+    kind: SignalKind,
+}
 
 /// Lightweight builder for constructing a validated SuperDBC database in code without hand-writing JSON.
 #[derive(Default)]
 pub struct DatabaseBuilder {
-    signals: Vec<(String, String, String, Option<String>)>,
+    by_message: indexmap::IndexMap<String, Vec<BuilderSignal>>,
 }
 
 impl DatabaseBuilder {
+    fn push(
+        mut self,
+        message: impl Into<String>,
+        name: impl Into<String>,
+        canonical: Option<&str>,
+        kind: SignalKind,
+    ) -> Self {
+        self.by_message
+            .entry(message.into())
+            .or_default()
+            .push(BuilderSignal {
+                name: name.into(),
+                canonical: canonical.map(str::to_owned),
+                kind,
+            });
+        self
+    }
+
     /// Add a 32-bit float signal to the given message with an optional canonical alias.
     pub fn signal(
-        mut self,
+        self,
         message: impl Into<String>,
         name: impl Into<String>,
         unit: impl Into<String>,
         canonical: Option<&str>,
     ) -> Self {
-        self.signals.push((
-            message.into(),
-            name.into(),
-            unit.into(),
-            canonical.map(str::to_owned),
-        ));
-        self
+        self.push(message, name, canonical, SignalKind::Float32(unit.into()))
+    }
+
+    /// Add an unsigned integer fault signal with the given severity tier and optional canonical alias.
+    pub fn fault_signal(
+        self,
+        message: impl Into<String>,
+        name: impl Into<String>,
+        priority: superdbc::message::FaultPriority,
+        canonical: Option<&str>,
+    ) -> Self {
+        self.push(message, name, canonical, SignalKind::Fault(priority))
+    }
+
+    /// Add a signed integer enum signal with discrete value labels and optional canonical alias.
+    pub fn enum_signal(
+        self,
+        message: impl Into<String>,
+        name: impl Into<String>,
+        choices: &[(i32, &str)],
+        canonical: Option<&str>,
+    ) -> Self {
+        let map = choices
+            .iter()
+            .map(|&(raw, label)| (raw.to_string(), label.to_owned()))
+            .collect();
+        self.push(message, name, canonical, SignalKind::Enum(map))
     }
 
     /// Compile the registered signals into a validated SuperDBC database.
     pub fn build(self) -> Result<superdbc::database::Database, superdbc::error::ParseError> {
-        let mut by_message: indexmap::IndexMap<String, Vec<(String, String, Option<String>)>> =
-            indexmap::IndexMap::new();
-        for (message, name, unit, canonical) in self.signals {
-            by_message
-                .entry(message)
-                .or_default()
-                .push((name, unit, canonical));
-        }
-
-        let mut messages = Vec::with_capacity(by_message.len());
-        for (idx, (msg_name, sigs)) in by_message.into_iter().enumerate() {
+        let mut messages = Vec::with_capacity(self.by_message.len());
+        for (idx, (msg_name, sigs)) in self.by_message.into_iter().enumerate() {
             let mut compiled_sigs = Vec::with_capacity(sigs.len());
-            for (sig_idx, (sig_name, unit, canonical)) in sigs.into_iter().enumerate() {
+            for (sig_idx, sig) in sigs.into_iter().enumerate() {
+                let (data_type_str, raw_type, unit, choices, fault_priority) = match sig.kind {
+                    SignalKind::Float32(unit) => {
+                        ("float", superdbc::model::RawType::Float32, unit, None, None)
+                    }
+                    SignalKind::Fault(priority) => {
+                        let model_priority = match priority {
+                            superdbc::message::FaultPriority::Warning => {
+                                superdbc::model::SignalExportFaultPriority::Warning
+                            }
+                            superdbc::message::FaultPriority::Error => {
+                                superdbc::model::SignalExportFaultPriority::Error
+                            }
+                            superdbc::message::FaultPriority::Fatal => {
+                                superdbc::model::SignalExportFaultPriority::Fatal
+                            }
+                        };
+                        (
+                            "uint32",
+                            superdbc::model::RawType::Unsigned,
+                            String::new(),
+                            None,
+                            Some(model_priority),
+                        )
+                    }
+                    SignalKind::Enum(map) => (
+                        "int32",
+                        superdbc::model::RawType::Signed,
+                        String::new(),
+                        Some(map),
+                        None,
+                    ),
+                };
                 compiled_sigs.push(superdbc::model::SignalModel {
-                    signal_name: superdbc::model::SignalName::try_from(sig_name).map_err(|e| {
+                    signal_name: superdbc::model::SignalName::try_from(sig.name).map_err(|e| {
                         superdbc::error::ParseError::definition(&msg_name, e.to_string())
                     })?,
                     description: String::new(),
-                    data_type: superdbc::model::DataType::try_from("float").map_err(|e| {
+                    data_type: superdbc::model::DataType::try_from(data_type_str).map_err(|e| {
                         superdbc::error::ParseError::definition(&msg_name, e.to_string())
                     })?,
-                    raw_type: superdbc::model::RawType::Float32,
+                    raw_type,
                     start_bit: (sig_idx as i64) * 32,
-                    bit_length: FLOAT32_BITS,
+                    bit_length: SLOT_BITS,
                     byte_order: superdbc::model::ByteOrder::LittleEndian,
                     scale: 1.0,
                     offset: 0.0,
                     limits: None,
                     unit,
-                    choices: None,
+                    choices,
                     display_format: None,
-                    canonical,
-                    fault_priority: None,
+                    canonical: sig.canonical,
+                    fault_priority,
                 });
             }
             let length_bytes = (compiled_sigs.len() as i64) * 4;
             if length_bytes > 64 {
                 return Err(superdbc::error::ParseError::definition(
                     &msg_name,
-                    "a message holds at most 16 float32 signals",
+                    "a message holds at most 16 signals",
                 ));
             }
             messages.push(superdbc::model::MessageModel {

@@ -71,10 +71,7 @@ fn overlay_cancels_active_drag_and_blocks_wheel_zoom() {
 
     app.press(egui::PointerButton::Primary, track(320.0));
     app.move_to(track(420.0));
-    app.apply(action::Action::OpenOverlay(ui::overlay::Modal::Notice {
-        title: "Busy".to_owned(),
-        body: "Modal open".to_owned(),
-    }));
+    app.open_notice_overlay();
     app.release(egui::PointerButton::Primary, track(420.0));
     app.wheel(track(420.0), 4.0);
 

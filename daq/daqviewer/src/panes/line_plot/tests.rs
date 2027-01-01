@@ -1,4 +1,4 @@
-use crate::{action, model, pane, panes, test_support, ui};
+use crate::{action, model, pane, panes, test_support};
 use std::collections::{HashMap, HashSet};
 
 const PLOT_Y: f32 = 300.0;
@@ -26,19 +26,10 @@ fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
     let traces = [
         panes::line_plot::QueriedTrace {
             spec: &specs[0],
-            result: query_result(daqcore::series::SignalSeries::Raw(vec![
-                daqcore::series::RawSample {
-                    utc_ms: 1_000,
-                    value: 400.0,
-                },
-                daqcore::series::RawSample {
-                    utc_ms: 2_000,
-                    value: 400.0,
-                },
-                daqcore::series::RawSample {
-                    utc_ms: 3_000,
-                    value: f64::NAN,
-                },
+            result: query_result(test_support::raw_series(&[
+                (1_000, 400.0),
+                (2_000, 400.0),
+                (3_000, f64::NAN),
             ])),
         },
         panes::line_plot::QueriedTrace {
@@ -54,12 +45,7 @@ fn axes_layout_handles_multi_unit_scaling_flat_signals_and_envelopes() {
         },
         panes::line_plot::QueriedTrace {
             spec: &specs[2],
-            result: query_result(daqcore::series::SignalSeries::Raw(vec![
-                daqcore::series::RawSample {
-                    utc_ms: 1_000,
-                    value: 1e9,
-                },
-            ])),
+            result: query_result(test_support::raw_series(&[(1_000, 1e9)])),
         },
     ];
 
@@ -142,10 +128,7 @@ fn overlay_cancels_plot_gesture_and_blocks_wheel_zoom() {
 
     app.press(egui::PointerButton::Secondary, plot(250.0));
     app.move_to(plot(550.0));
-    app.apply(action::Action::OpenOverlay(ui::overlay::Modal::Notice {
-        title: "Busy".to_owned(),
-        body: "Modal open".to_owned(),
-    }));
+    app.open_notice_overlay();
     app.release(egui::PointerButton::Secondary, plot(550.0));
     app.wheel(plot(400.0), 4.0);
 

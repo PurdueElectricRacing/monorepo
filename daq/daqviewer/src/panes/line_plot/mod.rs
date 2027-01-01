@@ -1,5 +1,7 @@
 mod axes;
 mod interaction;
+#[cfg(test)]
+mod tests;
 
 use crate::{action, pane, panes, ui};
 use std::{collections::HashSet, fmt};
@@ -647,6 +649,3 @@ fn format_x_tick(domain: AxisDomain, value: f64, step_size: f64) -> String {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

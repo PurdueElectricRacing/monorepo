@@ -1,4 +1,6 @@
 mod align;
+#[cfg(test)]
+mod tests;
 
 use crate::{action, pane, panes, ui};
 use std::{f64, fmt};
@@ -361,6 +363,3 @@ fn format_axis_label(signal: &daqcore::query::SignalRef, unit: Option<&str>) -> 
         _ => signal.as_str().to_owned(),
     }
 }
-
-#[cfg(test)]
-mod tests;
