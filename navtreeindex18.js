@@ -1,5 +1,9 @@
 var NAVTREEINDEX18 =
 {
+"structRTC__timestamp__t.html#a02769562ef56d7afc087ec869ef9df62":[34,0,115,1],
+"structRTC__timestamp__t.html#ae2c9fb1daa1c680d92ad4c4292b5f4d6":[34,0,115,0],
+"structRTOS__periodic__task__params__t.html":[34,0,116],
+"structRTOS__periodic__task__params__t.html#a15bd0d580207a39f196f03d444bd515d":[34,0,116,2],
 "structRTOS__periodic__task__params__t.html#a1e3fc436d61ce85e6296a3eee5a00ea3":[34,0,116,0],
 "structRTOS__periodic__task__params__t.html#afb0c517a9d89120fd9d19853158bc3f0":[34,0,116,1],
 "structRTOS__queue__params__t.html":[34,0,117],
@@ -245,9 +249,5 @@ var NAVTREEINDEX18 =
 "structdma__init__t.html#a81eb8f7dce1c3c47734559a5b56b61e2":[34,0,38,16],
 "structdma__init__t.html#a8cf11454abd34dc0606920f7d8f891d3":[34,0,38,11],
 "structdma__init__t.html#a99642ce315c51506c1ce744dd3423d3e":[34,0,38,9],
-"structdma__init__t.html#ac59bfe8352c96f0a92288a00fdbf7a86":[34,0,38,13],
-"structdma__init__t.html#acea8f26e966c16fff425fb473175767b":[34,0,38,0],
-"structdma__init__t.html#ad49eda1dd86f28dcd3e8a086e2c80eb4":[34,0,38,12],
-"structdma__init__t.html#ae89a25d8eb9c645cc3bdfad69ddfee8d":[34,0,38,7],
-"structdma__init__t.html#aee8a7152d6ecb69597564f6d225ecd8d":[34,0,38,15]
+"structdma__init__t.html#ac59bfe8352c96f0a92288a00fdbf7a86":[34,0,38,13]
 };

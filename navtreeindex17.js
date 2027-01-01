@@ -1,5 +1,9 @@
 var NAVTREEINDEX17 =
 {
+"strbuf_8h.html#a52ce36e86451c208f1846411e1f67dcf":[35,0,1,0,16,2,4],
+"strbuf_8h.html#a64d216f0276598d2d7f68c8a0c453fb7":[35,0,1,0,16,2,3],
+"strbuf_8h_source.html":[35,0,1,0,16,2],
+"strbuf__test_8cpp.html":[35,0,1,0,16,0,0],
 "strbuf__test_8cpp.html#a00b5a0bf2d56ec31202ba9cbcbef7054":[35,0,1,0,16,0,0,4],
 "strbuf__test_8cpp.html#a1bb20f4455bae807dffd93384bee3b45":[35,0,1,0,16,0,0,12],
 "strbuf__test_8cpp.html#a1ea68a075c5d7d923fffcd3115a3f4da":[35,0,1,0,16,0,0,14],
@@ -245,9 +249,5 @@ var NAVTREEINDEX17 =
 "structRTC__time__t.html#a8d02832380abd6524b9d4272495f6252":[34,0,114,0],
 "structRTC__time__t.html#a9e98540c8057580c8e558925dca0f9d3":[34,0,114,3],
 "structRTC__time__t.html#ae9bb53398fdf1b3d0cb55f41bf5f8d19":[34,0,114,1],
-"structRTC__timestamp__t.html":[34,0,115],
-"structRTC__timestamp__t.html#a02769562ef56d7afc087ec869ef9df62":[34,0,115,1],
-"structRTC__timestamp__t.html#ae2c9fb1daa1c680d92ad4c4292b5f4d6":[34,0,115,0],
-"structRTOS__periodic__task__params__t.html":[34,0,116],
-"structRTOS__periodic__task__params__t.html#a15bd0d580207a39f196f03d444bd515d":[34,0,116,2]
+"structRTC__timestamp__t.html":[34,0,115]
 };

@@ -10,6 +10,7 @@ var main__module_2main_8c =
     [ "RTOS_DEFINE_TASK", "main__module_2main_8c.html#a82fe837997b54030e3e2773da5e6dba5", null ],
     [ "RTOS_DEFINE_TASK", "main__module_2main_8c.html#a17ff201e061985b43f264859600d87c7", null ],
     [ "RTOS_DEFINE_TASK", "main__module_2main_8c.html#a2a35500deb3cebf63ce3ca3740ecd0f6", null ],
+    [ "RTOS_DEFINE_TASK", "main__module_2main_8c.html#a28645bd398313c38177c667f789ebaee", null ],
     [ "RTOS_DEFINE_TASK", "main__module_2main_8c.html#a11c45a0f1e96fd7d37bee91933b7b4a4", null ],
     [ "RTOS_DEFINE_TASK", "main__module_2main_8c.html#a2f93fb4232845d59201bb8eaca5ca1d8", null ],
     [ "adc_config", "main__module_2main_8c.html#a8c0b5ff7245732c8fa7355208417ce3a", null ],

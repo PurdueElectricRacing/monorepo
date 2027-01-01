@@ -1,5 +1,9 @@
 var NAVTREEINDEX19 =
 {
+"structdma__init__t.html#acea8f26e966c16fff425fb473175767b":[34,0,38,0],
+"structdma__init__t.html#ad49eda1dd86f28dcd3e8a086e2c80eb4":[34,0,38,12],
+"structdma__init__t.html#ae89a25d8eb9c645cc3bdfad69ddfee8d":[34,0,38,7],
+"structdma__init__t.html#aee8a7152d6ecb69597564f6d225ecd8d":[34,0,38,15],
 "structdma__init__t.html#af3022bd13e95bf356e01b8420aefb5df":[34,0,38,6],
 "structecm__params__t.html":[34,0,39],
 "structecm__params__t.html#a2ce46e3a0cb24d461cec5712cca46ca1":[34,0,39,2],
@@ -245,9 +249,5 @@ var NAVTREEINDEX19 =
 "structsegment2__t.html#a1a5964ed780b78276dac6d308db9006f":[34,0,123,0],
 "structsegment2__t.html#a60428cfa5e7b71227e3275287d6227bc":[34,0,123,1],
 "structsoc__ukf__params__t.html":[34,0,124],
-"structsoc__ukf__params__t.html#a5df553ce4fa22673808f76d4e881129f":[34,0,124,3],
-"structsoc__ukf__params__t.html#a6f54b6cedd1d85678d112ac25a6008bc":[34,0,124,0],
-"structsoc__ukf__params__t.html#a734ae5d5763b8281e6be4cc87d48bd05":[34,0,124,5],
-"structsoc__ukf__params__t.html#a8a6998d3e5c4e766765de0b7b04224ab":[34,0,124,4],
-"structsoc__ukf__params__t.html#ab723df0ff0b7672595bbc7f9f54f8eee":[34,0,124,2]
+"structsoc__ukf__params__t.html#a5df553ce4fa22673808f76d4e881129f":[34,0,124,3]
 };

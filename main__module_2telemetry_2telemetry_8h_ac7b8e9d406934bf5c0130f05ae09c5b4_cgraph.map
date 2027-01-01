@@ -1,0 +1,7 @@
+<map id="report_telemetry_8hz" name="report_telemetry_8hz">
+<area shape="rect" id="Node000001" title="Reports telemetry data at 8 Hz rate Includes: Thermal stats." alt="" coords="5,31,147,56"/>
+<area shape="rect" id="Node000002" href="$adbms_8h.html#aa450eb9eaee8eefdb98574259f0bdedf" title="Get the latest onboard PCB temperature (Celsius) for a specific module and board thermistor." alt="" coords="195,5,363,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="146,32,179,28,180,33,147,37"/>
+<area shape="rect" id="Node000003" href="$adbms_8h.html#a6f6ef5a061ea48c88c53059b3f78be53" title="Get the latest cell thermistor temperature (Celsius) for a specific module and cell thermistor." alt="" coords="201,55,357,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="147,49,186,54,185,59,146,54"/>
+</map>

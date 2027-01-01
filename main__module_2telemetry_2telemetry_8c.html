@@ -110,6 +110,7 @@ $(function(){initNavTree('main__module_2telemetry_2telemetry_8c.html',''); initR
 <code>#include &quot;can_library/generated/can_version.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="bootloader__common_8h_source.html">bootloader/bootloader_common.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="phal__G4_2adc_2adc_8h_source.html">phal_G4/adc/adc.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="clamp_8h_source.html">utils/clamp.h</a>&quot;</code><br />
 <code>#include &quot;main.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="powertrain_8h_source.html">powertrain.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -125,6 +126,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a14fa998ab27981c4409143eae0bde0e1" id="r_a14fa998ab27981c4409143eae0bde0e1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14fa998ab27981c4409143eae0bde0e1">report_telemetry_50hz</a> (void)</td></tr>
 <tr class="memdesc:a14fa998ab27981c4409143eae0bde0e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 50 Hz rate Includes: VBATT and VMC HV voltages.  <br /></td></tr>
 <tr class="separator:a14fa998ab27981c4409143eae0bde0e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7b8e9d406934bf5c0130f05ae09c5b4" id="r_ac7b8e9d406934bf5c0130f05ae09c5b4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7b8e9d406934bf5c0130f05ae09c5b4">report_telemetry_8hz</a> (void)</td></tr>
+<tr class="memdesc:ac7b8e9d406934bf5c0130f05ae09c5b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 8 Hz rate Includes: Pack thermal summary forwarded to the E-Meter on MCAN.  <br /></td></tr>
+<tr class="separator:ac7b8e9d406934bf5c0130f05ae09c5b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d0a75c0aee5808a962691e3973ee968" id="r_a6d0a75c0aee5808a962691e3973ee968"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d0a75c0aee5808a962691e3973ee968">report_telemetry_1hz</a> (void)</td></tr>
 <tr class="memdesc:a6d0a75c0aee5808a962691e3973ee968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports telemetry data at 1 Hz rate Includes: AMK FSM states.  <br /></td></tr>
 <tr class="separator:a6d0a75c0aee5808a962691e3973ee968"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -241,6 +245,26 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" frameborder="0" src="main__module_2telemetry_2telemetry_8c_a14fa998ab27981c4409143eae0bde0e1_icgraph.svg" width="256" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
+
+</div>
+</div>
+<a id="ac7b8e9d406934bf5c0130f05ae09c5b4" name="ac7b8e9d406934bf5c0130f05ae09c5b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7b8e9d406934bf5c0130f05ae09c5b4">&#9670;&#160;</a></span>report_telemetry_8hz()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void report_telemetry_8hz </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reports telemetry data at 8 Hz rate Includes: Pack thermal summary forwarded to the E-Meter on MCAN. </p>
+<p>Reports telemetry data at 8 Hz rate Includes: Thermal stats. </p>
 
 </div>
 </div>

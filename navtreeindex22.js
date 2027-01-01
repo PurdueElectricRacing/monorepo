@@ -1,5 +1,9 @@
 var NAVTREEINDEX22 =
 {
+"usb__priv_8c.html#a3b7fdac0fb67607273cf7aabc6f8494f":[35,0,1,0,12,12,2,18],
+"usb__priv_8c.html#a42c22576a1f6dd626e947d9a95ff6433":[35,0,1,0,12,12,2,6],
+"usb__priv_8c.html#a5d4db77e61b126198a743fb5f9f52ffa":[35,0,1,0,12,12,2,31],
+"usb__priv_8c.html#a60613d1b017746f55ada4a2d5411f49e":[35,0,1,0,12,12,2,37],
 "usb__priv_8c.html#a6a84dcb07b21e54a2b506cec9165693b":[35,0,1,0,12,12,2,16],
 "usb__priv_8c.html#a7312b4dfb274b8c4e34c683499ad5e76":[35,0,1,0,12,12,2,1],
 "usb__priv_8c.html#a7a65179705ed513c172183fd44417b8a":[35,0,1,0,12,12,2,3],

@@ -23,7 +23,7 @@ var searchData=
   ['telemetry_5f1hz_5fperiod_5fms_20',['TELEMETRY_1HZ_PERIOD_MS',['../main__module_2telemetry_2telemetry_8h.html#a80e49f2161ae570d3daff89c3451bea7',1,'TELEMETRY_1HZ_PERIOD_MS:&#160;telemetry.h'],['../torque__vector_2telemetry_2telemetry_8h.html#a80e49f2161ae570d3daff89c3451bea7',1,'TELEMETRY_1HZ_PERIOD_MS:&#160;telemetry.h']]],
   ['telemetry_5f25hz_5fperiod_5fms_21',['TELEMETRY_25HZ_PERIOD_MS',['../dashboard_2telemetry_2telemetry_8h.html#a2e5d792065c1034b16b562a9900de9e0',1,'TELEMETRY_25HZ_PERIOD_MS:&#160;telemetry.h'],['../torque__vector_2telemetry_2telemetry_8h.html#a2e5d792065c1034b16b562a9900de9e0',1,'TELEMETRY_25HZ_PERIOD_MS:&#160;telemetry.h']]],
   ['telemetry_5f50hz_5fperiod_5fms_22',['TELEMETRY_50HZ_PERIOD_MS',['../main__module_2telemetry_2telemetry_8h.html#ad36b8024209724e842416047ea98c6aa',1,'telemetry.h']]],
-  ['telemetry_5f8hz_5fperiod_5fms_23',['TELEMETRY_8HZ_PERIOD_MS',['../a__box_2telemetry_2telemetry_8h.html#a3105b27fadc78e1d378148b2ed55550e',1,'telemetry.h']]],
+  ['telemetry_5f8hz_5fperiod_5fms_23',['TELEMETRY_8HZ_PERIOD_MS',['../a__box_2telemetry_2telemetry_8h.html#a3105b27fadc78e1d378148b2ed55550e',1,'TELEMETRY_8HZ_PERIOD_MS:&#160;telemetry.h'],['../main__module_2telemetry_2telemetry_8h.html#a3105b27fadc78e1d378148b2ed55550e',1,'TELEMETRY_8HZ_PERIOD_MS:&#160;telemetry.h']]],
   ['temp_5fcritical_24',['TEMP_CRITICAL',['../colors_8h.html#a2e9834b06668aca3218d6f5d3d6716b9',1,'colors.h']]],
   ['temp_5fdisplay_5fcolor_25',['temp_display_color',['../colors_8h.html#ac89667e0f076e58ef33f7498cefe9195',1,'colors.h']]],
   ['temp_5fwarning_26',['TEMP_WARNING',['../colors_8h.html#a7fff59e62776da3a754fe6276eb8dd57',1,'colors.h']]],
