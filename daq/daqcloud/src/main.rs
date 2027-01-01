@@ -4,6 +4,8 @@ mod rate_limit;
 mod routes;
 mod state;
 mod static_files;
+#[cfg(test)]
+mod tests;
 
 use clap::Parser as _;
 use std::{io, net, num, path};

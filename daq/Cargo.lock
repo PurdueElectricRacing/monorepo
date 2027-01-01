@@ -1427,11 +1427,16 @@ dependencies = [
  "daqcore",
  "daqstore",
  "env_logger",
+ "flate2",
  "http",
+ "http-body-util",
  "log",
  "lru",
  "serde",
+ "serde_json",
+ "tempfile",
  "tokio",
+ "tower",
  "tower-http",
 ]
 
