@@ -672,9 +672,9 @@ impl ViewerModel {
                     ui.label("Open a pane to start plotting.");
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        for (label, make_pane) in pane::Pane::STANDARD_OPTIONS {
-                            if ui.button(format!("+ {label}")).clicked() {
-                                pending_actions.push(action::Action::AddPane(make_pane()));
+                        for option in pane::Pane::STANDARD_OPTIONS {
+                            if ui.button(format!("+ {}", option.label)).clicked() {
+                                pending_actions.push(action::Action::AddPane((option.build)()));
                             }
                         }
                     });

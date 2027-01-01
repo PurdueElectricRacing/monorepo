@@ -212,10 +212,10 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 viewer.apply(action, &mut effects);
             }
             17 => {
-                let (_, make_pane) = daqviewer::pane::Pane::STANDARD_OPTIONS
+                let option = daqviewer::pane::Pane::STANDARD_OPTIONS
                     [rng.usize(0..daqviewer::pane::Pane::STANDARD_OPTIONS.len())];
                 viewer.apply(
-                    daqviewer::action::Action::AddPane(make_pane()),
+                    daqviewer::action::Action::AddPane((option.build)()),
                     &mut effects,
                 );
             }

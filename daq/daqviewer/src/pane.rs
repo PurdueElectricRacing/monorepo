@@ -10,12 +10,30 @@ pub enum Pane {
     Custom { kind: String, id: String },
 }
 
+#[derive(Clone, Copy)]
+pub struct PaneOption {
+    pub label: &'static str,
+    pub build: fn() -> Pane,
+}
+
 impl Pane {
-    pub const STANDARD_OPTIONS: [(&'static str, fn() -> Self); 4] = [
-        ("Line Plot", Self::line_plot),
-        ("Scatter Plot", Self::scatter_plot),
-        ("GPS Plot", Self::gps_plot),
-        ("State Lane", Self::state_lane),
+    pub const STANDARD_OPTIONS: [PaneOption; 4] = [
+        PaneOption {
+            label: "Line Plot",
+            build: Self::line_plot,
+        },
+        PaneOption {
+            label: "Scatter Plot",
+            build: Self::scatter_plot,
+        },
+        PaneOption {
+            label: "GPS Plot",
+            build: Self::gps_plot,
+        },
+        PaneOption {
+            label: "State Lane",
+            build: Self::state_lane,
+        },
     ];
 
     pub fn line_plot() -> Self {
