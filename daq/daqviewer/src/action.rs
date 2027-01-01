@@ -83,6 +83,7 @@ pub enum Action {
     AddPane(pane::Pane),
     RemovePane(egui_tiles::TileId),
     RetryFailedFetches,
+    OpenLoadErrors,
     RequestShareLink,
     CopyOrDownload(CopyOrDownloadPayload),
     DownloadFile {

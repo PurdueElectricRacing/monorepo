@@ -1,18 +1,30 @@
 #[cfg(test)]
 mod tests;
 
+use crate::action;
+
 const SAFE_MARGIN: f32 = 16.0;
 const CHROME_OVERHEAD: egui::Vec2 = egui::vec2(24.0, 48.0);
 const DEFAULT_FOOTER_HEIGHT: f32 = 36.0;
 const NOTICE_DEFAULT_SIZE: egui::Vec2 = egui::vec2(420.0, 260.0);
+const COPY_FALLBACK_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 280.0);
+const LOAD_ERRORS_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 320.0);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoadErrorEntry {
+    pub label: String,
+    pub error: String,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Modal {
     Notice { title: String, body: String },
+    CopyFallback(action::CopyOrDownloadPayload),
+    LoadErrors { entries: Vec<LoadErrorEntry> },
 }
 
 impl Modal {
-    pub fn show(&self, ctx: &egui::Context) -> bool {
+    pub fn show(&self, ctx: &egui::Context, pending_actions: &mut Vec<action::Action>) -> bool {
         match self {
             Self::Notice { title, body } => {
                 let mut close_clicked = false;
@@ -35,8 +47,125 @@ impl Modal {
                 );
                 closed || close_clicked
             }
+            Self::CopyFallback(payload) => show_copy_fallback(ctx, payload, pending_actions),
+            Self::LoadErrors { entries } => show_load_errors(ctx, entries, pending_actions),
         }
     }
+}
+
+fn show_copy_fallback(
+    ctx: &egui::Context,
+    payload: &action::CopyOrDownloadPayload,
+    pending_actions: &mut Vec<action::Action>,
+) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    let seen_pass_id = egui::Id::unique("daqviewer_copy_fallback_seen_pass");
+    let just_opened = ctx.data_mut(|data| {
+        let prev = data.get_temp::<u64>(seen_pass_id);
+        data.insert_temp(seen_pass_id, pass);
+        prev.is_none_or(|p| p.saturating_add(1) != pass)
+    });
+
+    let text_id = egui::Id::unique("daqviewer_copy_fallback_text");
+    let mut close_clicked = false;
+    let closed = show_dialog(
+        ctx,
+        DialogConfig {
+            id: egui::Id::unique("daqviewer_copy_fallback_overlay"),
+            title: &payload.title,
+            default_size: COPY_FALLBACK_DEFAULT_SIZE,
+        },
+        |ui| {
+            ui.label(
+                "Clipboard access is unavailable over plain HTTP. Press Ctrl+C / Cmd+C to copy, or download as a file.",
+            );
+        },
+        |ui| {
+            let mut text = payload.text.as_str();
+            let output = egui::TextEdit::multiline(&mut text)
+                .id(text_id)
+                .code_editor()
+                .desired_width(f32::INFINITY)
+                .show(ui);
+            if just_opened {
+                output.response.request_focus();
+                let mut state = output.state;
+                let end = egui::text::CCursor::new(payload.text.chars().count());
+                state
+                    .cursor
+                    .set_char_range(Some(egui::text::CCursorRange::two(
+                        egui::text::CCursor::new(0),
+                        end,
+                    )));
+                state.store(ctx, text_id);
+            }
+        },
+        |ui| {
+            ui.horizontal(|ui| {
+                let download_label = if payload.filename.is_empty() {
+                    "Download".to_owned()
+                } else {
+                    format!("Download {}", payload.filename)
+                };
+                if ui.button(download_label).clicked() {
+                    pending_actions.push(action::Action::DownloadFile {
+                        filename: payload.filename.clone(),
+                        mime: payload.mime.clone(),
+                        bytes: payload.text.as_bytes().to_vec(),
+                    });
+                }
+                if ui.button("Close").clicked() {
+                    close_clicked = true;
+                }
+            });
+        },
+    );
+    closed || close_clicked
+}
+
+fn show_load_errors(
+    ctx: &egui::Context,
+    entries: &[LoadErrorEntry],
+    pending_actions: &mut Vec<action::Action>,
+) -> bool {
+    let mut close_clicked = false;
+    let closed = show_dialog(
+        ctx,
+        DialogConfig {
+            id: egui::Id::unique("daqviewer_load_errors_overlay"),
+            title: "Load Errors",
+            default_size: LOAD_ERRORS_DEFAULT_SIZE,
+        },
+        |ui| {
+            let noun = if entries.len() == 1 {
+                "request"
+            } else {
+                "requests"
+            };
+            ui.label(format!("{} failed {noun}.", entries.len()));
+        },
+        |ui| {
+            for (idx, entry) in entries.iter().enumerate() {
+                if idx > 0 {
+                    ui.separator();
+                }
+                ui.strong(&entry.label);
+                ui.label(&entry.error);
+            }
+        },
+        |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("Retry").clicked() {
+                    pending_actions.push(action::Action::RetryFailedFetches);
+                    close_clicked = true;
+                }
+                if ui.button("Close").clicked() {
+                    close_clicked = true;
+                }
+            });
+        },
+    );
+    closed || close_clicked
 }
 
 #[derive(Clone, Copy, Debug)]

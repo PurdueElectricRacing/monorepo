@@ -426,6 +426,13 @@ impl ViewerModel {
                 self.catalog_errors.clear();
                 self.needs_repaint = true;
             }
+            action::Action::OpenLoadErrors => {
+                let entries = self.load_errors();
+                if !entries.is_empty() {
+                    self.overlay = Some(ui::overlay::Modal::LoadErrors { entries });
+                    self.needs_repaint = true;
+                }
+            }
             action::Action::RequestShareLink => {
                 effects.push(effect::Effect::CopyShareUrl);
             }
@@ -530,6 +537,66 @@ impl ViewerModel {
         self.catalog_errors.len() + superdbc_failures + tile_failures
     }
 
+    pub fn load_errors(&self) -> Vec<ui::overlay::LoadErrorEntry> {
+        let mut entries = Vec::new();
+
+        for (source, error) in &self.catalog_errors {
+            let label = match source {
+                effect::CatalogSource::Local => "Catalog (Local)",
+                effect::CatalogSource::Remote => "Catalog (Remote)",
+            };
+            entries.push(ui::overlay::LoadErrorEntry {
+                label: label.to_owned(),
+                error: error.clone(),
+            });
+        }
+
+        let mut superdbc_errors: Vec<(&str, &str)> = self
+            .superdbc_states
+            .iter()
+            .filter_map(|(hash, state)| match state {
+                LoadState::Failed(err) => Some((hash.as_str(), err.as_str())),
+                LoadState::InFlight => None,
+            })
+            .collect();
+        superdbc_errors.sort_by_key(|(hash, _)| *hash);
+        for (hash, error) in superdbc_errors {
+            let short_hash: String = hash.chars().take(12).collect();
+            entries.push(ui::overlay::LoadErrorEntry {
+                label: format!("SuperDBC {short_hash}"),
+                error: error.to_owned(),
+            });
+        }
+
+        let mut tile_errors: Vec<(&daqcore::query::tile::TileKey, &str)> = self
+            .tile_states
+            .iter()
+            .filter_map(|(key, state)| match state {
+                LoadState::Failed(err) => Some((key, err.as_str())),
+                LoadState::InFlight => None,
+            })
+            .collect();
+        tile_errors.sort_by(|(a, _), (b, _)| {
+            a.partition_id
+                .cmp(&b.partition_id)
+                .then_with(|| a.signal_key.cmp(&b.signal_key))
+                .then_with(|| a.lod.as_str().cmp(b.lod.as_str()))
+        });
+        for (key, error) in tile_errors {
+            entries.push(ui::overlay::LoadErrorEntry {
+                label: format!(
+                    "Tile {} · {} ({})",
+                    key.partition_id,
+                    key.signal_key,
+                    key.lod.as_str()
+                ),
+                error: error.to_owned(),
+            });
+        }
+
+        entries
+    }
+
     /// Queue fetches for SuperDBCs referenced by the active day's partitions that are not loaded.
     pub fn request_active_superdbcs(&mut self, effects: &mut Vec<effect::Effect>) {
         let partitions = self.active_partitions();
@@ -621,7 +688,7 @@ impl ViewerModel {
         });
 
         if let Some(modal) = &self.overlay
-            && modal.show(&ctx)
+            && modal.show(&ctx, &mut pending_actions)
         {
             pending_actions.push(action::Action::CloseOverlay);
         }
