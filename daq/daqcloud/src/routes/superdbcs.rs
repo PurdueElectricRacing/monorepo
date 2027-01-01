@@ -1,13 +1,13 @@
-use crate::{consts, error, state};
+use crate::{consts, error, routes, state};
 use std::io;
 
 pub async fn get_superdbc(
     axum::extract::State(app_state): axum::extract::State<state::AppState>,
     axum::extract::Path(sha256): axum::extract::Path<String>,
 ) -> Result<impl axum::response::IntoResponse, error::ApiError> {
-    let bytes = tokio::task::spawn_blocking(move || {
+    let bytes = routes::run_blocking(move || {
         app_state
-            .superdbcs()
+            .superdbcs
             .load_bytes(&sha256)
             .map_err(|err| match err {
                 daqstore::superdbc_archive::ArchiveError::InvalidHash(hash) => {
@@ -21,8 +21,7 @@ pub async fn get_superdbc(
                 other => error::ApiError::Internal(other.to_string()),
             })
     })
-    .await
-    .map_err(|err| error::ApiError::Internal(format!("superdbc task failed: {err}")))??;
+    .await?;
 
     let headers = [
         (http::header::CONTENT_TYPE, "application/json"),

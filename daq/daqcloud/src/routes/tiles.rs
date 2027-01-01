@@ -1,4 +1,4 @@
-use crate::{consts, error, state};
+use crate::{consts, error, routes, state};
 
 #[derive(serde::Deserialize)]
 pub struct SeriesQuery {
@@ -25,7 +25,7 @@ pub async fn get_series(
         ))
     })?;
 
-    let bytes = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, error::ApiError> {
+    let bytes = routes::run_blocking(move || {
         let reader = app_state.partition_reader(&partition_id)?;
         let series = reader
             .read_signal(&signal, tier, None)
@@ -34,8 +34,7 @@ pub async fn get_series(
             .to_postcard_bytes()
             .map_err(|err| error::ApiError::Internal(format!("postcard encode failed: {err}")))
     })
-    .await
-    .map_err(|err| error::ApiError::Internal(format!("tile task failed: {err}")))??;
+    .await?;
 
     let headers = [
         (http::header::CONTENT_TYPE, "application/octet-stream"),

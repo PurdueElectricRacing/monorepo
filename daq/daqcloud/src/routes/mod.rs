@@ -26,6 +26,16 @@ pub fn router(app_state: state::AppState) -> axum::Router {
         .with_state(app_state)
 }
 
+async fn run_blocking<T, F>(work: F) -> Result<T, error::ApiError>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, error::ApiError> + Send + 'static,
+{
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|err| error::ApiError::Internal(format!("blocking task failed: {err}")))?
+}
+
 async fn healthz() -> &'static str {
     "ok\n"
 }
