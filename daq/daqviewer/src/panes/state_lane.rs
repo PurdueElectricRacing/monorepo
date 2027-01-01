@@ -244,7 +244,7 @@ fn show_lane_label(
     let badge = active_playhead_ms
         .and_then(|utc_ms| active_interval_at(lane.intervals(), utc_ms))
         .map(|iv| {
-            let resolved = resolve_label(iv, lane.fault_priority);
+            let resolved = resolve_label(iv);
             let color = interval_color(iv.raw_int, lane.fault_priority, palette);
             (resolved, color)
         });
@@ -296,7 +296,7 @@ fn show_lane_strip(
             continue;
         };
 
-        let label = resolve_label(iv, lane.fault_priority);
+        let label = resolve_label(iv);
         let fill = interval_color(iv.raw_int, lane.fault_priority, palette);
         painter.rect_filled(
             bar_rect,
@@ -396,24 +396,13 @@ fn fault_color(
     }
 }
 
-fn resolve_label(
-    interval: &daqcore::series::DiscreteInterval,
-    fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
-) -> Cow<'_, str> {
+fn resolve_label(interval: &daqcore::series::DiscreteInterval) -> Cow<'_, str> {
     if !interval.label.is_empty()
         && !interval
             .label
             .starts_with(daqcore::ingest::states::UNKNOWN_LABEL_PREFIX)
     {
-        return Cow::Borrowed(&interval.label);
-    }
-
-    if let Some(priority) = fault_priority {
-        if interval.raw_int == 0 {
-            Cow::Borrowed("OK (0)")
-        } else {
-            Cow::Owned(format!("{} ({})", fault_badge(priority), interval.raw_int))
-        }
+        Cow::Borrowed(&interval.label)
     } else {
         Cow::Owned(interval.raw_int.to_string())
     }
@@ -424,18 +413,10 @@ fn interval_color(
     fault_priority: Option<daqcore::superdbc::message::FaultPriority>,
     palette: &ui::theme::Palette,
 ) -> egui::Color32 {
-    if let Some(priority) = fault_priority {
-        return if raw_int == 0 {
-            palette.success
-        } else {
-            fault_color(priority, palette)
-        };
-    }
-
-    if raw_int == 0 {
-        palette.muted_text
-    } else {
-        palette.trace_color(raw_int.unsigned_abs() as usize)
+    match fault_priority {
+        Some(_) if raw_int == 0 => palette.muted_text,
+        Some(priority) => fault_color(priority, palette),
+        None => palette.trace_color(raw_int.unsigned_abs() as usize),
     }
 }
 
