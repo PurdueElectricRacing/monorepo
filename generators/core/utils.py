@@ -55,8 +55,8 @@ def get_git_hash() -> str:
                                 capture_output=True, text=True, check=True)
         return result.stdout.strip()
     except (subprocess.CalledProcessError, FileNotFoundError) as err:
-        print_as_error(f"Failed to determine git hash ({err}); falling back to 'unknown' (0xFFFFFFFFU)")
-        return "unknown"
+        print_as_error(f"Failed to determine git hash ({err}); falling back to '0'")
+        return "0"
 
 def get_jinja_env() -> Environment:
     env = Environment(
