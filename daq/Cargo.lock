@@ -1399,14 +1399,10 @@ dependencies = [
  "daqstore",
  "env_logger",
  "http",
- "http-body-util",
  "log",
  "lru",
  "serde",
- "serde_json",
- "tempfile",
  "tokio",
- "tower",
 ]
 
 [[package]]
@@ -1460,7 +1456,6 @@ dependencies = [
  "log",
  "parquet",
  "sha2 0.11.3",
- "tempfile",
  "thiserror 2.0.27",
 ]
 

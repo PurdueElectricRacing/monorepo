@@ -1,3 +1,8 @@
+mod consts;
+mod error;
+mod routes;
+mod state;
+
 use clap::Parser as _;
 use std::{io, net, path};
 
@@ -7,10 +12,10 @@ use std::{io, net, path};
     about = "Stateless HTTP telemetry server over daqstore"
 )]
 struct Cli {
-    #[arg(long, env = "DAQCLOUD_BIND", default_value_t = daqcloud::consts::DEFAULT_BIND_ADDR)]
+    #[arg(long, env = "DAQCLOUD_BIND", default_value_t = consts::DEFAULT_BIND_ADDR)]
     bind: net::SocketAddr,
 
-    #[arg(long, env = "DAQCLOUD_STORE_DIR", default_value = daqcloud::consts::DEFAULT_STORE_DIR)]
+    #[arg(long, env = "DAQCLOUD_STORE_DIR", default_value = consts::DEFAULT_STORE_DIR)]
     store_dir: path::PathBuf,
 }
 
@@ -19,9 +24,9 @@ async fn main() -> io::Result<()> {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
     let cli = Cli::parse();
-    let state = daqcloud::AppState::open(&cli.store_dir)
+    let app_state = state::AppState::open(&cli.store_dir)
         .map_err(|err| io::Error::other(format!("failed to open daqstore: {err}")))?;
-    let app = daqcloud::build_router(state);
+    let app = routes::router(app_state);
 
     let listener = tokio::net::TcpListener::bind(cli.bind).await?;
     log::info!(

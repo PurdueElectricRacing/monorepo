@@ -162,16 +162,7 @@ impl SuperDbcBlob {
     }
 }
 
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    diesel::Queryable,
-    diesel::Selectable,
-    diesel::Insertable,
-    diesel::AsChangeset,
-)]
+#[derive(Debug, Clone, PartialEq, Eq, diesel::Queryable, diesel::Selectable)]
 #[diesel(table_name = db::schema::derived_signals)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct DerivedSignalRow {
@@ -186,19 +177,6 @@ pub struct DerivedSignalRow {
 }
 
 impl DerivedSignalRow {
-    pub fn from_core(def: &daqcore::catalog::DerivedSignalDef) -> Self {
-        Self {
-            formula_id: def.formula_id.clone(),
-            display_name: def.display_name.clone(),
-            category: def.category.clone(),
-            expression: def.expression.clone(),
-            unit: def.unit.clone(),
-            description: def.description.clone(),
-            updated_at_ms: def.updated_at_ms,
-            deleted: def.deleted,
-        }
-    }
-
     pub fn into_core(self) -> daqcore::catalog::DerivedSignalDef {
         daqcore::catalog::DerivedSignalDef {
             formula_id: self.formula_id,

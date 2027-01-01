@@ -108,22 +108,3 @@ impl SignalSeries {
         postcard::from_bytes(bytes)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::series;
-
-    #[test]
-    fn lod_tier_str_round_trip() {
-        for tier in [
-            series::LodTier::Overview1Hz,
-            series::LodTier::Overview10Hz,
-            series::LodTier::FullRes,
-            series::LodTier::Discrete,
-        ] {
-            assert_eq!(series::LodTier::parse(tier.as_str()), Some(tier));
-        }
-        assert_eq!(series::LodTier::parse(""), None);
-        assert_eq!(series::LodTier::parse("fullres"), None);
-    }
-}

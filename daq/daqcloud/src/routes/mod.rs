@@ -2,9 +2,9 @@ mod catalog;
 mod superdbcs;
 mod tiles;
 
-use crate::{AppState, error};
+use crate::{error, state};
 
-pub fn router(state: AppState) -> axum::Router {
+pub fn router(app_state: state::AppState) -> axum::Router {
     let api_v1 = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(
@@ -23,7 +23,7 @@ pub fn router(state: AppState) -> axum::Router {
     axum::Router::new()
         .route("/healthz", axum::routing::get(healthz))
         .nest("/api", api)
-        .with_state(state)
+        .with_state(app_state)
 }
 
 async fn healthz() -> &'static str {

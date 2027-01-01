@@ -1,12 +1,12 @@
-use crate::{AppState, consts, error};
+use crate::{consts, error, state};
 use std::io;
 
 pub async fn get_superdbc(
-    axum::extract::State(state): axum::extract::State<AppState>,
+    axum::extract::State(app_state): axum::extract::State<state::AppState>,
     axum::extract::Path(sha256): axum::extract::Path<String>,
 ) -> Result<impl axum::response::IntoResponse, error::ApiError> {
     let bytes = tokio::task::spawn_blocking(move || {
-        state
+        app_state
             .superdbcs()
             .load_bytes(&sha256)
             .map_err(|err| match err {

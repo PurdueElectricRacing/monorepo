@@ -1,7 +1,4 @@
-pub mod consts;
-pub mod error;
-pub mod routes;
-
+use crate::{consts, error};
 use std::{path, sync};
 
 type ReaderCache = lru::LruCache<String, sync::Arc<daqstore::partition::reader::PartitionReader>>;
@@ -80,8 +77,4 @@ impl AppState {
             .put(partition_id.to_owned(), sync::Arc::clone(&reader));
         Ok(reader)
     }
-}
-
-pub fn build_router(state: AppState) -> axum::Router {
-    routes::router(state)
 }

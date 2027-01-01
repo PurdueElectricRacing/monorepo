@@ -1,4 +1,4 @@
-use crate::{AppState, consts, error};
+use crate::{consts, error, state};
 
 #[derive(serde::Deserialize)]
 pub struct SeriesQuery {
@@ -7,7 +7,7 @@ pub struct SeriesQuery {
 }
 
 pub async fn get_series(
-    axum::extract::State(state): axum::extract::State<AppState>,
+    axum::extract::State(app_state): axum::extract::State<state::AppState>,
     axum::extract::Path(partition_id): axum::extract::Path<String>,
     axum::extract::Query(query): axum::extract::Query<SeriesQuery>,
 ) -> Result<impl axum::response::IntoResponse, error::ApiError> {
@@ -26,7 +26,7 @@ pub async fn get_series(
     })?;
 
     let bytes = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, error::ApiError> {
-        let reader = state.partition_reader(&partition_id)?;
+        let reader = app_state.partition_reader(&partition_id)?;
         let series = reader
             .read_signal(&signal, tier, None)
             .map_err(|err| error::ApiError::Internal(err.to_string()))?;

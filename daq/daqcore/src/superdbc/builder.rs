@@ -83,11 +83,6 @@ impl DatabaseBuilder {
 
     /// Compile the registered signals into a validated SuperDBC database.
     pub fn build(self) -> Result<superdbc::database::Database, superdbc::error::ParseError> {
-        superdbc::database::Database::from_document(self.build_document()?)
-    }
-
-    /// Build the raw SuperDBC document model for serialization or archiving.
-    pub fn build_document(self) -> Result<superdbc::model::Document, superdbc::error::ParseError> {
         let mut messages = Vec::with_capacity(self.by_message.len());
         for (idx, (msg_name, sigs)) in self.by_message.into_iter().enumerate() {
             let mut compiled_sigs = Vec::with_capacity(sigs.len());
@@ -202,6 +197,6 @@ impl DatabaseBuilder {
             },
             buses,
         };
-        Ok(document)
+        superdbc::database::Database::from_document(document)
     }
 }
