@@ -135,8 +135,8 @@ pub struct ViewerModel {
     pub zoom_factor: f32,
     pub theme: ui::theme::Theme,
     pub tile_states: HashMap<daqcore::query::tile::TileKey, LoadState>,
-    pub superdbc_states: HashMap<String, LoadState>,
-    pub catalog_errors: BTreeMap<effect::CatalogSource, String>,
+    superdbc_states: HashMap<String, LoadState>,
+    catalog_errors: BTreeMap<effect::CatalogSource, String>,
     top_bar: ui::top_bar::TopBar,
     pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
@@ -523,7 +523,7 @@ impl ViewerModel {
         self.needs_repaint = true;
     }
 
-    pub fn load_error_count(&self) -> usize {
+    fn load_error_count(&self) -> usize {
         let tile_failures = self
             .tile_states
             .values()
@@ -537,7 +537,7 @@ impl ViewerModel {
         self.catalog_errors.len() + superdbc_failures + tile_failures
     }
 
-    pub fn load_errors(&self) -> Vec<ui::overlay::LoadErrorEntry> {
+    fn load_errors(&self) -> Vec<ui::overlay::LoadErrorEntry> {
         let mut entries = Vec::new();
 
         for (source, error) in &self.catalog_errors {
@@ -595,12 +595,6 @@ impl ViewerModel {
         }
 
         entries
-    }
-
-    /// Queue fetches for SuperDBCs referenced by the active day's partitions that are not loaded.
-    pub fn request_active_superdbcs(&mut self, effects: &mut Vec<effect::Effect>) {
-        let partitions = self.active_partitions();
-        self.enqueue_missing_superdbcs(&partitions, effects);
     }
 
     /// Query cached tiles for one signal over the active timeline and queue fetches for misses.

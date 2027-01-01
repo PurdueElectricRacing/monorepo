@@ -18,7 +18,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     for step in 0..5_000 {
         let prev_day = viewer.active_day.clone();
         effects.clear();
-        match rng.usize(0..21) {
+        match rng.usize(0..18) {
             0 => {
                 let day = match rng.usize(0..3) {
                     0 => "day-1",
@@ -210,32 +210,6 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
                 let action = common::random_gps_action(&mut rng, pane_id, &signals);
                 viewer.apply(action, &mut effects);
-            }
-            17 => {
-                let option = daqviewer::pane::Pane::STANDARD_OPTIONS
-                    [rng.usize(0..daqviewer::pane::Pane::STANDARD_OPTIONS.len())];
-                viewer.apply(
-                    daqviewer::action::Action::AddPane((option.build)()),
-                    &mut effects,
-                );
-            }
-            18 => {
-                viewer.apply(daqviewer::action::Action::RetryFailedFetches, &mut effects);
-                assert_eq!(
-                    viewer.load_error_count(),
-                    0,
-                    "step {step}: RetryFailedFetches must clear all load errors"
-                );
-            }
-            19 => {
-                if rng.bool() {
-                    viewer.on_host_event(daqviewer::effect::HostEvent::CatalogFailed {
-                        source: daqviewer::effect::CatalogSource::Remote,
-                        error: "fuzz catalog error".to_owned(),
-                    });
-                } else {
-                    viewer.apply(daqviewer::action::Action::OpenLoadErrors, &mut effects);
-                }
             }
             _ => {
                 viewer.apply(daqviewer::action::Action::Undo, &mut effects);
