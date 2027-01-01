@@ -158,8 +158,9 @@ PHAL_GPIO_InitConfig_t gpio_config[] = {
 
 adbms_bms_t g_bms = {0};
 
-static constexpr float MIN_V_FOR_BALANCE     = 3.2f; // hardstop to prevent cell drain
-static constexpr float MIN_DELTA_FOR_BALANCE = 0.05f; // ~3% diff
+static constexpr float MIN_V_FOR_BALANCE         = 3.2f; // hardstop to prevent cell drain
+static constexpr float MIN_DELTA_FOR_BALANCE     = 0.05f; // ~3% diff
+static constexpr uint32_t BMS_SDC_PRE_BLANKING_MS = 650U; // > 0.56 s worst-case PRE\ release on SDC_27 & Charger_27
 
 extern void HardFault_Handler(void);
 void bms_task(void);
@@ -186,6 +187,8 @@ int main(void) {
     if (!PHAL_GPIO_init(gpio_config, countof(gpio_config))) {
         HardFault_Handler();
     }
+    // Hold BMS_SDC_CTRL LOW (no fault) at boot until after hardware PRE\ releases
+    PHAL_GPIO_write(BMS_SDC_CTRL_PORT, BMS_SDC_CTRL_PIN, false);
     imd_init();
 
     ADBMS_init(&g_bms, &bms_spi_ccw_config, &bms_spi_cw_config);
@@ -201,6 +204,10 @@ int main(void) {
     CAN_init();
 
     hv_soc_init();
+
+    // Start local A_BOX faults CLEAR so they do not false-trip the latching BMS SDC
+    // relay after the boot PRE\ blanking window expires
+    fault_library_clear_local_faults();
 
     START_CAN_TASKS();
     CAN_SEND_abox_init(WDG_get_CSR());
@@ -231,6 +238,7 @@ void bms_task(void) {
     update_fault(FAULT_ID_IMD, imd_faulted);
 
     // ADBMS
+    adbms_state_t prev_adbms_state = ADBMS_get_state(&g_bms);
     ADBMS_periodic(&g_bms, MIN_V_FOR_BALANCE, MIN_DELTA_FOR_BALANCE);
 
     // CAN
@@ -289,22 +297,32 @@ void bms_task(void) {
     bool bms_in_fatal = adbms_state == ADBMS_STATE_FATAL;
     update_fault(FAULT_ID_BMS_DISCONNECTED, bms_in_fatal);
 
-    // Output high for fault
-    bool bms_fault = is_latched(FAULT_ID_BMS_DISCONNECTED);
-    PHAL_GPIO_write(BMS_SDC_CTRL_PORT, BMS_SDC_CTRL_PIN, bms_fault);
+    // Only update pack/cell voltage & temperature faults after a completed, validated READ_LOOP cycle
+    bool has_valid_reading = (prev_adbms_state == ADBMS_STATE_READ_LOOP) && (adbms_state == ADBMS_STATE_READ_LOOP);
+    if (has_valid_reading) {
+        // Pack voltage checks
+        update_fault(FAULT_ID_PACK_FULL, sum_voltage);
+        update_fault(FAULT_ID_PACK_EMPTY, sum_voltage);
 
-    // Pack voltage checks
-    update_fault(FAULT_ID_PACK_FULL, sum_voltage);
-    update_fault(FAULT_ID_PACK_EMPTY, sum_voltage);
+        // Cell voltage bounds
+        update_fault(FAULT_ID_CELL_UNDERVOLTAGE, min_voltage);
+        update_fault(FAULT_ID_CELL_OVERVOLTAGE, max_voltage);
 
-    // Cell voltage bounds
-    update_fault(FAULT_ID_CELL_UNDERVOLTAGE, min_voltage);
-    update_fault(FAULT_ID_CELL_OVERVOLTAGE, max_voltage);
+        // Temperature related
+        update_fault(FAULT_ID_PACK_OVERTEMP, max_cell_temp);
+        update_fault(FAULT_ID_PACK_WARM, max_cell_temp);
+        update_fault(FAULT_ID_PACK_COLD, min_cell_temp);
+    }
 
-    // Temperature related
-    update_fault(FAULT_ID_PACK_OVERTEMP, max_cell_temp);
-    update_fault(FAULT_ID_PACK_WARM, max_cell_temp);
-    update_fault(FAULT_ID_PACK_COLD, min_cell_temp);
+    // Output high for fault (EV.7.3.4); hold LOW during hardware PRE\ release window
+    // so any boot-time fault produces a clean 0->1 rising edge after PRE\ goes HIGH
+    bool bms_fault = is_latched(FAULT_ID_BMS_DISCONNECTED)
+                  || is_latched(FAULT_ID_CELL_OVERVOLTAGE)
+                  || is_latched(FAULT_ID_CELL_UNDERVOLTAGE)
+                  || is_latched(FAULT_ID_PACK_OVERTEMP)
+                  || is_latched(FAULT_ID_PACK_COLD);
+    bool sdc_fault_out = (xTaskGetTickCount() >= BMS_SDC_PRE_BLANKING_MS) && bms_fault;
+    PHAL_GPIO_write(BMS_SDC_CTRL_PORT, BMS_SDC_CTRL_PIN, sdc_fault_out);
 }
 
 void HardFault_Handler() {
