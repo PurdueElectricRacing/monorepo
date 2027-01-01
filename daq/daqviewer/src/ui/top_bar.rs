@@ -1,4 +1,4 @@
-use crate::{action, model, ui};
+use crate::{action, model, pane, ui};
 use chrono::Datelike as _;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -19,6 +19,7 @@ pub struct TopBarInput<'a> {
     pub local_catalog: &'a daqcore::catalog::CatalogSnapshot,
     pub remote_catalog: Option<&'a daqcore::catalog::CatalogSnapshot>,
     pub playhead_confidence: Option<daqcore::ingest::clock::ClockConfidence>,
+    pub load_error_count: usize,
     pub theme: ui::theme::Theme,
     pub zoom_factor: f32,
     pub can_undo: bool,
@@ -267,6 +268,24 @@ impl TopBar {
                         let (label, color, tooltip) =
                             playhead_clock_badge(input.playhead_confidence, palette);
                         show_badge(ui, label, color, tooltip);
+                    }
+
+                    show_add_pane_menu(ui, palette, pending_actions);
+
+                    if input.load_error_count > 0 {
+                        let label = if input.load_error_count == 1 {
+                            "1 error".to_owned()
+                        } else {
+                            format!("{} errors", input.load_error_count)
+                        };
+                        if show_badge_button(
+                            ui,
+                            &label,
+                            palette.fault_error,
+                            "Show failed requests and retry",
+                        ) {
+                            pending_actions.push(action::Action::OpenLoadErrors);
+                        }
                     }
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -553,6 +572,38 @@ fn show_right_controls(
     if history_icon_button(ui, false, input.can_undo, palette, "Undo (Ctrl+Z)") {
         pending_actions.push(action::Action::Undo);
     }
+
+    ui.separator();
+
+    if ui
+        .small_button("Share")
+        .on_hover_text("Copy shareable link")
+        .clicked()
+    {
+        pending_actions.push(action::Action::RequestShareLink);
+    }
+}
+
+fn show_add_pane_menu(
+    ui: &mut egui::Ui,
+    palette: &ui::theme::Palette,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    let toggle_response = ui
+        .add(egui::Button::new(egui::RichText::new("+ Pane").small()).right_text("  "))
+        .on_hover_text("Add a visualization pane");
+    paint_dropdown_arrow(ui, toggle_response.rect, palette.axis_text);
+
+    egui::Popup::from_toggle_button_response(&toggle_response)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            for (label, make_pane) in pane::Pane::STANDARD_OPTIONS {
+                if ui.button(label).clicked() {
+                    pending_actions.push(action::Action::AddPane(make_pane()));
+                    ui.close();
+                }
+            }
+        });
 }
 
 fn history_icon_button(
@@ -624,15 +675,24 @@ fn paint_dropdown_arrow(ui: &egui::Ui, rect: egui::Rect, color: egui::Color32) {
     ));
 }
 
-fn show_badge(ui: &mut egui::Ui, label: &str, color: egui::Color32, tooltip: &str) {
+fn badge_button(label: &str, color: egui::Color32, sense: egui::Sense) -> egui::Button<'_> {
     let fill = color.gamma_multiply(BADGE_FILL_ALPHA);
     let stroke = color.gamma_multiply(BADGE_STROKE_ALPHA);
-    ui.add(
-        egui::Button::new(egui::RichText::new(label).small().strong().color(color))
-            .fill(fill)
-            .stroke(egui::Stroke::new(1.0_f32, stroke))
-            .corner_radius(3.0)
-            .sense(egui::Sense::hover()),
-    )
-    .on_hover_text(tooltip);
+    egui::Button::new(egui::RichText::new(label).small().strong().color(color))
+        .fill(fill)
+        .stroke(egui::Stroke::new(1.0_f32, stroke))
+        .corner_radius(3.0)
+        .sense(sense)
+}
+
+fn show_badge(ui: &mut egui::Ui, label: &str, color: egui::Color32, tooltip: &str) {
+    ui.add(badge_button(label, color, egui::Sense::hover()))
+        .on_hover_text(tooltip);
+}
+
+fn show_badge_button(ui: &mut egui::Ui, label: &str, color: egui::Color32, tooltip: &str) -> bool {
+    ui.add(badge_button(label, color, egui::Sense::click()))
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(tooltip)
+        .clicked()
 }

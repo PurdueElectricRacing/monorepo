@@ -11,6 +11,13 @@ pub enum Pane {
 }
 
 impl Pane {
+    pub const STANDARD_OPTIONS: [(&'static str, fn() -> Self); 4] = [
+        ("Line Plot", Self::line_plot),
+        ("Scatter Plot", Self::scatter_plot),
+        ("GPS Plot", Self::gps_plot),
+        ("State Lane", Self::state_lane),
+    ];
+
     pub fn line_plot() -> Self {
         Self::LinePlot { traces: Vec::new() }
     }

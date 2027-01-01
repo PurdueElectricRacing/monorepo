@@ -643,6 +643,7 @@ impl ViewerModel {
             local_catalog: &self.local_catalog,
             remote_catalog: self.remote_catalog.as_ref(),
             playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
+            load_error_count: self.load_error_count(),
             theme: self.theme,
             zoom_factor: self.zoom_factor,
             can_undo: self.undo.can_undo(),
@@ -666,8 +667,17 @@ impl ViewerModel {
         egui::CentralPanel::default().show(ui, |ui| {
             if self.layout.is_empty() {
                 ui.vertical_centered(|ui| {
+                    ui.add_space(24.0);
                     ui.heading("DAQ Viewer");
-                    ui.label("No panes open yet.");
+                    ui.label("Open a pane to start plotting.");
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        for (label, make_pane) in pane::Pane::STANDARD_OPTIONS {
+                            if ui.button(format!("+ {label}")).clicked() {
+                                pending_actions.push(action::Action::AddPane(make_pane()));
+                            }
+                        }
+                    });
                 });
             } else {
                 let mut behavior = pane::ViewerTileBehavior {
