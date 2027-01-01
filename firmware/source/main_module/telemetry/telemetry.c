@@ -40,6 +40,23 @@ void report_telemetry_50hz(void) {
 }
 
 /**
+ * @brief Reports telemetry data at 8 Hz rate
+ * Includes: Pack thermal summary forwarded to the E-Meter on MCAN
+ */
+static_assert(E_METER_TEMPERATURE_PERIOD_MS == TELEMETRY_8HZ_PERIOD_MS);
+void report_telemetry_8hz(void) {
+    if (can_data.bms_temps.is_stale()) {
+        return;
+    }
+
+    uint16_t max_cell_temp = (uint16_t)(can_data.bms_temps.max_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MAX_CELL_TEMP);
+    uint16_t min_cell_temp = (uint16_t)(can_data.bms_temps.min_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MIN_CELL_TEMP);
+    uint16_t avg_cell_temp = (uint16_t)(can_data.bms_temps.avg_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_AVG_CELL_TEMP);
+
+    CAN_SEND_e_meter_temperature(max_cell_temp, min_cell_temp, avg_cell_temp);
+}
+
+/**
  * @brief Reports telemetry data at 1 Hz rate
  * Includes: AMK FSM states
  */
