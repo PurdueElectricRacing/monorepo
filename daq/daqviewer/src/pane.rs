@@ -10,6 +10,26 @@ pub enum Pane {
     Custom { kind: String, id: String },
 }
 
+impl Pane {
+    pub fn line_plot() -> Self {
+        Self::LinePlot { traces: Vec::new() }
+    }
+
+    pub fn scatter_plot() -> Self {
+        Self::ScatterPlot(panes::scatter_plot::ScatterPlot::default())
+    }
+
+    pub fn gps_plot() -> Self {
+        Self::GpsPlot(panes::gps_plot::GpsPlot::default())
+    }
+
+    pub fn state_lane() -> Self {
+        Self::StateLane {
+            channels: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct PaneStates {
     pub line_plot: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
@@ -39,7 +59,7 @@ pub struct PaneContext<'a> {
     pub theme: ui::theme::Theme,
     pub partitions: &'a [daqcore::query::PartitionDescriptor],
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
-    pub tile_states: &'a mut HashMap<daqcore::query::tile::TileKey, model::TileLoadState>,
+    pub tile_states: &'a mut HashMap<daqcore::query::tile::TileKey, model::LoadState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -86,8 +106,8 @@ impl PaneContext<'_> {
         for res in results {
             for key in &res.missing_tiles {
                 match self.tile_states.get(key) {
-                    Some(model::TileLoadState::InFlight) => loading = true,
-                    Some(model::TileLoadState::Failed(_)) => has_failed = true,
+                    Some(model::LoadState::InFlight) => loading = true,
+                    Some(model::LoadState::Failed(_)) => has_failed = true,
                     None => {}
                 }
             }

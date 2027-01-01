@@ -153,7 +153,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                     .tile_states
                     .iter()
                     .filter_map(|(key, state)| {
-                        matches!(state, daqviewer::model::TileLoadState::Failed(_))
+                        matches!(state, daqviewer::model::LoadState::Failed(_))
                             .then_some(key.clone())
                     })
                     .collect();
@@ -164,7 +164,9 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 };
                 let _ = viewer.query_signal(signal, lod, &mut effects);
                 for eff in &effects {
-                    let daqviewer::effect::Effect::FetchTile(key) = eff;
+                    let daqviewer::effect::Effect::FetchTile(key) = eff else {
+                        panic!("step {step}: query_signal emitted unexpected effect {eff:?}");
+                    };
                     assert!(
                         !failed_before.contains(key),
                         "step {step}: FetchTile emitted for already-failed tile {key:?}"
@@ -175,7 +177,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                     );
                     assert_eq!(
                         viewer.tile_states.get(key),
-                        Some(&daqviewer::model::TileLoadState::InFlight),
+                        Some(&daqviewer::model::LoadState::InFlight),
                         "step {step}: FetchTile must record tile {key:?} as InFlight"
                     );
                     in_flight.push(key.clone());
@@ -219,7 +221,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 !viewer
                     .tile_states
                     .values()
-                    .any(|state| matches!(state, daqviewer::model::TileLoadState::Failed(_))),
+                    .any(|state| matches!(state, daqviewer::model::LoadState::Failed(_))),
                 "step {step}: changing active_day ({prev_day:?} -> {:?}) must clear failed tiles",
                 viewer.active_day,
             );

@@ -179,15 +179,16 @@ fn fuzz_egui_monkey_interaction_invariants() {
         output.textures_delta.clear();
 
         for effect in effects.drain(..) {
-            let daqviewer::effect::Effect::FetchTile(key) = effect;
-            if rng.usize(0..7) == 0 {
-                viewer.on_host_event(daqviewer::effect::HostEvent::TileFailed {
-                    key,
-                    error: "network error".to_owned(),
-                });
-            } else {
-                let series = common::make_fuzz_series(&mut rng, &key);
-                viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded { key, series });
+            if let daqviewer::effect::Effect::FetchTile(key) = effect {
+                if rng.usize(0..7) == 0 {
+                    viewer.on_host_event(daqviewer::effect::HostEvent::TileFailed {
+                        key,
+                        error: "network error".to_owned(),
+                    });
+                } else {
+                    let series = common::make_fuzz_series(&mut rng, &key);
+                    viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded { key, series });
+                }
             }
         }
 

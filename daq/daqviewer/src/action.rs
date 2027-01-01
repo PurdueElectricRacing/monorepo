@@ -1,4 +1,12 @@
-use crate::{panes, ui};
+use crate::{pane, panes, ui};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CopyOrDownloadPayload {
+    pub title: String,
+    pub filename: String,
+    pub mime: String,
+    pub text: String,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ChannelSpec {
@@ -72,7 +80,16 @@ pub enum Action {
         outlier_radius: panes::gps_plot::OutlierRadius,
         lod_window: panes::gps_plot::LodWindow,
     },
+    AddPane(pane::Pane),
     RemovePane(egui_tiles::TileId),
+    RetryFailedFetches,
+    RequestShareLink,
+    CopyOrDownload(CopyOrDownloadPayload),
+    DownloadFile {
+        filename: String,
+        mime: String,
+        bytes: Vec<u8>,
+    },
     OpenOverlay(ui::overlay::Modal),
     CloseOverlay,
     SetTheme(ui::theme::Theme),

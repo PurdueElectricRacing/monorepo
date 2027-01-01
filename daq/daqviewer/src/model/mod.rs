@@ -3,7 +3,7 @@ mod tests;
 
 use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     num,
 };
 
@@ -116,7 +116,7 @@ pub struct UndoSnapshot {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum TileLoadState {
+pub enum LoadState {
     InFlight,
     Failed(String),
 }
@@ -134,7 +134,9 @@ pub struct ViewerModel {
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
     pub theme: ui::theme::Theme,
-    pub tile_states: HashMap<daqcore::query::tile::TileKey, TileLoadState>,
+    pub tile_states: HashMap<daqcore::query::tile::TileKey, LoadState>,
+    pub superdbc_states: HashMap<String, LoadState>,
+    pub catalog_errors: BTreeMap<effect::CatalogSource, String>,
     top_bar: ui::top_bar::TopBar,
     pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
@@ -156,6 +158,8 @@ impl ViewerModel {
             zoom_factor: DEFAULT_ZOOM_FACTOR,
             theme: ui::theme::Theme::Light,
             tile_states: HashMap::new(),
+            superdbc_states: HashMap::new(),
+            catalog_errors: BTreeMap::new(),
             top_bar: ui::top_bar::TopBar::default(),
             pane_states: pane::PaneStates::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
@@ -237,7 +241,7 @@ impl ViewerModel {
     }
 
     /// Apply one domain action, recording undo checkpoints and queueing host side effects.
-    pub fn apply(&mut self, action: action::Action, _effects: &mut Vec<effect::Effect>) {
+    pub fn apply(&mut self, action: action::Action, effects: &mut Vec<effect::Effect>) {
         match action {
             action::Action::SelectDay(day_id) => {
                 if self.active_day.as_deref() == Some(day_id.as_str()) {
@@ -245,7 +249,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.active_day = Some(day_id);
-                self.clear_failed_tiles();
+                self.clear_failed_loads();
                 self.timeline.playing = false;
                 self.timeline.set_range(0, 0);
                 self.timeline_needs_fit = true;
@@ -397,6 +401,11 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::AddPane(pane) => {
+                self.record_undo();
+                self.insert_pane(pane);
+                self.needs_repaint = true;
+            }
             action::Action::RemovePane(pane_id) => {
                 if !matches!(
                     self.layout.tiles.get(pane_id),
@@ -408,6 +417,31 @@ impl ViewerModel {
                 self.layout.remove_recursively(pane_id);
                 self.pane_states.remove(pane_id);
                 self.needs_repaint = true;
+            }
+            action::Action::RetryFailedFetches => {
+                self.clear_failed_loads();
+                for source in self.catalog_errors.keys().copied() {
+                    effects.push(effect::Effect::RefreshCatalog(source));
+                }
+                self.catalog_errors.clear();
+                self.needs_repaint = true;
+            }
+            action::Action::RequestShareLink => {
+                effects.push(effect::Effect::CopyShareUrl);
+            }
+            action::Action::CopyOrDownload(payload) => {
+                effects.push(effect::Effect::CopyOrDownload(payload));
+            }
+            action::Action::DownloadFile {
+                filename,
+                mime,
+                bytes,
+            } => {
+                effects.push(effect::Effect::DownloadFile {
+                    filename,
+                    mime,
+                    bytes,
+                });
             }
             action::Action::OpenOverlay(modal) => {
                 self.overlay = Some(modal);
@@ -453,24 +487,53 @@ impl ViewerModel {
                 self.query_engine.tile_cache.insert(key, series);
             }
             effect::HostEvent::TileFailed { key, error } => {
-                self.tile_states.insert(key, TileLoadState::Failed(error));
+                self.tile_states.insert(key, LoadState::Failed(error));
             }
             effect::HostEvent::CatalogLoaded { source, snapshot } => {
+                self.catalog_errors.remove(&source);
                 match source {
                     effect::CatalogSource::Local => self.local_catalog = snapshot,
                     effect::CatalogSource::Remote => self.remote_catalog = Some(snapshot),
                 }
-                self.clear_failed_tiles();
+                self.clear_failed_loads();
                 self.sync_query_engine_assets();
                 if self.timeline_needs_fit {
                     self.fit_timeline_to_active_day();
                 }
             }
+            effect::HostEvent::CatalogFailed { source, error } => {
+                self.catalog_errors.insert(source, error);
+            }
             effect::HostEvent::SuperDbcLoaded { sha256, database } => {
+                self.superdbc_states.remove(&sha256);
                 self.query_engine.superdbcs.insert(sha256, *database);
+            }
+            effect::HostEvent::SuperDbcFailed { sha256, error } => {
+                self.superdbc_states
+                    .insert(sha256, LoadState::Failed(error));
             }
         }
         self.needs_repaint = true;
+    }
+
+    pub fn load_error_count(&self) -> usize {
+        let tile_failures = self
+            .tile_states
+            .values()
+            .filter(|state| matches!(state, LoadState::Failed(_)))
+            .count();
+        let superdbc_failures = self
+            .superdbc_states
+            .values()
+            .filter(|state| matches!(state, LoadState::Failed(_)))
+            .count();
+        self.catalog_errors.len() + superdbc_failures + tile_failures
+    }
+
+    /// Queue fetches for SuperDBCs referenced by the active day's partitions that are not loaded.
+    pub fn request_active_superdbcs(&mut self, effects: &mut Vec<effect::Effect>) {
+        let partitions = self.active_partitions();
+        self.enqueue_missing_superdbcs(&partitions, effects);
     }
 
     /// Query cached tiles for one signal over the active timeline and queue fetches for misses.
@@ -531,6 +594,7 @@ impl ViewerModel {
 
         let partition_descriptors: Vec<_> =
             partitions.into_iter().map(|part| part.descriptor).collect();
+        self.enqueue_missing_superdbcs(&partition_descriptors, effects);
 
         egui::CentralPanel::default().show(ui, |ui| {
             if self.layout.is_empty() {
@@ -604,7 +668,7 @@ impl ViewerModel {
 
     fn restore(&mut self, snapshot: UndoSnapshot) {
         if self.active_day != snapshot.active_day {
-            self.clear_failed_tiles();
+            self.clear_failed_loads();
         }
         self.active_day = snapshot.active_day;
         self.timeline
@@ -612,6 +676,27 @@ impl ViewerModel {
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
         self.pane_states.retain_tiles(&self.layout.tiles);
+    }
+
+    fn insert_pane(&mut self, pane: pane::Pane) {
+        let tile_id = self.layout.tiles.insert_pane(pane);
+        match self.layout.root {
+            None => self.layout.root = Some(tile_id),
+            Some(root_id) => match self.layout.tiles.get_mut(root_id) {
+                Some(egui_tiles::Tile::Container(container)) => {
+                    container.add_child(tile_id);
+                }
+                Some(egui_tiles::Tile::Pane(_)) => {
+                    let container_id = self
+                        .layout
+                        .tiles
+                        .insert_vertical_tile(vec![root_id, tile_id]);
+                    self.layout.root = Some(container_id);
+                }
+                None => self.layout.root = Some(tile_id),
+            },
+        }
+        self.layout.make_active(|id, _| id == tile_id);
     }
 
     fn record_undo(&mut self) {
@@ -702,20 +787,42 @@ impl ViewerModel {
             self.query_engine.assets.insert(id.clone(), asset.clone());
         }
     }
-    fn clear_failed_tiles(&mut self) {
+    fn enqueue_missing_superdbcs(
+        &mut self,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        effects: &mut Vec<effect::Effect>,
+    ) {
+        for part in partitions {
+            let hash = part.superdbc_hash.as_str();
+            if hash.is_empty()
+                || self.query_engine.superdbcs.contains_key(hash)
+                || self.superdbc_states.contains_key(hash)
+            {
+                continue;
+            }
+            let owned = hash.to_owned();
+            self.superdbc_states
+                .insert(owned.clone(), LoadState::InFlight);
+            effects.push(effect::Effect::FetchSuperDbc(owned));
+        }
+    }
+
+    fn clear_failed_loads(&mut self) {
         self.tile_states
-            .retain(|_, state| !matches!(state, TileLoadState::Failed(_)));
+            .retain(|_, state| !matches!(state, LoadState::Failed(_)));
+        self.superdbc_states
+            .retain(|_, state| !matches!(state, LoadState::Failed(_)));
     }
 }
 
 pub fn enqueue_missing_tiles(
     missing: &[daqcore::query::tile::TileKey],
-    tile_states: &mut HashMap<daqcore::query::tile::TileKey, TileLoadState>,
+    tile_states: &mut HashMap<daqcore::query::tile::TileKey, LoadState>,
     effects: &mut Vec<effect::Effect>,
 ) {
     for key in missing {
         if !tile_states.contains_key(key) {
-            tile_states.insert(key.clone(), TileLoadState::InFlight);
+            tile_states.insert(key.clone(), LoadState::InFlight);
             effects.push(effect::Effect::FetchTile(key.clone()));
         }
     }
