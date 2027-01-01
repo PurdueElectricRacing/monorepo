@@ -447,8 +447,8 @@ impl Db {
         include_deleted: bool,
     ) -> Result<Vec<daqcore::catalog::DerivedSignalDef>, DbError> {
         let mut conn = self.conn()?;
-        let query = db::schema::derived_signals::table
-            .order(db::schema::derived_signals::formula_id.asc());
+        let query =
+            db::schema::derived_signals::table.order(db::schema::derived_signals::formula_id.asc());
         let rows = if include_deleted {
             query
                 .select(db::models::DerivedSignalRow::as_select())
