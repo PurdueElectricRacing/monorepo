@@ -31,31 +31,33 @@ impl Modal {
         pending_actions: &mut Vec<action::Action>,
     ) -> bool {
         match self {
-            Self::Notice { title, body } => {
-                let mut close_clicked = false;
-                let closed = show_dialog(
-                    ctx,
-                    DialogConfig {
-                        id: egui::Id::unique("daqviewer_notice_overlay"),
-                        title,
-                        default_size: NOTICE_DEFAULT_SIZE,
-                    },
-                    |_| {},
-                    |ui| {
-                        ui.label(body);
-                    },
-                    |ui| {
-                        if ui.button("Close").clicked() {
-                            close_clicked = true;
-                        }
-                    },
-                );
-                closed || close_clicked
-            }
+            Self::Notice { title, body } => show_notice(ctx, title, body),
             Self::CopyFallback(payload) => show_copy_fallback(ctx, payload, pending_actions),
             Self::LoadErrors => show_load_errors(ctx, load_errors, pending_actions),
         }
     }
+}
+
+fn show_notice(ctx: &egui::Context, title: &str, body: &str) -> bool {
+    let mut close_clicked = false;
+    let closed = show_dialog(
+        ctx,
+        DialogConfig {
+            id: egui::Id::unique("daqviewer_notice_overlay"),
+            title,
+            default_size: NOTICE_DEFAULT_SIZE,
+        },
+        |_| {},
+        |ui| {
+            ui.label(body);
+        },
+        |ui| {
+            if ui.button("Close").clicked() {
+                close_clicked = true;
+            }
+        },
+    );
+    closed || close_clicked
 }
 
 fn show_copy_fallback(
@@ -107,17 +109,18 @@ fn show_copy_fallback(
         },
         |ui| {
             ui.horizontal(|ui| {
-                let download_label = if payload.filename.is_empty() {
+                let trimmed_name = payload.filename.trim();
+                let download_label = if trimmed_name.is_empty() {
                     "Download".to_owned()
                 } else {
-                    format!("Download {}", payload.filename)
+                    format!("Download {trimmed_name}")
                 };
                 if ui.button(download_label).clicked() {
-                    pending_actions.push(action::Action::DownloadFile {
+                    pending_actions.push(action::Action::DownloadFile(action::FileDownload {
                         filename: payload.filename.clone(),
                         mime: payload.mime.clone(),
                         bytes: payload.text.as_bytes().to_vec(),
-                    });
+                    }));
                 }
                 if ui.button("Close").clicked() {
                     close_clicked = true;

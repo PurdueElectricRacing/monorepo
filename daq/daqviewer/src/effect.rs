@@ -16,11 +16,7 @@ pub enum Effect {
     RefreshCatalog(CatalogSource),
     CopyShareUrl,
     CopyOrDownload(action::CopyOrDownloadPayload),
-    DownloadFile {
-        filename: String,
-        mime: String,
-        bytes: Vec<u8>,
-    },
+    DownloadFile(action::FileDownload),
 }
 
 /// Asynchronous completions delivered by the host.

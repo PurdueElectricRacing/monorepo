@@ -598,9 +598,9 @@ fn show_add_pane_menu(
     egui::Popup::from_toggle_button_response(&toggle_response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show(|ui| {
-            for option in pane::Pane::STANDARD_OPTIONS {
-                if ui.button(option.label).clicked() {
-                    pending_actions.push(action::Action::AddPane((option.build)()));
+            for pane in pane::Pane::standard_panes() {
+                if ui.button(pane.title()).clicked() {
+                    pending_actions.push(action::Action::AddPane(pane));
                     ui.close();
                 }
             }

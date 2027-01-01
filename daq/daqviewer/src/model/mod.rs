@@ -122,6 +122,15 @@ pub enum LoadState {
     Failed(String),
 }
 
+impl LoadState {
+    fn error(&self) -> Option<&str> {
+        match self {
+            Self::InFlight => None,
+            Self::Failed(err) => Some(err.as_str()),
+        }
+    }
+}
+
 /// Platform-agnostic viewer state driven by Actions, HostEvents, and an Effect outbox.
 #[derive(Debug)]
 pub struct ViewerModel {
@@ -136,7 +145,7 @@ pub struct ViewerModel {
     pub zoom_factor: f32,
     pub theme: ui::theme::Theme,
     pub tile_states: HashMap<daqcore::query::tile::TileKey, LoadState>,
-    superdbc_states: HashMap<String, LoadState>,
+    superdbc_states: BTreeMap<String, LoadState>,
     catalog_errors: BTreeMap<effect::CatalogSource, String>,
     top_bar: ui::top_bar::TopBar,
     pane_states: pane::PaneStates,
@@ -159,7 +168,7 @@ impl ViewerModel {
             zoom_factor: DEFAULT_ZOOM_FACTOR,
             theme: ui::theme::Theme::Light,
             tile_states: HashMap::new(),
-            superdbc_states: HashMap::new(),
+            superdbc_states: BTreeMap::new(),
             catalog_errors: BTreeMap::new(),
             top_bar: ui::top_bar::TopBar::default(),
             pane_states: pane::PaneStates::default(),
@@ -432,16 +441,8 @@ impl ViewerModel {
             action::Action::CopyOrDownload(payload) => {
                 effects.push(effect::Effect::CopyOrDownload(payload));
             }
-            action::Action::DownloadFile {
-                filename,
-                mime,
-                bytes,
-            } => {
-                effects.push(effect::Effect::DownloadFile {
-                    filename,
-                    mime,
-                    bytes,
-                });
+            action::Action::DownloadFile(file) => {
+                effects.push(effect::Effect::DownloadFile(file));
             }
             action::Action::OpenOverlay(modal) => {
                 self.overlay = Some(modal);
@@ -520,12 +521,12 @@ impl ViewerModel {
         let tile_failures = self
             .tile_states
             .values()
-            .filter(|state| matches!(state, LoadState::Failed(_)))
+            .filter(|state| state.error().is_some())
             .count();
         let superdbc_failures = self
             .superdbc_states
             .values()
-            .filter(|state| matches!(state, LoadState::Failed(_)))
+            .filter(|state| state.error().is_some())
             .count();
         self.catalog_errors.len() + superdbc_failures + tile_failures
     }
@@ -544,30 +545,20 @@ impl ViewerModel {
             });
         }
 
-        let mut superdbc_errors: Vec<(&str, &str)> = self
-            .superdbc_states
-            .iter()
-            .filter_map(|(hash, state)| match state {
-                LoadState::Failed(err) => Some((hash.as_str(), err.as_str())),
-                LoadState::InFlight => None,
-            })
-            .collect();
-        superdbc_errors.sort_by_key(|(hash, _)| *hash);
-        for (hash, error) in superdbc_errors {
-            let short_hash: String = hash.chars().take(SUPERDBC_HASH_PREVIEW_LEN).collect();
-            entries.push(ui::overlay::LoadErrorEntry {
-                label: format!("SuperDBC {short_hash}"),
-                error: error.to_owned(),
-            });
+        for (hash, state) in &self.superdbc_states {
+            if let Some(error) = state.error() {
+                let short_hash: String = hash.chars().take(SUPERDBC_HASH_PREVIEW_LEN).collect();
+                entries.push(ui::overlay::LoadErrorEntry {
+                    label: format!("SuperDBC {short_hash}"),
+                    error: error.to_owned(),
+                });
+            }
         }
 
         let mut tile_errors: Vec<(&daqcore::query::tile::TileKey, &str)> = self
             .tile_states
             .iter()
-            .filter_map(|(key, state)| match state {
-                LoadState::Failed(err) => Some((key, err.as_str())),
-                LoadState::InFlight => None,
-            })
+            .filter_map(|(key, state)| Some((key, state.error()?)))
             .collect();
         tile_errors.sort_by(|(a, _), (b, _)| {
             a.partition_id
@@ -621,9 +612,8 @@ impl ViewerModel {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(&ctx);
-        if matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors))
-            && self.load_error_count() == 0
-        {
+        let load_error_count = self.load_error_count();
+        if matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors)) && load_error_count == 0 {
             self.overlay = None;
         }
         ui::overlay::set_active(&ctx, self.overlay.is_some());
@@ -635,7 +625,7 @@ impl ViewerModel {
             local_catalog: &self.local_catalog,
             remote_catalog: self.remote_catalog.as_ref(),
             playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
-            load_error_count: self.load_error_count(),
+            load_error_count,
             theme: self.theme,
             zoom_factor: self.zoom_factor,
             can_undo: self.undo.can_undo(),
@@ -664,9 +654,9 @@ impl ViewerModel {
                     ui.label("Open a pane to start plotting.");
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        for option in pane::Pane::STANDARD_OPTIONS {
-                            if ui.button(format!("+ {}", option.label)).clicked() {
-                                pending_actions.push(action::Action::AddPane((option.build)()));
+                        for pane in pane::Pane::standard_panes() {
+                            if ui.button(format!("+ {}", pane.title())).clicked() {
+                                pending_actions.push(action::Action::AddPane(pane));
                             }
                         }
                     });
@@ -886,10 +876,9 @@ impl ViewerModel {
     }
 
     fn clear_failed_loads(&mut self) {
-        self.tile_states
-            .retain(|_, state| !matches!(state, LoadState::Failed(_)));
+        self.tile_states.retain(|_, state| state.error().is_none());
         self.superdbc_states
-            .retain(|_, state| !matches!(state, LoadState::Failed(_)));
+            .retain(|_, state| state.error().is_none());
     }
 }
 

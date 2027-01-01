@@ -10,48 +10,26 @@ pub enum Pane {
     Custom { kind: String, id: String },
 }
 
-#[derive(Clone, Copy)]
-pub struct PaneOption {
-    pub label: &'static str,
-    pub build: fn() -> Pane,
-}
-
 impl Pane {
-    pub const STANDARD_OPTIONS: [PaneOption; 4] = [
-        PaneOption {
-            label: "Line Plot",
-            build: Self::line_plot,
-        },
-        PaneOption {
-            label: "Scatter Plot",
-            build: Self::scatter_plot,
-        },
-        PaneOption {
-            label: "GPS Plot",
-            build: Self::gps_plot,
-        },
-        PaneOption {
-            label: "State Lane",
-            build: Self::state_lane,
-        },
-    ];
-
-    pub fn line_plot() -> Self {
-        Self::LinePlot { traces: Vec::new() }
-    }
-
-    pub fn scatter_plot() -> Self {
-        Self::ScatterPlot(panes::scatter_plot::ScatterPlot::default())
-    }
-
-    pub fn gps_plot() -> Self {
-        Self::GpsPlot(panes::gps_plot::GpsPlot::default())
-    }
-
-    pub fn state_lane() -> Self {
-        Self::StateLane {
-            channels: Vec::new(),
+    pub fn title(&self) -> &str {
+        match self {
+            Self::LinePlot { .. } => "Line Plot",
+            Self::ScatterPlot(_) => "Scatter Plot",
+            Self::GpsPlot(_) => "GPS Plot",
+            Self::StateLane { .. } => "State Lane",
+            Self::Custom { kind, .. } => kind.as_str(),
         }
+    }
+
+    pub fn standard_panes() -> [Self; 4] {
+        [
+            Self::LinePlot { traces: Vec::new() },
+            Self::ScatterPlot(panes::scatter_plot::ScatterPlot::default()),
+            Self::GpsPlot(panes::gps_plot::GpsPlot::default()),
+            Self::StateLane {
+                channels: Vec::new(),
+            },
+        ]
     }
 }
 
@@ -279,13 +257,7 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
     }
 
     fn tab_title_for_pane(&mut self, pane: &Pane) -> egui::WidgetText {
-        match pane {
-            Pane::LinePlot { .. } => "Line Plot".into(),
-            Pane::ScatterPlot { .. } => "Scatter Plot".into(),
-            Pane::GpsPlot { .. } => "GPS Plot".into(),
-            Pane::StateLane { .. } => "State Lane".into(),
-            Pane::Custom { kind, .. } => kind.as_str().into(),
-        }
+        pane.title().into()
     }
 
     fn simplification_options(&self) -> egui_tiles::SimplificationOptions {
