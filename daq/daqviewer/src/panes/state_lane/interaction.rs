@@ -10,6 +10,21 @@ struct PanDrag {
     pending_dx: f32,
 }
 
+impl PanDrag {
+    fn start(
+        lane_idx: usize,
+        timeline: &model::TimelineViewport,
+        pending_actions: &mut Vec<action::Action>,
+    ) -> Self {
+        panes::pause_if_playing(timeline, pending_actions);
+        Self {
+            lane_idx,
+            recorded_undo: false,
+            pending_dx: 0.0,
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 struct TimeSpan {
     start_utc_ms: i64,
@@ -153,11 +168,7 @@ pub fn handle_strip_input(
     }
 
     if strip_resp.drag_started_by(egui::PointerButton::Primary) {
-        state.pan = Some(PanDrag {
-            lane_idx,
-            recorded_undo: false,
-            pending_dx: 0.0,
-        });
+        state.pan = Some(PanDrag::start(lane_idx, ctx.timeline, ctx.pending_actions));
     }
 
     if let Some(pan) = state.pan.as_mut().filter(|p| p.lane_idx == lane_idx)
@@ -174,7 +185,6 @@ pub fn handle_strip_input(
                 !pan.recorded_undo,
                 ctx.pending_actions,
             ) {
-                panes::pause_if_playing(ctx.timeline, ctx.pending_actions);
                 pan.recorded_undo = true;
             }
         }
