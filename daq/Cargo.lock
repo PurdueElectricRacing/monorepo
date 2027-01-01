@@ -1400,6 +1400,7 @@ dependencies = [
  "env_logger",
  "http",
  "log",
+ "lru",
  "serde",
  "tokio",
 ]

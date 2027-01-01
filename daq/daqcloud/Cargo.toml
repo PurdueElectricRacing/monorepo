@@ -8,6 +8,7 @@ daqcore.workspace = true
 daqstore.workspace = true
 log.workspace = true
 env_logger.workspace = true
+lru.workspace = true
 serde.workspace = true
 
 axum = "0.8"

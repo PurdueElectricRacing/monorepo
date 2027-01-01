@@ -2,9 +2,13 @@ mod catalog;
 mod superdbcs;
 mod tiles;
 
-use crate::{error, state};
+use crate::{error, rate_limit, state};
 
-pub fn router(app_state: state::AppState) -> axum::Router {
+pub fn router(
+    app_state: state::AppState,
+    rate_limit_cfg: rate_limit::RateLimitConfig,
+) -> axum::Router {
+    let limiter = rate_limit::RateLimiter::new(rate_limit_cfg);
     let api = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(
@@ -15,7 +19,11 @@ pub fn router(app_state: state::AppState) -> axum::Router {
             "/superdbcs/{sha256}",
             axum::routing::get(superdbcs::get_superdbc),
         )
-        .fallback(api_not_found);
+        .fallback(api_not_found)
+        .layer(axum::middleware::from_fn_with_state(
+            limiter,
+            rate_limit::middleware,
+        ));
 
     axum::Router::new()
         .route("/healthz", axum::routing::get(healthz))

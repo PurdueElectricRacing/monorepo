@@ -1,10 +1,11 @@
 mod consts;
 mod error;
+mod rate_limit;
 mod routes;
 mod state;
 
 use clap::Parser as _;
-use std::{io, net, path};
+use std::{io, net, num, path};
 
 #[derive(clap::Parser)]
 #[command(
@@ -17,6 +18,12 @@ struct Cli {
 
     #[arg(long, env = "DAQCLOUD_STORE_DIR", default_value = consts::DEFAULT_STORE_DIR)]
     store_dir: path::PathBuf,
+
+    #[arg(long, env = "DAQCLOUD_RATE_LIMIT_RPS", default_value_t = consts::DEFAULT_RATE_LIMIT_RPS)]
+    rate_limit_rps: num::NonZeroU32,
+
+    #[arg(long, env = "DAQCLOUD_RATE_LIMIT_BURST", default_value_t = consts::DEFAULT_RATE_LIMIT_BURST)]
+    rate_limit_burst: num::NonZeroU32,
 }
 
 #[tokio::main]
@@ -26,7 +33,11 @@ async fn main() -> io::Result<()> {
     let cli = Cli::parse();
     let app_state = state::AppState::open(&cli.store_dir)
         .map_err(|err| io::Error::other(format!("failed to open daqstore: {err}")))?;
-    let app = routes::router(app_state);
+    let rate_limit_cfg = rate_limit::RateLimitConfig {
+        requests_per_sec: cli.rate_limit_rps,
+        burst: cli.rate_limit_burst,
+    };
+    let app = routes::router(app_state, rate_limit_cfg);
 
     let listener = tokio::net::TcpListener::bind(cli.bind).await?;
     log::info!(
