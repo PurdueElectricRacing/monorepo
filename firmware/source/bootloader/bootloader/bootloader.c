@@ -261,6 +261,7 @@ static bool bl_begin_update(uint32_t size_bytes) {
         return false;
     }
 
+    // Erase in chunks so the watchdog can be periodically pet
     for (uint32_t offset = 0U; offset < physical_size; offset += BL_FLASH_ERASE_CHUNK) {
         uint32_t chunk_size = physical_size - offset;
         if (chunk_size > BL_FLASH_ERASE_CHUNK) {
