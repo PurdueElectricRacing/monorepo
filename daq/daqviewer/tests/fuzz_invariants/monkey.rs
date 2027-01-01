@@ -49,13 +49,27 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
             }
             1 => {
-                viewer.apply(
-                    daqviewer::action::Action::OpenOverlay(daqviewer::ui::overlay::Modal::Notice {
+                let modal = match rng.usize(0..3) {
+                    0 => daqviewer::ui::overlay::Modal::Notice {
                         title: "Notice".to_owned(),
                         body: "Monkey modal".to_owned(),
-                    }),
-                    &mut effects,
-                );
+                    },
+                    1 => daqviewer::ui::overlay::Modal::CopyFallback(
+                        daqviewer::action::CopyOrDownloadPayload {
+                            title: "Share Link".to_owned(),
+                            filename: "share.txt".to_owned(),
+                            mime: "text/plain".to_owned(),
+                            text: "http://10.0.0.1:3000/?day=day-1".to_owned(),
+                        },
+                    ),
+                    _ => daqviewer::ui::overlay::Modal::LoadErrors {
+                        entries: vec![daqviewer::ui::overlay::LoadErrorEntry {
+                            label: "Tile p1 · Motor.Rpm (1hz)".to_owned(),
+                            error: "network error".to_owned(),
+                        }],
+                    },
+                };
+                viewer.apply(daqviewer::action::Action::OpenOverlay(modal), &mut effects);
             }
             2 => {
                 events.push(egui::Event::Key {
