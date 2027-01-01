@@ -1,4 +1,4 @@
-use crate::{action, pane, panes, test_support, ui};
+use crate::{action, pane, panes, test_support};
 
 // Row 0 strip sits below the top bar, pane tab bar, and "+ Lane" header; the label column occupies
 // ~270px on the 800x600 test viewport, leaving the strip across roughly x = 280..790.
@@ -23,20 +23,13 @@ fn jump_and_apply(
     occ: &daqcore::series::DiscreteInterval,
     day_bounds: (i64, i64),
 ) {
-    let mut effects = Vec::new();
     let mut pending = Vec::new();
-    {
-        let mut ctx = pane::PaneContext {
-            timeline: &app.viewer.timeline,
-            theme: ui::theme::Theme::Dark,
-            partitions: &[],
-            query_engine: &mut app.viewer.query_engine,
-            tile_states: &mut app.viewer.tile_states,
-            effects: &mut effects,
-            pending_actions: &mut pending,
-        };
-        panes::state_lane::interaction::jump_to_occurrence(occ, day_bounds, &mut ctx);
-    }
+    panes::state_lane::interaction::jump_to_occurrence(
+        occ,
+        day_bounds,
+        &app.viewer.timeline,
+        &mut pending,
+    );
     for act in pending {
         app.apply(act);
     }
