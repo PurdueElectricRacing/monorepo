@@ -13,7 +13,7 @@ A_BOX (short for "accumulator box") is the BMS master. It owns battery telemetry
 - `bms_task` in [`main.c`](main.c) (5 Hz): `bms_voltages`, `bms_temps`, `bms_status`
 - [`charging_fsm.c`](charging_fsm/charging_fsm.c) (1 Hz on CCAN): `charging_fsm_internals`
 - [`cell_thermistor.c`](thermistor/cell_thermistor.c) / [`board_thermistor.c`](thermistor/board_thermistor.c) / [`thermistor.h`](thermistor/thermistor.h): Datasheet-derived lookup tables and `cell_thermistor_R_to_T()` / `board_thermistor_R_to_T()` helpers used by the ADBMS driver.
-- Fault handling in `bms_task` (in [`main.c`](main.c)): raises `IMD`, `BMS_DISCONNECTED`, pack full/empty, cell under/overvoltage, and pack warm/cold/overtemp faults; fatal EV.7.3.4 BMS faults (`BMS_DISCONNECTED`, `CELL_OVERVOLTAGE`, `CELL_UNDERVOLTAGE`, `PACK_OVERTEMP`) drive `BMS_SDC_CTRL` (blanked LOW for 650 ms at boot to avoid the hardware `PRE\` startup race).
+- Fault handling in `bms_task` (in [`main.c`](main.c)): raises `IMD`, `BMS_DISCONNECTED`, pack full/empty, cell under/overvoltage, and pack warm/cold/overtemp faults; fatal EV.7.3.4 BMS faults (`BMS_DISCONNECTED`, `CELL_OVERVOLTAGE`, `CELL_UNDERVOLTAGE`, `PACK_OVERTEMP`) drive `BMS_SDC_CTRL` (note: it is held low at boot to avoid racing the SDC latch preset).
 
 ## Hardware Block Diagram
 ![abox](abox.drawio.png)
