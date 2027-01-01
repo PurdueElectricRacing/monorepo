@@ -16,6 +16,7 @@ var a__box_2main_8c =
     [ "RTOS_DEFINE_TASK", "a__box_2main_8c.html#a3184f8c6df1f18874885d192b937ef0e", null ],
     [ "RTOS_DEFINE_TASK", "a__box_2main_8c.html#a28645bd398313c38177c667f789ebaee", null ],
     [ "adc_config", "a__box_2main_8c.html#a8c0b5ff7245732c8fa7355208417ce3a", null ],
+    [ "BMS_SDC_PRE_BLANKING_MS", "a__box_2main_8c.html#a2b0fc4b5fa0c29fe518d53e86dc4775a", null ],
     [ "bms_spi_ccw_config", "a__box_2main_8c.html#a41c180daa4b59a5d834a81421fde1979", null ],
     [ "bms_spi_cw_config", "a__box_2main_8c.html#af3a2b54397df25e2501391202d285717", null ],
     [ "g_bms", "a__box_2main_8c.html#a54910fb29db8c9eac2409cc73cc828c5", null ],
