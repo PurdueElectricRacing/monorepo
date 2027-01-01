@@ -2,13 +2,16 @@ mod catalog;
 mod superdbcs;
 mod tiles;
 
-use crate::{error, rate_limit, state};
+use crate::{error, rate_limit, state, static_files};
+use std::path;
 
-pub fn router(
-    app_state: state::AppState,
-    rate_limit_cfg: rate_limit::RateLimitConfig,
-) -> axum::Router {
-    let limiter = rate_limit::RateLimiter::new(rate_limit_cfg);
+pub struct RouterConfig<'a> {
+    pub rate_limit: rate_limit::RateLimitConfig,
+    pub static_dir: Option<&'a path::Path>,
+}
+
+pub fn router(app_state: state::AppState, config: RouterConfig<'_>) -> axum::Router {
+    let limiter = rate_limit::RateLimiter::new(config.rate_limit);
     let api = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(
@@ -25,10 +28,16 @@ pub fn router(
             rate_limit::middleware,
         ));
 
-    axum::Router::new()
+    let mut app = axum::Router::new()
         .route("/healthz", axum::routing::get(healthz))
         .nest("/api", api)
-        .with_state(app_state)
+        .with_state(app_state);
+
+    if let Some(dir) = config.static_dir {
+        app = static_files::mount(app, dir);
+    }
+
+    app.layer(tower_http::compression::CompressionLayer::new().gzip(true))
 }
 
 async fn run_blocking<T, F>(work: F) -> Result<T, error::ApiError>
