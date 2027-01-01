@@ -319,8 +319,7 @@ void bms_task(void) {
     bool bms_fault = is_latched(FAULT_ID_BMS_DISCONNECTED)
                   || is_latched(FAULT_ID_CELL_OVERVOLTAGE)
                   || is_latched(FAULT_ID_CELL_UNDERVOLTAGE)
-                  || is_latched(FAULT_ID_PACK_OVERTEMP)
-                  || is_latched(FAULT_ID_PACK_COLD);
+                  || is_latched(FAULT_ID_PACK_OVERTEMP);
     bool sdc_fault_out = (xTaskGetTickCount() >= BMS_SDC_PRE_BLANKING_MS) && bms_fault;
     PHAL_GPIO_write(BMS_SDC_CTRL_PORT, BMS_SDC_CTRL_PIN, sdc_fault_out);
 }
