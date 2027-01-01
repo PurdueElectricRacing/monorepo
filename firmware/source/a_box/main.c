@@ -205,10 +205,6 @@ int main(void) {
 
     hv_soc_init();
 
-    // Start local A_BOX faults CLEAR so they do not false-trip the latching BMS SDC
-    // relay after the boot PRE\ blanking window expires
-    fault_library_clear_local_faults();
-
     START_CAN_TASKS();
     CAN_SEND_abox_init(WDG_get_CSR());
     RTOS_START_TASK(bms_task);

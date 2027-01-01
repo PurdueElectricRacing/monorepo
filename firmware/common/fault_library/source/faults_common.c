@@ -21,13 +21,6 @@ static_assert(MY_FAULT_END < TOTAL_NUM_FAULTS);
 #error "Fault library misconfigured"
 #endif
 
-void fault_library_clear_local_faults(void) {
-    for (unsigned int i = MY_FAULT_START; i <= MY_FAULT_END; i++) {
-        faults[i].state         = FAULT_STATE_CLEAR;
-        faults[i].start_time_ms = 0U;
-    }
-}
-
 bool is_latched(fault_id_t fault_id) {
     if (fault_id >= TOTAL_NUM_FAULTS) {
         return false;

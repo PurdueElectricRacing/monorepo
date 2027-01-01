@@ -16,6 +16,7 @@ class Fault:
     time_to_latch: int
     time_to_unlatch: int
     lcd_message: str
+    start_unlatched: bool = False
 
 
 @dataclass(frozen=True)

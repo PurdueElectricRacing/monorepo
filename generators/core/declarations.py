@@ -207,6 +207,7 @@ class FaultDeclaration(DeclarationModel):
     time_to_latch: NonNegativeInt
     time_to_unlatch: NonNegativeInt
     lcd_message: str = Field(max_length=100)
+    start_unlatched: bool = False
 
     @model_validator(mode="after")
     def limits_are_ordered(self) -> Self:

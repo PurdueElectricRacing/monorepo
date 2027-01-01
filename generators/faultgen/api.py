@@ -232,6 +232,7 @@ class FaultGenerator:
             time_to_latch=data.time_to_latch,
             time_to_unlatch=data.time_to_unlatch,
             lcd_message=data.lcd_message,
+            start_unlatched=data.start_unlatched,
         )
 
     @staticmethod
@@ -295,6 +296,7 @@ class FaultGenerator:
                     "unlatch_time": fault.time_to_unlatch,
                     "priority_upper": fault.priority.upper(),
                     "lcd_message": fault.lcd_message,
+                    "start_unlatched": fault.start_unlatched,
                 }
                 for fault in module.faults
             ]
