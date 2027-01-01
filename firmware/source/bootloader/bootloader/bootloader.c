@@ -29,8 +29,10 @@
 #define BL_RAM_START 0x20000000U
 #define BL_RAM_END   0x2001FFFFU
 
-/* Bootloader IWDG timeout (~2 s at 32 kHz LSI / 32) and flash erase chunk size. */
+/* Bootloader IWDG timeout (~2 s at 32 kHz LSI / 32) */
 #define BL_IWDG_TIMEOUT_MS   2000U
+
+/* Flash erase chunk size. */
 #define BL_FLASH_ERASE_CHUNK 4096U
 
 static void bl_watchdog_pet(void) {
