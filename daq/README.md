@@ -32,8 +32,9 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
 - [`daqcli`](daqcli/README.md) - Headless CLI for recorded log parsing and CSV export
 - [`daqcloud`](daqcloud/README.md) - Stateless HTTP backend service over `daqstore`
   - Catalog snapshot, `postcard` tile, and SuperDBC read API
-  - Per-IP rate limiting and gzip response compression
-  - Optional static `daqweb` SPA hosting
+  - Per-IP rate limiting
+  - gzip response compression
+  - Static `daqweb` SPA hosting
 
 ## Data Path
 
