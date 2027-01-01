@@ -100,6 +100,9 @@ def map_peripheral_filters(
     accept_all: bool,
 ) -> PeripheralFilters:
     """Build ID lists for PHAL FDCAN filter programming."""
+    if accept_all:
+        return PeripheralFilters(accept_all=True)
+
     std_ids = tuple(msg for msg in msgs if not msg.is_extended)
     ext_ids = tuple(msg for msg in msgs if msg.is_extended)
 
