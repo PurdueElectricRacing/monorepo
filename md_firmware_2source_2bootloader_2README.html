@@ -126,7 +126,7 @@ Bootloader state machine</div></div>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="../../common/bootloader/"><code>../../common/bootloader/</code></a>   </td><td class="markdownTableBodyNone">Shared protocol, metadata, and application reset callback.   </td></tr>
 </table>
-<p>After a watchdog reset, the bootloader immediately validates metadata, vectors, and CRC and launches a valid application without opening the update window. On other resets, it initializes CAN, advertises READY, and polls for START for 500 ms before validating and launching. A START that fails size or erase validation enters recovery; an invalid image remains resident.</p>
+<p>On reset, the bootloader starts a 2s IWDG, brings up CAN, advertises READY, and listens for START for 500 ms before validating metadata, vectors, and CRC and launching the application. Watchdog resets follow the same path so a crashing application remains recoverable + <code>RCC-&gt;CSR</code> flags are left for the application. A START that fails size or erase checks enters recovery; an invalid image stays resident.</p>
 <h1><a class="anchor" id="autotoc_md25"></a>
 Update flow</h1>
 <ol type="1">

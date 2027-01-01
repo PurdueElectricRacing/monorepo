@@ -30,10 +30,12 @@ var searchData=
   ['bl_5fuint32_5fdata_27',['bl_uint32_data',['../bootloader_8c.html#a8f3891a36ae918f08b0d88a27366e7af',1,'bootloader.c']]],
   ['bl_5fupdate_5fleds_28',['bl_update_LEDs',['../bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c',1,'bootloader.c']]],
   ['bl_5fvector_5fis_5fvalid_29',['bl_vector_is_valid',['../bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433',1,'bootloader.c']]],
-  ['bl_5fwrite_5fmetadata_30',['bl_write_metadata',['../bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a',1,'bootloader.c']]],
-  ['bl_5fwrite_5fword_31',['bl_write_word',['../bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654',1,'bootloader.c']]],
-  ['bms_5ftask_32',['bms_task',['../a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4',1,'main.c']]],
-  ['board_5fthermistor_5fr_5fto_5ft_33',['board_thermistor_R_to_T',['../thermistor_8h.html#aa4e42f4a8aa0f05e85f4e6c6a4e13c65',1,'thermistor.h']]],
-  ['brake_5fadc_5fto_5fpressure_34',['brake_adc_to_pressure',['../dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e',1,'telemetry.c']]],
-  ['bus_5fid_5fto_5findex_35',['bus_id_to_index',['../usb__device_8c.html#a668747f30c7d29fcdb3dca001832907d',1,'usb_device.c']]]
+  ['bl_5fwatchdog_5finit_30',['bl_watchdog_init',['../bootloader_8c.html#aaf04091986ab2e1110d75042390d738c',1,'bootloader.c']]],
+  ['bl_5fwatchdog_5fpet_31',['bl_watchdog_pet',['../bootloader_8c.html#ab9b79d41bd6f25243a85d52c1b22479a',1,'bootloader.c']]],
+  ['bl_5fwrite_5fmetadata_32',['bl_write_metadata',['../bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a',1,'bootloader.c']]],
+  ['bl_5fwrite_5fword_33',['bl_write_word',['../bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654',1,'bootloader.c']]],
+  ['bms_5ftask_34',['bms_task',['../a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4',1,'main.c']]],
+  ['board_5fthermistor_5fr_5fto_5ft_35',['board_thermistor_R_to_T',['../thermistor_8h.html#aa4e42f4a8aa0f05e85f4e6c6a4e13c65',1,'thermistor.h']]],
+  ['brake_5fadc_5fto_5fpressure_36',['brake_adc_to_pressure',['../dashboard_2telemetry_2telemetry_8c.html#a4d0a42c348f068fdbff2ffbc1f38245e',1,'telemetry.c']]],
+  ['bus_5fid_5fto_5findex_37',['bus_id_to_index',['../usb__device_8c.html#a668747f30c7d29fcdb3dca001832907d',1,'usb_device.c']]]
 ];

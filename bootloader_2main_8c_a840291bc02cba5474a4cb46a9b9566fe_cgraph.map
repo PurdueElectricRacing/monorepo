@@ -1,110 +1,111 @@
 <map id="main" name="main">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,1080,55,1106"/>
-<area shape="rect" id="Node000002" href="$bootloader_8c.html#a29a8510cf432cd0aff5dd15073f561bb" title="Validate the committed image and transfer control to it." alt="" coords="301,1080,431,1106"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="55,1090,286,1090,286,1096,55,1096"/>
-<area shape="rect" id="Node000023" href="$bootloader_8c.html#a0e6fcac4f931dc8811b83333d9eaa780" title="Configure the node&#45;specific transport and announce readiness." alt="" coords="129,833,192,859"/>
-<area shape="poly" id="edge15_Node000001_Node000023" title=" " alt="" coords="36,1078,143,872,148,874,41,1081"/>
-<area shape="rect" id="Node000057" href="$bootloader_8c.html#afbd1b6f14da46bdc0a6e199e0a84aeb2" title="Process every frame currently queued by the FDCAN receive interrupt." alt="" coords="128,1105,193,1131"/>
-<area shape="poly" id="edge46_Node000001_Node000057" title=" " alt="" coords="55,1095,113,1106,112,1111,54,1100"/>
-<area shape="rect" id="Node000094" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="103,1204,218,1230"/>
-<area shape="poly" id="edge56_Node000001_Node000094" title=" " alt="" coords="47,1104,137,1191,133,1195,43,1108"/>
-<area shape="rect" id="Node000003" href="$bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433" title=" " alt="" coords="572,1088,697,1114"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="432,1092,556,1096,556,1101,432,1097"/>
-<area shape="rect" id="Node000006" href="$phal__G4_2crc_2crc_8c.html#a9ebd7adedb01ce80f8512a427a80f6ef" title="Compute a CRC&#45;32/MPEG&#45;2 over a word buffer using the hardware unit." alt="" coords="559,1137,710,1163"/>
-<area shape="poly" id="edge4_Node000002_Node000006" title=" " alt="" coords="426,1104,515,1124,551,1131,550,1136,514,1129,425,1109"/>
-<area shape="rect" id="Node000010" href="$phal__G4_2crc_2crc_8c.html#a3a4837055c8d841aaf92d3b129d6ac92" title="Initialize and configure the hardware CRC peripheral." alt="" coords="577,940,692,966"/>
-<area shape="poly" id="edge8_Node000002_Node000010" title=" " alt="" coords="431,1083,449,1076,465,1067,475,1056,482,1045,488,1022,494,998,501,986,513,975,536,962,561,954,563,959,538,967,516,979,505,989,499,1000,493,1023,486,1047,479,1059,468,1071,451,1081,433,1088"/>
-<area shape="rect" id="Node000013" href="$phal__G4_2flash_2flash_8c.html#a3b76c399c317f06b6463778aec2aaa10" title="Copy bytes from internal flash into a buffer." alt="" coords="564,1039,705,1064"/>
-<area shape="poly" id="edge11_Node000002_Node000013" title=" " alt="" coords="431,1080,549,1062,550,1067,432,1085"/>
-<area shape="rect" id="Node000004" href="$bootloader_8c.html#adaf62d77adfedb5a6a09531c3f05c3f0" title=" " alt="" coords="829,1088,950,1114"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="698,1098,813,1098,813,1104,698,1104"/>
-<area shape="rect" id="Node000007" href="$crc__priv_8c.html#ab1a0cc118e77cdc921bc336740e34772" title="Feed one 32&#45;bit word into the CRC data register." alt="" coords="815,1236,964,1262"/>
-<area shape="poly" id="edge5_Node000006_Node000007" title=" " alt="" coords="711,1155,756,1172,772,1184,781,1198,790,1210,804,1223,813,1227,810,1232,801,1227,786,1214,777,1201,768,1188,753,1176,709,1160"/>
-<area shape="rect" id="Node000008" href="$crc__priv_8c.html#ac1a6c7dbe0062acdba1f9fe6a482c759" title="Read the accumulated CRC result from the data register." alt="" coords="812,1137,967,1163"/>
-<area shape="poly" id="edge6_Node000006_Node000008" title=" " alt="" coords="710,1148,796,1148,796,1153,710,1153"/>
-<area shape="rect" id="Node000009" href="$crc__priv_8c.html#a105341215acce26dd1570c77e590e299" title="Reset the CRC unit, reloading the initial value into the data register." alt="" coords="828,1187,950,1212"/>
-<area shape="poly" id="edge7_Node000006_Node000009" title=" " alt="" coords="705,1161,813,1182,812,1187,704,1166"/>
-<area shape="rect" id="Node000011" href="$crc__priv_8c.html#a8554e9c2c249969130f692023e384eea" title="Enable the CRC peripheral clock on AHB1." alt="" coords="807,891,972,916"/>
-<area shape="poly" id="edge9_Node000010_Node000011" title=" " alt="" coords="692,939,804,917,805,923,693,944"/>
-<area shape="rect" id="Node000012" href="$crc__priv_8c.html#a98681df08b1dcd02c95771004879d501" title="Configure the polynomial, size, and initial value for CRC&#45;32/MPEG&#45;2." alt="" coords="816,841,963,867"/>
-<area shape="poly" id="edge10_Node000010_Node000012" title=" " alt="" coords="692,946,724,939,753,927,768,915,777,902,786,889,801,876,810,871,813,876,804,880,790,893,781,905,772,919,756,931,725,944,693,951"/>
-<area shape="rect" id="Node000014" href="$flash__priv_8c.html#a4ac8f186a122fa9f7e46931e9af4a628" title="Acquire the flash operation lock, wait for idle, and clear status." alt="" coords="803,940,976,966"/>
-<area shape="poly" id="edge12_Node000013_Node000014" title=" " alt="" coords="704,1042,730,1035,753,1025,768,1014,777,1001,786,988,801,975,810,970,813,974,804,979,790,991,781,1004,772,1017,756,1030,731,1041,706,1047"/>
-<area shape="rect" id="Node000020" href="$flash__priv_8c.html#ad702646df30f6e3334f9ff58e454f8f5" title="Finish a read operation and release the operation lock." alt="" coords="808,989,971,1015"/>
-<area shape="poly" id="edge13_Node000013_Node000020" title=" " alt="" coords="704,1035,804,1016,805,1021,705,1041"/>
-<area shape="rect" id="Node000021" href="$phal__G4_2flash_2flash_8c.html#a56beaa2bee86f3862b7da4503a7983e7" title=" " alt="" coords="820,1039,958,1064"/>
-<area shape="poly" id="edge14_Node000013_Node000021" title=" " alt="" coords="705,1049,805,1049,805,1054,705,1054"/>
-<area shape="poly" id="edge21_Node000023_Node000010" title=" " alt="" coords="192,851,267,869,515,926,562,936,561,941,514,931,265,874,191,856"/>
-<area shape="rect" id="Node000024" href="$bootloader_8c.html#ac1fa48bee07db6c9d511afb985c68f59" title=" " alt="" coords="318,195,415,220"/>
-<area shape="poly" id="edge16_Node000023_Node000024" title=" " alt="" coords="159,833,165,717,180,536,194,440,211,352,235,279,248,251,264,230,281,217,301,209,303,214,284,221,268,233,253,254,240,281,217,353,199,441,185,536,170,718,165,833"/>
-<area shape="rect" id="Node000025" href="$bootloader_8c.html#ac19da133af9137d8db35468a8e1b7af5" title=" " alt="" coords="319,1031,413,1056"/>
-<area shape="poly" id="edge17_Node000023_Node000025" title=" " alt="" coords="168,859,180,891,200,935,230,980,268,1017,285,1027,304,1034,303,1039,283,1032,264,1022,225,983,196,937,175,893,163,860"/>
-<area shape="rect" id="Node000031" href="$bootloader_8c.html#ac60843a6445f115dfc084962072b15af" title=" " alt="" coords="312,981,421,1007"/>
-<area shape="poly" id="edge19_Node000023_Node000031" title=" " alt="" coords="178,857,268,929,330,971,328,975,264,934,175,862"/>
-<area shape="rect" id="Node000032" href="$fdcan_8c.html#aba16c779399bc36e855cefa3df29c74d" title="Initialize an FDCAN peripheral for classic (non&#45;FD) CAN operation." alt="" coords="300,244,433,270"/>
-<area shape="poly" id="edge22_Node000023_Node000032" title=" " alt="" coords="160,833,168,764,186,654,217,524,238,458,264,394,301,331,340,280,345,283,305,334,268,397,243,460,222,525,192,655,174,765,165,833"/>
-<area shape="rect" id="Node000041" href="$fdcan_8c.html#ac89d6a90c4f53644b4189ddb0e1fea18" title="Configure exact&#45;match acceptance filters for RX FIFO0." alt="" coords="281,408,451,434"/>
-<area shape="poly" id="edge31_Node000023_Node000041" title=" " alt="" coords="166,832,349,447,354,449,170,834"/>
-<area shape="rect" id="Node000044" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="306,752,427,778"/>
-<area shape="poly" id="edge37_Node000023_Node000044" title=" " alt="" coords="191,832,316,781,318,786,193,836"/>
-<area shape="rect" id="Node000056" href="$phal__G4_2rcc_2rcc_8c.html#ac6c0661fa09c0c76a597c5b394bc3ebb" title=" " alt="" coords="270,833,463,859"/>
-<area shape="poly" id="edge45_Node000023_Node000056" title=" " alt="" coords="192,844,254,844,254,849,192,849"/>
-<area shape="rect" id="Node000026" href="$fdcan_8c.html#a60b2ed63ebdff4e98f2eca10a4961dda" title="Queue a frame for transmission." alt="" coords="562,989,707,1015"/>
-<area shape="poly" id="edge18_Node000025_Node000026" title=" " alt="" coords="413,1034,547,1013,548,1018,414,1039"/>
-<area shape="poly" id="edge20_Node000031_Node000026" title=" " alt="" coords="421,993,547,997,547,1002,421,998"/>
-<area shape="rect" id="Node000033" href="$fdcan__priv_8c.html#a5989bf0267b012b516dea18271539715" title=" " alt="" coords="525,169,744,195"/>
-<area shape="poly" id="edge23_Node000032_Node000033" title=" " alt="" coords="432,241,465,230,489,217,513,204,534,197,536,202,515,209,492,222,467,235,434,246"/>
-<area shape="rect" id="Node000034" href="$fdcan__priv_8c.html#a405fe02c05033e421fb70515453be08d" title="Enable FDCAN kernel + peripheral clocks (PCLK1)" alt="" coords="527,219,742,244"/>
-<area shape="poly" id="edge24_Node000032_Node000034" title=" " alt="" coords="433,248,511,240,511,246,433,253"/>
-<area shape="rect" id="Node000035" href="$fdcan__priv_8c.html#ab936d0060d65f2f18ed211714e7b0746" title="Enter INIT mode and unlock configuration registers. Blocks until entered." alt="" coords="530,268,739,294"/>
-<area shape="poly" id="edge25_Node000032_Node000035" title=" " alt="" coords="433,260,515,267,514,273,433,265"/>
-<area shape="rect" id="Node000036" href="$fdcan__priv_8c.html#ab58932032e5748d11d6fbcd04c68a322" title="Leave INIT mode, ending configuration. Blocks until left." alt="" coords="534,317,735,343"/>
-<area shape="poly" id="edge26_Node000032_Node000036" title=" " alt="" coords="404,268,515,304,545,311,544,316,514,309,403,273"/>
-<area shape="rect" id="Node000037" href="$fdcan__priv_8c.html#a200094d34b232f471ea5c829f0bdee4b" title=" " alt="" coords="535,5,734,31"/>
-<area shape="poly" id="edge27_Node000032_Node000037" title=" " alt="" coords="432,249,450,242,464,231,481,208,488,185,489,162,487,138,485,114,487,89,494,65,512,42,521,35,524,39,516,45,499,68,492,90,491,114,493,138,495,162,494,186,486,211,468,235,452,246,434,254"/>
-<area shape="rect" id="Node000038" href="$fdcan__priv_8c.html#a843742822e433814e97fe2ef38ae4bc6" title="Set TX FIFO/Queue mode to FIFO (not queue)" alt="" coords="528,55,741,96"/>
-<area shape="poly" id="edge28_Node000032_Node000038" title=" " alt="" coords="432,248,449,241,465,231,477,216,484,202,488,170,492,138,499,121,512,106,516,103,519,107,516,109,504,124,497,139,493,171,489,203,482,219,468,235,452,246,434,253"/>
-<area shape="rect" id="Node000039" href="$fdcan__priv_8c.html#a32bfa5f854b4e4c1744275bfbe7fbbcd" title="Write a filter action to RXGFC (accept/reject all)" alt="" coords="534,367,735,408"/>
-<area shape="poly" id="edge29_Node000032_Node000039" title=" " alt="" coords="385,268,441,310,477,333,515,353,530,359,528,364,513,358,475,338,438,314,382,272"/>
-<area shape="rect" id="Node000040" href="$fdcan__priv_8c.html#af69382ccb9d1b998edeece7d3403d74b" title="Set up RX new message &#45;&gt; line 0, TX complete &#45;&gt; line 1." alt="" coords="527,120,742,146"/>
-<area shape="poly" id="edge30_Node000032_Node000040" title=" " alt="" coords="432,246,465,231,481,213,488,194,495,174,513,155,519,151,522,155,516,159,500,176,493,196,485,216,468,235,434,251"/>
-<area shape="poly" id="edge32_Node000041_Node000035" title=" " alt="" coords="378,406,433,355,471,326,513,302,528,296,530,301,515,307,474,331,436,359,382,410"/>
-<area shape="poly" id="edge33_Node000041_Node000036" title=" " alt="" coords="392,405,447,379,513,353,543,345,544,350,515,358,449,384,394,410"/>
-<area shape="poly" id="edge35_Node000041_Node000039" title=" " alt="" coords="452,408,518,399,518,405,452,413"/>
-<area shape="rect" id="Node000042" href="$fdcan__priv_8c.html#ab9a8c466928d1d76b5af381a357b1a66" title="Set num_xid exact&#45;match extended filters and forward to RX FIFO0." alt="" coords="522,432,747,473"/>
-<area shape="poly" id="edge34_Node000041_Node000042" title=" " alt="" coords="452,428,507,435,506,440,452,434"/>
-<area shape="rect" id="Node000043" href="$fdcan__priv_8c.html#a1ac2f38c649b9608c3bac49b598d7492" title="Set num_sid exact&#45;match standard filters and forward to RX FIFO0." alt="" coords="522,498,747,538"/>
-<area shape="poly" id="edge36_Node000041_Node000043" title=" " alt="" coords="396,432,515,482,539,490,537,495,513,487,394,437"/>
-<area shape="rect" id="Node000045" href="$gpio__priv_8c.html#ae367e35f3d88f9cb2d1caee61e78d63f" title="Disable UCPD1 dead&#45;battery ~5.1k pull&#45;down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1)." alt="" coords="514,612,755,653"/>
-<area shape="poly" id="edge38_Node000044_Node000045" title=" " alt="" coords="382,749,437,707,474,683,513,662,527,657,529,661,515,667,477,688,440,711,385,754"/>
-<area shape="rect" id="Node000046" href="$gpio__priv_8c.html#ac9a1d8411608b7f8b53d5348601ce43e" title="Enable the AHB2 clock for bank&#39;s port (GPIOA&#45;GPIOG)." alt="" coords="533,677,736,703"/>
-<area shape="poly" id="edge39_Node000044_Node000046" title=" " alt="" coords="401,749,514,712,543,704,545,709,515,717,403,754"/>
-<area shape="rect" id="Node000047" href="$gpio__priv_8c.html#a396ed356814413b8113510a00d0bf88f" title="Set AFR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="526,727,743,752"/>
-<area shape="poly" id="edge40_Node000044_Node000047" title=" " alt="" coords="427,756,510,749,511,754,427,762"/>
-<area shape="rect" id="Node000048" href="$gpio__priv_8c.html#acb06a5a664412ca862f34d9ee58ddc4d" title="Set MODER&#39;s field for pin to type. Caller must have validated pin &lt;= 15." alt="" coords="543,776,726,802"/>
-<area shape="poly" id="edge41_Node000044_Node000048" title=" " alt="" coords="427,768,528,777,528,782,427,773"/>
-<area shape="rect" id="Node000050" href="$gpio__priv_8c.html#aaeae1cf9d29181e47f0fca4dcbaf4d98" title="Set OSPEEDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="540,826,729,866"/>
-<area shape="poly" id="edge42_Node000044_Node000050" title=" " alt="" coords="406,776,515,812,539,819,538,824,514,817,404,781"/>
-<area shape="rect" id="Node000052" href="$gpio__priv_8c.html#adf74462d771e41ca4d8373790d1ea8d7" title="Set OTYPER&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="526,891,743,916"/>
-<area shape="poly" id="edge43_Node000044_Node000052" title=" " alt="" coords="399,776,433,794,468,819,483,835,491,850,500,863,516,876,527,882,525,887,513,880,496,867,487,852,478,838,465,823,430,799,396,781"/>
-<area shape="rect" id="Node000054" href="$gpio__priv_8c.html#a5356a96ea085671fbdaa7521a08fbc6b" title="Set PUPDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="548,563,721,588"/>
-<area shape="poly" id="edge44_Node000044_Node000054" title=" " alt="" coords="373,750,393,719,425,677,465,634,513,599,533,589,535,594,516,603,469,638,429,681,398,722,377,753"/>
-<area shape="poly" id="edge47_Node000057_Node000002" title=" " alt="" coords="193,1112,285,1100,286,1105,194,1117"/>
-<area shape="poly" id="edge50_Node000057_Node000025" title=" " alt="" coords="184,1102,222,1083,265,1065,303,1054,305,1059,267,1070,224,1088,187,1107"/>
-<area shape="poly" id="edge51_Node000057_Node000031" title=" " alt="" coords="170,1103,208,1060,235,1036,265,1016,295,1003,297,1008,267,1021,238,1040,212,1064,174,1107"/>
-<area shape="rect" id="Node000058" href="$bootloader_8c.html#a3267de5d4f419fad89acf507722d341e" title=" " alt="" coords="266,1129,466,1155"/>
-<area shape="poly" id="edge48_Node000057_Node000058" title=" " alt="" coords="194,1119,251,1126,251,1131,193,1125"/>
-<area shape="rect" id="Node000090" href="$bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c" title=" " alt="" coords="308,1236,424,1262"/>
-<area shape="poly" id="edge52_Node000057_Node000090" title=" " alt="" coords="184,1129,333,1225,330,1230,181,1134"/>
-<area shape="rect" id="Node000059" href="$bootloader_8c.html#abf75df907f2cb56139815b8adb7c195e" title=" " alt="" coords="562,1187,707,1212"/>
-<area shape="poly" id="edge49_Node000058_Node000059" title=" " alt="" coords="426,1153,515,1173,551,1180,550,1186,514,1178,425,1158"/>
-<area shape="rect" id="Node000091" href="$phal__F4_2gpio_2gpio_8h.html#ad3c2ff627e4cd120d7ce84467503d888" title=" " alt="" coords="565,1236,704,1262"/>
-<area shape="poly" id="edge53_Node000090_Node000091" title=" " alt="" coords="424,1246,549,1246,549,1252,424,1252"/>
-<area shape="rect" id="Node000093" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="823,1285,956,1311"/>
-<area shape="poly" id="edge55_Node000090_Node000093" title=" " alt="" coords="425,1258,515,1272,670,1285,808,1293,807,1298,670,1291,514,1277,424,1263"/>
-<area shape="poly" id="edge54_Node000091_Node000093" title=" " alt="" coords="705,1260,808,1280,807,1285,704,1265"/>
-<area shape="rect" id="Node000095" href="$phal__G4_2rcc_2rcc_8c.html#af54790732c9560e8d675f78a03486d58" title=" " alt="" coords="292,1311,440,1336"/>
-<area shape="poly" id="edge57_Node000094_Node000095" title=" " alt="" coords="187,1228,267,1272,325,1301,323,1306,265,1277,184,1233"/>
-<area shape="rect" id="Node000096" href="$rcc__priv_8c.html#a50d76be796629d46a38a42d44eb66de8" title=" " alt="" coords="533,1337,736,1363"/>
-<area shape="poly" id="edge58_Node000095_Node000096" title=" " alt="" coords="441,1328,517,1336,517,1341,441,1334"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,1112,55,1138"/>
+<area shape="rect" id="Node000002" href="$bootloader_8c.html#a0e6fcac4f931dc8811b83333d9eaa780" title="Configure the node&#45;specific transport and announce readiness." alt="" coords="129,861,192,887"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="36,1110,143,899,148,902,41,1113"/>
+<area shape="rect" id="Node000041" href="$bootloader_8c.html#afbd1b6f14da46bdc0a6e199e0a84aeb2" title="Process every frame currently queued by the FDCAN receive interrupt." alt="" coords="128,1112,193,1138"/>
+<area shape="poly" id="edge36_Node000001_Node000041" title=" " alt="" coords="55,1122,112,1122,112,1128,55,1128"/>
+<area shape="rect" id="Node000096" href="$phal__G4_2rcc_2rcc_8c.html#a2da5f97897f406d973bb5d92c934224b" title="Configure the system, AHB, APB1, and APB2 clocks for a supported clock tree." alt="" coords="103,1319,218,1344"/>
+<area shape="poly" id="edge52_Node000001_Node000096" title=" " alt="" coords="42,1136,145,1304,140,1307,37,1139"/>
+<area shape="rect" id="Node000003" href="$bootloader_8c.html#ac1fa48bee07db6c9d511afb985c68f59" title=" " alt="" coords="318,195,415,220"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="159,861,164,741,179,551,192,450,210,358,234,282,248,252,264,230,281,217,301,209,303,214,284,221,268,233,252,255,239,284,215,359,197,451,184,551,169,741,165,861"/>
+<area shape="rect" id="Node000004" href="$bootloader_8c.html#ac19da133af9137d8db35468a8e1b7af5" title=" " alt="" coords="319,987,413,1012"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="174,886,212,929,238,953,267,973,305,988,303,993,265,978,235,957,208,933,170,889"/>
+<area shape="rect" id="Node000010" href="$bootloader_8c.html#ac60843a6445f115dfc084962072b15af" title=" " alt="" coords="312,937,421,963"/>
+<area shape="poly" id="edge5_Node000002_Node000010" title=" " alt="" coords="193,885,267,916,307,930,305,935,265,921,191,890"/>
+<area shape="rect" id="Node000011" href="$bootloader_8c.html#aaf04091986ab2e1110d75042390d738c" title=" " alt="" coords="307,1036,425,1062"/>
+<area shape="poly" id="edge7_Node000002_Node000011" title=" " alt="" coords="169,886,183,915,204,952,232,991,267,1023,293,1035,291,1040,265,1027,228,994,199,955,178,918,165,889"/>
+<area shape="rect" id="Node000013" href="$phal__G4_2crc_2crc_8c.html#a3a4837055c8d841aaf92d3b129d6ac92" title="Initialize and configure the hardware CRC peripheral." alt="" coords="577,940,692,966"/>
+<area shape="poly" id="edge9_Node000002_Node000013" title=" " alt="" coords="192,877,467,922,562,938,561,943,466,927,192,882"/>
+<area shape="rect" id="Node000016" href="$fdcan_8c.html#aba16c779399bc36e855cefa3df29c74d" title="Initialize an FDCAN peripheral for classic (non&#45;FD) CAN operation." alt="" coords="300,244,433,270"/>
+<area shape="poly" id="edge12_Node000002_Node000016" title=" " alt="" coords="160,860,168,788,185,673,216,535,238,465,264,398,301,332,341,280,345,283,306,335,268,401,243,467,221,537,191,674,173,789,165,861"/>
+<area shape="rect" id="Node000025" href="$fdcan_8c.html#ac89d6a90c4f53644b4189ddb0e1fea18" title="Configure exact&#45;match acceptance filters for RX FIFO0." alt="" coords="281,412,451,438"/>
+<area shape="poly" id="edge21_Node000002_Node000025" title=" " alt="" coords="165,860,350,451,355,453,170,862"/>
+<area shape="rect" id="Node000028" href="$phal__G4_2gpio_2gpio_8c.html#ad81f5aaef34ccf69889ba1f67b32ae2b" title="Initialize a set of GPIO pins from a configuration table." alt="" coords="306,752,427,778"/>
+<area shape="poly" id="edge27_Node000002_Node000028" title=" " alt="" coords="185,858,326,783,328,788,188,863"/>
+<area shape="rect" id="Node000040" href="$phal__G4_2rcc_2rcc_8c.html#ac6c0661fa09c0c76a597c5b394bc3ebb" title=" " alt="" coords="270,836,463,862"/>
+<area shape="poly" id="edge35_Node000002_Node000040" title=" " alt="" coords="192,868,254,860,254,865,192,873"/>
+<area shape="rect" id="Node000005" href="$fdcan_8c.html#a60b2ed63ebdff4e98f2eca10a4961dda" title="Queue a frame for transmission." alt="" coords="562,989,707,1015"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="414,997,547,999,547,1004,414,1003"/>
+<area shape="poly" id="edge6_Node000010_Node000005" title=" " alt="" coords="422,958,550,983,549,988,421,963"/>
+<area shape="rect" id="Node000012" href="$bootloader_8c.html#ab9b79d41bd6f25243a85d52c1b22479a" title=" " alt="" coords="575,1039,694,1064"/>
+<area shape="poly" id="edge8_Node000011_Node000012" title=" " alt="" coords="426,1047,560,1048,559,1053,426,1052"/>
+<area shape="rect" id="Node000014" href="$crc__priv_8c.html#a8554e9c2c249969130f692023e384eea" title="Enable the CRC peripheral clock on AHB1." alt="" coords="803,916,967,942"/>
+<area shape="poly" id="edge10_Node000013_Node000014" title=" " alt="" coords="692,945,787,936,787,941,693,950"/>
+<area shape="rect" id="Node000015" href="$crc__priv_8c.html#a98681df08b1dcd02c95771004879d501" title="Configure the polynomial, size, and initial value for CRC&#45;32/MPEG&#45;2." alt="" coords="811,965,958,991"/>
+<area shape="poly" id="edge11_Node000013_Node000015" title=" " alt="" coords="693,956,796,967,796,972,692,961"/>
+<area shape="rect" id="Node000017" href="$fdcan__priv_8c.html#a5989bf0267b012b516dea18271539715" title=" " alt="" coords="525,169,744,195"/>
+<area shape="poly" id="edge13_Node000016_Node000017" title=" " alt="" coords="432,241,465,230,489,217,513,204,534,197,536,202,515,209,492,222,467,235,434,246"/>
+<area shape="rect" id="Node000018" href="$fdcan__priv_8c.html#a405fe02c05033e421fb70515453be08d" title="Enable FDCAN kernel + peripheral clocks (PCLK1)" alt="" coords="527,219,742,244"/>
+<area shape="poly" id="edge14_Node000016_Node000018" title=" " alt="" coords="433,248,511,240,511,246,433,253"/>
+<area shape="rect" id="Node000019" href="$fdcan__priv_8c.html#ab936d0060d65f2f18ed211714e7b0746" title="Enter INIT mode and unlock configuration registers. Blocks until entered." alt="" coords="530,383,739,408"/>
+<area shape="poly" id="edge15_Node000016_Node000019" title=" " alt="" coords="382,268,437,317,475,345,515,368,534,375,532,380,513,373,472,349,434,321,379,272"/>
+<area shape="rect" id="Node000020" href="$fdcan__priv_8c.html#ab58932032e5748d11d6fbcd04c68a322" title="Leave INIT mode, ending configuration. Blocks until left." alt="" coords="534,268,735,294"/>
+<area shape="poly" id="edge16_Node000016_Node000020" title=" " alt="" coords="433,260,519,268,519,273,433,265"/>
+<area shape="rect" id="Node000021" href="$fdcan__priv_8c.html#a200094d34b232f471ea5c829f0bdee4b" title=" " alt="" coords="535,5,734,31"/>
+<area shape="poly" id="edge17_Node000016_Node000021" title=" " alt="" coords="432,249,450,242,464,231,481,208,488,185,489,162,487,138,485,114,487,89,494,65,512,42,521,35,524,39,516,45,499,68,492,90,491,114,493,138,495,162,494,186,486,211,468,235,452,246,434,254"/>
+<area shape="rect" id="Node000022" href="$fdcan__priv_8c.html#a843742822e433814e97fe2ef38ae4bc6" title="Set TX FIFO/Queue mode to FIFO (not queue)" alt="" coords="528,55,741,96"/>
+<area shape="poly" id="edge18_Node000016_Node000022" title=" " alt="" coords="432,248,449,241,465,231,477,216,484,202,488,170,492,138,499,121,512,106,516,103,519,107,516,109,504,124,497,139,493,171,489,203,482,219,468,235,452,246,434,253"/>
+<area shape="rect" id="Node000023" href="$fdcan__priv_8c.html#a32bfa5f854b4e4c1744275bfbe7fbbcd" title="Write a filter action to RXGFC (accept/reject all)" alt="" coords="534,318,735,358"/>
+<area shape="poly" id="edge19_Node000016_Node000023" title=" " alt="" coords="406,268,515,304,539,311,538,316,514,309,404,273"/>
+<area shape="rect" id="Node000024" href="$fdcan__priv_8c.html#af69382ccb9d1b998edeece7d3403d74b" title="Set up RX new message &#45;&gt; line 0, TX complete &#45;&gt; line 1." alt="" coords="527,120,742,146"/>
+<area shape="poly" id="edge20_Node000016_Node000024" title=" " alt="" coords="432,246,465,231,481,213,488,194,495,174,513,155,519,151,522,155,516,159,500,176,493,196,485,216,468,235,434,251"/>
+<area shape="poly" id="edge22_Node000025_Node000019" title=" " alt="" coords="452,413,514,406,514,411,452,418"/>
+<area shape="poly" id="edge23_Node000025_Node000020" title=" " alt="" coords="378,409,433,358,471,328,513,304,531,296,533,301,516,309,474,333,436,362,382,413"/>
+<area shape="poly" id="edge25_Node000025_Node000023" title=" " alt="" coords="400,409,513,368,537,361,538,366,515,373,402,414"/>
+<area shape="rect" id="Node000026" href="$fdcan__priv_8c.html#ab9a8c466928d1d76b5af381a357b1a66" title="Set num_xid exact&#45;match extended filters and forward to RX FIFO0." alt="" coords="522,432,747,473"/>
+<area shape="poly" id="edge24_Node000025_Node000026" title=" " alt="" coords="452,431,507,437,506,442,452,436"/>
+<area shape="rect" id="Node000027" href="$fdcan__priv_8c.html#a1ac2f38c649b9608c3bac49b598d7492" title="Set num_sid exact&#45;match standard filters and forward to RX FIFO0." alt="" coords="522,498,747,538"/>
+<area shape="poly" id="edge26_Node000025_Node000027" title=" " alt="" coords="398,436,515,482,540,490,538,495,513,487,396,441"/>
+<area shape="rect" id="Node000029" href="$gpio__priv_8c.html#ae367e35f3d88f9cb2d1caee61e78d63f" title="Disable UCPD1 dead&#45;battery ~5.1k pull&#45;down resistors on PB4 (UCPD1_CC2) and PB6 (UCPD1_CC1)." alt="" coords="514,662,755,702"/>
+<area shape="poly" id="edge28_Node000028_Node000029" title=" " alt="" coords="403,749,514,712,537,705,539,710,515,717,405,754"/>
+<area shape="rect" id="Node000030" href="$gpio__priv_8c.html#ac9a1d8411608b7f8b53d5348601ce43e" title="Enable the AHB2 clock for bank&#39;s port (GPIOA&#45;GPIOG)." alt="" coords="533,727,736,752"/>
+<area shape="poly" id="edge29_Node000028_Node000030" title=" " alt="" coords="427,756,517,748,518,753,427,762"/>
+<area shape="rect" id="Node000031" href="$gpio__priv_8c.html#a396ed356814413b8113510a00d0bf88f" title="Set AFR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="526,776,743,802"/>
+<area shape="poly" id="edge30_Node000028_Node000031" title=" " alt="" coords="427,768,511,775,510,780,427,773"/>
+<area shape="rect" id="Node000032" href="$gpio__priv_8c.html#acb06a5a664412ca862f34d9ee58ddc4d" title="Set MODER&#39;s field for pin to type. Caller must have validated pin &lt;= 15." alt="" coords="543,825,726,851"/>
+<area shape="poly" id="edge31_Node000028_Node000032" title=" " alt="" coords="404,776,515,812,545,819,544,824,514,817,403,781"/>
+<area shape="rect" id="Node000034" href="$gpio__priv_8c.html#aaeae1cf9d29181e47f0fca4dcbaf4d98" title="Set OSPEEDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="540,875,729,916"/>
+<area shape="poly" id="edge32_Node000028_Node000034" title=" " alt="" coords="394,776,468,821,491,843,516,861,527,867,525,872,513,866,488,847,465,826,391,781"/>
+<area shape="rect" id="Node000036" href="$gpio__priv_8c.html#adf74462d771e41ca4d8373790d1ea8d7" title="Set OTYPER&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="526,563,743,588"/>
+<area shape="poly" id="edge33_Node000028_Node000036" title=" " alt="" coords="373,750,393,718,424,676,465,633,513,597,522,592,525,597,516,602,469,637,429,680,398,721,377,753"/>
+<area shape="rect" id="Node000038" href="$gpio__priv_8c.html#a5356a96ea085671fbdaa7521a08fbc6b" title="Set PUPDR&#39;s field for pin. Caller must have validated pin &lt;= 15." alt="" coords="548,612,721,638"/>
+<area shape="poly" id="edge34_Node000028_Node000038" title=" " alt="" coords="378,749,434,699,472,671,513,648,532,640,534,645,515,653,475,676,437,704,382,753"/>
+<area shape="poly" id="edge45_Node000041_Node000004" title=" " alt="" coords="170,1110,208,1066,235,1042,265,1021,303,1006,305,1011,267,1026,238,1046,212,1070,174,1113"/>
+<area shape="poly" id="edge46_Node000041_Node000010" title=" " alt="" coords="165,1110,178,1081,199,1044,228,1005,265,972,295,957,298,962,267,976,232,1008,204,1047,183,1084,169,1113"/>
+<area shape="poly" id="edge51_Node000041_Node000012" title=" " alt="" coords="193,1117,559,1060,560,1066,194,1123"/>
+<area shape="rect" id="Node000042" href="$bootloader_8c.html#a29a8510cf432cd0aff5dd15073f561bb" title="Validate the committed image and transfer control to it." alt="" coords="301,1137,431,1163"/>
+<area shape="poly" id="edge37_Node000041_Node000042" title=" " alt="" coords="194,1126,286,1138,285,1143,193,1131"/>
+<area shape="rect" id="Node000060" href="$bootloader_8c.html#a3267de5d4f419fad89acf507722d341e" title=" " alt="" coords="266,1312,466,1338"/>
+<area shape="poly" id="edge43_Node000041_Node000060" title=" " alt="" coords="170,1137,207,1201,235,1239,268,1273,290,1290,315,1303,312,1308,287,1294,264,1278,231,1242,202,1204,166,1139"/>
+<area shape="rect" id="Node000092" href="$bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c" title=" " alt="" coords="308,1237,424,1263"/>
+<area shape="poly" id="edge47_Node000041_Node000092" title=" " alt="" coords="185,1136,332,1227,329,1231,182,1141"/>
+<area shape="poly" id="edge39_Node000042_Node000012" title=" " alt="" coords="422,1134,465,1116,479,1105,488,1095,498,1084,513,1073,559,1058,561,1063,516,1078,501,1088,492,1098,483,1109,468,1120,424,1139"/>
+<area shape="poly" id="edge41_Node000042_Node000013" title=" " alt="" coords="389,1135,427,1108,464,1073,479,1046,485,1022,493,998,513,975,536,962,561,954,562,959,538,967,516,979,497,1001,490,1023,484,1048,468,1076,430,1112,392,1139"/>
+<area shape="rect" id="Node000043" href="$bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433" title=" " alt="" coords="572,1187,697,1212"/>
+<area shape="poly" id="edge38_Node000042_Node000043" title=" " alt="" coords="432,1159,557,1183,556,1188,431,1165"/>
+<area shape="rect" id="Node000046" href="$phal__G4_2crc_2crc_8c.html#a9ebd7adedb01ce80f8512a427a80f6ef" title="Compute a CRC&#45;32/MPEG&#45;2 over a word buffer using the hardware unit." alt="" coords="559,1088,710,1114"/>
+<area shape="poly" id="edge40_Node000042_Node000046" title=" " alt="" coords="431,1136,545,1114,546,1120,432,1141"/>
+<area shape="rect" id="Node000050" href="$phal__G4_2flash_2flash_8c.html#a3b76c399c317f06b6463778aec2aaa10" title="Copy bytes from internal flash into a buffer." alt="" coords="564,1137,705,1163"/>
+<area shape="poly" id="edge42_Node000042_Node000050" title=" " alt="" coords="432,1148,549,1148,549,1153,432,1153"/>
+<area shape="rect" id="Node000061" href="$bootloader_8c.html#abf75df907f2cb56139815b8adb7c195e" title=" " alt="" coords="562,1337,707,1363"/>
+<area shape="poly" id="edge44_Node000060_Node000061" title=" " alt="" coords="467,1332,547,1339,546,1345,467,1337"/>
+<area shape="rect" id="Node000093" href="$phal__F4_2gpio_2gpio_8h.html#ad3c2ff627e4cd120d7ce84467503d888" title=" " alt="" coords="565,1288,704,1314"/>
+<area shape="poly" id="edge48_Node000092_Node000093" title=" " alt="" coords="425,1258,550,1282,549,1288,424,1264"/>
+<area shape="rect" id="Node000095" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="819,1263,951,1288"/>
+<area shape="poly" id="edge50_Node000092_Node000095" title=" " alt="" coords="425,1250,804,1269,803,1274,425,1256"/>
+<area shape="poly" id="edge49_Node000093_Node000095" title=" " alt="" coords="705,1291,803,1281,803,1286,705,1296"/>
+<area shape="rect" id="Node000097" href="$phal__G4_2rcc_2rcc_8c.html#af54790732c9560e8d675f78a03486d58" title=" " alt="" coords="292,1501,440,1527"/>
+<area shape="poly" id="edge53_Node000096_Node000097" title=" " alt="" coords="178,1343,341,1489,338,1493,174,1347"/>
+<area shape="rect" id="Node000098" href="$rcc__priv_8c.html#a50d76be796629d46a38a42d44eb66de8" title=" " alt="" coords="533,1501,736,1527"/>
+<area shape="poly" id="edge54_Node000097_Node000098" title=" " alt="" coords="441,1512,517,1512,517,1517,441,1517"/>
+<area shape="rect" id="Node000099" href="$rcc__priv_8c.html#af6a23fb139af68392809e9f4b6df780c" title="Disable HSI16 and block until it&#39;s off." alt="" coords="539,1551,730,1576"/>
+<area shape="poly" id="edge55_Node000097_Node000099" title=" " alt="" coords="441,1525,546,1545,545,1550,440,1530"/>
+<area shape="rect" id="Node000100" href="$rcc__priv_8c.html#abbb9fd124f523af3b6897e508f23d8df" title=" " alt="" coords="519,1600,750,1626"/>
+<area shape="poly" id="edge56_Node000097_Node000100" title=" " alt="" coords="390,1525,446,1556,515,1586,538,1593,537,1598,513,1591,443,1561,388,1530"/>
+<area shape="rect" id="Node000101" href="$rcc__priv_8c.html#a32fe0492b8a8d72fdcc5cddbdaa6fb83" title=" " alt="" coords="539,1649,730,1675"/>
+<area shape="poly" id="edge57_Node000097_Node000101" title=" " alt="" coords="381,1526,435,1580,473,1610,516,1636,529,1641,527,1646,513,1641,470,1615,432,1584,377,1529"/>
+<area shape="rect" id="Node000102" href="$rcc__priv_8c.html#a300d3d7b11d4d40bdede8cf6809054ed" title="Enable HSI16 and block until it&#39;s ready." alt="" coords="541,1387,728,1412"/>
+<area shape="poly" id="edge58_Node000097_Node000102" title=" " alt="" coords="384,1499,439,1461,475,1440,513,1422,537,1414,539,1419,515,1427,478,1445,442,1465,386,1503"/>
+<area shape="rect" id="Node000103" href="$rcc__priv_8c.html#aaa3c315b2d9914f1f4a08f6e90b20b14" title="Set the AHB, APB1, and APB2 prescalers to divide&#45;by&#45;1 (undivided)" alt="" coords="520,1436,749,1477"/>
+<area shape="poly" id="edge59_Node000097_Node000103" title=" " alt="" coords="429,1498,521,1478,522,1484,430,1503"/>
 </map>

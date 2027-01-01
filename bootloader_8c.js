@@ -1,6 +1,8 @@
 var bootloader_8c =
 [
+    [ "BL_FLASH_ERASE_CHUNK", "bootloader_8c.html#ae2b7fc44a248ef756f077995d615f39f", null ],
     [ "BL_HEARTBEAT_PERIOD_MS", "bootloader_8c.html#ac6d9576050a8946bebd17677f5e8313b", null ],
+    [ "BL_IWDG_TIMEOUT_MS", "bootloader_8c.html#a4e7346a8a9f2c40eb7ff23b15a088354", null ],
     [ "BL_RAM_END", "bootloader_8c.html#a89166104819449a8e502cf78fd18ad94", null ],
     [ "BL_RAM_START", "bootloader_8c.html#a7f32fca79051162271c3098cde9141a4", null ],
     [ "BL_RX_QUEUE_LENGTH", "bootloader_8c.html#a6eb34067e167ec60b605ac66ad7450fa", null ],
@@ -33,6 +35,8 @@ var bootloader_8c =
     [ "bl_uint32_data", "bootloader_8c.html#a8f3891a36ae918f08b0d88a27366e7af", null ],
     [ "bl_update_LEDs", "bootloader_8c.html#a2bfefac326a75ae02b26017997ec493c", null ],
     [ "bl_vector_is_valid", "bootloader_8c.html#aa6598f2edbd2e32a9210f610fedec433", null ],
+    [ "bl_watchdog_init", "bootloader_8c.html#aaf04091986ab2e1110d75042390d738c", null ],
+    [ "bl_watchdog_pet", "bootloader_8c.html#ab9b79d41bd6f25243a85d52c1b22479a", null ],
     [ "bl_write_metadata", "bootloader_8c.html#a3c2e98b614b2928512c9575943fa286a", null ],
     [ "bl_write_word", "bootloader_8c.html#ac67d8f3c1b3d2c648d6a5ac3489eb654", null ],
     [ "PHAL_FDCAN_rxCallback", "bootloader_8c.html#a765846d0efaeecbb6faef685956e919f", null ],

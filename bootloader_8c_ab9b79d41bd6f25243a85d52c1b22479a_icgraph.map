@@ -1,0 +1,22 @@
+<map id="bl_watchdog_pet" name="bl_watchdog_pet">
+<area shape="rect" id="Node000001" title=" " alt="" coords="823,81,942,107"/>
+<area shape="rect" id="Node000002" href="$bootloader_8c.html#a973838ef3e1c22ca2fcd449941bf2198" title=" " alt="" coords="658,5,774,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="838,77,745,34,747,29,840,72"/>
+<area shape="rect" id="Node000005" href="$bootloader_8c.html#afbd1b6f14da46bdc0a6e199e0a84aeb2" title="Process every frame currently queued by the FDCAN receive interrupt." alt="" coords="103,81,168,107"/>
+<area shape="poly" id="edge8_Node000001_Node000005" title=" " alt="" coords="808,92,775,90,595,87,420,89,169,96,168,90,419,83,595,82,775,85,808,86"/>
+<area shape="rect" id="Node000007" href="$bootloader_8c.html#a29a8510cf432cd0aff5dd15073f561bb" title="Validate the committed image and transfer control to it." alt="" coords="251,107,381,132"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="808,100,382,119,382,114,807,95"/>
+<area shape="rect" id="Node000008" href="$bootloader_8c.html#aaf04091986ab2e1110d75042390d738c" title=" " alt="" coords="657,157,775,183"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="840,116,747,159,745,154,838,111"/>
+<area shape="rect" id="Node000003" href="$bootloader_8c.html#abf75df907f2cb56139815b8adb7c195e" title=" " alt="" coords="464,5,609,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="642,21,609,21,609,16,642,16"/>
+<area shape="rect" id="Node000004" href="$bootloader_8c.html#a3267de5d4f419fad89acf507722d341e" title=" " alt="" coords="216,5,416,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="449,21,417,21,417,16,449,16"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="253,39,217,53,159,83,156,79,215,48,251,34"/>
+<area shape="rect" id="Node000006" href="$bootloader_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,107,55,132"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="88,108,55,116,54,111,87,103"/>
+<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="235,111,168,101,169,96,236,106"/>
+<area shape="rect" id="Node000009" href="$bootloader_8c.html#a0e6fcac4f931dc8811b83333d9eaa780" title="Configure the node&#45;specific transport and announce readiness." alt="" coords="104,131,166,156"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="641,169,167,148,167,142,641,164"/>
+<area shape="poly" id="edge11_Node000009_Node000006" title=" " alt="" coords="88,136,54,128,55,122,89,130"/>
+</map>
