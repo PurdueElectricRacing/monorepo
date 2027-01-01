@@ -1394,11 +1394,19 @@ name = "daqcloud"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "clap",
  "daqcore",
  "daqstore",
  "env_logger",
+ "http",
+ "http-body-util",
  "log",
+ "lru",
+ "serde",
+ "serde_json",
+ "tempfile",
  "tokio",
+ "tower",
 ]
 
 [[package]]
