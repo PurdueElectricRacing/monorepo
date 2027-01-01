@@ -2,16 +2,15 @@ mod catalog;
 mod superdbcs;
 mod tiles;
 
-use crate::{error, rate_limit, state, static_files};
+use crate::{error, rate_limit, state};
 use std::path;
 
-pub struct RouterConfig<'a> {
-    pub rate_limit: rate_limit::RateLimitConfig,
-    pub static_dir: Option<&'a path::Path>,
-}
-
-pub fn router(app_state: state::AppState, config: RouterConfig<'_>) -> axum::Router {
-    let limiter = rate_limit::RateLimiter::new(config.rate_limit);
+pub fn router(
+    app_state: state::AppState,
+    rate_limit_cfg: rate_limit::RateLimitConfig,
+    static_dir: Option<&path::Path>,
+) -> axum::Router {
+    let limiter = rate_limit::RateLimiter::new(rate_limit_cfg);
     let api = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(
@@ -33,8 +32,10 @@ pub fn router(app_state: state::AppState, config: RouterConfig<'_>) -> axum::Rou
         .nest("/api", api)
         .with_state(app_state);
 
-    if let Some(dir) = config.static_dir {
-        app = static_files::mount(app, dir);
+    if let Some(dir) = static_dir {
+        let files = tower_http::services::ServeDir::new(dir)
+            .fallback(tower_http::services::ServeFile::new(dir.join("index.html")));
+        app = app.fallback_service(files);
     }
 
     app.layer(tower_http::compression::CompressionLayer::new().gzip(true))

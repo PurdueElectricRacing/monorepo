@@ -32,7 +32,8 @@ impl RateLimiter {
     }
 
     /// Consume one token for the given client IP, or return the whole-second retry delay.
-    fn check(&self, ip: net::IpAddr, now: time::Instant) -> Result<(), u64> {
+    fn check(&self, ip: net::IpAddr) -> Result<(), u64> {
+        let now = time::Instant::now();
         let mut buckets = self
             .buckets
             .lock()
@@ -61,17 +62,12 @@ impl RateLimiter {
 
 pub async fn middleware(
     axum::extract::State(limiter): axum::extract::State<RateLimiter>,
+    axum::extract::ConnectInfo(addr): axum::extract::ConnectInfo<net::SocketAddr>,
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Result<axum::response::Response, error::ApiError> {
-    let client_ip = request
-        .extensions()
-        .get::<axum::extract::ConnectInfo<net::SocketAddr>>()
-        .map(|info| info.0.ip())
-        .unwrap_or(net::IpAddr::V4(net::Ipv4Addr::LOCALHOST));
-
     limiter
-        .check(client_ip, time::Instant::now())
+        .check(addr.ip())
         .map_err(|retry_after_secs| error::ApiError::TooManyRequests { retry_after_secs })?;
 
     Ok(next.run(request).await)

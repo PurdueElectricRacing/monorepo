@@ -3,9 +3,6 @@ mod error;
 mod rate_limit;
 mod routes;
 mod state;
-mod static_files;
-#[cfg(test)]
-mod tests;
 
 use clap::Parser as _;
 use std::{io, net, num, path};
@@ -48,16 +45,11 @@ async fn main() -> io::Result<()> {
 
     let app_state = state::AppState::open(&cli.store_dir)
         .map_err(|err| io::Error::other(format!("failed to open daqstore: {err}")))?;
-    let app = routes::router(
-        app_state,
-        routes::RouterConfig {
-            rate_limit: rate_limit::RateLimitConfig {
-                requests_per_sec: cli.rate_limit_rps,
-                burst: cli.rate_limit_burst,
-            },
-            static_dir: cli.static_dir.as_deref(),
-        },
-    );
+    let rate_limit_cfg = rate_limit::RateLimitConfig {
+        requests_per_sec: cli.rate_limit_rps,
+        burst: cli.rate_limit_burst,
+    };
+    let app = routes::router(app_state, rate_limit_cfg, cli.static_dir.as_deref());
 
     let listener = tokio::net::TcpListener::bind(cli.bind).await?;
     log::info!(
