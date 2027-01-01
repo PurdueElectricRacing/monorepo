@@ -77,10 +77,31 @@ impl StripWindow {
         self.span_ms.get() as f64 / 1_000.0
     }
 
-    fn time_to_x(self, rect: egui::Rect, t_ms: i64) -> f32 {
-        let frac = ((t_ms.saturating_sub(self.start_ms)) as f64 / self.span_ms.get() as f64)
-            .clamp(0.0, 1.0);
-        rect.left() + frac as f32 * rect.width()
+    fn project_bar(
+        self,
+        strip_rect: egui::Rect,
+        iv: &daqcore::series::DiscreteInterval,
+    ) -> Option<egui::Rect> {
+        let end_ms = self.start_ms.saturating_add_unsigned(self.span_ms.get());
+        if iv.end_utc_ms < self.start_ms
+            || (iv.end_utc_ms == self.start_ms && iv.start_utc_ms < self.start_ms)
+            || iv.start_utc_ms >= end_ms
+        {
+            return None;
+        }
+        let clamped_x = |t_ms: i64| {
+            let frac = ((t_ms.saturating_sub(self.start_ms)) as f64 / self.span_ms.get() as f64)
+                .clamp(0.0, 1.0);
+            strip_rect.left() + frac as f32 * strip_rect.width()
+        };
+        let x0 = clamped_x(iv.start_utc_ms);
+        let x1 = clamped_x(iv.end_utc_ms)
+            .max(x0 + MIN_BAR_WIDTH)
+            .min(strip_rect.right());
+        Some(egui::Rect::from_min_max(
+            egui::pos2(x0, strip_rect.top() + BAR_VERTICAL_INSET),
+            egui::pos2(x1, strip_rect.bottom() - BAR_VERTICAL_INSET),
+        ))
     }
 }
 
@@ -271,15 +292,9 @@ fn show_lane_strip(
     );
 
     for iv in lane.intervals() {
-        let x0 = window.time_to_x(strip_rect, iv.start_utc_ms);
-        let x1 = window
-            .time_to_x(strip_rect, iv.end_utc_ms)
-            .max(x0 + MIN_BAR_WIDTH)
-            .min(strip_rect.right());
-        let bar_rect = egui::Rect::from_min_max(
-            egui::pos2(x0, strip_rect.top() + BAR_VERTICAL_INSET),
-            egui::pos2(x1, strip_rect.bottom() - BAR_VERTICAL_INSET),
-        );
+        let Some(bar_rect) = window.project_bar(strip_rect, iv) else {
+            continue;
+        };
 
         let label = resolve_label(iv, lane.fault_priority);
         let fill = interval_color(iv.raw_int, lane.fault_priority, palette);
