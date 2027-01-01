@@ -10,7 +10,13 @@ from jinja2 import Environment
 
 from core.artifacts import Artifact
 from core.declarations import BusDeclaration, CustomTypeDeclaration
-from core.utils import get_jinja_env, print_as_ok, print_as_success, render_template
+from core.utils import (
+    get_jinja_env,
+    print_as_error,
+    print_as_ok,
+    print_as_success,
+    render_template,
+)
 from ..pipeline.models import CompiledNode, LinkedCan, LinkedMessage
 from .hardware import HardwareMap, NodeHardwareMap
 from .contexts import (
@@ -73,8 +79,22 @@ def generate_headers(
     return artifacts
 
 
+def _format_version_hex(version: str) -> str:
+    if 1 <= len(version) <= 8 and all(c in "0123456789abcdefABCDEF" for c in version):
+        return f"0x{version}U"
+    print_as_error(
+        f"Invalid git hash '{version}' for FIRMWARE_GIT_HASH; falling back to 0xFFFFFFFFU"
+    )
+    return "0xFFFFFFFFU"
+
+
 def generate_version_header(env: Environment, version: str) -> Artifact:
-    content = render_template(env, "can_version.h.jinja", version=version)
+    content = render_template(
+        env,
+        "can_version.h.jinja",
+        version=version,
+        version_hex=_format_version_hex(version),
+    )
     print_as_ok("Generated can_version.h")
     return Artifact("generated", "can_version.h", content)
 
