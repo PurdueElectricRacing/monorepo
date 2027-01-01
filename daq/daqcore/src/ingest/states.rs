@@ -1,6 +1,9 @@
 use crate::{ingest, superdbc};
 use std::collections::BTreeMap;
 
+/// Prefix used for unmapped discrete raw values (`UNKNOWN_<int>`).
+pub const UNKNOWN_LABEL_PREFIX: &str = "UNKNOWN_";
+
 /// Run-length encoded interval where a discrete enum or fault channel held one raw value.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateInterval {
@@ -82,5 +85,5 @@ fn resolve_label(sample: &ingest::decode::DecodedSample) -> String {
     sample
         .enum_label
         .clone()
-        .unwrap_or_else(|| format!("UNKNOWN_{}", sample.raw_int))
+        .unwrap_or_else(|| format!("{UNKNOWN_LABEL_PREFIX}{}", sample.raw_int))
 }

@@ -35,7 +35,7 @@ impl PartitionReader {
         &self.active_signals
     }
 
-    /// Read a numeric signal slice at the requested LOD tier, pruned by row-group statistics.
+    /// Read a signal slice at the requested LOD tier, pruned by row-group statistics.
     pub fn read_signal(
         &self,
         raw_signal: &str,
@@ -50,6 +50,7 @@ impl PartitionReader {
             daqcore::series::LodTier::Overview1Hz => {
                 self.read_overview(partition::OVERVIEW_1HZ_FILE, raw_signal, time_range)
             }
+            daqcore::series::LodTier::Discrete => self.read_states(raw_signal, time_range),
         }
     }
 

@@ -208,6 +208,7 @@ fn show_header(
                     ("gps_plot_picker", tile_id),
                     ctx.partitions,
                     &ctx.query_engine.superdbcs,
+                    ui::signal_picker::SignalFilter::All,
                 ) {
                     ctx.pending_actions.push(action::Action::SetGpsColor {
                         pane_id: tile_id,
