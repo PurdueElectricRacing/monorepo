@@ -54,6 +54,17 @@ impl RateLimiter {
     }
 }
 
+/// Bucket IPv6 peers by /64 prefix so one host cannot rotate interface IDs to bypass limits.
+fn rate_limit_key(ip: net::IpAddr) -> net::IpAddr {
+    match ip.to_canonical() {
+        net::IpAddr::V4(v4) => net::IpAddr::V4(v4),
+        net::IpAddr::V6(v6) => {
+            let [a, b, c, d, ..] = v6.segments();
+            net::IpAddr::V6(net::Ipv6Addr::new(a, b, c, d, 0, 0, 0, 0))
+        }
+    }
+}
+
 pub async fn middleware(
     axum::extract::State(limiter): axum::extract::State<RateLimiter>,
     axum::extract::ConnectInfo(addr): axum::extract::ConnectInfo<net::SocketAddr>,
@@ -61,7 +72,7 @@ pub async fn middleware(
     next: axum::middleware::Next,
 ) -> Result<axum::response::Response, error::ApiError> {
     limiter
-        .check(addr.ip().to_canonical())
+        .check(rate_limit_key(addr.ip()))
         .map_err(|retry_after_secs| error::ApiError::TooManyRequests { retry_after_secs })?;
 
     Ok(next.run(request).await)

@@ -20,6 +20,7 @@ pub fn router(
             "/superdbcs/{sha256}",
             axum::routing::get(superdbcs::get_superdbc),
         )
+        .route("/", axum::routing::any(api_not_found))
         .fallback(api_not_found)
         .layer(axum::middleware::from_fn_with_state(
             limiter,
