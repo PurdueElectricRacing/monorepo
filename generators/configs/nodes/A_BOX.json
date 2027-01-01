@@ -500,7 +500,7 @@
         {
             "fault_name": "PACK_OVERTEMP",
             "max": 60,
-            "min": -40,
+            "min": 0,
             "priority": "error",
             "time_to_latch": 500,
             "time_to_unlatch": 10000,
@@ -509,7 +509,7 @@
         {
             "fault_name": "PACK_WARM",
             "max": 50,
-            "min": -40,
+            "min": 0,
             "priority": "warning",
             "time_to_latch": 2000,
             "time_to_unlatch": 5000,
