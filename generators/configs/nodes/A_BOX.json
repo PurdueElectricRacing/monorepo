@@ -504,7 +504,8 @@
             "priority": "error",
             "time_to_latch": 500,
             "time_to_unlatch": 10000,
-            "lcd_message": "Pack Temp > 60C"
+            "lcd_message": "Pack Temp > 60C",
+            "start_unlatched": true
         },
         {
             "fault_name": "PACK_WARM",
@@ -517,8 +518,8 @@
         },
         {
             "fault_name": "PACK_COLD",
-            "max": 10,
-            "min": 0,
+            "max": 100,
+            "min": 10,
             "priority": "error",
             "time_to_latch": 2000,
             "time_to_unlatch": 10000,
@@ -540,7 +541,8 @@
             "priority": "error",
             "time_to_latch": 250,
             "time_to_unlatch": 1000,
-            "lcd_message": "BMS Disconnected"
+            "lcd_message": "BMS Disconnected",
+            "start_unlatched": true
         },
         {
             "fault_name": "CELL_UNDERVOLTAGE",
@@ -549,7 +551,8 @@
             "priority": "error",
             "time_to_latch": 1000,
             "time_to_unlatch": 5000,
-            "lcd_message": "Min Cell Voltage < 2.7V"
+            "lcd_message": "Min Cell Voltage < 2.7V",
+            "start_unlatched": true
         },
         {
             "fault_name": "CELL_OVERVOLTAGE",
@@ -558,11 +561,12 @@
             "priority": "error",
             "time_to_latch": 1000,
             "time_to_unlatch": 5000,
-            "lcd_message": "Max Cell Voltage > 4.2V"
+            "lcd_message": "Max Cell Voltage > 4.2V",
+            "start_unlatched": true
         },
         {
             "fault_name": "PACK_FULL",
-            "max": 470,
+            "max": 600,
             "min": 0,
             "priority": "warning",
             "time_to_latch": 10000,
@@ -572,7 +576,7 @@
         {
             "fault_name": "PACK_EMPTY",
             "max": 1000,
-            "min": 302,
+            "min": 391.5,
             "priority": "warning",
             "time_to_latch": 10000,
             "time_to_unlatch": 10000,

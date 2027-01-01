@@ -18,7 +18,15 @@ fault_t faults[TOTAL_NUM_FAULTS] = {
         .min_value = {{ fault.min_val|float }}f,
         .latch_time_ms = {{ fault.latch_time }},
         .unlatch_time_ms = {{ fault.unlatch_time }},
+{% if fault.start_unlatched %}
+#ifdef CAN_NODE_{{ module.node_name|upper }}
+        .state = FAULT_STATE_CLEAR,
+#else
         .state = FAULT_STATE_LATCHED, // start latched to sync initial state across MCUs
+#endif
+{% else %}
+        .state = FAULT_STATE_LATCHED, // start latched to sync initial state across MCUs
+{% endif %}
         .priority = FAULT_PRIO_{{ fault.priority_upper }}
     },
 {% endfor %}
