@@ -48,7 +48,7 @@ void {{ module.node_name|lower }}_fault_sync_CALLBACK() {
 
 void {{ module.node_name|lower }}_fault_event_CALLBACK() {
     uint16_t idx = can_data.{{ module.node_name|lower }}_fault_event.idx;
-    if (idx < TOTAL_NUM_FAULTS) {
+    if (idx >= FAULT_ID_{{ module.first_fault.name_upper }} && idx <= FAULT_ID_{{ module.last_fault.name_upper }}) {
         faults[idx].state = (can_data.{{ module.node_name|lower }}_fault_event.state != 0) ? FAULT_STATE_LATCHED : FAULT_STATE_CLEAR;
     }
 }
@@ -79,7 +79,7 @@ void tx_fault_event(fault_id_t idx, uint16_t value) {
 {% for module in fault_modules %}
 #ifdef CAN_NODE_{{ module.node_name|upper }}
     if (idx >= FAULT_ID_{{ module.first_fault.name_upper }} && idx <= FAULT_ID_{{ module.last_fault.name_upper }}) {
-        CAN_SEND_{{ module.node_name|lower }}_fault_event(idx, (faults[idx].state == FAULT_STATE_LATCHED), value);
+        CAN_SEND_{{ module.node_name|lower }}_fault_event(idx, value, (faults[idx].state == FAULT_STATE_LATCHED));
     }
 #endif
 {% endfor %}

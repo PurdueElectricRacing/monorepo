@@ -14,10 +14,10 @@
 
 static uint16_t fault_counters[NUM_FAULT_PRIOS];
 
-#ifdef MY_FAULT_START
+#if defined(MY_FAULT_START) && defined(MY_FAULT_END)
 static_assert(MY_FAULT_START <= MY_FAULT_END);
 static_assert(MY_FAULT_END < TOTAL_NUM_FAULTS);
-#else
+#elif defined(MY_FAULT_START) || defined(MY_FAULT_END)
 #error "Fault library misconfigured"
 #endif
 
@@ -42,6 +42,7 @@ bool is_clear(fault_id_t fault_id) {
 }
 
 void update_fault(fault_id_t fault_id, float value) {
+#ifdef MY_FAULT_START
     if ((fault_id < MY_FAULT_START) || (fault_id > MY_FAULT_END)) {
         return; // dont allow update of a fault not owned by this node
     }
@@ -100,6 +101,10 @@ void update_fault(fault_id_t fault_id, float value) {
             break;
         }
     }
+#else
+    (void)fault_id;
+    (void)value;
+#endif
 }
 
 void fault_library_periodic() {
