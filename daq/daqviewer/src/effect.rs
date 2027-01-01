@@ -1,7 +1,7 @@
 use crate::action;
 
 #[derive(
-    Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
 pub enum CatalogSource {
     Local,
@@ -15,7 +15,6 @@ pub enum Effect {
     FetchSuperDbc(String),
     RefreshCatalog(CatalogSource),
     CopyShareUrl,
-    CopyOrDownload(action::CopyOrDownloadPayload),
     DownloadFile(action::FileDownload),
 }
 

@@ -438,9 +438,6 @@ impl ViewerModel {
             action::Action::RequestShareLink => {
                 effects.push(effect::Effect::CopyShareUrl);
             }
-            action::Action::CopyOrDownload(payload) => {
-                effects.push(effect::Effect::CopyOrDownload(payload));
-            }
             action::Action::DownloadFile(file) => {
                 effects.push(effect::Effect::DownloadFile(file));
             }
@@ -547,7 +544,7 @@ impl ViewerModel {
 
         for (hash, state) in &self.superdbc_states {
             if let Some(error) = state.error() {
-                let short_hash: String = hash.chars().take(SUPERDBC_HASH_PREVIEW_LEN).collect();
+                let short_hash = &hash[..hash.floor_char_boundary(SUPERDBC_HASH_PREVIEW_LEN)];
                 entries.push(ui::overlay::LoadErrorEntry {
                     label: format!("SuperDBC {short_hash}"),
                     error: error.to_owned(),
@@ -653,13 +650,11 @@ impl ViewerModel {
                     ui.heading("DAQ Viewer");
                     ui.label("Open a pane to start plotting.");
                     ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        for pane in pane::Pane::standard_panes() {
-                            if ui.button(format!("+ {}", pane.title())).clicked() {
-                                pending_actions.push(action::Action::AddPane(pane));
-                            }
+                    for pane in pane::Pane::standard_panes() {
+                        if ui.button(format!("+ {}", pane.title())).clicked() {
+                            pending_actions.push(action::Action::AddPane(pane));
                         }
-                    });
+                    }
                 });
             } else {
                 let mut behavior = pane::ViewerTileBehavior {

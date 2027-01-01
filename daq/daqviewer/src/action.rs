@@ -1,14 +1,6 @@
 use crate::{pane, panes, ui};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CopyOrDownloadPayload {
-    pub title: String,
-    pub filename: String,
-    pub mime: String,
-    pub text: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileDownload {
     pub filename: String,
     pub mime: String,
@@ -91,7 +83,6 @@ pub enum Action {
     RemovePane(egui_tiles::TileId),
     RetryFailedFetches,
     RequestShareLink,
-    CopyOrDownload(CopyOrDownloadPayload),
     DownloadFile(FileDownload),
     OpenOverlay(ui::overlay::Modal),
     CloseOverlay,

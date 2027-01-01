@@ -18,8 +18,16 @@ pub(crate) struct LoadErrorEntry {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Modal {
-    Notice { title: String, body: String },
-    CopyFallback(action::CopyOrDownloadPayload),
+    Notice {
+        title: String,
+        body: String,
+    },
+    CopyFallback {
+        title: String,
+        filename: String,
+        mime: String,
+        text: String,
+    },
     LoadErrors,
 }
 
@@ -32,7 +40,12 @@ impl Modal {
     ) -> bool {
         match self {
             Self::Notice { title, body } => show_notice(ctx, title, body),
-            Self::CopyFallback(payload) => show_copy_fallback(ctx, payload, pending_actions),
+            Self::CopyFallback {
+                title,
+                filename,
+                mime,
+                text,
+            } => show_copy_fallback(ctx, title, filename, mime, text, pending_actions),
             Self::LoadErrors => show_load_errors(ctx, load_errors, pending_actions),
         }
     }
@@ -62,15 +75,20 @@ fn show_notice(ctx: &egui::Context, title: &str, body: &str) -> bool {
 
 fn show_copy_fallback(
     ctx: &egui::Context,
-    payload: &action::CopyOrDownloadPayload,
+    title: &str,
+    filename: &str,
+    mime: &str,
+    text: &str,
     pending_actions: &mut Vec<action::Action>,
 ) -> bool {
-    let pass = ctx.cumulative_pass_nr();
-    let seen_pass_id = egui::Id::unique("daqviewer_copy_fallback_seen_pass");
-    let just_opened = ctx.data_mut(|data| {
-        let prev = data.get_temp::<u64>(seen_pass_id);
-        data.insert_temp(seen_pass_id, pass);
-        prev.is_none_or(|p| p.saturating_add(1) != pass)
+    let should_select_all = ctx.data_mut(|data| {
+        let prev = data.get_temp::<String>(copy_fallback_selected_id());
+        if prev.as_deref() == Some(text) {
+            false
+        } else {
+            data.insert_temp(copy_fallback_selected_id(), text.to_owned());
+            true
+        }
     });
 
     let text_id = egui::Id::unique("daqviewer_copy_fallback_text");
@@ -79,7 +97,7 @@ fn show_copy_fallback(
         ctx,
         DialogConfig {
             id: egui::Id::unique("daqviewer_copy_fallback_overlay"),
-            title: &payload.title,
+            title,
             default_size: COPY_FALLBACK_DEFAULT_SIZE,
         },
         |ui| {
@@ -88,16 +106,16 @@ fn show_copy_fallback(
             );
         },
         |ui| {
-            let mut text = payload.text.as_str();
-            let output = egui::TextEdit::multiline(&mut text)
+            let mut body = text;
+            let output = egui::TextEdit::multiline(&mut body)
                 .id(text_id)
                 .code_editor()
                 .desired_width(f32::INFINITY)
                 .show(ui);
-            if just_opened {
+            if should_select_all {
                 output.response.request_focus();
                 let mut state = output.state;
-                let end = egui::text::CCursor::new(payload.text.chars().count());
+                let end = egui::text::CCursor::new(text.chars().count());
                 state
                     .cursor
                     .set_char_range(Some(egui::text::CCursorRange::two(
@@ -109,7 +127,7 @@ fn show_copy_fallback(
         },
         |ui| {
             ui.horizontal(|ui| {
-                let trimmed_name = payload.filename.trim();
+                let trimmed_name = filename.trim();
                 let download_label = if trimmed_name.is_empty() {
                     "Download".to_owned()
                 } else {
@@ -117,9 +135,9 @@ fn show_copy_fallback(
                 };
                 if ui.button(download_label).clicked() {
                     pending_actions.push(action::Action::DownloadFile(action::FileDownload {
-                        filename: payload.filename.clone(),
-                        mime: payload.mime.clone(),
-                        bytes: payload.text.as_bytes().to_vec(),
+                        filename: filename.to_owned(),
+                        mime: mime.to_owned(),
+                        bytes: text.as_bytes().to_vec(),
                     }));
                 }
                 if ui.button("Close").clicked() {
@@ -191,6 +209,7 @@ pub fn set_active(ctx: &egui::Context, active: bool) {
             data.insert_temp(active_pass_id(), pass);
         } else {
             data.remove_temp::<u64>(active_pass_id());
+            data.remove_temp::<String>(copy_fallback_selected_id());
         }
     });
 }
@@ -280,6 +299,10 @@ pub fn show_dialog(
 
 fn active_pass_id() -> egui::Id {
     egui::Id::unique("daqviewer_overlay_active_pass")
+}
+
+fn copy_fallback_selected_id() -> egui::Id {
+    egui::Id::unique("daqviewer_copy_fallback_selected")
 }
 
 fn safe_rect(ctx: &egui::Context) -> egui::Rect {
