@@ -76,7 +76,7 @@ void receive_UART(std::optional<int> fd, const char *name) {
     std::cout << name << " RX " << received << " bytes" << std::endl;
 }
 
-void tx_thread() {
+void tx_periodic() {
     while (true) {
         if (!send_CAN(vcan_fd, 0x1)) {
             std::cout << "tx fail on vcan" << std::endl;
@@ -93,19 +93,23 @@ void tx_thread() {
         if (!send_UART(base_fd)) {
             std::cout << "tx fail on base UART" << std::endl;
         }
+        
         g_count++;
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
 }
 
-void rx_thread() {
+void rx_periodic() {
     while (true) {
         receive_CAN(vcan_fd, "vcan");
         receive_CAN(mcan_fd, "mcan");
         receive_CAN(scan_fd, "scan");
         receive_UART(rover_fd, "GPS_R");
         receive_UART(base_fd, "GPS_B");
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        std::this_thread::sleep_for(
+            std::chrono::milliseconds(100)
+        );
     }
 }
 
@@ -117,11 +121,11 @@ int main() {
     rover_fd = open_serial("/dev/ttyGPSR", B115200);
     base_fd  = open_serial("/dev/ttyGPSB", B115200);
 
-    std::thread tx(tx_thread);
-    std::thread rx(rx_thread);
+    std::thread tx_thread(tx_periodic);
+    std::thread rx_thread(rx_periodic);
 
-    tx.join();
-    rx.join();
+    tx_thread.join();
+    rx_thread.join();
 
     return 0;
 }
