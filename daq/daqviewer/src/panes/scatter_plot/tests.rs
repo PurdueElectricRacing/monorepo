@@ -1,4 +1,4 @@
-use crate::{action, effect, pane, panes, test_support, ui};
+use crate::{action, pane, panes, test_support};
 
 fn scatter_app() -> test_support::TestViewer {
     let mut app = test_support::TestViewer::with_pane(
@@ -19,14 +19,11 @@ fn scatter_app() -> test_support::TestViewer {
         ("Motor.Rpm", vec![(10_000, 0.0), (80_000, 100.0)]),
         ("Bms.PackVoltage", vec![(10_000, 0.0), (80_000, 100.0)]),
     ] {
-        app.viewer.on_host_event(effect::HostEvent::TileLoaded {
-            key: daqcore::query::tile::TileKey {
-                partition_id: "p1".to_owned(),
-                signal_key: signal.to_owned(),
-                lod: daqcore::series::LodTier::FullRes,
-            },
-            series: test_support::raw_series(&samples),
-        });
+        app.load_tile(
+            signal,
+            daqcore::series::LodTier::FullRes,
+            test_support::raw_series(&samples),
+        );
     }
 
     app.step(Vec::new());
@@ -94,10 +91,7 @@ fn click_seeks_nearest_point_pauses_playback_and_respects_overlay() {
     );
     assert_eq!(app.viewer.timeline.playhead_utc_ms, 80_000);
 
-    app.apply(action::Action::OpenOverlay(ui::overlay::Modal::Notice {
-        title: "Busy".to_owned(),
-        body: "Modal open".to_owned(),
-    }));
+    app.open_notice_overlay();
     app.click(egui::pos2(180.0, 440.0));
     assert_eq!(
         app.viewer.timeline.playhead_utc_ms, 80_000,
