@@ -3,7 +3,11 @@ project(torque_vectoring LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 add_executable(app main.cpp)
+target_link_libraries(app PRIVATE Threads::Threads)
 target_compile_features(app PRIVATE cxx_std_20)
 set_target_properties(app PROPERTIES CXX_EXTENSIONS OFF)
 
