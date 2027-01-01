@@ -1,4 +1,6 @@
 mod interaction;
+#[cfg(test)]
+mod tests;
 
 use crate::{action, model, pane, panes, ui};
 use std::{borrow, fmt, iter, num};
