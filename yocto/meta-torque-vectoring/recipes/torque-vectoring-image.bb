@@ -29,4 +29,5 @@ do_image_wic[depends] += "device-overlay:do_deploy"
 IMAGE_BOOT_FILES:append:raspberrypi-cm5-io-board = " \
     devicetree/can.dtbo;overlays/torque-vectoring-can.dtbo \
     devicetree/uart.dtbo;overlays/torque-vectoring-uart.dtbo \
+    devicetree/leds.dtbo;overlays/torque-vectoring-leds.dtbo \
 "
