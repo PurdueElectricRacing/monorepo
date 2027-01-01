@@ -293,7 +293,12 @@ fn show_lane_label(
             .clicked()
             && let Some(nav) = active_nav
         {
-            interaction::jump_to_occurrence(nav.next(playhead_ms), layout.day_bounds, ctx);
+            interaction::jump_to_occurrence(
+                nav.next(playhead_ms),
+                layout.day_bounds,
+                ctx.timeline,
+                ctx.pending_actions,
+            );
         }
 
         let counter = occs
@@ -307,7 +312,12 @@ fn show_lane_label(
             .clicked()
             && let Some(nav) = active_nav
         {
-            interaction::jump_to_occurrence(nav.prev(playhead_ms), layout.day_bounds, ctx);
+            interaction::jump_to_occurrence(
+                nav.prev(playhead_ms),
+                layout.day_bounds,
+                ctx.timeline,
+                ctx.pending_actions,
+            );
         }
 
         if let Some((badge_text, badge_color)) = &badge {

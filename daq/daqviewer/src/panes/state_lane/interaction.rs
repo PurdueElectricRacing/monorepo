@@ -63,10 +63,15 @@ fn framed_interval_range(span: TimeSpan, day_bounds: (i64, i64)) -> (i64, i64) {
     model::TimelineViewport::clamped_range(ideal_start, target_span, day_bounds)
 }
 
-fn zoom_to_interval(span: TimeSpan, day_bounds: (i64, i64), ctx: &mut pane::PaneContext<'_>) {
-    panes::pause_if_playing(ctx.timeline, ctx.pending_actions);
+fn zoom_to_interval(
+    span: TimeSpan,
+    day_bounds: (i64, i64),
+    timeline: &model::TimelineViewport,
+    pending_actions: &mut Vec<action::Action>,
+) {
+    panes::pause_if_playing(timeline, pending_actions);
     let (start_utc_ms, end_utc_ms) = framed_interval_range(span, day_bounds);
-    ctx.pending_actions.push(action::Action::SetViewport {
+    pending_actions.push(action::Action::SetViewport {
         start_utc_ms,
         end_utc_ms,
     });
@@ -75,12 +80,17 @@ fn zoom_to_interval(span: TimeSpan, day_bounds: (i64, i64), ctx: &mut pane::Pane
 pub fn jump_to_occurrence(
     occ: &daqcore::series::DiscreteInterval,
     day_bounds: (i64, i64),
-    ctx: &mut pane::PaneContext<'_>,
+    timeline: &model::TimelineViewport,
+    pending_actions: &mut Vec<action::Action>,
 ) {
-    zoom_to_interval(TimeSpan::from_interval(occ), day_bounds, ctx);
+    zoom_to_interval(
+        TimeSpan::from_interval(occ),
+        day_bounds,
+        timeline,
+        pending_actions,
+    );
     // Set playhead after SetViewport so off-viewport jumps are not clamped to the old window.
-    ctx.pending_actions
-        .push(action::Action::SetPlayhead(occ.start_utc_ms));
+    pending_actions.push(action::Action::SetPlayhead(occ.start_utc_ms));
 }
 
 fn dx_to_delta_ms(dx: f32, strip_width: f32, window: panes::state_lane::StripWindow) -> i64 {
@@ -120,7 +130,12 @@ pub fn handle_strip_input(
         ui.separator();
         if let Some(target) = context_target {
             if ui.button("Zoom to interval").clicked() {
-                zoom_to_interval(target.span, layout.day_bounds, ctx);
+                zoom_to_interval(
+                    target.span,
+                    layout.day_bounds,
+                    ctx.timeline,
+                    ctx.pending_actions,
+                );
                 ui.close();
             }
         } else {
@@ -173,7 +188,12 @@ pub fn handle_strip_input(
         if let Some(pos) = strip_resp.interact_pointer_pos() {
             let ptr_ms = layout.window.x_to_time(strip_rect, pos.x);
             if let Some(iv) = panes::state_lane::active_interval_at(lane.intervals(), ptr_ms) {
-                zoom_to_interval(TimeSpan::from_interval(iv), layout.day_bounds, ctx);
+                zoom_to_interval(
+                    TimeSpan::from_interval(iv),
+                    layout.day_bounds,
+                    ctx.timeline,
+                    ctx.pending_actions,
+                );
             }
         }
     } else if strip_resp.clicked()
