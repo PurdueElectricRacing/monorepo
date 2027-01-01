@@ -78,6 +78,10 @@
   - changed-files:
       - any-glob-to-any-file: ['firmware/source/torque_vector/**', 'torque_vectoring/**']
 
+"yocto":
+  - changed-files:
+      - any-glob-to-any-file: ['yocto/**']
+
 # Generators
 "generators":
   - changed-files:
