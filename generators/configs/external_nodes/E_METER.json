@@ -86,7 +86,7 @@
             ],
             "period_ms": 100,
             "id_override": "0x40d",
-            "priority": 4
+            "priority": 3
         }
     ],
     "rx": [
