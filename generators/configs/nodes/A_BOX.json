@@ -500,7 +500,7 @@
         {
             "fault_name": "PACK_OVERTEMP",
             "max": 60,
-            "min": 0,
+            "min": -40,
             "priority": "error",
             "time_to_latch": 500,
             "time_to_unlatch": 10000,
@@ -509,7 +509,7 @@
         {
             "fault_name": "PACK_WARM",
             "max": 50,
-            "min": 0,
+            "min": -40,
             "priority": "warning",
             "time_to_latch": 2000,
             "time_to_unlatch": 5000,
@@ -517,8 +517,8 @@
         },
         {
             "fault_name": "PACK_COLD",
-            "max": 10,
-            "min": 0,
+            "max": 100,
+            "min": 10,
             "priority": "error",
             "time_to_latch": 2000,
             "time_to_unlatch": 10000,
@@ -562,7 +562,7 @@
         },
         {
             "fault_name": "PACK_FULL",
-            "max": 470,
+            "max": 609,
             "min": 0,
             "priority": "warning",
             "time_to_latch": 10000,
@@ -572,7 +572,7 @@
         {
             "fault_name": "PACK_EMPTY",
             "max": 1000,
-            "min": 302,
+            "min": 391.5,
             "priority": "warning",
             "time_to_latch": 10000,
             "time_to_unlatch": 10000,
