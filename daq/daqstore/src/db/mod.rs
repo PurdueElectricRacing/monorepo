@@ -7,7 +7,7 @@ use diesel::{
     SelectableHelper as _, connection::SimpleConnection as _,
 };
 use diesel_migrations::MigrationHarness as _;
-use std::{fs, io, path};
+use std::{collections::BTreeMap, fs, io, path};
 
 pub const DB_FILENAME: &str = "daqstore.db";
 
@@ -171,6 +171,16 @@ impl Db {
             .load(&mut self.conn()?)?)
     }
 
+    pub fn list_all_asset_params(&self) -> Result<Vec<db::models::AssetParam>, DbError> {
+        Ok(db::schema::asset_params::table
+            .order((
+                db::schema::asset_params::asset_id.asc(),
+                db::schema::asset_params::param_key.asc(),
+            ))
+            .select(db::models::AssetParam::as_select())
+            .load(&mut self.conn()?)?)
+    }
+
     pub fn ensure_track_day(&self, track_day: &daqcore::catalog::TrackDay) -> Result<(), DbError> {
         let row = db::models::TrackDayRow::from_core(track_day);
         diesel::insert_into(db::schema::track_days::table)
@@ -244,6 +254,16 @@ impl Db {
             .select(db::models::Partition::as_select())
             .first(&mut self.conn()?)
             .optional()?)
+    }
+
+    pub fn list_partitions(&self) -> Result<Vec<db::models::Partition>, DbError> {
+        Ok(db::schema::partitions::table
+            .order((
+                db::schema::partitions::start_utc_ms.asc(),
+                db::schema::partitions::partition_id.asc(),
+            ))
+            .select(db::models::Partition::as_select())
+            .load(&mut self.conn()?)?)
     }
 
     pub fn list_partitions_for_day(
@@ -382,5 +402,264 @@ impl Db {
         rows.into_iter()
             .map(db::models::AnnotationRow::into_core)
             .collect()
+    }
+
+    pub fn list_annotations(
+        &self,
+        include_deleted: bool,
+    ) -> Result<Vec<daqcore::annotation::Annotation>, DbError> {
+        let mut conn = self.conn()?;
+        let query = db::schema::annotations::table.order((
+            db::schema::annotations::start_utc_ms.asc(),
+            db::schema::annotations::annotation_id.asc(),
+        ));
+        let rows = if include_deleted {
+            query
+                .select(db::models::AnnotationRow::as_select())
+                .load(&mut conn)?
+        } else {
+            query
+                .filter(db::schema::annotations::deleted.eq(false))
+                .select(db::models::AnnotationRow::as_select())
+                .load(&mut conn)?
+        };
+        rows.into_iter()
+            .map(db::models::AnnotationRow::into_core)
+            .collect()
+    }
+
+    pub fn upsert_derived_signal(
+        &self,
+        def: &daqcore::catalog::DerivedSignalDef,
+    ) -> Result<(), DbError> {
+        let row = db::models::DerivedSignalRow::from_core(def);
+        diesel::insert_into(db::schema::derived_signals::table)
+            .values(&row)
+            .on_conflict(db::schema::derived_signals::formula_id)
+            .do_update()
+            .set(&row)
+            .execute(&mut self.conn()?)?;
+        Ok(())
+    }
+
+    pub fn list_derived_signals(
+        &self,
+        include_deleted: bool,
+    ) -> Result<Vec<daqcore::catalog::DerivedSignalDef>, DbError> {
+        let mut conn = self.conn()?;
+        let query = db::schema::derived_signals::table
+            .order(db::schema::derived_signals::formula_id.asc());
+        let rows = if include_deleted {
+            query
+                .select(db::models::DerivedSignalRow::as_select())
+                .load(&mut conn)?
+        } else {
+            query
+                .filter(db::schema::derived_signals::deleted.eq(false))
+                .select(db::models::DerivedSignalRow::as_select())
+                .load(&mut conn)?
+        };
+        Ok(rows
+            .into_iter()
+            .map(db::models::DerivedSignalRow::into_core)
+            .collect())
+    }
+
+    /// Assemble the active catalog snapshot for viewer clients and HTTP catalog reads.
+    pub fn load_catalog_snapshot(&self) -> Result<daqcore::catalog::CatalogSnapshot, DbError> {
+        let days = self.list_track_days()?;
+        let partitions = self
+            .list_partitions()?
+            .into_iter()
+            .map(db::models::Partition::into_summary)
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut assets = BTreeMap::new();
+        for row in self.list_assets(false)? {
+            assets.insert(
+                row.asset_id.clone(),
+                daqcore::asset::Asset::new(row.asset_id, row.name),
+            );
+        }
+        for param in self.list_all_asset_params()? {
+            if let Some(asset) = assets.get_mut(&param.asset_id) {
+                asset.params.insert(
+                    param.param_key,
+                    daqcore::asset::ParamValue::new(param.value, param.unit),
+                );
+            }
+        }
+
+        let annotations = self.list_annotations(false)?;
+        let derived_signals = self.list_derived_signals(false)?;
+        let superdbcs = self
+            .list_superdbc_blobs()?
+            .into_iter()
+            .map(db::models::SuperDbcBlob::into_core)
+            .collect();
+
+        Ok(daqcore::catalog::CatalogSnapshot {
+            days,
+            partitions,
+            assets,
+            annotations,
+            derived_signals,
+            superdbcs,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::db;
+
+    #[test]
+    fn load_catalog_snapshot_filters_deleted_and_joins_asset_params() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let database = db::Db::open(dir.path()).expect("open db");
+
+        database
+            .upsert_asset(&db::models::Asset {
+                asset_id: "per27".to_owned(),
+                name: "PER27".to_owned(),
+                description: String::new(),
+                updated_at_ms: 10,
+                deleted: false,
+            })
+            .unwrap();
+        database
+            .upsert_asset(&db::models::Asset {
+                asset_id: "retired".to_owned(),
+                name: "Retired".to_owned(),
+                description: String::new(),
+                updated_at_ms: 10,
+                deleted: true,
+            })
+            .unwrap();
+        database
+            .upsert_asset_param(&db::models::AssetParam {
+                asset_id: "per27".to_owned(),
+                param_key: "mass_kg".to_owned(),
+                value: 215.0,
+                unit: "kg".to_owned(),
+            })
+            .unwrap();
+        database
+            .upsert_asset_param(&db::models::AssetParam {
+                asset_id: "retired".to_owned(),
+                param_key: "mass_kg".to_owned(),
+                value: 240.0,
+                unit: "kg".to_owned(),
+            })
+            .unwrap();
+
+        let day = daqcore::catalog::TrackDay {
+            day_id: "2027-04-12-putnam".to_owned(),
+            date_iso: "2027-04-12".to_owned(),
+            title: "Putnam".to_owned(),
+            default_asset_id: Some("per27".to_owned()),
+            notes: String::new(),
+            updated_at_ms: 20,
+        };
+        database.upsert_track_day(&day).unwrap();
+
+        let sha = "a".repeat(64);
+        database
+            .upsert_superdbc_blob(&db::models::SuperDbcBlob {
+                sha256: sha.clone(),
+                schema_version: "1.1".to_owned(),
+                created_at_ms: 15,
+                byte_size: 1234,
+            })
+            .unwrap();
+
+        database
+            .upsert_partition(&db::models::Partition {
+                partition_id: "part_0001".to_owned(),
+                day_id: day.day_id.clone(),
+                asset_id: "per27".to_owned(),
+                superdbc_hash: sha.clone(),
+                boot_epoch: 0,
+                start_utc_ms: 1_000,
+                end_utc_ms: 2_000,
+                clock_slope: 1.0,
+                clock_intercept_ms: 1_000.0,
+                clock_confidence: "GpsSynced".to_owned(),
+                clock_rms_ms: 0.5,
+            })
+            .unwrap();
+
+        database
+            .upsert_annotation(&daqcore::annotation::Annotation {
+                annotation_id: "ann-active".to_owned(),
+                day_id: day.day_id.clone(),
+                start_utc_ms: 1_100,
+                end_utc_ms: Some(1_500),
+                source: daqcore::annotation::AnnotationSource::Manual,
+                category: "note".to_owned(),
+                priority: None,
+                label: "Stint 1".to_owned(),
+                notes: String::new(),
+                updated_at_ms: 30,
+                deleted: false,
+            })
+            .unwrap();
+        database
+            .upsert_annotation(&daqcore::annotation::Annotation {
+                annotation_id: "ann-deleted".to_owned(),
+                day_id: day.day_id.clone(),
+                start_utc_ms: 1_200,
+                end_utc_ms: None,
+                source: daqcore::annotation::AnnotationSource::Manual,
+                category: "note".to_owned(),
+                priority: None,
+                label: "Deleted".to_owned(),
+                notes: String::new(),
+                updated_at_ms: 31,
+                deleted: true,
+            })
+            .unwrap();
+
+        database
+            .upsert_derived_signal(&daqcore::catalog::DerivedSignalDef {
+                formula_id: "hv.power_kw".to_owned(),
+                display_name: "Pack Power".to_owned(),
+                category: "Powertrain".to_owned(),
+                expression: "hv.v * hv.i / 1000".to_owned(),
+                unit: "kW".to_owned(),
+                description: String::new(),
+                updated_at_ms: 40,
+                deleted: false,
+            })
+            .unwrap();
+        database
+            .upsert_derived_signal(&daqcore::catalog::DerivedSignalDef {
+                formula_id: "hv.old".to_owned(),
+                display_name: "Old".to_owned(),
+                category: "Powertrain".to_owned(),
+                expression: "0".to_owned(),
+                unit: "kW".to_owned(),
+                description: String::new(),
+                updated_at_ms: 41,
+                deleted: true,
+            })
+            .unwrap();
+
+        let snapshot = database.load_catalog_snapshot().expect("load snapshot");
+        assert_eq!(snapshot.days, vec![day]);
+        assert_eq!(snapshot.partitions.len(), 1);
+        assert_eq!(snapshot.partitions[0].descriptor.partition_id, "part_0001");
+        assert_eq!(
+            snapshot.partitions[0].clock_confidence,
+            daqcore::ingest::clock::ClockConfidence::GpsSynced
+        );
+        assert_eq!(snapshot.assets.len(), 1);
+        assert_eq!(snapshot.assets["per27"].param_value("mass_kg"), Some(215.0));
+        assert_eq!(snapshot.annotations.len(), 1);
+        assert_eq!(snapshot.annotations[0].annotation_id, "ann-active");
+        assert_eq!(snapshot.derived_signals.len(), 1);
+        assert_eq!(snapshot.derived_signals[0].formula_id, "hv.power_kw");
+        assert_eq!(snapshot.superdbcs.len(), 1);
+        assert_eq!(snapshot.superdbcs[0].sha256, sha);
     }
 }
