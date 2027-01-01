@@ -1,3 +1,6 @@
+#[cfg(test)]
+mod tests;
+
 const SAFE_MARGIN: f32 = 16.0;
 const CHROME_OVERHEAD: egui::Vec2 = egui::vec2(24.0, 48.0);
 const DEFAULT_FOOTER_HEIGHT: f32 = 36.0;
@@ -159,6 +162,3 @@ fn clamp_pos(cached: egui::Rect, safe: egui::Rect) -> egui::Pos2 {
         cached.min.y.clamp(safe.min.y, max_y),
     )
 }
-
-#[cfg(test)]
-mod tests;

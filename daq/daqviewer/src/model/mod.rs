@@ -1,3 +1,6 @@
+#[cfg(test)]
+mod tests;
+
 use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
     collections::{HashMap, HashSet},
@@ -717,6 +720,3 @@ pub fn enqueue_missing_tiles(
         }
     }
 }
-
-#[cfg(test)]
-mod tests;
