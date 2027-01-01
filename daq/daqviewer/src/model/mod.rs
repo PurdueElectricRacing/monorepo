@@ -426,13 +426,6 @@ impl ViewerModel {
                 self.catalog_errors.clear();
                 self.needs_repaint = true;
             }
-            action::Action::OpenLoadErrors => {
-                let entries = self.load_errors();
-                if !entries.is_empty() {
-                    self.overlay = Some(ui::overlay::Modal::LoadErrors { entries });
-                    self.needs_repaint = true;
-                }
-            }
             action::Action::RequestShareLink => {
                 effects.push(effect::Effect::CopyShareUrl);
             }
@@ -628,6 +621,11 @@ impl ViewerModel {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(&ctx);
+        if matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors))
+            && self.load_error_count() == 0
+        {
+            self.overlay = None;
+        }
         ui::overlay::set_active(&ctx, self.overlay.is_some());
         self.advance_playback(&ctx);
 
@@ -691,8 +689,14 @@ impl ViewerModel {
             }
         });
 
+        let load_errors = matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors))
+            .then(|| self.load_errors());
         if let Some(modal) = &self.overlay
-            && modal.show(&ctx, &mut pending_actions)
+            && modal.show(
+                &ctx,
+                load_errors.as_deref().unwrap_or(&[]),
+                &mut pending_actions,
+            )
         {
             pending_actions.push(action::Action::CloseOverlay);
         }

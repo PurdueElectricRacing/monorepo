@@ -284,7 +284,8 @@ impl TopBar {
                             palette.fault_error,
                             "Show failed requests and retry",
                         ) {
-                            pending_actions.push(action::Action::OpenLoadErrors);
+                            pending_actions
+                                .push(action::Action::OpenOverlay(ui::overlay::Modal::LoadErrors));
                         }
                     }
 

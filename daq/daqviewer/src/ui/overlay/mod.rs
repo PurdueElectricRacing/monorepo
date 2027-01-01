@@ -11,7 +11,7 @@ const COPY_FALLBACK_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 280.0);
 const LOAD_ERRORS_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 320.0);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct LoadErrorEntry {
+pub(crate) struct LoadErrorEntry {
     pub label: String,
     pub error: String,
 }
@@ -20,11 +20,16 @@ pub struct LoadErrorEntry {
 pub enum Modal {
     Notice { title: String, body: String },
     CopyFallback(action::CopyOrDownloadPayload),
-    LoadErrors { entries: Vec<LoadErrorEntry> },
+    LoadErrors,
 }
 
 impl Modal {
-    pub fn show(&self, ctx: &egui::Context, pending_actions: &mut Vec<action::Action>) -> bool {
+    pub(crate) fn show(
+        &self,
+        ctx: &egui::Context,
+        load_errors: &[LoadErrorEntry],
+        pending_actions: &mut Vec<action::Action>,
+    ) -> bool {
         match self {
             Self::Notice { title, body } => {
                 let mut close_clicked = false;
@@ -48,7 +53,7 @@ impl Modal {
                 closed || close_clicked
             }
             Self::CopyFallback(payload) => show_copy_fallback(ctx, payload, pending_actions),
-            Self::LoadErrors { entries } => show_load_errors(ctx, entries, pending_actions),
+            Self::LoadErrors => show_load_errors(ctx, load_errors, pending_actions),
         }
     }
 }
