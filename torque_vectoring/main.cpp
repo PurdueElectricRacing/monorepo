@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstring>
 #include <iostream>
+#include <mutex>
 #include <optional>
 #include <thread>
 
@@ -20,6 +21,7 @@ std::optional<int> mcan_fd;
 std::optional<int> scan_fd;
 std::optional<int> rover_fd;
 std::optional<int> base_fd;
+std::mutex cout_mutex;
 
 inline bool send_CAN(std::optional<int> fd, canid_t id) {
     if (!fd) {
@@ -78,6 +80,10 @@ void receive_UART(std::optional<int> fd, const char *name) {
 
 void tx_periodic() {
     while (true) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+        std::lock_guard lock(cout_mutex);
+
         if (!send_CAN(vcan_fd, 0x1)) {
             std::cout << "tx fail on vcan" << std::endl;
         }
@@ -93,23 +99,22 @@ void tx_periodic() {
         if (!send_UART(base_fd)) {
             std::cout << "tx fail on base UART" << std::endl;
         }
-        
         g_count++;
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+        // lock dropped here
     }
 }
 
 void rx_periodic() {
     while (true) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        std::lock_guard lock(cout_mutex);
         receive_CAN(vcan_fd, "vcan");
         receive_CAN(mcan_fd, "mcan");
         receive_CAN(scan_fd, "scan");
         receive_UART(rover_fd, "GPS_R");
         receive_UART(base_fd, "GPS_B");
-
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(100)
-        );
     }
 }
 
