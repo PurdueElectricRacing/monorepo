@@ -11,6 +11,7 @@
 #include "can_library/generated/can_version.h"
 #include "bootloader/bootloader_common.h"
 #include "phal_G4/adc/adc.h"
+#include "utils/clamp.h"
 #include "main.h"
 #include "powertrain.h"
 
@@ -37,6 +38,29 @@ void report_telemetry_50hz(void) {
     uint16_t vbatt = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VBATT_ADC_PERIPH, VBATT_ADC_CHANNEL)) * PACK_COEFF_VBATT_VMC_VBATT);
     uint16_t vmc   = (uint16_t)(hv_adc_to_voltage(PHAL_ADC_read(VMC_ADC_PERIPH, VMC_ADC_CHANNEL)) * PACK_COEFF_VBATT_VMC_VMC);
     CAN_SEND_vbatt_vmc(vbatt, vmc);
+}
+
+/**
+ * @brief Reports telemetry data at 8 Hz rate
+ * Includes: Pack thermal summary forwarded to the E-Meter on MCAN
+ */
+static_assert(E_METER_TEMPERATURE_PERIOD_MS == TELEMETRY_8HZ_PERIOD_MS);
+void report_telemetry_8hz(void) {
+    if (can_data.bms_temps.is_stale()) {
+        return;
+    }
+
+    uint16_t max_cell_temp = (uint16_t)CLAMP(
+        can_data.bms_temps.max_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MAX_CELL_TEMP, 0.0f, (float)UINT16_MAX
+    );
+    uint16_t min_cell_temp = (uint16_t)CLAMP(
+        can_data.bms_temps.min_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_MIN_CELL_TEMP, 0.0f, (float)UINT16_MAX
+    );
+    uint16_t avg_cell_temp = (uint16_t)CLAMP(
+        can_data.bms_temps.avg_cell_temp * PACK_COEFF_E_METER_TEMPERATURE_AVG_CELL_TEMP, 0.0f, (float)UINT16_MAX
+    );
+
+    CAN_SEND_e_meter_temperature(max_cell_temp, min_cell_temp, avg_cell_temp);
 }
 
 /**

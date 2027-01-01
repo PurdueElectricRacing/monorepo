@@ -1,6 +1,6 @@
 {
     "node_name": "E_METER",
-    "bus_name": "SCAN",
+    "bus_name": "MCAN",
     "tx": [
         {
             "message_name": "e_meter_measurement",
@@ -22,7 +22,7 @@
             ],
             "period_ms": 20,
             "id_override": "0x10d",
-            "priority": 5
+            "priority": 1
         },
         {
             "message_name": "e_meter_status",
@@ -86,7 +86,7 @@
             ],
             "period_ms": 100,
             "id_override": "0x40d",
-            "priority": 5
+            "priority": 3
         }
     ],
     "rx": [
