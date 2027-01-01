@@ -4,13 +4,14 @@ mod tests;
 use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
-    num,
+    mem, num,
 };
 
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
 const MAX_PLAYBACK_DT_SECS: f32 = 0.25;
+const SUPERDBC_HASH_PREVIEW_LEN: usize = 12;
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -420,10 +421,9 @@ impl ViewerModel {
             }
             action::Action::RetryFailedFetches => {
                 self.clear_failed_loads();
-                for source in self.catalog_errors.keys().copied() {
+                for source in mem::take(&mut self.catalog_errors).into_keys() {
                     effects.push(effect::Effect::RefreshCatalog(source));
                 }
-                self.catalog_errors.clear();
                 self.needs_repaint = true;
             }
             action::Action::RequestShareLink => {
@@ -554,7 +554,7 @@ impl ViewerModel {
             .collect();
         superdbc_errors.sort_by_key(|(hash, _)| *hash);
         for (hash, error) in superdbc_errors {
-            let short_hash: String = hash.chars().take(12).collect();
+            let short_hash: String = hash.chars().take(SUPERDBC_HASH_PREVIEW_LEN).collect();
             entries.push(ui::overlay::LoadErrorEntry {
                 label: format!("SuperDBC {short_hash}"),
                 error: error.to_owned(),
@@ -758,10 +758,13 @@ impl ViewerModel {
         match self.layout.root {
             None => self.layout.root = Some(tile_id),
             Some(root_id) => match self.layout.tiles.get_mut(root_id) {
-                Some(egui_tiles::Tile::Container(container)) => {
-                    container.add_child(tile_id);
+                Some(egui_tiles::Tile::Container(egui_tiles::Container::Linear(linear))) => {
+                    linear.children.push(tile_id);
                 }
-                Some(egui_tiles::Tile::Pane(_)) => {
+                // Single panes are wrapped in Container::Tabs after simplification because
+                // all_panes_must_have_tabs is enabled, so split vertically instead of hiding
+                // the existing pane behind a new tab.
+                Some(_) => {
                     let container_id = self
                         .layout
                         .tiles
