@@ -7,10 +7,9 @@ use std::path;
 
 pub fn router(
     app_state: state::AppState,
-    rate_limit_cfg: rate_limit::RateLimitConfig,
+    limiter: rate_limit::RateLimiter,
     static_dir: Option<&path::Path>,
 ) -> axum::Router {
-    let limiter = rate_limit::RateLimiter::new(rate_limit_cfg);
     let api = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(

@@ -34,22 +34,20 @@ async fn main() -> io::Result<()> {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
     let cli = Cli::parse();
-    if let Some(dir) = &cli.static_dir
-        && !dir.is_dir()
-    {
-        return Err(io::Error::new(
-            io::ErrorKind::NotFound,
-            format!("static directory not found: {}", dir.display()),
-        ));
+    if let Some(dir) = &cli.static_dir {
+        let index = dir.join("index.html");
+        if !index.is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("static directory missing index.html: {}", index.display()),
+            ));
+        }
     }
 
     let app_state = state::AppState::open(&cli.store_dir)
         .map_err(|err| io::Error::other(format!("failed to open daqstore: {err}")))?;
-    let rate_limit_cfg = rate_limit::RateLimitConfig {
-        requests_per_sec: cli.rate_limit_rps,
-        burst: cli.rate_limit_burst,
-    };
-    let app = routes::router(app_state, rate_limit_cfg, cli.static_dir.as_deref());
+    let limiter = rate_limit::RateLimiter::new(cli.rate_limit_rps, cli.rate_limit_burst);
+    let app = routes::router(app_state, limiter, cli.static_dir.as_deref());
 
     let listener = tokio::net::TcpListener::bind(cli.bind).await?;
     log::info!(

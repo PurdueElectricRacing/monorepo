@@ -4,12 +4,6 @@ use std::{net, num, sync, time};
 /// Bound tracked client IPs so random source addresses cannot grow memory without limit.
 const MAX_TRACKED_IPS: num::NonZeroUsize = num::NonZeroUsize::new(10_000).expect("non-zero");
 
-#[derive(Clone, Copy, Debug)]
-pub struct RateLimitConfig {
-    pub requests_per_sec: num::NonZeroU32,
-    pub burst: num::NonZeroU32,
-}
-
 struct Bucket {
     tokens: f64,
     last_refill: time::Instant,
@@ -23,16 +17,16 @@ pub struct RateLimiter {
 }
 
 impl RateLimiter {
-    pub fn new(config: RateLimitConfig) -> Self {
+    pub fn new(requests_per_sec: num::NonZeroU32, burst: num::NonZeroU32) -> Self {
         Self {
-            rps: f64::from(config.requests_per_sec.get()),
-            burst: f64::from(config.burst.get()),
+            rps: f64::from(requests_per_sec.get()),
+            burst: f64::from(burst.get()),
             buckets: sync::Arc::new(sync::Mutex::new(lru::LruCache::new(MAX_TRACKED_IPS))),
         }
     }
 
     /// Consume one token for the given client IP, or return the whole-second retry delay.
-    fn check(&self, ip: net::IpAddr) -> Result<(), u64> {
+    fn check(&self, ip: net::IpAddr) -> Result<(), num::NonZeroU64> {
         let now = time::Instant::now();
         let mut buckets = self
             .buckets
@@ -54,8 +48,8 @@ impl RateLimiter {
             Ok(())
         } else {
             let deficit = 1.0 - bucket.tokens;
-            let wait_secs = (deficit / self.rps).ceil().max(1.0) as u64;
-            Err(wait_secs)
+            let wait_secs = (deficit / self.rps).ceil() as u64;
+            Err(num::NonZeroU64::new(wait_secs).unwrap_or(num::NonZeroU64::MIN))
         }
     }
 }
@@ -67,7 +61,7 @@ pub async fn middleware(
     next: axum::middleware::Next,
 ) -> Result<axum::response::Response, error::ApiError> {
     limiter
-        .check(addr.ip())
+        .check(addr.ip().to_canonical())
         .map_err(|retry_after_secs| error::ApiError::TooManyRequests { retry_after_secs })?;
 
     Ok(next.run(request).await)
