@@ -101,7 +101,7 @@ pub fn show(
         })
         .collect();
 
-    show_header(ui, tile_id, channels, &lanes, state, ctx);
+    show_header(ui, tile_id, &lanes, state, ctx);
     ui.separator();
 
     if lanes.is_empty() {
@@ -120,7 +120,6 @@ pub fn show(
 fn show_header(
     ui: &mut egui::Ui,
     tile_id: egui_tiles::TileId,
-    channels: &[action::ChannelSpec],
     lanes: &[QueriedLane<'_>],
     state: &mut StateLaneState,
     ctx: &mut pane::PaneContext<'_>,
@@ -140,9 +139,7 @@ fn show_header(
                     ctx.partitions,
                     &ctx.query_engine.superdbcs,
                     ui::signal_picker::SignalFilter::Discrete,
-                ) && !channels
-                    .iter()
-                    .any(|existing| existing.signal == channel.signal)
+                ) && !lanes.iter().any(|lane| lane.spec.signal == channel.signal)
                 {
                     ctx.pending_actions.push(action::Action::AddTrace {
                         pane_id: tile_id,
@@ -231,24 +228,28 @@ fn show_lane_label(
             (resolved, color)
         });
 
-    let title_resp =
-        label_ui.add(egui::Label::new(egui::RichText::new(sig_name).strong().small()).truncate());
-    title_resp.on_hover_ui(|ui| {
-        ui.label(sig_name);
-        if let Some(priority) = lane.fault_priority {
-            ui.label(format!("Fault severity: {}", fault_badge(priority)));
+    label_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        if let Some((badge_text, badge_color)) = &badge {
+            ui.colored_label(
+                *badge_color,
+                egui::RichText::new(format!("[{badge_text}]")).small(),
+            );
         }
-        if let Some((badge_text, _)) = &badge {
-            ui.label(format!("At playhead: {badge_text}"));
-        }
-    });
 
-    if let Some((badge_text, badge_color)) = &badge {
-        label_ui.colored_label(
-            *badge_color,
-            egui::RichText::new(format!("[{badge_text}]")).small(),
-        );
-    }
+        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            let title_resp =
+                ui.add(egui::Label::new(egui::RichText::new(sig_name).strong().small()).truncate());
+            title_resp.on_hover_ui(|ui| {
+                ui.label(sig_name);
+                if let Some(priority) = lane.fault_priority {
+                    ui.label(format!("Fault severity: {}", fault_badge(priority)));
+                }
+                if let Some((badge_text, _)) = &badge {
+                    ui.label(format!("At playhead: {badge_text}"));
+                }
+            });
+        });
+    });
 }
 
 fn show_lane_strip(
