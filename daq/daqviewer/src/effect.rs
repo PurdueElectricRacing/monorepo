@@ -1,13 +1,18 @@
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
 pub enum CatalogSource {
     Local,
     Remote,
 }
 
 /// Declarative side effects drained once per frame by the desktop or web host.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Effect {
     FetchTile(daqcore::query::tile::TileKey),
+    FetchSuperDbc(String),
+    RefreshCatalog(CatalogSource),
+    CopyShareUrl,
 }
 
 /// Asynchronous completions delivered by the host.
@@ -25,8 +30,16 @@ pub enum HostEvent {
         source: CatalogSource,
         snapshot: daqcore::catalog::CatalogSnapshot,
     },
+    CatalogFailed {
+        source: CatalogSource,
+        error: String,
+    },
     SuperDbcLoaded {
         sha256: String,
         database: Box<daqcore::superdbc::database::Database>,
+    },
+    SuperDbcFailed {
+        sha256: String,
+        error: String,
     },
 }

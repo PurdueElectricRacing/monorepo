@@ -1,4 +1,4 @@
-use crate::{panes, ui};
+use crate::{pane, panes, ui};
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ChannelSpec {
@@ -72,11 +72,27 @@ pub enum Action {
         outlier_radius: panes::gps_plot::OutlierRadius,
         lod_window: panes::gps_plot::LodWindow,
     },
+    AddPane(pane::Pane),
     RemovePane(egui_tiles::TileId),
+    RetryFailedFetches,
+    RequestShareLink,
     OpenOverlay(ui::overlay::Modal),
     CloseOverlay,
     SetTheme(ui::theme::Theme),
     SetZoomFactor(f32),
     Undo,
     Redo,
+}
+
+impl Action {
+    pub fn builtin_panes() -> [pane::Pane; 4] {
+        [
+            pane::Pane::LinePlot { traces: Vec::new() },
+            pane::Pane::ScatterPlot(panes::scatter_plot::ScatterPlot::default()),
+            pane::Pane::GpsPlot(panes::gps_plot::GpsPlot::default()),
+            pane::Pane::StateLane {
+                channels: Vec::new(),
+            },
+        ]
+    }
 }

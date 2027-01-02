@@ -3,14 +3,16 @@ mod tests;
 
 use crate::{action, effect, host, pane, panes, ui, undo};
 use std::{
-    collections::{HashMap, HashSet},
-    num,
+    collections::{BTreeMap, HashMap, HashSet},
+    mem, num,
 };
 
 pub const MIN_ZOOM_FACTOR: f32 = 0.6;
 pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
 const MAX_PLAYBACK_DT_SECS: f32 = 0.25;
+const SUPERDBC_HASH_PREVIEW_LEN: usize = 12;
+const EMPTY_STATE_BUTTON_WIDTH: f32 = 160.0;
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -116,9 +118,18 @@ pub struct UndoSnapshot {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum TileLoadState {
+pub enum LoadState {
     InFlight,
     Failed(String),
+}
+
+impl LoadState {
+    fn error(&self) -> Option<&str> {
+        match self {
+            Self::InFlight => None,
+            Self::Failed(err) => Some(err.as_str()),
+        }
+    }
 }
 
 /// Platform-agnostic viewer state driven by Actions, HostEvents, and an Effect outbox.
@@ -134,10 +145,13 @@ pub struct ViewerModel {
     pub undo: undo::UndoHistory<UndoSnapshot>,
     pub zoom_factor: f32,
     pub theme: ui::theme::Theme,
-    pub tile_states: HashMap<daqcore::query::tile::TileKey, TileLoadState>,
+    pub tile_states: HashMap<daqcore::query::tile::TileKey, LoadState>,
+    superdbc_states: BTreeMap<String, LoadState>,
+    catalog_errors: BTreeMap<effect::CatalogSource, String>,
     top_bar: ui::top_bar::TopBar,
     pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
+    next_custom_pane_id: u64,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -156,9 +170,12 @@ impl ViewerModel {
             zoom_factor: DEFAULT_ZOOM_FACTOR,
             theme: ui::theme::Theme::Light,
             tile_states: HashMap::new(),
+            superdbc_states: BTreeMap::new(),
+            catalog_errors: BTreeMap::new(),
             top_bar: ui::top_bar::TopBar::default(),
             pane_states: pane::PaneStates::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
+            next_custom_pane_id: 1,
             timeline_needs_fit: false,
             needs_repaint: false,
         }
@@ -237,7 +254,7 @@ impl ViewerModel {
     }
 
     /// Apply one domain action, recording undo checkpoints and queueing host side effects.
-    pub fn apply(&mut self, action: action::Action, _effects: &mut Vec<effect::Effect>) {
+    pub fn apply(&mut self, action: action::Action, effects: &mut Vec<effect::Effect>) {
         match action {
             action::Action::SelectDay(day_id) => {
                 if self.active_day.as_deref() == Some(day_id.as_str()) {
@@ -245,7 +262,7 @@ impl ViewerModel {
                 }
                 self.record_undo();
                 self.active_day = Some(day_id);
-                self.clear_failed_tiles();
+                self.clear_failed_loads();
                 self.timeline.playing = false;
                 self.timeline.set_range(0, 0);
                 self.timeline_needs_fit = true;
@@ -397,6 +414,11 @@ impl ViewerModel {
                 }
                 self.needs_repaint = true;
             }
+            action::Action::AddPane(pane) => {
+                self.record_undo();
+                self.insert_pane(pane);
+                self.needs_repaint = true;
+            }
             action::Action::RemovePane(pane_id) => {
                 if !matches!(
                     self.layout.tiles.get(pane_id),
@@ -408,6 +430,16 @@ impl ViewerModel {
                 self.layout.remove_recursively(pane_id);
                 self.pane_states.remove(pane_id);
                 self.needs_repaint = true;
+            }
+            action::Action::RetryFailedFetches => {
+                self.clear_failed_loads();
+                for source in mem::take(&mut self.catalog_errors).into_keys() {
+                    effects.push(effect::Effect::RefreshCatalog(source));
+                }
+                self.needs_repaint = true;
+            }
+            action::Action::RequestShareLink => {
+                effects.push(effect::Effect::CopyShareUrl);
             }
             action::Action::OpenOverlay(modal) => {
                 self.overlay = Some(modal);
@@ -453,24 +485,97 @@ impl ViewerModel {
                 self.query_engine.tile_cache.insert(key, series);
             }
             effect::HostEvent::TileFailed { key, error } => {
-                self.tile_states.insert(key, TileLoadState::Failed(error));
+                self.tile_states.insert(key, LoadState::Failed(error));
             }
             effect::HostEvent::CatalogLoaded { source, snapshot } => {
+                self.catalog_errors.remove(&source);
                 match source {
                     effect::CatalogSource::Local => self.local_catalog = snapshot,
                     effect::CatalogSource::Remote => self.remote_catalog = Some(snapshot),
                 }
-                self.clear_failed_tiles();
+                self.clear_failed_loads();
                 self.sync_query_engine_assets();
                 if self.timeline_needs_fit {
                     self.fit_timeline_to_active_day();
                 }
             }
+            effect::HostEvent::CatalogFailed { source, error } => {
+                self.catalog_errors.insert(source, error);
+            }
             effect::HostEvent::SuperDbcLoaded { sha256, database } => {
+                self.superdbc_states.remove(&sha256);
                 self.query_engine.superdbcs.insert(sha256, *database);
+            }
+            effect::HostEvent::SuperDbcFailed { sha256, error } => {
+                self.superdbc_states
+                    .insert(sha256, LoadState::Failed(error));
             }
         }
         self.needs_repaint = true;
+    }
+
+    fn load_error_count(&self) -> usize {
+        let tile_failures = self
+            .tile_states
+            .values()
+            .filter(|state| state.error().is_some())
+            .count();
+        let superdbc_failures = self
+            .superdbc_states
+            .values()
+            .filter(|state| state.error().is_some())
+            .count();
+        self.catalog_errors.len() + superdbc_failures + tile_failures
+    }
+
+    fn load_errors(&self) -> Vec<ui::overlay::LoadErrorEntry> {
+        let mut entries = Vec::new();
+
+        for (source, error) in &self.catalog_errors {
+            let label = match source {
+                effect::CatalogSource::Local => "Catalog (Local)",
+                effect::CatalogSource::Remote => "Catalog (Remote)",
+            };
+            entries.push(ui::overlay::LoadErrorEntry {
+                label: label.to_owned(),
+                error: error.clone(),
+            });
+        }
+
+        for (hash, state) in &self.superdbc_states {
+            if let Some(error) = state.error() {
+                let short_hash = &hash[..hash.floor_char_boundary(SUPERDBC_HASH_PREVIEW_LEN)];
+                entries.push(ui::overlay::LoadErrorEntry {
+                    label: format!("SuperDBC {short_hash}"),
+                    error: error.to_owned(),
+                });
+            }
+        }
+
+        let mut tile_errors: Vec<(&daqcore::query::tile::TileKey, &str)> = self
+            .tile_states
+            .iter()
+            .filter_map(|(key, state)| Some((key, state.error()?)))
+            .collect();
+        tile_errors.sort_by(|(a, _), (b, _)| {
+            a.partition_id
+                .cmp(&b.partition_id)
+                .then_with(|| a.signal_key.cmp(&b.signal_key))
+                .then_with(|| a.lod.as_str().cmp(b.lod.as_str()))
+        });
+        for (key, error) in tile_errors {
+            entries.push(ui::overlay::LoadErrorEntry {
+                label: format!(
+                    "Tile {} · {} ({})",
+                    key.partition_id,
+                    key.signal_key,
+                    key.lod.as_str()
+                ),
+                error: error.to_owned(),
+            });
+        }
+
+        entries
     }
 
     /// Query cached tiles for one signal over the active timeline and queue fetches for misses.
@@ -504,21 +609,20 @@ impl ViewerModel {
         // Use zoom_factor rather than pixels_per_point to preserve native HiDPI and browser DPR.
         ctx.set_zoom_factor(self.zoom_factor);
         self.theme.apply(&ctx);
+        let load_error_count = self.load_error_count();
+        if matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors)) && load_error_count == 0 {
+            self.overlay = None;
+        }
         ui::overlay::set_active(&ctx, self.overlay.is_some());
         self.advance_playback(&ctx);
 
         let mut pending_actions = Vec::new();
-        let top_bar_input = ui::top_bar::TopBarInput {
-            active_day: self.active_day.as_deref(),
-            local_catalog: &self.local_catalog,
-            remote_catalog: self.remote_catalog.as_ref(),
-            playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
-            theme: self.theme,
-            zoom_factor: self.zoom_factor,
-            can_undo: self.undo.can_undo(),
-            can_redo: self.undo.can_redo(),
-        };
-        self.top_bar.show(ui, top_bar_input, &mut pending_actions);
+        self.show_top_bar(
+            ui,
+            custom_host.custom_panes(),
+            load_error_count,
+            &mut pending_actions,
+        );
 
         let partitions = self.active_partition_summaries();
         self.timeline_bar.show(
@@ -531,36 +635,16 @@ impl ViewerModel {
 
         let partition_descriptors: Vec<_> =
             partitions.into_iter().map(|part| part.descriptor).collect();
+        self.enqueue_missing_superdbcs(&partition_descriptors, effects);
 
-        egui::CentralPanel::default().show(ui, |ui| {
-            if self.layout.is_empty() {
-                ui.vertical_centered(|ui| {
-                    ui.heading("DAQ Viewer");
-                    ui.label("No panes open yet.");
-                });
-            } else {
-                let mut behavior = pane::ViewerTileBehavior {
-                    custom_host,
-                    pane_states: &mut self.pane_states,
-                    ctx: pane::PaneContext {
-                        timeline: &self.timeline,
-                        theme: self.theme,
-                        partitions: &partition_descriptors,
-                        query_engine: &mut self.query_engine,
-                        tile_states: &mut self.tile_states,
-                        effects,
-                        pending_actions: &mut pending_actions,
-                    },
-                };
-                self.layout.ui(&mut behavior, ui);
-            }
-        });
-
-        if let Some(modal) = &self.overlay
-            && modal.show(&ctx)
-        {
-            pending_actions.push(action::Action::CloseOverlay);
-        }
+        self.show_central_panel(
+            ui,
+            custom_host,
+            &partition_descriptors,
+            effects,
+            &mut pending_actions,
+        );
+        self.show_overlay(&ctx, &mut pending_actions);
 
         for action in pending_actions {
             self.apply(action, effects);
@@ -568,6 +652,68 @@ impl ViewerModel {
 
         if self.take_repaint_request() {
             ctx.request_repaint();
+        }
+    }
+
+    fn show_top_bar(
+        &mut self,
+        ui: &mut egui::Ui,
+        custom_panes: &[&str],
+        load_error_count: usize,
+        pending_actions: &mut Vec<action::Action>,
+    ) {
+        let input = ui::top_bar::TopBarInput {
+            active_day: self.active_day.as_deref(),
+            local_catalog: &self.local_catalog,
+            remote_catalog: self.remote_catalog.as_ref(),
+            playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
+            custom_panes,
+            load_error_count,
+            theme: self.theme,
+            zoom_factor: self.zoom_factor,
+            can_undo: self.undo.can_undo(),
+            can_redo: self.undo.can_redo(),
+        };
+        self.top_bar.show(ui, input, pending_actions);
+    }
+
+    fn show_central_panel(
+        &mut self,
+        ui: &mut egui::Ui,
+        custom_host: &mut dyn host::CustomPaneHost,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        effects: &mut Vec<effect::Effect>,
+        pending_actions: &mut Vec<action::Action>,
+    ) {
+        egui::CentralPanel::default().show(ui, |ui| {
+            if self.layout.is_empty() {
+                show_empty_state(ui, custom_host.custom_panes(), pending_actions);
+            } else {
+                let mut behavior = pane::ViewerTileBehavior {
+                    custom_host,
+                    pane_states: &mut self.pane_states,
+                    ctx: pane::PaneContext {
+                        timeline: &self.timeline,
+                        theme: self.theme,
+                        partitions,
+                        query_engine: &mut self.query_engine,
+                        tile_states: &mut self.tile_states,
+                        effects,
+                        pending_actions,
+                    },
+                };
+                self.layout.ui(&mut behavior, ui);
+            }
+        });
+    }
+
+    fn show_overlay(&self, ctx: &egui::Context, pending_actions: &mut Vec<action::Action>) {
+        let load_errors = matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors))
+            .then(|| self.load_errors());
+        if let Some(modal) = &self.overlay
+            && modal.show(ctx, load_errors.as_deref().unwrap_or(&[]), pending_actions)
+        {
+            pending_actions.push(action::Action::CloseOverlay);
         }
     }
 
@@ -604,7 +750,7 @@ impl ViewerModel {
 
     fn restore(&mut self, snapshot: UndoSnapshot) {
         if self.active_day != snapshot.active_day {
-            self.clear_failed_tiles();
+            self.clear_failed_loads();
         }
         self.active_day = snapshot.active_day;
         self.timeline
@@ -612,6 +758,36 @@ impl ViewerModel {
         self.timeline_needs_fit = false;
         self.layout = snapshot.layout;
         self.pane_states.retain_tiles(&self.layout.tiles);
+    }
+
+    fn insert_pane(&mut self, mut pane: pane::Pane) {
+        if let pane::Pane::Custom { kind, id } = &mut pane
+            && id.is_empty()
+        {
+            *id = format!("{kind}-{}", self.next_custom_pane_id);
+            self.next_custom_pane_id = self.next_custom_pane_id.saturating_add(1);
+        }
+        let tile_id = self.layout.tiles.insert_pane(pane);
+        match self.layout.root {
+            None => self.layout.root = Some(tile_id),
+            Some(root_id) => match self.layout.tiles.get_mut(root_id) {
+                Some(egui_tiles::Tile::Container(egui_tiles::Container::Linear(linear))) => {
+                    linear.children.push(tile_id);
+                }
+                // Single panes are wrapped in Container::Tabs after simplification because
+                // all_panes_must_have_tabs is enabled, so split vertically instead of hiding
+                // the existing pane behind a new tab.
+                Some(_) => {
+                    let container_id = self
+                        .layout
+                        .tiles
+                        .insert_vertical_tile(vec![root_id, tile_id]);
+                    self.layout.root = Some(container_id);
+                }
+                None => self.layout.root = Some(tile_id),
+            },
+        }
+        self.layout.make_active(|id, _| id == tile_id);
     }
 
     fn record_undo(&mut self) {
@@ -702,21 +878,76 @@ impl ViewerModel {
             self.query_engine.assets.insert(id.clone(), asset.clone());
         }
     }
-    fn clear_failed_tiles(&mut self) {
-        self.tile_states
-            .retain(|_, state| !matches!(state, TileLoadState::Failed(_)));
+
+    fn enqueue_missing_superdbcs(
+        &mut self,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        effects: &mut Vec<effect::Effect>,
+    ) {
+        for part in partitions {
+            let hash = part.superdbc_hash.as_str();
+            if hash.is_empty()
+                || self.query_engine.superdbcs.contains_key(hash)
+                || self.superdbc_states.contains_key(hash)
+            {
+                continue;
+            }
+            let owned = hash.to_owned();
+            self.superdbc_states
+                .insert(owned.clone(), LoadState::InFlight);
+            effects.push(effect::Effect::FetchSuperDbc(owned));
+        }
+    }
+
+    fn clear_failed_loads(&mut self) {
+        self.tile_states.retain(|_, state| state.error().is_none());
+        self.superdbc_states
+            .retain(|_, state| state.error().is_none());
     }
 }
 
 pub fn enqueue_missing_tiles(
     missing: &[daqcore::query::tile::TileKey],
-    tile_states: &mut HashMap<daqcore::query::tile::TileKey, TileLoadState>,
+    tile_states: &mut HashMap<daqcore::query::tile::TileKey, LoadState>,
     effects: &mut Vec<effect::Effect>,
 ) {
     for key in missing {
         if !tile_states.contains_key(key) {
-            tile_states.insert(key.clone(), TileLoadState::InFlight);
+            tile_states.insert(key.clone(), LoadState::InFlight);
             effects.push(effect::Effect::FetchTile(key.clone()));
         }
     }
+}
+
+fn show_empty_state(
+    ui: &mut egui::Ui,
+    custom_panes: &[&str],
+    pending_actions: &mut Vec<action::Action>,
+) {
+    ui.vertical_centered(|ui| {
+        ui.add_space(24.0);
+        ui.heading("DAQ Viewer");
+        ui.label("Open a pane to start plotting.");
+        ui.add_space(8.0);
+        let button_size = egui::vec2(EMPTY_STATE_BUTTON_WIDTH, 0.0);
+        for pane in action::Action::builtin_panes() {
+            if ui
+                .add(egui::Button::new(format!("+ {}", pane.title())).min_size(button_size))
+                .clicked()
+            {
+                pending_actions.push(action::Action::AddPane(pane));
+            }
+        }
+        for &kind in custom_panes {
+            if ui
+                .add(egui::Button::new(format!("+ {kind}")).min_size(button_size))
+                .clicked()
+            {
+                pending_actions.push(action::Action::AddPane(pane::Pane::Custom {
+                    kind: kind.to_owned(),
+                    id: String::new(),
+                }));
+            }
+        }
+    });
 }

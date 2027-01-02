@@ -517,21 +517,26 @@ fn draw_series(
 ) {
     match series {
         daqcore::series::SignalSeries::Raw(samples) => {
-            let points: Vec<[f64; 2]> = samples
-                .iter()
-                .map(|sample| {
-                    [
-                        domain.project_ms(sample.utc_ms),
-                        transform.phys_to_plot(sample.value),
-                    ]
-                })
-                .collect();
-            plot_ui.line(
-                egui_plot::Line::new(label, points)
-                    .color(color)
-                    .width(TRACE_WIDTH)
-                    .style(style),
-            );
+            for run in samples.split(|sample| !sample.value.is_finite()) {
+                if run.is_empty() {
+                    continue;
+                }
+                let points: Vec<[f64; 2]> = run
+                    .iter()
+                    .map(|sample| {
+                        [
+                            domain.project_ms(sample.utc_ms),
+                            transform.phys_to_plot(sample.value),
+                        ]
+                    })
+                    .collect();
+                plot_ui.line(
+                    egui_plot::Line::new(label, points)
+                        .color(color)
+                        .width(TRACE_WIDTH)
+                        .style(style),
+                );
+            }
         }
         daqcore::series::SignalSeries::Envelope(buckets) => {
             draw_envelope_series(plot_ui, buckets, domain, transform, label, color, style);

@@ -10,6 +10,18 @@ pub enum Pane {
     Custom { kind: String, id: String },
 }
 
+impl Pane {
+    pub fn title(&self) -> &str {
+        match self {
+            Self::LinePlot { .. } => "Line Plot",
+            Self::ScatterPlot(_) => "Scatter Plot",
+            Self::GpsPlot(_) => "GPS Plot",
+            Self::StateLane { .. } => "State Lane",
+            Self::Custom { kind, .. } => kind.as_str(),
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct PaneStates {
     pub line_plot: HashMap<egui_tiles::TileId, panes::line_plot::LinePlotState>,
@@ -39,7 +51,7 @@ pub struct PaneContext<'a> {
     pub theme: ui::theme::Theme,
     pub partitions: &'a [daqcore::query::PartitionDescriptor],
     pub query_engine: &'a mut daqcore::query::engine::QueryEngine,
-    pub tile_states: &'a mut HashMap<daqcore::query::tile::TileKey, model::TileLoadState>,
+    pub tile_states: &'a mut HashMap<daqcore::query::tile::TileKey, model::LoadState>,
     pub effects: &'a mut Vec<effect::Effect>,
     pub pending_actions: &'a mut Vec<action::Action>,
 }
@@ -86,8 +98,8 @@ impl PaneContext<'_> {
         for res in results {
             for key in &res.missing_tiles {
                 match self.tile_states.get(key) {
-                    Some(model::TileLoadState::InFlight) => loading = true,
-                    Some(model::TileLoadState::Failed(_)) => has_failed = true,
+                    Some(model::LoadState::InFlight) => loading = true,
+                    Some(model::LoadState::Failed(_)) => has_failed = true,
                     None => {}
                 }
             }
@@ -234,13 +246,7 @@ impl egui_tiles::Behavior<Pane> for ViewerTileBehavior<'_> {
     }
 
     fn tab_title_for_pane(&mut self, pane: &Pane) -> egui::WidgetText {
-        match pane {
-            Pane::LinePlot { .. } => "Line Plot".into(),
-            Pane::ScatterPlot { .. } => "Scatter Plot".into(),
-            Pane::GpsPlot { .. } => "GPS Plot".into(),
-            Pane::StateLane { .. } => "State Lane".into(),
-            Pane::Custom { kind, .. } => kind.as_str().into(),
-        }
+        pane.title().into()
     }
 
     fn simplification_options(&self) -> egui_tiles::SimplificationOptions {

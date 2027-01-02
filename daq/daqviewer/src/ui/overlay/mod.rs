@@ -1,42 +1,160 @@
 #[cfg(test)]
 mod tests;
 
+use crate::action;
+
 const SAFE_MARGIN: f32 = 16.0;
 const CHROME_OVERHEAD: egui::Vec2 = egui::vec2(24.0, 48.0);
 const DEFAULT_FOOTER_HEIGHT: f32 = 36.0;
 const NOTICE_DEFAULT_SIZE: egui::Vec2 = egui::vec2(420.0, 260.0);
+const COPY_FALLBACK_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 280.0);
+const LOAD_ERRORS_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 320.0);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoadErrorEntry {
+    pub label: String,
+    pub error: String,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Modal {
     Notice { title: String, body: String },
+    CopyFallback { title: String, text: String },
+    LoadErrors,
 }
 
 impl Modal {
-    pub fn show(&self, ctx: &egui::Context) -> bool {
+    pub fn show(
+        &self,
+        ctx: &egui::Context,
+        load_errors: &[LoadErrorEntry],
+        pending_actions: &mut Vec<action::Action>,
+    ) -> bool {
         match self {
-            Self::Notice { title, body } => {
-                let mut close_clicked = false;
-                let closed = show_dialog(
-                    ctx,
-                    DialogConfig {
-                        id: egui::Id::unique("daqviewer_notice_overlay"),
-                        title,
-                        default_size: NOTICE_DEFAULT_SIZE,
-                    },
-                    |_| {},
-                    |ui| {
-                        ui.label(body);
-                    },
-                    |ui| {
-                        if ui.button("Close").clicked() {
-                            close_clicked = true;
-                        }
-                    },
-                );
-                closed || close_clicked
-            }
+            Self::Notice { title, body } => show_notice(ctx, title, body),
+            Self::CopyFallback { title, text } => show_copy_fallback(ctx, title, text),
+            Self::LoadErrors => show_load_errors(ctx, load_errors, pending_actions),
         }
     }
+}
+
+fn show_notice(ctx: &egui::Context, title: &str, body: &str) -> bool {
+    let mut close_clicked = false;
+    let closed = show_dialog(
+        ctx,
+        DialogConfig {
+            id: egui::Id::unique("daqviewer_notice_overlay"),
+            title,
+            default_size: NOTICE_DEFAULT_SIZE,
+        },
+        |_| {},
+        |ui| {
+            ui.label(body);
+        },
+        |ui| {
+            if ui.button("Close").clicked() {
+                close_clicked = true;
+            }
+        },
+    );
+    closed || close_clicked
+}
+
+fn show_copy_fallback(ctx: &egui::Context, title: &str, text: &str) -> bool {
+    let should_select_all = ctx.data_mut(|data| {
+        let prev = data.get_temp::<String>(copy_fallback_selected_id());
+        if prev.as_deref() == Some(text) {
+            false
+        } else {
+            data.insert_temp(copy_fallback_selected_id(), text.to_owned());
+            true
+        }
+    });
+
+    let text_id = egui::Id::unique("daqviewer_copy_fallback_text");
+    let mut close_clicked = false;
+    let closed = show_dialog(
+        ctx,
+        DialogConfig {
+            id: egui::Id::unique("daqviewer_copy_fallback_overlay"),
+            title,
+            default_size: COPY_FALLBACK_DEFAULT_SIZE,
+        },
+        |ui| {
+            ui.label("Press Ctrl+C / Cmd+C to copy.");
+        },
+        |ui| {
+            let mut body = text;
+            let output = egui::TextEdit::multiline(&mut body)
+                .id(text_id)
+                .code_editor()
+                .desired_width(f32::INFINITY)
+                .show(ui);
+            if should_select_all {
+                output.response.request_focus();
+                let mut state = output.state;
+                let end = egui::text::CCursor::new(text.chars().count());
+                state
+                    .cursor
+                    .set_char_range(Some(egui::text::CCursorRange::two(
+                        egui::text::CCursor::new(0),
+                        end,
+                    )));
+                state.store(ctx, text_id);
+            }
+        },
+        |ui| {
+            if ui.button("Close").clicked() {
+                close_clicked = true;
+            }
+        },
+    );
+    closed || close_clicked
+}
+
+fn show_load_errors(
+    ctx: &egui::Context,
+    entries: &[LoadErrorEntry],
+    pending_actions: &mut Vec<action::Action>,
+) -> bool {
+    let mut close_clicked = false;
+    let closed = show_dialog(
+        ctx,
+        DialogConfig {
+            id: egui::Id::unique("daqviewer_load_errors_overlay"),
+            title: "Load Errors",
+            default_size: LOAD_ERRORS_DEFAULT_SIZE,
+        },
+        |ui| {
+            let noun = if entries.len() == 1 {
+                "request"
+            } else {
+                "requests"
+            };
+            ui.label(format!("{} failed {noun}.", entries.len()));
+        },
+        |ui| {
+            for (idx, entry) in entries.iter().enumerate() {
+                if idx > 0 {
+                    ui.separator();
+                }
+                ui.strong(&entry.label);
+                ui.label(&entry.error);
+            }
+        },
+        |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("Retry").clicked() {
+                    pending_actions.push(action::Action::RetryFailedFetches);
+                    close_clicked = true;
+                }
+                if ui.button("Close").clicked() {
+                    close_clicked = true;
+                }
+            });
+        },
+    );
+    closed || close_clicked
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -54,6 +172,7 @@ pub fn set_active(ctx: &egui::Context, active: bool) {
             data.insert_temp(active_pass_id(), pass);
         } else {
             data.remove_temp::<u64>(active_pass_id());
+            data.remove_temp::<String>(copy_fallback_selected_id());
         }
     });
 }
@@ -143,6 +262,10 @@ pub fn show_dialog(
 
 fn active_pass_id() -> egui::Id {
     egui::Id::unique("daqviewer_overlay_active_pass")
+}
+
+fn copy_fallback_selected_id() -> egui::Id {
+    egui::Id::unique("daqviewer_copy_fallback_selected")
 }
 
 fn safe_rect(ctx: &egui::Context) -> egui::Rect {
