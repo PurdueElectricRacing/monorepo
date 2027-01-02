@@ -7,6 +7,7 @@ use std::{mem, num};
 const MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).expect("non-zero");
 const MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).expect("non-zero");
 const SETTINGS_STORAGE_KEY: &str = "per_daqweb_settings_v1";
+const URL_SYNC_MIN_INTERVAL_SECS: f64 = 0.5;
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 struct WebSettings {
@@ -31,6 +32,7 @@ pub struct WebApp<E: env::BrowserEnv> {
     client: http_client::CloudClient,
     pathname: String,
     last_synced_link: deep_link::DeepLink,
+    last_url_sync_secs: Option<f64>,
     last_saved_settings: WebSettings,
 }
 
@@ -77,6 +79,7 @@ impl<E: env::BrowserEnv> WebApp<E> {
             client,
             pathname,
             last_synced_link,
+            last_url_sync_secs: None,
             last_saved_settings,
         }
     }
@@ -90,13 +93,24 @@ impl<E: env::BrowserEnv> WebApp<E> {
             .build_share_url(&self.browser.origin_url(), &self.pathname)
     }
 
-    pub fn sync_url(&mut self) {
+    pub fn sync_url(&mut self, ctx: &egui::Context) {
         let current = deep_link::DeepLink::from_viewer(&self.viewer);
-        if current != self.last_synced_link {
-            let next_url = current.build_relative_url(&self.pathname);
-            self.browser.replace_url(&next_url);
-            self.last_synced_link = current;
+        if current == self.last_synced_link {
+            return;
         }
+        let now_secs = ctx.input(|input| input.time);
+        if let Some(last) = self.last_url_sync_secs {
+            let elapsed = now_secs - last;
+            if elapsed < URL_SYNC_MIN_INTERVAL_SECS {
+                // Schedule a single deferred wakeup so the final settled URL lands after drags or playback.
+                ctx.request_repaint_after_secs((URL_SYNC_MIN_INTERVAL_SECS - elapsed) as f32);
+                return;
+            }
+        }
+        let next_url = current.build_relative_url(&self.pathname);
+        self.browser.replace_url(&next_url);
+        self.last_synced_link = current;
+        self.last_url_sync_secs = Some(now_secs);
     }
 
     pub fn sync_settings(&mut self) {
@@ -157,7 +171,7 @@ impl<E: env::BrowserEnv> eframe::App for WebApp<E> {
         self.viewer
             .show(ui, &mut self.custom_host, &mut self.effects);
         self.drain_effects(ui.ctx());
-        self.sync_url();
+        self.sync_url(ui.ctx());
         self.sync_settings();
 
         if self.viewer.take_repaint_request() {
