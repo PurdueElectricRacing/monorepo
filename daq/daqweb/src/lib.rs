@@ -37,12 +37,6 @@ pub struct WebApp {
 
 impl Default for WebApp {
     fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl WebApp {
-    pub fn new() -> Self {
         let mut viewer = daqviewer::model::ViewerModel::new(MAX_TILE_ENTRIES, MAX_UNDO_DEPTH);
         let mut effects = Vec::new();
 
@@ -86,7 +80,9 @@ impl WebApp {
             last_saved_settings,
         }
     }
+}
 
+impl WebApp {
     fn share_url(&self) -> String {
         let origin = env::origin_url();
         let base = format!("{}{}", origin.trim_end_matches('/'), self.pathname);
@@ -201,7 +197,7 @@ mod wasm {
             .start(
                 canvas,
                 web_options,
-                Box::new(|_cc| Ok(Box::new(WebApp::new()))),
+                Box::new(|_cc| Ok(Box::new(WebApp::default()))),
             )
             .await
     }
