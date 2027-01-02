@@ -32,7 +32,7 @@ def main() -> None:
     assets_dir.mkdir(parents=True)
     shutil.copy2(web_dir / "index.html", dist_dir / "index.html")
     shutil.copy2(
-        daq_dir / "daqapp" / "assets" / "per_logo.png",
+        web_dir / "assets" / "per_logo.png",
         assets_dir / "per_logo.png",
     )
 
