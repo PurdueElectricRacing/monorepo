@@ -2,7 +2,6 @@
 """Build the DaqWeb WASM bundle into daq/daqweb/dist/."""
 
 from pathlib import Path
-import shutil
 import subprocess
 
 
@@ -25,15 +24,6 @@ def main() -> None:
         ],
         cwd=daq_dir,
         check=True,
-    )
-
-    if dist_dir.exists():
-        shutil.rmtree(dist_dir)
-    assets_dir.mkdir(parents=True)
-    shutil.copy2(web_dir / "index.html", dist_dir / "index.html")
-    shutil.copy2(
-        web_dir / "assets" / "per_logo.png",
-        assets_dir / "per_logo.png",
     )
 
     wasm_path = daq_dir / "target" / "wasm32-unknown-unknown" / "release" / "daqweb.wasm"

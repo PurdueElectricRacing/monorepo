@@ -62,8 +62,9 @@ daq/daqstore/daqstore.db-shm
 daq/daqstore/daqstore.db-wal
 daq/daqstore/migrations/.diesel_lock
 
-# daqweb wasm bundle
-daq/daqweb/dist/
+# daqweb generated wasm bundle
+daq/daqweb/dist/assets/daqweb.js
+daq/daqweb/dist/assets/daqweb_bg.wasm
 
 torque_vectoring/build
 
