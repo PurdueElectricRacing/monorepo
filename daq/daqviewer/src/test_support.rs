@@ -66,9 +66,10 @@ impl TestViewer {
         harness
     }
 
-    pub fn apply(&mut self, action: action::Action) {
+    pub fn apply(&mut self, action: action::Action) -> Vec<effect::Effect> {
         let mut effects = Vec::new();
         self.viewer.apply(action, &mut effects);
+        effects
     }
 
     pub fn load_tile(
@@ -101,7 +102,7 @@ impl TestViewer {
         )
     }
 
-    pub fn step_at(&mut self, time: f64, events: Vec<egui::Event>) {
+    pub fn step_at(&mut self, time: f64, events: Vec<egui::Event>) -> Vec<effect::Effect> {
         self.time = time;
         let mut custom_host = host::NoopPaneHost;
         let mut effects = Vec::new();
@@ -115,11 +116,12 @@ impl TestViewer {
             self.viewer.show(ui, &mut custom_host, &mut effects);
         });
         output.textures_delta.clear();
+        effects
     }
 
-    pub fn step(&mut self, events: Vec<egui::Event>) {
+    pub fn step(&mut self, events: Vec<egui::Event>) -> Vec<effect::Effect> {
         let next = self.time + FRAME_DT_SECS;
-        self.step_at(next, events);
+        self.step_at(next, events)
     }
 
     pub fn press(&mut self, button: egui::PointerButton, pos: egui::Pos2) {
