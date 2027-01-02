@@ -86,4 +86,6 @@ jobs:
 
       - name: Check Clippy
         working-directory: daq
-        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        run: |
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+          cargo clippy -p daqcore -p daqviewer -p daqweb --target wasm32-unknown-unknown --locked -- -D warnings

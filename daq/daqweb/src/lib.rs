@@ -1,8 +1,11 @@
+#![cfg(target_arch = "wasm32")]
+
 pub mod deep_link;
 pub mod env;
 pub mod http_client;
 
 use std::{mem, num};
+use wasm_bindgen::JsCast as _;
 
 const MAX_TILE_ENTRIES: num::NonZeroUsize = num::NonZeroUsize::new(512).expect("non-zero");
 const MAX_UNDO_DEPTH: num::NonZeroUsize = num::NonZeroUsize::new(64).expect("non-zero");
@@ -173,32 +176,26 @@ impl eframe::App for WebApp {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
-mod wasm {
-    use crate::WebApp;
-    use wasm_bindgen::JsCast as _;
+/// Mount `daqweb` onto the canvas element identified by `canvas_id`.
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub async fn start(canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
+    eframe::WebLogger::init(log::LevelFilter::Info).ok();
 
-    /// Mount `daqweb` onto the canvas element identified by `canvas_id`.
-    #[wasm_bindgen::prelude::wasm_bindgen]
-    pub async fn start(canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
-        eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    let document = web_sys::window()
+        .and_then(|window| window.document())
+        .ok_or_else(|| wasm_bindgen::JsValue::from_str("missing browser window/document"))?;
+    let canvas = document
+        .get_element_by_id(canvas_id)
+        .ok_or_else(|| wasm_bindgen::JsValue::from_str("canvas element not found"))?
+        .dyn_into::<web_sys::HtmlCanvasElement>()
+        .map_err(|_| wasm_bindgen::JsValue::from_str("element is not an HtmlCanvasElement"))?;
 
-        let document = web_sys::window()
-            .and_then(|window| window.document())
-            .ok_or_else(|| wasm_bindgen::JsValue::from_str("missing browser window/document"))?;
-        let canvas = document
-            .get_element_by_id(canvas_id)
-            .ok_or_else(|| wasm_bindgen::JsValue::from_str("canvas element not found"))?
-            .dyn_into::<web_sys::HtmlCanvasElement>()
-            .map_err(|_| wasm_bindgen::JsValue::from_str("element is not an HtmlCanvasElement"))?;
-
-        let web_options = eframe::WebOptions::default();
-        eframe::WebRunner::new()
-            .start(
-                canvas,
-                web_options,
-                Box::new(|_cc| Ok(Box::new(WebApp::default()))),
-            )
-            .await
-    }
+    let web_options = eframe::WebOptions::default();
+    eframe::WebRunner::new()
+        .start(
+            canvas,
+            web_options,
+            Box::new(|_cc| Ok(Box::new(WebApp::default()))),
+        )
+        .await
 }
