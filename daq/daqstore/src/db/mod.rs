@@ -3,11 +3,11 @@ pub mod schema;
 
 use crate::db;
 use diesel::{
-    ExpressionMethods as _, OptionalExtension as _, QueryDsl as _, RunQueryDsl as _,
-    SelectableHelper as _, connection::SimpleConnection as _,
+    Connection as _, ExpressionMethods as _, OptionalExtension as _, QueryDsl as _,
+    RunQueryDsl as _, SelectableHelper as _, connection::SimpleConnection as _,
 };
 use diesel_migrations::MigrationHarness as _;
-use std::{fs, io, path};
+use std::{collections::BTreeMap, fs, io, path};
 
 pub const DB_FILENAME: &str = "daqstore.db";
 
@@ -382,5 +382,92 @@ impl Db {
         rows.into_iter()
             .map(db::models::AnnotationRow::into_core)
             .collect()
+    }
+
+    /// Assemble the active catalog snapshot within one transaction so tables stay consistent.
+    pub fn load_catalog_snapshot(&self) -> Result<daqcore::catalog::CatalogSnapshot, DbError> {
+        let mut conn = self.conn()?;
+        conn.transaction(|conn| {
+            let days = db::schema::track_days::table
+                .order((
+                    db::schema::track_days::date_iso.desc(),
+                    db::schema::track_days::day_id.asc(),
+                ))
+                .select(db::models::TrackDayRow::as_select())
+                .load(conn)?
+                .into_iter()
+                .map(db::models::TrackDayRow::into_core)
+                .collect();
+
+            let partitions = db::schema::partitions::table
+                .order((
+                    db::schema::partitions::start_utc_ms.asc(),
+                    db::schema::partitions::partition_id.asc(),
+                ))
+                .select(db::models::Partition::as_select())
+                .load(conn)?
+                .into_iter()
+                .map(db::models::Partition::into_summary)
+                .collect::<Result<Vec<_>, _>>()?;
+
+            let mut assets = BTreeMap::new();
+            for row in db::schema::assets::table
+                .filter(db::schema::assets::deleted.eq(false))
+                .order(db::schema::assets::asset_id.asc())
+                .select(db::models::Asset::as_select())
+                .load(conn)?
+            {
+                assets.insert(
+                    row.asset_id.clone(),
+                    daqcore::asset::Asset::new(row.asset_id, row.name),
+                );
+            }
+            for param in db::schema::asset_params::table
+                .order((
+                    db::schema::asset_params::asset_id.asc(),
+                    db::schema::asset_params::param_key.asc(),
+                ))
+                .select(db::models::AssetParam::as_select())
+                .load(conn)?
+            {
+                if let Some(asset) = assets.get_mut(&param.asset_id) {
+                    asset.params.insert(
+                        param.param_key,
+                        daqcore::asset::ParamValue::new(param.value, param.unit),
+                    );
+                }
+            }
+
+            let annotations = db::schema::annotations::table
+                .filter(db::schema::annotations::deleted.eq(false))
+                .order((
+                    db::schema::annotations::start_utc_ms.asc(),
+                    db::schema::annotations::annotation_id.asc(),
+                ))
+                .select(db::models::AnnotationRow::as_select())
+                .load(conn)?
+                .into_iter()
+                .map(db::models::AnnotationRow::into_core)
+                .collect::<Result<Vec<_>, _>>()?;
+
+            let superdbcs = db::schema::superdbc_blobs::table
+                .order((
+                    db::schema::superdbc_blobs::created_at_ms.asc(),
+                    db::schema::superdbc_blobs::sha256.asc(),
+                ))
+                .select(db::models::SuperDbcBlob::as_select())
+                .load(conn)?
+                .into_iter()
+                .map(db::models::SuperDbcBlob::into_core)
+                .collect();
+
+            Ok(daqcore::catalog::CatalogSnapshot {
+                days,
+                partitions,
+                assets,
+                annotations,
+                superdbcs,
+            })
+        })
     }
 }

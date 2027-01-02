@@ -27,6 +27,25 @@ impl LodTier {
             Self::FullRes
         }
     }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Overview1Hz => "1hz",
+            Self::Overview10Hz => "10hz",
+            Self::FullRes => "full_res",
+            Self::Discrete => "discrete",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "1hz" => Some(Self::Overview1Hz),
+            "10hz" => Some(Self::Overview10Hz),
+            "full_res" => Some(Self::FullRes),
+            "discrete" => Some(Self::Discrete),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]

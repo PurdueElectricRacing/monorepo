@@ -113,6 +113,23 @@ impl Partition {
     pub fn parsed_clock_confidence(&self) -> Option<daqcore::ingest::clock::ClockConfidence> {
         daqcore::ingest::clock::ClockConfidence::parse(&self.clock_confidence)
     }
+
+    pub fn into_summary(self) -> Result<daqcore::catalog::PartitionSummary, db::DbError> {
+        let clock_confidence = self.parsed_clock_confidence().ok_or_else(|| {
+            db::DbError::InvalidData(format!("clock confidence {:?}", self.clock_confidence))
+        })?;
+        Ok(daqcore::catalog::PartitionSummary {
+            day_id: self.day_id,
+            descriptor: daqcore::query::PartitionDescriptor {
+                partition_id: self.partition_id,
+                asset_id: self.asset_id,
+                superdbc_hash: self.superdbc_hash,
+                start_utc_ms: self.start_utc_ms,
+                end_utc_ms: self.end_utc_ms,
+            },
+            clock_confidence,
+        })
+    }
 }
 
 #[derive(
@@ -132,6 +149,17 @@ pub struct SuperDbcBlob {
     pub schema_version: String,
     pub created_at_ms: i64,
     pub byte_size: i64,
+}
+
+impl SuperDbcBlob {
+    pub fn into_core(self) -> daqcore::catalog::SuperDbcSummary {
+        daqcore::catalog::SuperDbcSummary {
+            sha256: self.sha256,
+            schema_version: self.schema_version,
+            created_at_ms: self.created_at_ms,
+            byte_size: self.byte_size,
+        }
+    }
 }
 
 #[derive(

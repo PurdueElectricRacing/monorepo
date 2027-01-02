@@ -7,11 +7,10 @@ use std::{fs, path};
 #[derive(Debug, Clone)]
 pub struct PartitionReader {
     partition_dir: path::PathBuf,
-    active_signals: BTreeSet<String>,
 }
 
 impl PartitionReader {
-    /// Open a partition directory, verify all four Parquet files exist, and cache its active signal set.
+    /// Open a partition directory and verify all four Parquet files exist.
     pub fn open(partition_dir: &path::Path) -> Result<Self, partition::PartitionError> {
         for file_name in partition::PARTITION_FILES {
             let file_path = partition_dir.join(file_name);
@@ -20,10 +19,8 @@ impl PartitionReader {
             }
         }
 
-        let active_signals = load_active_signals(&partition_dir.join(partition::FULL_RES_FILE))?;
         Ok(Self {
             partition_dir: partition_dir.to_path_buf(),
-            active_signals,
         })
     }
 
@@ -31,8 +28,9 @@ impl PartitionReader {
         &self.partition_dir
     }
 
-    pub fn active_signals(&self) -> &BTreeSet<String> {
-        &self.active_signals
+    /// Scan full_res.parquet dictionary values to collect the signal names present in this partition.
+    pub fn active_signals(&self) -> Result<BTreeSet<String>, partition::PartitionError> {
+        load_active_signals(&self.partition_dir.join(partition::FULL_RES_FILE))
     }
 
     /// Read a signal slice at the requested LOD tier, pruned by row-group statistics.
@@ -258,9 +256,7 @@ impl PartitionReader {
             &[i32],
         ) -> Result<(), partition::PartitionError>,
     ) -> Result<(), partition::PartitionError> {
-        if !self.active_signals.contains(raw_signal)
-            || time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms)
-        {
+        if time_range.is_some_and(|range| range.start_utc_ms > range.end_utc_ms) {
             return Ok(());
         }
 
