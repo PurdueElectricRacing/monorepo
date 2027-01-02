@@ -6,14 +6,27 @@ edition.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[dependencies]
+[target.'cfg(target_arch = "wasm32")'.dependencies]
 daqcore.workspace = true
 daqviewer.workspace = true
 
 eframe.workspace = true
+egui.workspace = true
+ehttp = { version = "0.7", default-features = false }
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url = "2"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
 # Must match wasm-bindgen-cli in Dockerfile and nix_flake/flake.nix.
 wasm-bindgen = "=0.2.128"
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Document", "Element", "HtmlCanvasElement", "Window"] }
+web-sys = { version = "0.3", features = [
+    "Document",
+    "Element",
+    "History",
+    "HtmlCanvasElement",
+    "Location",
+    "Storage",
+    "Window",
+] }

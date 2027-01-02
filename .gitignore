@@ -62,6 +62,9 @@ daq/daqstore/daqstore.db-shm
 daq/daqstore/daqstore.db-wal
 daq/daqstore/migrations/.diesel_lock
 
+# daqweb wasm bundle
+daq/daqweb/dist/
+
 torque_vectoring/build
 
 # yocto build artifacts
