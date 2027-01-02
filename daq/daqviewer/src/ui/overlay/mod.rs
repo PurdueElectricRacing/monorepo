@@ -11,7 +11,7 @@ const COPY_FALLBACK_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 280.0);
 const LOAD_ERRORS_DEFAULT_SIZE: egui::Vec2 = egui::vec2(520.0, 320.0);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct LoadErrorEntry {
+pub struct LoadErrorEntry {
     pub label: String,
     pub error: String,
 }
@@ -32,7 +32,7 @@ pub enum Modal {
 }
 
 impl Modal {
-    pub(crate) fn show(
+    pub fn show(
         &self,
         ctx: &egui::Context,
         load_errors: &[LoadErrorEntry],
