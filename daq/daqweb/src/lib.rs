@@ -179,7 +179,9 @@ impl eframe::App for WebApp {
 /// Mount `daqweb` onto the canvas element identified by `canvas_id`.
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub async fn start(canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
-    eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    if let Err(err) = eframe::WebLogger::init(log::LevelFilter::Info) {
+        log::warn!("WebLogger already initialized: {err}");
+    }
 
     let document = web_sys::window()
         .and_then(|window| window.document())
