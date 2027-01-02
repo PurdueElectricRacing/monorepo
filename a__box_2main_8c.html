@@ -98,6 +98,7 @@ $(function(){initNavTree('a__box_2main_8c.html',''); initResizable(true); });
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">main.c File Reference</div></div>
@@ -130,6 +131,11 @@ Include dependency graph for main.c:</div>
 <div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="a__box_2main_8c__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbms__led__t.html">bms_led_t</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a2bffc10d5bd4106753b7c30e86903bea" id="r_a2bffc10d5bd4106753b7c30e86903bea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bffc10d5bd4106753b7c30e86903bea">HardFault_Handler</a> (void)</td></tr>
@@ -162,6 +168,8 @@ Functions</h2></td></tr>
 <tr class="separator:a0e0a440df62ce6e37a818cfa1a50b2bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a840291bc02cba5474a4cb46a9b9566fe" id="r_a840291bc02cba5474a4cb46a9b9566fe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a840291bc02cba5474a4cb46a9b9566fe">main</a> (void)</td></tr>
 <tr class="separator:a840291bc02cba5474a4cb46a9b9566fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b58dabab0171f890595bbc8922475f5" id="r_a5b58dabab0171f890595bbc8922475f5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b58dabab0171f890595bbc8922475f5">update_bms_status_leds</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
+<tr class="separator:a5b58dabab0171f890595bbc8922475f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -181,6 +189,8 @@ Variables</h2></td></tr>
 <tr class="separator:a8c0b5ff7245732c8fa7355208417ce3a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0445edd8b78aacc940a1a3848a9b9166" id="r_a0445edd8b78aacc940a1a3848a9b9166"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPHAL__GPIO__InitConfig__t.html">PHAL_GPIO_InitConfig_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0445edd8b78aacc940a1a3848a9b9166">gpio_config</a> []</td></tr>
 <tr class="separator:a0445edd8b78aacc940a1a3848a9b9166"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0649e44700f5aeed4efa44ebc0bc3f90" id="r_a0649e44700f5aeed4efa44ebc0bc3f90"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="structbms__led__t.html">bms_led_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0649e44700f5aeed4efa44ebc0bc3f90">bms_status_leds</a> []</td></tr>
+<tr class="separator:a0649e44700f5aeed4efa44ebc0bc3f90"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a54910fb29db8c9eac2409cc73cc828c5" id="r_a54910fb29db8c9eac2409cc73cc828c5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structadbms__bms__t.html">adbms_bms_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54910fb29db8c9eac2409cc73cc828c5">g_bms</a> = {0}</td></tr>
 <tr class="separator:a54910fb29db8c9eac2409cc73cc828c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa3fb4752f26486b9d8283433f0d7a39e" id="r_aa3fb4752f26486b9d8283433f0d7a39e"><td class="memItemLeft" align="right" valign="top">static constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3fb4752f26486b9d8283433f0d7a39e">MIN_V_FOR_BALANCE</a> = 3.2f</td></tr>
@@ -600,6 +610,41 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
+<a id="a5b58dabab0171f890595bbc8922475f5" name="a5b58dabab0171f890595bbc8922475f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b58dabab0171f890595bbc8922475f5">&#9670;&#160;</a></span>update_bms_status_leds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void update_bms_status_leds </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *</td>          <td class="paramname"><span class="paramname"><em>bms</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="a__box_2main_8c_a5b58dabab0171f890595bbc8922475f5_cgraph.svg" width="423" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="a__box_2main_8c_a5b58dabab0171f890595bbc8922475f5_icgraph.svg" width="402" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
 <h2 class="groupheader">Variable Documentation</h2>
 <a id="a8c0b5ff7245732c8fa7355208417ce3a" name="a8c0b5ff7245732c8fa7355208417ce3a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8c0b5ff7245732c8fa7355208417ce3a">&#9670;&#160;</a></span>adc_config</h2>
@@ -713,6 +758,45 @@ Here is the call graph for this function:</div>
 <div class="ttc" id="aa__box_2main_8c_html_a1f243bb04769d24d3217e916072ca44a"><div class="ttname"><a href="#a1f243bb04769d24d3217e916072ca44a">spi2_tx_dma</a></div><div class="ttdeci">static PHAL_DMA_Handle_t spi2_tx_dma</div><div class="ttdef"><b>Definition</b> main.c:75</div></div>
 <div class="ttc" id="aa__box_2main_8h_html_a5c4e93f996f0605f569c9cbb6f94d2e9"><div class="ttname"><a href="a__box_2main_8h.html#a5c4e93f996f0605f569c9cbb6f94d2e9">SPI2_CS_PORT</a></div><div class="ttdeci">#define SPI2_CS_PORT</div><div class="ttdef"><b>Definition</b> main.h:42</div></div>
 <div class="ttc" id="aa__box_2main_8h_html_a90220cf36047806f0b786fd90a29233c"><div class="ttname"><a href="a__box_2main_8h.html#a90220cf36047806f0b786fd90a29233c">SPI2_CS_PIN</a></div><div class="ttdeci">#define SPI2_CS_PIN</div><div class="ttdef"><b>Definition</b> main.h:43</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a0649e44700f5aeed4efa44ebc0bc3f90" name="a0649e44700f5aeed4efa44ebc0bc3f90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0649e44700f5aeed4efa44ebc0bc3f90">&#9670;&#160;</a></span>bms_status_leds</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structbms__led__t.html">bms_led_t</a> bms_status_leds[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">    {<a class="code hl_define" href="a__box_2main_8h.html#a53a5624dfba33387faee829b7b951f58">BMS_STATUS_IND_1_PORT</a>, <a class="code hl_define" href="a__box_2main_8h.html#a49219e54ea82ce774a160ca0d837cf99">BMS_STATUS_IND_1_PIN</a>},</div>
+<div class="line">    {<a class="code hl_define" href="a__box_2main_8h.html#a520abaebcacfed8017b1c3204b6c3e7a">BMS_STATUS_IND_2_PORT</a>, <a class="code hl_define" href="a__box_2main_8h.html#ad026fced4873e9448baa4a114f63e914">BMS_STATUS_IND_2_PIN</a>},</div>
+<div class="line">    {<a class="code hl_define" href="a__box_2main_8h.html#ae3a915a1964c46ebf2d3f52a01f0bbf4">BMS_STATUS_IND_3_PORT</a>, <a class="code hl_define" href="a__box_2main_8h.html#a6308a1f12d30c4acc67fa5ac8e5b4515">BMS_STATUS_IND_3_PIN</a>},</div>
+<div class="line">    {<a class="code hl_define" href="a__box_2main_8h.html#ad9b0be30f6c21a8dd0cf16e385b633bc">BMS_STATUS_IND_4_PORT</a>, <a class="code hl_define" href="a__box_2main_8h.html#a92d7b1a397925e5b592752870148166f">BMS_STATUS_IND_4_PIN</a>},</div>
+<div class="line">    {<a class="code hl_define" href="a__box_2main_8h.html#ae562ba675033fd3af3b0e3983d22f080">BMS_STATUS_IND_5_PORT</a>, <a class="code hl_define" href="a__box_2main_8h.html#a2540de167d8d7e9452e03bd5099d6f16">BMS_STATUS_IND_5_PIN</a>},</div>
+<div class="line">}</div>
+<div class="ttc" id="aa__box_2main_8h_html_a2540de167d8d7e9452e03bd5099d6f16"><div class="ttname"><a href="a__box_2main_8h.html#a2540de167d8d7e9452e03bd5099d6f16">BMS_STATUS_IND_5_PIN</a></div><div class="ttdeci">#define BMS_STATUS_IND_5_PIN</div><div class="ttdef"><b>Definition</b> main.h:55</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a49219e54ea82ce774a160ca0d837cf99"><div class="ttname"><a href="a__box_2main_8h.html#a49219e54ea82ce774a160ca0d837cf99">BMS_STATUS_IND_1_PIN</a></div><div class="ttdeci">#define BMS_STATUS_IND_1_PIN</div><div class="ttdef"><b>Definition</b> main.h:47</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a520abaebcacfed8017b1c3204b6c3e7a"><div class="ttname"><a href="a__box_2main_8h.html#a520abaebcacfed8017b1c3204b6c3e7a">BMS_STATUS_IND_2_PORT</a></div><div class="ttdeci">#define BMS_STATUS_IND_2_PORT</div><div class="ttdef"><b>Definition</b> main.h:48</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a53a5624dfba33387faee829b7b951f58"><div class="ttname"><a href="a__box_2main_8h.html#a53a5624dfba33387faee829b7b951f58">BMS_STATUS_IND_1_PORT</a></div><div class="ttdeci">#define BMS_STATUS_IND_1_PORT</div><div class="ttdef"><b>Definition</b> main.h:46</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a6308a1f12d30c4acc67fa5ac8e5b4515"><div class="ttname"><a href="a__box_2main_8h.html#a6308a1f12d30c4acc67fa5ac8e5b4515">BMS_STATUS_IND_3_PIN</a></div><div class="ttdeci">#define BMS_STATUS_IND_3_PIN</div><div class="ttdef"><b>Definition</b> main.h:51</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_a92d7b1a397925e5b592752870148166f"><div class="ttname"><a href="a__box_2main_8h.html#a92d7b1a397925e5b592752870148166f">BMS_STATUS_IND_4_PIN</a></div><div class="ttdeci">#define BMS_STATUS_IND_4_PIN</div><div class="ttdef"><b>Definition</b> main.h:53</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_ad026fced4873e9448baa4a114f63e914"><div class="ttname"><a href="a__box_2main_8h.html#ad026fced4873e9448baa4a114f63e914">BMS_STATUS_IND_2_PIN</a></div><div class="ttdeci">#define BMS_STATUS_IND_2_PIN</div><div class="ttdef"><b>Definition</b> main.h:49</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_ad9b0be30f6c21a8dd0cf16e385b633bc"><div class="ttname"><a href="a__box_2main_8h.html#ad9b0be30f6c21a8dd0cf16e385b633bc">BMS_STATUS_IND_4_PORT</a></div><div class="ttdeci">#define BMS_STATUS_IND_4_PORT</div><div class="ttdef"><b>Definition</b> main.h:52</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_ae3a915a1964c46ebf2d3f52a01f0bbf4"><div class="ttname"><a href="a__box_2main_8h.html#ae3a915a1964c46ebf2d3f52a01f0bbf4">BMS_STATUS_IND_3_PORT</a></div><div class="ttdeci">#define BMS_STATUS_IND_3_PORT</div><div class="ttdef"><b>Definition</b> main.h:50</div></div>
+<div class="ttc" id="aa__box_2main_8h_html_ae562ba675033fd3af3b0e3983d22f080"><div class="ttname"><a href="a__box_2main_8h.html#ae562ba675033fd3af3b0e3983d22f080">BMS_STATUS_IND_5_PORT</a></div><div class="ttdeci">#define BMS_STATUS_IND_5_PORT</div><div class="ttdef"><b>Definition</b> main.h:54</div></div>
 </div><!-- fragment -->
 </div>
 </div>

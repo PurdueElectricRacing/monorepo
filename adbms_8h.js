@@ -22,6 +22,7 @@ var adbms_8h =
     [ "ADBMS_is_balancing_enabled", "adbms_8h.html#a9de7b59257be3644e232ec367cd8b8e6", null ],
     [ "ADBMS_is_break_detected", "adbms_8h.html#ad2d074a0a792320cc3a22b0c8c4acd2e", null ],
     [ "ADBMS_is_cell_discharging", "adbms_8h.html#afcdf3aad580be7e11607800ab411552d", null ],
+    [ "ADBMS_is_module_reachable", "adbms_8h.html#a05ab98453d2c57917515b220e3cd8b8d", null ],
     [ "ADBMS_periodic", "adbms_8h.html#ab54ce393023f40b4bb60ac0e2ede56bf", null ],
     [ "ADBMS_set_balancing_enabled", "adbms_8h.html#a87abd0a009f92d9cc0d2d3be3334b347", null ]
 ];

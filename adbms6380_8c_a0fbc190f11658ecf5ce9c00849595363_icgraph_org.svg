@@ -164,7 +164,7 @@
 <!-- Node7 -->
 <g id="Node000007" class="node">
 <title>Node7</title>
-<g id="a_Node000007"><a xlink:href="adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" target="_top" xlink:title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config...">
+<g id="a_Node000007"><a xlink:href="adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" target="_top" xlink:title="Discover CCW/CW chip reachability, read back REGA from all chips, and compare with cached configurati...">
 <polygon fill="white" stroke="#666666" points="594.88,-229.25 470.12,-229.25 470.12,-210 594.88,-210 594.88,-229.25"/>
 <text text-anchor="middle" x="532.5" y="-215.75" font-family="Helvetica,sans-Serif" font-size="10.00">ADBMS6380_verify_rega</text>
 </a>

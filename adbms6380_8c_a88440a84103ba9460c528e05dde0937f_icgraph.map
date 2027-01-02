@@ -28,7 +28,7 @@
 <area shape="rect" id="Node000013" href="$adbms6380_8c.html#aaf2f013440db5a8148695885126dcd62" title=" " alt="" coords="632,255,803,280"/>
 <area shape="poly" id="edge16_Node000011_Node000013" title=" " alt="" coords="885,235,783,257,782,252,884,230"/>
 <area shape="poly" id="edge15_Node000012_Node000003" title=" " alt="" coords="620,222,512,215,454,206,397,194,351,177,312,158,315,153,353,173,398,189,455,201,513,209,621,216"/>
-<area shape="rect" id="Node000014" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config..." alt="" coords="397,255,564,280"/>
+<area shape="rect" id="Node000014" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover CCW/CW chip reachability, read back REGA from all chips, and compare with cached configurati..." alt="" coords="397,255,564,280"/>
 <area shape="poly" id="edge17_Node000013_Node000014" title=" " alt="" coords="616,270,564,270,564,265,616,265"/>
 <area shape="poly" id="edge18_Node000014_Node000003" title=" " alt="" coords="422,251,396,238,341,196,301,157,304,153,344,192,399,233,424,246"/>
 </map>

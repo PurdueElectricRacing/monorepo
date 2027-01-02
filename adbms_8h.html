@@ -194,6 +194,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a23fc70679484e6947d43064e8b9bf878" id="r_a23fc70679484e6947d43064e8b9bf878"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23fc70679484e6947d43064e8b9bf878">ADBMS_get_break_index</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
 <tr class="memdesc:a23fc70679484e6947d43064e8b9bf878"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the broken isoSPI link index (0..ADBMS_CHIP_COUNT or ADBMS6380_NO_BREAK_INDEX when no break)  <br /></td></tr>
 <tr class="separator:a23fc70679484e6947d43064e8b9bf878"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a05ab98453d2c57917515b220e3cd8b8d" id="r_a05ab98453d2c57917515b220e3cd8b8d"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05ab98453d2c57917515b220e3cd8b8d">ADBMS_is_module_reachable</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms, size_t module_idx)</td></tr>
+<tr class="memdesc:a05ab98453d2c57917515b220e3cd8b8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether all chips in a specific battery module are reachable from CCW or CW.  <br /></td></tr>
+<tr class="separator:a05ab98453d2c57917515b220e3cd8b8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a78b7ab5a53ff58a2a0ad67d4da07258a" id="r_a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="memItemLeft" align="right" valign="top">static adbms_state_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78b7ab5a53ff58a2a0ad67d4da07258a">ADBMS_get_state</a> (const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *bms)</td></tr>
 <tr class="memdesc:a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current ADBMS driver state.  <br /></td></tr>
 <tr class="separator:a78b7ab5a53ff58a2a0ad67d4da07258a"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -940,6 +943,42 @@ Here is the caller graph for this function:</div>
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" frameborder="0" src="adbms_8h_afcdf3aad580be7e11607800ab411552d_icgraph.svg" width="498" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a05ab98453d2c57917515b220e3cd8b8d" name="a05ab98453d2c57917515b220e3cd8b8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05ab98453d2c57917515b220e3cd8b8d">&#9670;&#160;</a></span>ADBMS_is_module_reachable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool ADBMS_is_module_reachable </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structadbms__bms__t.html">adbms_bms_t</a> *</td>          <td class="paramname"><span class="paramname"><em>bms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>module_idx</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether all chips in a specific battery module are reachable from CCW or CW. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="adbms_8h_a05ab98453d2c57917515b220e3cd8b8d_icgraph.svg" width="647" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

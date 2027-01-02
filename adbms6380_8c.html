@@ -176,7 +176,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a4790855abf91e0638244eae6f1d3b168"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode and write REGA configuration to all chips in the daisy chain.  <br /></td></tr>
 <tr class="separator:a4790855abf91e0638244eae6f1d3b168"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0963dcf6690f0adb7561f61b472427e8" id="r_a0963dcf6690f0adb7561f61b472427e8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0963dcf6690f0adb7561f61b472427e8">ADBMS6380_verify_rega</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev)</td></tr>
-<tr class="memdesc:a0963dcf6690f0adb7561f61b472427e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached configuration.  <br /></td></tr>
+<tr class="memdesc:a0963dcf6690f0adb7561f61b472427e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Discover CCW/CW chip reachability, read back REGA from all chips, and compare with cached configuration.  <br /></td></tr>
 <tr class="separator:a0963dcf6690f0adb7561f61b472427e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0cdbd620cf34a8065b37c2eeab6a8ab6" id="r_a0cdbd620cf34a8065b37c2eeab6a8ab6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cdbd620cf34a8065b37c2eeab6a8ab6">ADBMS6380_write_regb</a> (<a class="el" href="structadbms6380__t.html">adbms6380_t</a> *dev, const <a class="el" href="structadbms6380__regb__config__t.html">adbms6380_regb_config_t</a> *cfg)</td></tr>
 <tr class="memdesc:a0cdbd620cf34a8065b37c2eeab6a8ab6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode and write REGB configuration (OV/UV thresholds + discharge bits) to all chips.  <br /></td></tr>
@@ -560,7 +560,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached configuration. </p>
+<p>Discover CCW/CW chip reachability, read back REGA from all chips, and compare with cached configuration. </p>
 <p>Sets per-chip mismatch or PEC flags when the read-back fails or does not match the cached REGA data.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -769,7 +769,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8c_a28822aaed957976af4e2e20250b48a8a_icgraph.svg" width="100%" height="464"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="adbms6380_8c_a28822aaed957976af4e2e20250b48a8a_icgraph.svg" width="100%" height="461"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>

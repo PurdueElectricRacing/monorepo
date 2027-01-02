@@ -1,5 +1,6 @@
 var a__box_2main_8c =
 [
+    [ "bms_led_t", "structbms__led__t.html", "structbms__led__t" ],
     [ "bms_task", "a__box_2main_8c.html#a78865f7731d4b7186cdc06c8ff03a0e4", null ],
     [ "DEFINE_CAN_TASKS", "a__box_2main_8c.html#a577e29103ef4d1e1121dc63cfb074498", null ],
     [ "DEFINE_DIAGNOSTICS_TASK", "a__box_2main_8c.html#a0e0a440df62ce6e37a818cfa1a50b2bd", null ],
@@ -15,10 +16,12 @@ var a__box_2main_8c =
     [ "RTOS_DEFINE_TASK", "a__box_2main_8c.html#a82fe837997b54030e3e2773da5e6dba5", null ],
     [ "RTOS_DEFINE_TASK", "a__box_2main_8c.html#a3184f8c6df1f18874885d192b937ef0e", null ],
     [ "RTOS_DEFINE_TASK", "a__box_2main_8c.html#a28645bd398313c38177c667f789ebaee", null ],
+    [ "update_bms_status_leds", "a__box_2main_8c.html#a5b58dabab0171f890595bbc8922475f5", null ],
     [ "adc_config", "a__box_2main_8c.html#a8c0b5ff7245732c8fa7355208417ce3a", null ],
     [ "BMS_SDC_PRE_BLANKING_MS", "a__box_2main_8c.html#a2b0fc4b5fa0c29fe518d53e86dc4775a", null ],
     [ "bms_spi_ccw_config", "a__box_2main_8c.html#a41c180daa4b59a5d834a81421fde1979", null ],
     [ "bms_spi_cw_config", "a__box_2main_8c.html#af3a2b54397df25e2501391202d285717", null ],
+    [ "bms_status_leds", "a__box_2main_8c.html#a0649e44700f5aeed4efa44ebc0bc3f90", null ],
     [ "g_bms", "a__box_2main_8c.html#a54910fb29db8c9eac2409cc73cc828c5", null ],
     [ "gpio_config", "a__box_2main_8c.html#a0445edd8b78aacc940a1a3848a9b9166", null ],
     [ "MIN_DELTA_FOR_BALANCE", "a__box_2main_8c.html#af63a5e708a1a061eacf7c3437a371490", null ],

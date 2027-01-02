@@ -1,0 +1,7 @@
+<map id="update_bms_status_leds" name="update_bms_status_leds">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,31,172,56"/>
+<area shape="rect" id="Node000002" href="$adbms_8h.html#a05ab98453d2c57917515b220e3cd8b8d" title="Check whether all chips in a specific battery module are reachable from CCW or CW." alt="" coords="220,5,417,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="172,32,204,28,205,33,172,37"/>
+<area shape="rect" id="Node000003" href="$phal__F4_2gpio_2gpio_8h.html#a95bb9df725934f94cb3a2386c467fb2f" title="Write a logic value to an output pin." alt="" coords="252,55,384,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="172,50,237,56,237,62,172,55"/>
+</map>

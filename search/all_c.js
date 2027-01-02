@@ -325,5 +325,6 @@ var searchData=
   ['current_5fsense_5ftask_5fperiod_5fms_322',['CURRENT_SENSE_TASK_PERIOD_MS',['../current__sense_8h.html#a05e3dd8002a979fe8b542f3301c6653f',1,'current_sense.h']]],
   ['current_5fstate_323',['current_state',['../structcar__t.html#a33be29b7942689454a448a0805acba8b',1,'car_t::current_state'],['../bootloader_8c.html#ae76cae8e53cfba7733b2597c1b0eb60c',1,'current_state:&#160;bootloader.c'],['../ethernet_8c.html#aaa97b19c7e27d42aa017b67ffbeac797',1,'current_state:&#160;ethernet.c']]],
   ['current_5ftime_324',['CURRENT_TIME',['../race_8h.html#a61eabc8e73414cfe55910effa8bcc4ef',1,'race.h']]],
-  ['current_5fvalue_325',['current_value',['../structmenu__element__t.html#a33d8619be7bef642d1f2e02bd628cc8e',1,'menu_element_t']]]
+  ['current_5fvalue_325',['current_value',['../structmenu__element__t.html#a33d8619be7bef642d1f2e02bd628cc8e',1,'menu_element_t']]],
+  ['cw_5fchip_5fcount_326',['cw_chip_count',['../structadbms6380__t.html#afe8f009ca2a53a7d408fb7faa6822a98',1,'adbms6380_t']]]
 ];

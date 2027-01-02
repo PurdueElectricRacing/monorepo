@@ -1,5 +1,8 @@
 var NAVTREEINDEX9 =
 {
+"hv__soc__params_8h.html#a018c5b6be7b8fb1bda734744593ec173":[35,0,1,1,0,2,2,5],
+"hv__soc__params_8h.html#a270e011413c16156012cc294806d2f79":[35,0,1,1,0,2,2,4],
+"hv__soc__params_8h.html#a3caff8298b146d687a545d3b312ddf57":[35,0,1,1,0,2,2,3],
 "hv__soc__params_8h.html#a3f7434827126c6ced79edc320bd4bf6f":[35,0,1,1,0,2,2,0],
 "hv__soc__params_8h.html#a452c6772fb6865bfb30d25c374d06582":[35,0,1,1,0,2,2,2],
 "hv__soc__params_8h.html#a545a41227aaac8b0c4f2a5b4894bee38":[35,0,1,1,0,2,2,1],
@@ -246,8 +249,5 @@ var NAVTREEINDEX9 =
 "main__module_2telemetry_2telemetry_8h.html#a80e49f2161ae570d3daff89c3451bea7":[35,0,1,1,7,2,1,5],
 "main__module_2telemetry_2telemetry_8h.html#ac7b8e9d406934bf5c0130f05ae09c5b4":[35,0,1,1,7,2,1,3],
 "main__module_2telemetry_2telemetry_8h.html#ad36b8024209724e842416047ea98c6aa":[35,0,1,1,7,2,1,6],
-"main__module_2telemetry_2telemetry_8h_source.html":[35,0,1,1,7,2,1],
-"main__module_8drawio_8png.html":[35,0,1,1,7,7],
-"matrix3_8c.html":[35,0,1,0,9,2],
-"matrix3_8c.html#a0f5b02d219511eba2ea10da5b5be1de6":[35,0,1,0,9,2,3]
+"main__module_2telemetry_2telemetry_8h_source.html":[35,0,1,1,7,2,1]
 };

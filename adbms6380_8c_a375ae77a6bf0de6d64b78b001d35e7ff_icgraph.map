@@ -10,7 +10,7 @@
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="213,46,181,46,181,41,213,41"/>
 <area shape="rect" id="Node000005" href="$a__box_2main_8c.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,31,55,56"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="87,46,55,46,55,41,87,41"/>
-<area shape="rect" id="Node000007" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config..." alt="" coords="397,55,564,80"/>
+<area shape="rect" id="Node000007" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover CCW/CW chip reachability, read back REGA from all chips, and compare with cached configurati..." alt="" coords="397,55,564,80"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="596,70,564,70,564,65,596,65"/>
 <area shape="poly" id="edge7_Node000007_Node000003" title=" " alt="" coords="382,58,349,54,350,48,382,52"/>
 </map>

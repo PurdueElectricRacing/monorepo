@@ -2,6 +2,7 @@ var structadbms6380__t =
 [
     [ "ccw_chip_count", "structadbms6380__t.html#aefbd05aa604602f9bf85b877ae60bb19", null ],
     [ "chips", "structadbms6380__t.html#a9c734c12e2497293d784cf294d95c64b", null ],
+    [ "cw_chip_count", "structadbms6380__t.html#afe8f009ca2a53a7d408fb7faa6822a98", null ],
     [ "err_cell_voltage_pecs", "structadbms6380__t.html#a146c5fa9f09aeba5133c8d09beb21a45", null ],
     [ "err_gpio_voltage_pecs", "structadbms6380__t.html#af7499375b4e352a86c9e755d0ddd52ae", null ],
     [ "err_rega_pec", "structadbms6380__t.html#af8fdcc02be17ccc7393dade454d898cb", null ],

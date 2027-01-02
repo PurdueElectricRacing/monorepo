@@ -8,7 +8,7 @@
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1430,248,1043,248,1043,242,1430,242"/>
 <area shape="rect" id="Node000008" href="$adbms6380_8c.html#a1492bca11de6c99b8e7bf86d8f2533f7" title=" " alt="" coords="1291,150,1397,175"/>
 <area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="1464,227,1370,178,1372,174,1467,222"/>
-<area shape="rect" id="Node000004" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover the active CCW/CW split point, read back REGA from all chips, and compare with cached config..." alt="" coords="634,182,800,207"/>
+<area shape="rect" id="Node000004" href="$adbms6380_8c.html#a0963dcf6690f0adb7561f61b472427e8" title="Discover CCW/CW chip reachability, read back REGA from all chips, and compare with cached configurati..." alt="" coords="634,182,800,207"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="877,231,781,210,782,205,878,226"/>
 <area shape="rect" id="Node000005" href="$adbms_8c.html#ab54ce393023f40b4bb60ac0e2ede56bf" title="Periodic service routine for connection, measurements, and balancing." alt="" coords="229,258,349,283"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="619,196,512,202,454,210,398,222,352,239,314,259,311,255,350,235,397,217,453,205,511,197,619,190"/>

@@ -140,6 +140,8 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a89d29b74e0d359f80488358aa5af2b26"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aefbd05aa604602f9bf85b877ae60bb19" id="r_aefbd05aa604602f9bf85b877ae60bb19"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefbd05aa604602f9bf85b877ae60bb19">ccw_chip_count</a></td></tr>
 <tr class="separator:aefbd05aa604602f9bf85b877ae60bb19"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afe8f009ca2a53a7d408fb7faa6822a98" id="r_afe8f009ca2a53a7d408fb7faa6822a98"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe8f009ca2a53a7d408fb7faa6822a98">cw_chip_count</a></td></tr>
+<tr class="separator:afe8f009ca2a53a7d408fb7faa6822a98"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Daisy-chain ADBMS6380 device driver state, SPI transports, buffers, and error flags. </p>
@@ -171,6 +173,21 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Per-chip device state and raw/converted voltage and temperature readings. </p>
+
+</div>
+</div>
+<a id="afe8f009ca2a53a7d408fb7faa6822a98" name="afe8f009ca2a53a7d408fb7faa6822a98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe8f009ca2a53a7d408fb7faa6822a98">&#9670;&#160;</a></span>cw_chip_count</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t adbms6380_t::cw_chip_count</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Number of contiguous chips confirmed reachable in the CW direction (0..ADBMS_CHIP_COUNT - ccw_chip_count). </p>
 
 </div>
 </div>
