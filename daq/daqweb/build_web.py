@@ -31,6 +31,10 @@ def main() -> None:
         shutil.rmtree(dist_dir)
     assets_dir.mkdir(parents=True)
     shutil.copy2(web_dir / "index.html", dist_dir / "index.html")
+    shutil.copy2(
+        daq_dir / "daqapp" / "assets" / "per_logo.png",
+        assets_dir / "per_logo.png",
+    )
 
     wasm_path = daq_dir / "target" / "wasm32-unknown-unknown" / "release" / "daqweb.wasm"
     subprocess.run(
