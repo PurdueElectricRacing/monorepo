@@ -617,19 +617,12 @@ impl ViewerModel {
         self.advance_playback(&ctx);
 
         let mut pending_actions = Vec::new();
-        let top_bar_input = ui::top_bar::TopBarInput {
-            active_day: self.active_day.as_deref(),
-            local_catalog: &self.local_catalog,
-            remote_catalog: self.remote_catalog.as_ref(),
-            playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
-            custom_panes: custom_host.custom_panes(),
+        self.show_top_bar(
+            ui,
+            custom_host.custom_panes(),
             load_error_count,
-            theme: self.theme,
-            zoom_factor: self.zoom_factor,
-            can_undo: self.undo.can_undo(),
-            can_redo: self.undo.can_redo(),
-        };
-        self.top_bar.show(ui, top_bar_input, &mut pending_actions);
+            &mut pending_actions,
+        );
 
         let partitions = self.active_partition_summaries();
         self.timeline_bar.show(
@@ -644,66 +637,14 @@ impl ViewerModel {
             partitions.into_iter().map(|part| part.descriptor).collect();
         self.enqueue_missing_superdbcs(&partition_descriptors, effects);
 
-        egui::CentralPanel::default().show(ui, |ui| {
-            if self.layout.is_empty() {
-                ui.vertical_centered(|ui| {
-                    ui.add_space(24.0);
-                    ui.heading("DAQ Viewer");
-                    ui.label("Open a pane to start plotting.");
-                    ui.add_space(8.0);
-                    let button_size = egui::vec2(EMPTY_STATE_BUTTON_WIDTH, 0.0);
-                    for pane in action::Action::builtin_panes() {
-                        if ui
-                            .add(
-                                egui::Button::new(format!("+ {}", pane.title()))
-                                    .min_size(button_size),
-                            )
-                            .clicked()
-                        {
-                            pending_actions.push(action::Action::AddPane(pane));
-                        }
-                    }
-                    for &kind in custom_host.custom_panes() {
-                        if ui
-                            .add(egui::Button::new(format!("+ {kind}")).min_size(button_size))
-                            .clicked()
-                        {
-                            pending_actions.push(action::Action::AddPane(pane::Pane::Custom {
-                                kind: kind.to_owned(),
-                                id: String::new(),
-                            }));
-                        }
-                    }
-                });
-            } else {
-                let mut behavior = pane::ViewerTileBehavior {
-                    custom_host,
-                    pane_states: &mut self.pane_states,
-                    ctx: pane::PaneContext {
-                        timeline: &self.timeline,
-                        theme: self.theme,
-                        partitions: &partition_descriptors,
-                        query_engine: &mut self.query_engine,
-                        tile_states: &mut self.tile_states,
-                        effects,
-                        pending_actions: &mut pending_actions,
-                    },
-                };
-                self.layout.ui(&mut behavior, ui);
-            }
-        });
-
-        let load_errors = matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors))
-            .then(|| self.load_errors());
-        if let Some(modal) = &self.overlay
-            && modal.show(
-                &ctx,
-                load_errors.as_deref().unwrap_or(&[]),
-                &mut pending_actions,
-            )
-        {
-            pending_actions.push(action::Action::CloseOverlay);
-        }
+        self.show_central_panel(
+            ui,
+            custom_host,
+            &partition_descriptors,
+            effects,
+            &mut pending_actions,
+        );
+        self.show_overlay(&ctx, &mut pending_actions);
 
         for action in pending_actions {
             self.apply(action, effects);
@@ -711,6 +652,68 @@ impl ViewerModel {
 
         if self.take_repaint_request() {
             ctx.request_repaint();
+        }
+    }
+
+    fn show_top_bar(
+        &mut self,
+        ui: &mut egui::Ui,
+        custom_panes: &[&str],
+        load_error_count: usize,
+        pending_actions: &mut Vec<action::Action>,
+    ) {
+        let input = ui::top_bar::TopBarInput {
+            active_day: self.active_day.as_deref(),
+            local_catalog: &self.local_catalog,
+            remote_catalog: self.remote_catalog.as_ref(),
+            playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
+            custom_panes,
+            load_error_count,
+            theme: self.theme,
+            zoom_factor: self.zoom_factor,
+            can_undo: self.undo.can_undo(),
+            can_redo: self.undo.can_redo(),
+        };
+        self.top_bar.show(ui, input, pending_actions);
+    }
+
+    fn show_central_panel(
+        &mut self,
+        ui: &mut egui::Ui,
+        custom_host: &mut dyn host::CustomPaneHost,
+        partitions: &[daqcore::query::PartitionDescriptor],
+        effects: &mut Vec<effect::Effect>,
+        pending_actions: &mut Vec<action::Action>,
+    ) {
+        egui::CentralPanel::default().show(ui, |ui| {
+            if self.layout.is_empty() {
+                show_empty_state(ui, custom_host.custom_panes(), pending_actions);
+            } else {
+                let mut behavior = pane::ViewerTileBehavior {
+                    custom_host,
+                    pane_states: &mut self.pane_states,
+                    ctx: pane::PaneContext {
+                        timeline: &self.timeline,
+                        theme: self.theme,
+                        partitions,
+                        query_engine: &mut self.query_engine,
+                        tile_states: &mut self.tile_states,
+                        effects,
+                        pending_actions,
+                    },
+                };
+                self.layout.ui(&mut behavior, ui);
+            }
+        });
+    }
+
+    fn show_overlay(&self, ctx: &egui::Context, pending_actions: &mut Vec<action::Action>) {
+        let load_errors = matches!(self.overlay, Some(ui::overlay::Modal::LoadErrors))
+            .then(|| self.load_errors());
+        if let Some(modal) = &self.overlay
+            && modal.show(ctx, load_errors.as_deref().unwrap_or(&[]), pending_actions)
+        {
+            pending_actions.push(action::Action::CloseOverlay);
         }
     }
 
@@ -875,6 +878,7 @@ impl ViewerModel {
             self.query_engine.assets.insert(id.clone(), asset.clone());
         }
     }
+
     fn enqueue_missing_superdbcs(
         &mut self,
         partitions: &[daqcore::query::PartitionDescriptor],
@@ -913,4 +917,37 @@ pub fn enqueue_missing_tiles(
             effects.push(effect::Effect::FetchTile(key.clone()));
         }
     }
+}
+
+fn show_empty_state(
+    ui: &mut egui::Ui,
+    custom_panes: &[&str],
+    pending_actions: &mut Vec<action::Action>,
+) {
+    ui.vertical_centered(|ui| {
+        ui.add_space(24.0);
+        ui.heading("DAQ Viewer");
+        ui.label("Open a pane to start plotting.");
+        ui.add_space(8.0);
+        let button_size = egui::vec2(EMPTY_STATE_BUTTON_WIDTH, 0.0);
+        for pane in action::Action::builtin_panes() {
+            if ui
+                .add(egui::Button::new(format!("+ {}", pane.title())).min_size(button_size))
+                .clicked()
+            {
+                pending_actions.push(action::Action::AddPane(pane));
+            }
+        }
+        for &kind in custom_panes {
+            if ui
+                .add(egui::Button::new(format!("+ {kind}")).min_size(button_size))
+                .clicked()
+            {
+                pending_actions.push(action::Action::AddPane(pane::Pane::Custom {
+                    kind: kind.to_owned(),
+                    id: String::new(),
+                }));
+            }
+        }
+    });
 }
