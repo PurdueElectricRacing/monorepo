@@ -2,6 +2,11 @@
 /// (Example: daqapp bootloader/HIL/SendUI)
 pub trait CustomPaneHost {
     fn show_custom_pane(&mut self, ui: &mut egui::Ui, kind: &str, id: &str);
+
+    /// Pane kinds advertised by this host in pane launcher menus.
+    fn custom_panes(&self) -> &[&str] {
+        &[]
+    }
 }
 
 /// Fallback for targets without custom panes (ex: daqweb).

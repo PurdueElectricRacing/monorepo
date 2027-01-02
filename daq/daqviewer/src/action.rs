@@ -91,3 +91,23 @@ pub enum Action {
     Undo,
     Redo,
 }
+
+impl Action {
+    pub fn spawnable_panes(custom_kinds: &[&str]) -> Vec<pane::Pane> {
+        let mut panes = vec![
+            pane::Pane::LinePlot { traces: Vec::new() },
+            pane::Pane::ScatterPlot(panes::scatter_plot::ScatterPlot::default()),
+            pane::Pane::GpsPlot(panes::gps_plot::GpsPlot::default()),
+            pane::Pane::StateLane {
+                channels: Vec::new(),
+            },
+        ];
+        for kind in custom_kinds {
+            panes.push(pane::Pane::Custom {
+                kind: (*kind).to_owned(),
+                id: String::new(),
+            });
+        }
+        panes
+    }
+}

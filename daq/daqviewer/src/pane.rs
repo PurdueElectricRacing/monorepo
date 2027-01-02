@@ -20,17 +20,6 @@ impl Pane {
             Self::Custom { kind, .. } => kind.as_str(),
         }
     }
-
-    pub fn standard_panes() -> [Self; 4] {
-        [
-            Self::LinePlot { traces: Vec::new() },
-            Self::ScatterPlot(panes::scatter_plot::ScatterPlot::default()),
-            Self::GpsPlot(panes::gps_plot::GpsPlot::default()),
-            Self::StateLane {
-                channels: Vec::new(),
-            },
-        ]
-    }
 }
 
 #[derive(Debug, Default)]

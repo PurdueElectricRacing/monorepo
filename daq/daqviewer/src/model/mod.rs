@@ -150,6 +150,7 @@ pub struct ViewerModel {
     top_bar: ui::top_bar::TopBar,
     pane_states: pane::PaneStates,
     timeline_bar: ui::timeline_bar::TimelineBar,
+    next_custom_pane_id: u64,
     timeline_needs_fit: bool,
     needs_repaint: bool,
 }
@@ -173,6 +174,7 @@ impl ViewerModel {
             top_bar: ui::top_bar::TopBar::default(),
             pane_states: pane::PaneStates::default(),
             timeline_bar: ui::timeline_bar::TimelineBar::default(),
+            next_custom_pane_id: 1,
             timeline_needs_fit: false,
             needs_repaint: false,
         }
@@ -622,6 +624,7 @@ impl ViewerModel {
             local_catalog: &self.local_catalog,
             remote_catalog: self.remote_catalog.as_ref(),
             playhead_confidence: self.clock_confidence_at(self.timeline.playhead_utc_ms),
+            custom_panes: custom_host.custom_panes(),
             load_error_count,
             theme: self.theme,
             zoom_factor: self.zoom_factor,
@@ -650,7 +653,7 @@ impl ViewerModel {
                     ui.heading("DAQ Viewer");
                     ui.label("Open a pane to start plotting.");
                     ui.add_space(8.0);
-                    for pane in pane::Pane::standard_panes() {
+                    for pane in action::Action::spawnable_panes(custom_host.custom_panes()) {
                         if ui.button(format!("+ {}", pane.title())).clicked() {
                             pending_actions.push(action::Action::AddPane(pane));
                         }
@@ -738,7 +741,13 @@ impl ViewerModel {
         self.pane_states.retain_tiles(&self.layout.tiles);
     }
 
-    fn insert_pane(&mut self, pane: pane::Pane) {
+    fn insert_pane(&mut self, mut pane: pane::Pane) {
+        if let pane::Pane::Custom { kind, id } = &mut pane
+            && id.is_empty()
+        {
+            *id = format!("{kind}-{}", self.next_custom_pane_id);
+            self.next_custom_pane_id = self.next_custom_pane_id.saturating_add(1);
+        }
         let tile_id = self.layout.tiles.insert_pane(pane);
         match self.layout.root {
             None => self.layout.root = Some(tile_id),

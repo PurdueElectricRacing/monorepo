@@ -19,6 +19,7 @@ pub struct TopBarInput<'a> {
     pub local_catalog: &'a daqcore::catalog::CatalogSnapshot,
     pub remote_catalog: Option<&'a daqcore::catalog::CatalogSnapshot>,
     pub playhead_confidence: Option<daqcore::ingest::clock::ClockConfidence>,
+    pub custom_panes: &'a [&'a str],
     pub load_error_count: usize,
     pub theme: ui::theme::Theme,
     pub zoom_factor: f32,
@@ -270,7 +271,7 @@ impl TopBar {
                         show_badge(ui, label, color, tooltip);
                     }
 
-                    show_add_pane_menu(ui, palette, pending_actions);
+                    show_add_pane_menu(ui, input.custom_panes, palette, pending_actions);
 
                     if input.load_error_count > 0 {
                         let label = if input.load_error_count == 1 {
@@ -587,6 +588,7 @@ fn show_right_controls(
 
 fn show_add_pane_menu(
     ui: &mut egui::Ui,
+    custom_panes: &[&str],
     palette: &ui::theme::Palette,
     pending_actions: &mut Vec<action::Action>,
 ) {
@@ -598,7 +600,12 @@ fn show_add_pane_menu(
     egui::Popup::from_toggle_button_response(&toggle_response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show(|ui| {
-            for pane in pane::Pane::standard_panes() {
+            let mut separated_custom = false;
+            for pane in action::Action::spawnable_panes(custom_panes) {
+                if matches!(pane, pane::Pane::Custom { .. }) && !separated_custom {
+                    ui.separator();
+                    separated_custom = true;
+                }
                 if ui.button(pane.title()).clicked() {
                     pending_actions.push(action::Action::AddPane(pane));
                     ui.close();
