@@ -18,7 +18,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
     for step in 0..5_000 {
         let prev_day = viewer.active_day.clone();
         effects.clear();
-        match rng.usize(0..18) {
+        match rng.usize(0..21) {
             0 => {
                 let day = match rng.usize(0..3) {
                     0 => "day-1",
@@ -118,10 +118,7 @@ fn fuzz_viewer_model_state_machine_invariants() {
             }
             10 => {
                 viewer.apply(
-                    daqviewer::action::Action::OpenOverlay(daqviewer::ui::overlay::Modal::Notice {
-                        title: "Notice".to_owned(),
-                        body: "Fuzz".to_owned(),
-                    }),
+                    daqviewer::action::Action::OpenOverlay(common::random_modal(&mut rng)),
                     &mut effects,
                 );
             }
@@ -210,6 +207,42 @@ fn fuzz_viewer_model_state_machine_invariants() {
                 let pane_id = pane_ids[rng.usize(0..pane_ids.len())];
                 let action = common::random_gps_action(&mut rng, pane_id, &signals);
                 viewer.apply(action, &mut effects);
+            }
+            17 => {
+                if viewer.layout.tiles.len() < 16 {
+                    viewer.apply(
+                        daqviewer::action::Action::AddPane(common::random_pane(&mut rng)),
+                        &mut effects,
+                    );
+                }
+            }
+            18 => {
+                if rng.bool() {
+                    let source = if rng.bool() {
+                        daqviewer::effect::CatalogSource::Local
+                    } else {
+                        daqviewer::effect::CatalogSource::Remote
+                    };
+                    viewer.on_host_event(daqviewer::effect::HostEvent::CatalogFailed {
+                        source,
+                        error: "network error".to_owned(),
+                    });
+                } else {
+                    viewer.on_host_event(daqviewer::effect::HostEvent::SuperDbcFailed {
+                        sha256: "b".repeat(64),
+                        error: "404".to_owned(),
+                    });
+                }
+            }
+            19 => {
+                viewer.apply(daqviewer::action::Action::RetryFailedFetches, &mut effects);
+                assert!(
+                    !viewer
+                        .tile_states
+                        .values()
+                        .any(|state| matches!(state, daqviewer::model::LoadState::Failed(_))),
+                    "step {step}: RetryFailedFetches must clear failed tiles",
+                );
             }
             _ => {
                 viewer.apply(daqviewer::action::Action::Undo, &mut effects);
