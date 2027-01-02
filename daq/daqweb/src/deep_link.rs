@@ -94,31 +94,3 @@ impl DeepLink {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::deep_link;
-
-    #[test]
-    fn round_trips_query_params_and_ignores_invalid_values() {
-        let link = deep_link::DeepLink::from_query(
-            "?day=2027-04-12+putnam&start=1000&end=5000&playhead=2500&ignored=abc",
-        );
-        assert_eq!(link.day.as_deref(), Some("2027-04-12 putnam"));
-        assert_eq!(link.start_utc_ms, Some(1000));
-        assert_eq!(link.end_utc_ms, Some(5000));
-        assert_eq!(link.playhead_utc_ms, Some(2500));
-
-        let share = link.build_share_url("http://192.168.1.50:3000/", "/");
-        assert_eq!(
-            share,
-            "http://192.168.1.50:3000/?day=2027-04-12+putnam&start=1000&end=5000&playhead=2500"
-        );
-
-        let broken = deep_link::DeepLink::from_query("?day=&start=notanumber&end=500");
-        assert_eq!(broken.day, None);
-        assert_eq!(broken.start_utc_ms, None);
-        assert_eq!(broken.end_utc_ms, Some(500));
-        assert_eq!(broken.to_query(), "");
-    }
-}

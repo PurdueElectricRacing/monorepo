@@ -13,7 +13,7 @@ pub trait BrowserEnv {
 
     /// Best-effort synchronous clipboard copy for plain HTTP origins where `navigator.clipboard`
     /// is unavailable.
-    fn copy_text_fallback(&self, text: &str) -> bool;
+    fn copy_text_fallback(&self, text: &str);
 }
 
 #[derive(Debug)]
@@ -22,12 +22,11 @@ struct MemoryBrowserState {
     pathname: String,
     search: String,
     secure_context: bool,
-    copy_fallback_succeeds: bool,
     storage: BTreeMap<String, String>,
     copied_texts: Vec<String>,
 }
 
-/// In-memory browser environment for native unit and integration tests.
+/// In-memory browser environment for native hosts and tests without a DOM.
 #[derive(Clone, Debug)]
 pub struct MemoryBrowserEnv {
     state: sync::Arc<sync::Mutex<MemoryBrowserState>>,
@@ -55,22 +54,9 @@ impl MemoryBrowserEnv {
                 pathname: pathname.into(),
                 search: search.into(),
                 secure_context,
-                copy_fallback_succeeds: false,
                 storage: BTreeMap::new(),
                 copied_texts: Vec::new(),
             })),
-        }
-    }
-
-    pub fn set_secure_context(&self, secure: bool) {
-        if let Ok(mut guard) = self.state.lock() {
-            guard.secure_context = secure;
-        }
-    }
-
-    pub fn set_copy_fallback_succeeds(&self, succeeds: bool) {
-        if let Ok(mut guard) = self.state.lock() {
-            guard.copy_fallback_succeeds = succeeds;
         }
     }
 
@@ -139,12 +125,10 @@ impl BrowserEnv for MemoryBrowserEnv {
             .unwrap_or(false)
     }
 
-    fn copy_text_fallback(&self, text: &str) -> bool {
+    fn copy_text_fallback(&self, text: &str) {
         if let Ok(mut guard) = self.state.lock() {
             guard.copied_texts.push(text.to_owned());
-            return guard.copy_fallback_succeeds;
         }
-        false
     }
 }
 
@@ -200,26 +184,26 @@ impl BrowserEnv for WasmBrowserEnv {
         web_sys::window().is_some_and(|window| window.is_secure_context())
     }
 
-    fn copy_text_fallback(&self, text: &str) -> bool {
+    fn copy_text_fallback(&self, text: &str) {
         use wasm_bindgen::JsCast as _;
 
         let Some(window) = web_sys::window() else {
-            return false;
+            return;
         };
         let Some(document) = window.document() else {
-            return false;
+            return;
         };
         let Ok(html_doc) = document.clone().dyn_into::<web_sys::HtmlDocument>() else {
-            return false;
+            return;
         };
         let Some(body) = document.body() else {
-            return false;
+            return;
         };
         let Ok(elem) = document.create_element("textarea") else {
-            return false;
+            return;
         };
         let Ok(textarea) = elem.dyn_into::<web_sys::HtmlTextAreaElement>() else {
-            return false;
+            return;
         };
 
         textarea.set_value(text);
@@ -231,12 +215,11 @@ impl BrowserEnv for WasmBrowserEnv {
         let _ = style.set_property("opacity", "0");
 
         if body.append_child(&textarea).is_err() {
-            return false;
+            return;
         }
         let _ = textarea.focus();
         textarea.select();
-        let copied = html_doc.exec_command("copy").unwrap_or(false);
+        let _ = html_doc.exec_command("copy");
         let _ = body.remove_child(&textarea);
-        copied
     }
 }
