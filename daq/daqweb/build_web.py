@@ -9,7 +9,7 @@ def main() -> None:
     web_dir = Path(__file__).resolve().parent
     daq_dir = web_dir.parent
     dist_dir = web_dir / "dist"
-    assets_dir = dist_dir / "assets"
+    wasm_out_dir = dist_dir / "wasm"
 
     subprocess.run(
         [
@@ -31,7 +31,7 @@ def main() -> None:
         [
             "wasm-bindgen",
             "--out-dir",
-            str(assets_dir),
+            str(wasm_out_dir),
             "--out-name",
             "daqweb",
             "--target",

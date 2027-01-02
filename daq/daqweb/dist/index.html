@@ -40,10 +40,10 @@
     <canvas id="daqweb_canvas" oncontextmenu="return false;"></canvas>
     <pre id="startup_error"></pre>
     <script type="module">
-        import init, { start } from '/assets/daqweb.js';
+        import init, { start } from '/wasm/daqweb.js';
 
         try {
-            await init({ module_or_path: '/assets/daqweb_bg.wasm' });
+            await init({ module_or_path: '/wasm/daqweb_bg.wasm' });
             await start('daqweb_canvas');
         } catch (err) {
             console.error('Failed to start daqweb:', err);
