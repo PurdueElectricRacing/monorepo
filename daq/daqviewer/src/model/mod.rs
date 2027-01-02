@@ -12,6 +12,7 @@ pub const MAX_ZOOM_FACTOR: f32 = 2.0;
 pub const DEFAULT_ZOOM_FACTOR: f32 = 1.0;
 const MAX_PLAYBACK_DT_SECS: f32 = 0.25;
 const SUPERDBC_HASH_PREVIEW_LEN: usize = 12;
+const EMPTY_STATE_BUTTON_WIDTH: f32 = 160.0;
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TimelineViewport {
@@ -653,13 +654,23 @@ impl ViewerModel {
                     ui.heading("DAQ Viewer");
                     ui.label("Open a pane to start plotting.");
                     ui.add_space(8.0);
+                    let button_size = egui::vec2(EMPTY_STATE_BUTTON_WIDTH, 0.0);
                     for pane in action::Action::builtin_panes() {
-                        if ui.button(format!("+ {}", pane.title())).clicked() {
+                        if ui
+                            .add(
+                                egui::Button::new(format!("+ {}", pane.title()))
+                                    .min_size(button_size),
+                            )
+                            .clicked()
+                        {
                             pending_actions.push(action::Action::AddPane(pane));
                         }
                     }
                     for &kind in custom_host.custom_panes() {
-                        if ui.button(format!("+ {kind}")).clicked() {
+                        if ui
+                            .add(egui::Button::new(format!("+ {kind}")).min_size(button_size))
+                            .clicked()
+                        {
                             pending_actions.push(action::Action::AddPane(pane::Pane::Custom {
                                 kind: kind.to_owned(),
                                 id: String::new(),
