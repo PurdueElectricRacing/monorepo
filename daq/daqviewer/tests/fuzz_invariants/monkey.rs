@@ -43,17 +43,14 @@ fn fuzz_egui_monkey_interaction_invariants() {
         let height = common::f32_range(&mut rng, 280.0, 800.0);
         let mut events = Vec::new();
 
-        match rng.usize(0..15) {
+        match rng.usize(0..17) {
             0 => {
                 let zoom = [0.6, 0.75, 1.0, 1.5, 2.0][rng.usize(0..5)];
                 viewer.apply(daqviewer::action::Action::SetZoomFactor(zoom), &mut effects);
             }
             1 => {
                 viewer.apply(
-                    daqviewer::action::Action::OpenOverlay(daqviewer::ui::overlay::Modal::Notice {
-                        title: "Notice".to_owned(),
-                        body: "Monkey modal".to_owned(),
-                    }),
+                    daqviewer::action::Action::OpenOverlay(common::random_modal(&mut rng)),
                     &mut effects,
                 );
             }
@@ -144,6 +141,24 @@ fn fuzz_egui_monkey_interaction_invariants() {
                 viewer.apply(action, &mut effects);
                 viewer.layout.make_active(|id, _| id == state_lane_id);
             }
+            13 => {
+                if viewer.layout.tiles.len() < 10 {
+                    viewer.apply(
+                        daqviewer::action::Action::AddPane(common::random_pane(&mut rng)),
+                        &mut effects,
+                    );
+                }
+            }
+            14 => {
+                if rng.bool() {
+                    viewer.on_host_event(daqviewer::effect::HostEvent::CatalogFailed {
+                        source: daqviewer::effect::CatalogSource::Remote,
+                        error: "offline".to_owned(),
+                    });
+                } else {
+                    viewer.apply(daqviewer::action::Action::RetryFailedFetches, &mut effects);
+                }
+            }
             _ => {
                 let action = if rng.bool() {
                     daqviewer::action::Action::Undo
@@ -179,16 +194,36 @@ fn fuzz_egui_monkey_interaction_invariants() {
         output.textures_delta.clear();
 
         for effect in effects.drain(..) {
-            if let daqviewer::effect::Effect::FetchTile(key) = effect {
-                if rng.usize(0..7) == 0 {
-                    viewer.on_host_event(daqviewer::effect::HostEvent::TileFailed {
-                        key,
-                        error: "network error".to_owned(),
-                    });
-                } else {
-                    let series = common::make_fuzz_series(&mut rng, &key);
-                    viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded { key, series });
+            match effect {
+                daqviewer::effect::Effect::FetchTile(key) => {
+                    if rng.usize(0..7) == 0 {
+                        viewer.on_host_event(daqviewer::effect::HostEvent::TileFailed {
+                            key,
+                            error: "network error".to_owned(),
+                        });
+                    } else {
+                        let series = common::make_fuzz_series(&mut rng, &key);
+                        viewer.on_host_event(daqviewer::effect::HostEvent::TileLoaded {
+                            key,
+                            series,
+                        });
+                    }
                 }
+                daqviewer::effect::Effect::FetchSuperDbc(sha256) => {
+                    viewer.on_host_event(daqviewer::effect::HostEvent::SuperDbcFailed {
+                        sha256,
+                        error: "missing".to_owned(),
+                    });
+                }
+                daqviewer::effect::Effect::RefreshCatalog(source) => {
+                    if rng.bool() {
+                        viewer.on_host_event(daqviewer::effect::HostEvent::CatalogFailed {
+                            source,
+                            error: "offline".to_owned(),
+                        });
+                    }
+                }
+                daqviewer::effect::Effect::CopyShareUrl => {}
             }
         }
 

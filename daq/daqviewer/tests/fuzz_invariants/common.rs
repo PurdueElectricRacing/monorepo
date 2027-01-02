@@ -4,6 +4,32 @@ pub fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
     lo + rng.f32() * (hi - lo)
 }
 
+pub fn random_pane(rng: &mut fastrand::Rng) -> daqviewer::pane::Pane {
+    let builtins = daqviewer::action::Action::builtin_panes();
+    let idx = rng.usize(0..=builtins.len());
+    builtins
+        .into_iter()
+        .nth(idx)
+        .unwrap_or_else(|| daqviewer::pane::Pane::Custom {
+            kind: "HIL".to_owned(),
+            id: String::new(),
+        })
+}
+
+pub fn random_modal(rng: &mut fastrand::Rng) -> daqviewer::ui::overlay::Modal {
+    match rng.usize(0..3) {
+        0 => daqviewer::ui::overlay::Modal::Notice {
+            title: "Notice".to_owned(),
+            body: "Fuzz".to_owned(),
+        },
+        1 => daqviewer::ui::overlay::Modal::CopyFallback {
+            title: "Share Link".to_owned(),
+            text: "https://example.invalid/?day=day-1".to_owned(),
+        },
+        _ => daqviewer::ui::overlay::Modal::LoadErrors,
+    }
+}
+
 pub fn random_trace_action(
     rng: &mut fastrand::Rng,
     pane_id: egui_tiles::TileId,
