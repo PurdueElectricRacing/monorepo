@@ -1,0 +1,11 @@
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+
+&{/} {
+    pps {
+        compatible = "pps-gpio";
+        gpios = <&rp1_gpio 16 GPIO_ACTIVE_HIGH>; /* GPS_R_TP, CM5 pin 29 */
+    };
+};
