@@ -16,17 +16,12 @@ fn build_api_url(base_url: &str, segments: &[&str], query: &[(&str, &str)]) -> S
         trimmed.to_owned()
     };
 
-    let Ok(mut parsed) = url::Url::parse(&seed) else {
-        let mut fallback = format!("{trimmed}/{}", segments.join("/"));
-        if !query.is_empty() {
-            let mut pairs = url::form_urlencoded::Serializer::new(String::new());
-            for (k, v) in query {
-                pairs.append_pair(k, v);
-            }
-            fallback.push('?');
-            fallback.push_str(&pairs.finish());
-        }
-        return fallback;
+    let (mut parsed, strip_dummy) = match url::Url::parse(&seed) {
+        Ok(parsed) => (parsed, is_relative),
+        Err(_) => (
+            url::Url::parse(DUMMY_ORIGIN).expect("valid dummy origin"),
+            true,
+        ),
     };
 
     if let Ok(mut path_segments) = parsed.path_segments_mut() {
@@ -43,7 +38,7 @@ fn build_api_url(base_url: &str, segments: &[&str], query: &[(&str, &str)]) -> S
     }
 
     let full = parsed.to_string();
-    if is_relative {
+    if strip_dummy {
         full.strip_prefix(DUMMY_ORIGIN).unwrap_or(&full).to_owned()
     } else {
         full
@@ -73,8 +68,9 @@ fn response_bytes(response: Result<ehttp::Response, String>) -> Result<Vec<u8>, 
     }
 
     let detail = serde_json::from_slice::<ApiErrorBody>(&response.bytes)
-        .map(|body| body.error)
         .ok()
+        .map(|body| body.error.trim().to_owned())
+        .filter(|msg| !msg.is_empty())
         .or_else(|| {
             let text = String::from_utf8_lossy(&response.bytes).trim().to_owned();
             (!text.is_empty()).then_some(text)
@@ -161,12 +157,8 @@ impl CloudClient {
         self.spawn_get(url, ctx, move |resp| decode_superdbc_response(resp, sha256));
     }
 
-    pub fn drain_events(&self) -> Vec<daqviewer::effect::HostEvent> {
-        let mut events = Vec::new();
-        while let Ok(event) = self.rx.try_recv() {
-            events.push(event);
-        }
-        events
+    pub fn drain_events(&self) -> impl Iterator<Item = daqviewer::effect::HostEvent> + '_ {
+        self.rx.try_iter()
     }
 
     fn spawn_get<F>(&self, url: String, ctx: &egui::Context, decode: F)

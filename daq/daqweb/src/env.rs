@@ -45,9 +45,10 @@ impl MemoryBrowserEnv {
         search: impl Into<String>,
     ) -> Self {
         let origin = origin.into();
-        let secure_context = origin.starts_with("https://")
-            || origin.starts_with("http://localhost")
-            || origin.starts_with("http://127.0.0.1");
+        let secure_context = url::Url::parse(&origin).is_ok_and(|parsed| {
+            parsed.scheme() == "https"
+                || matches!(parsed.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))
+        });
         Self {
             state: sync::Arc::new(sync::Mutex::new(MemoryBrowserState {
                 origin,
@@ -61,74 +62,55 @@ impl MemoryBrowserEnv {
     }
 
     pub fn copied_texts(&self) -> Vec<String> {
-        self.state
-            .lock()
-            .map(|guard| guard.copied_texts.clone())
-            .unwrap_or_default()
+        self.lock().copied_texts.clone()
+    }
+
+    fn lock(&self) -> sync::MutexGuard<'_, MemoryBrowserState> {
+        self.state.lock().unwrap_or_else(|err| err.into_inner())
     }
 }
 
 impl BrowserEnv for MemoryBrowserEnv {
     fn origin_url(&self) -> String {
-        self.state
-            .lock()
-            .map(|guard| guard.origin.clone())
-            .unwrap_or_default()
+        self.lock().origin.clone()
     }
 
     fn pathname(&self) -> String {
-        self.state
-            .lock()
-            .map(|guard| guard.pathname.clone())
-            .unwrap_or_else(|_| "/".to_owned())
+        self.lock().pathname.clone()
     }
 
     fn search(&self) -> String {
-        self.state
-            .lock()
-            .map(|guard| guard.search.clone())
-            .unwrap_or_default()
+        self.lock().search.clone()
     }
 
     fn replace_url(&self, new_url: &str) {
-        if let Ok(mut guard) = self.state.lock() {
-            match new_url.split_once('?') {
-                Some((path, query)) => {
-                    guard.pathname = path.to_owned();
-                    guard.search = format!("?{query}");
-                }
-                None => {
-                    guard.pathname = new_url.to_owned();
-                    guard.search.clear();
-                }
+        let mut guard = self.lock();
+        match new_url.split_once('?') {
+            Some((path, query)) => {
+                guard.pathname = path.to_owned();
+                guard.search = format!("?{query}");
+            }
+            None => {
+                guard.pathname = new_url.to_owned();
+                guard.search.clear();
             }
         }
     }
 
     fn load_storage(&self, key: &str) -> Option<String> {
-        self.state
-            .lock()
-            .ok()
-            .and_then(|guard| guard.storage.get(key).cloned())
+        self.lock().storage.get(key).cloned()
     }
 
     fn save_storage(&self, key: &str, value: &str) {
-        if let Ok(mut guard) = self.state.lock() {
-            guard.storage.insert(key.to_owned(), value.to_owned());
-        }
+        self.lock().storage.insert(key.to_owned(), value.to_owned());
     }
 
     fn is_secure_context(&self) -> bool {
-        self.state
-            .lock()
-            .map(|guard| guard.secure_context)
-            .unwrap_or(false)
+        self.lock().secure_context
     }
 
     fn copy_text_fallback(&self, text: &str) {
-        if let Ok(mut guard) = self.state.lock() {
-            guard.copied_texts.push(text.to_owned());
-        }
+        self.lock().copied_texts.push(text.to_owned());
     }
 }
 

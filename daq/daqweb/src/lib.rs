@@ -29,7 +29,8 @@ pub struct WebApp<E: env::BrowserEnv> {
     effects: Vec<daqviewer::effect::Effect>,
     browser: E,
     client: http_client::CloudClient,
-    last_synced_url: String,
+    pathname: String,
+    last_synced_link: deep_link::DeepLink,
     last_saved_settings: WebSettings,
 }
 
@@ -61,7 +62,8 @@ impl<E: env::BrowserEnv> WebApp<E> {
         ));
 
         let client = http_client::CloudClient::new(browser.origin_url());
-        let last_synced_url = format!("{}{}", browser.pathname(), browser.search());
+        let pathname = browser.pathname();
+        let last_synced_link = deep_link::DeepLink::from_viewer(&viewer);
         let last_saved_settings = WebSettings {
             theme: viewer.theme,
             zoom_factor: viewer.zoom_factor,
@@ -73,7 +75,8 @@ impl<E: env::BrowserEnv> WebApp<E> {
             effects,
             browser,
             client,
-            last_synced_url,
+            pathname,
+            last_synced_link,
             last_saved_settings,
         }
     }
@@ -84,15 +87,15 @@ impl<E: env::BrowserEnv> WebApp<E> {
 
     pub fn share_url(&self) -> String {
         deep_link::DeepLink::from_viewer(&self.viewer)
-            .build_share_url(&self.browser.origin_url(), &self.browser.pathname())
+            .build_share_url(&self.browser.origin_url(), &self.pathname)
     }
 
     pub fn sync_url(&mut self) {
-        let next_url = deep_link::DeepLink::from_viewer(&self.viewer)
-            .build_relative_url(&self.browser.pathname());
-        if next_url != self.last_synced_url {
+        let current = deep_link::DeepLink::from_viewer(&self.viewer);
+        if current != self.last_synced_link {
+            let next_url = current.build_relative_url(&self.pathname);
             self.browser.replace_url(&next_url);
-            self.last_synced_url = next_url;
+            self.last_synced_link = current;
         }
     }
 
@@ -119,15 +122,13 @@ impl<E: env::BrowserEnv> WebApp<E> {
         // Plain HTTP bare-IP origins cannot use navigator.clipboard; attempt legacy execCommand
         // copy as best effort and still show the pre-selected copy modal so Ctrl+C/Cmd+C works.
         self.browser.copy_text_fallback(&url);
-        let mut follow_up = Vec::new();
         self.viewer.apply(
             daqviewer::action::Action::OpenOverlay(daqviewer::ui::overlay::Modal::CopyFallback {
                 title: "Share Link".to_owned(),
                 text: url,
             }),
-            &mut follow_up,
+            &mut self.effects,
         );
-        self.effects.extend(follow_up);
     }
 
     fn drain_effects(&mut self, ctx: &egui::Context) {
