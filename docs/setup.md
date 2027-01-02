@@ -460,11 +460,6 @@ From the repository root, run DaqCli with:
 cd daq/daqcli && cargo run
 ```
 
-From the repository root, run DaqCloud with:
-```bash
-cd daq/daqcloud && cargo run
-```
-
 From the repository root, build the DaqWeb WASM bundle into `daq/daqweb/dist/`:
 ```bash
 python3 daq/daqweb/build_web.py
