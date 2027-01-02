@@ -7,7 +7,7 @@ WebAssembly browser shell for `daqviewer` served statically by `daqcloud`.
 Enter the Nix dev shell (which provides `rustc` with `wasm32-unknown-unknown` and the pinned `wasm-bindgen` CLI) and run:
 
 ```bash
-./daq/daqweb/build_web.sh
+python3 daq/daqweb/build_web.py
 ```
 
 This builds `daq/daqweb/dist/` (`index.html`, `assets/daqweb.js`, and `assets/daqweb_bg.wasm`), which is gitignored.

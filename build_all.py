@@ -34,6 +34,11 @@ def build() -> None:
         ROOT / "daq",
     )
     build_project(
+        "DaqWeb WASM bundle",
+        [sys.executable, "build_web.py"],
+        ROOT / "daq" / "daqweb",
+    )
+    build_project(
         "DAQ workspace tests",
         ["cargo", "test", "--workspace", "--locked"],
         ROOT / "daq",

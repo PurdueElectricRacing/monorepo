@@ -465,6 +465,16 @@ From the repository root, run DaqCloud with:
 cd daq/daqcloud && cargo run
 ```
 
+From the repository root, build the DaqWeb WASM bundle into `daq/daqweb/dist/`:
+```bash
+python3 daq/daqweb/build_web.py
+```
+
+Then serve it from DaqCloud with:
+```bash
+cd daq/daqcloud && cargo run -- --static-dir ../daqweb/dist
+```
+
 ### 7.4 Run Generator and Firmware Host Tests
 
 ```bash
