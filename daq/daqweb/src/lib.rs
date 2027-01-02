@@ -24,11 +24,10 @@ impl Default for WebSettings {
     }
 }
 
-pub struct WebApp<E: env::BrowserEnv> {
-    pub viewer: daqviewer::model::ViewerModel,
+pub struct WebApp {
+    viewer: daqviewer::model::ViewerModel,
     custom_host: daqviewer::host::NoopPaneHost,
     effects: Vec<daqviewer::effect::Effect>,
-    browser: E,
     client: http_client::CloudClient,
     pathname: String,
     last_synced_link: deep_link::DeepLink,
@@ -36,13 +35,18 @@ pub struct WebApp<E: env::BrowserEnv> {
     last_saved_settings: WebSettings,
 }
 
-impl<E: env::BrowserEnv> WebApp<E> {
-    pub fn new(browser: E) -> Self {
+impl Default for WebApp {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl WebApp {
+    pub fn new() -> Self {
         let mut viewer = daqviewer::model::ViewerModel::new(MAX_TILE_ENTRIES, MAX_UNDO_DEPTH);
         let mut effects = Vec::new();
 
-        let settings = browser
-            .load_storage(SETTINGS_STORAGE_KEY)
+        let settings = env::load_storage(SETTINGS_STORAGE_KEY)
             .and_then(|raw| serde_json::from_str::<WebSettings>(&raw).ok())
             .unwrap_or_default();
         viewer.apply(
@@ -54,7 +58,7 @@ impl<E: env::BrowserEnv> WebApp<E> {
             &mut effects,
         );
 
-        let initial_link = deep_link::DeepLink::from_query(&browser.search());
+        let initial_link = deep_link::DeepLink::from_query(&env::search());
         initial_link.apply_to(&mut viewer, &mut effects);
         viewer.undo.clear();
 
@@ -63,8 +67,8 @@ impl<E: env::BrowserEnv> WebApp<E> {
             daqviewer::effect::CatalogSource::Remote,
         ));
 
-        let client = http_client::CloudClient::new(browser.origin_url());
-        let pathname = browser.pathname();
+        let client = http_client::CloudClient::new(env::origin_url());
+        let pathname = env::pathname();
         let last_synced_link = deep_link::DeepLink::from_viewer(&viewer);
         let last_saved_settings = WebSettings {
             theme: viewer.theme,
@@ -75,7 +79,6 @@ impl<E: env::BrowserEnv> WebApp<E> {
             viewer,
             custom_host: daqviewer::host::NoopPaneHost,
             effects,
-            browser,
             client,
             pathname,
             last_synced_link,
@@ -84,16 +87,13 @@ impl<E: env::BrowserEnv> WebApp<E> {
         }
     }
 
-    pub fn browser(&self) -> &E {
-        &self.browser
+    fn share_url(&self) -> String {
+        let origin = env::origin_url();
+        let base = format!("{}{}", origin.trim_end_matches('/'), self.pathname);
+        deep_link::DeepLink::from_viewer(&self.viewer).to_url(&base)
     }
 
-    pub fn share_url(&self) -> String {
-        deep_link::DeepLink::from_viewer(&self.viewer)
-            .build_share_url(&self.browser.origin_url(), &self.pathname)
-    }
-
-    pub fn sync_url(&mut self, ctx: &egui::Context) {
+    fn sync_url(&mut self, ctx: &egui::Context) {
         let current = deep_link::DeepLink::from_viewer(&self.viewer);
         if current == self.last_synced_link {
             return;
@@ -107,13 +107,12 @@ impl<E: env::BrowserEnv> WebApp<E> {
                 return;
             }
         }
-        let next_url = current.build_relative_url(&self.pathname);
-        self.browser.replace_url(&next_url);
+        env::replace_url(&current.to_url(&self.pathname));
         self.last_synced_link = current;
         self.last_url_sync_secs = Some(now_secs);
     }
 
-    pub fn sync_settings(&mut self) {
+    fn sync_settings(&mut self) {
         let current = WebSettings {
             theme: self.viewer.theme,
             zoom_factor: self.viewer.zoom_factor,
@@ -121,21 +120,19 @@ impl<E: env::BrowserEnv> WebApp<E> {
         if current != self.last_saved_settings
             && let Ok(serialized) = serde_json::to_string(&current)
         {
-            self.browser.save_storage(SETTINGS_STORAGE_KEY, &serialized);
+            env::save_storage(SETTINGS_STORAGE_KEY, &serialized);
             self.last_saved_settings = current;
         }
     }
 
-    pub fn handle_share_link(&mut self, ctx: &egui::Context) {
+    fn handle_share_link(&mut self, ctx: &egui::Context) {
         let url = self.share_url();
-        if self.browser.is_secure_context() {
+        if env::is_secure_context() {
             ctx.copy_text(url);
             return;
         }
 
-        // Plain HTTP bare-IP origins cannot use navigator.clipboard; attempt legacy execCommand
-        // copy as best effort and still show the pre-selected copy modal so Ctrl+C/Cmd+C works.
-        self.browser.copy_text_fallback(&url);
+        // Plain HTTP bare-IP origins cannot use navigator.clipboard; show the pre-selected copy modal.
         self.viewer.apply(
             daqviewer::action::Action::OpenOverlay(daqviewer::ui::overlay::Modal::CopyFallback {
                 title: "Share Link".to_owned(),
@@ -162,7 +159,7 @@ impl<E: env::BrowserEnv> WebApp<E> {
     }
 }
 
-impl<E: env::BrowserEnv> eframe::App for WebApp<E> {
+impl eframe::App for WebApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         for event in self.client.drain_events() {
             self.viewer.on_host_event(event);
@@ -182,7 +179,7 @@ impl<E: env::BrowserEnv> eframe::App for WebApp<E> {
 
 #[cfg(target_arch = "wasm32")]
 mod wasm {
-    use crate::{WebApp, env};
+    use crate::WebApp;
     use wasm_bindgen::JsCast as _;
 
     /// Mount `daqweb` onto the canvas element identified by `canvas_id`.
@@ -204,7 +201,7 @@ mod wasm {
             .start(
                 canvas,
                 web_options,
-                Box::new(|_cc| Ok(Box::new(WebApp::new(env::WasmBrowserEnv)))),
+                Box::new(|_cc| Ok(Box::new(WebApp::new()))),
             )
             .await
     }

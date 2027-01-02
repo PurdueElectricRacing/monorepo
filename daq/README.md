@@ -30,7 +30,7 @@ Rust workspace for PER telemetry, live CAN tooling, log parsing, and data servic
 - [`daqapp`](daqapp/README.md) - Native desktop application for live CAN monitoring, flashing, HIL testing, and log viewing
 - [`daqweb`](daqweb/README.md) - Browser WASM shell hosting `daqviewer` against `daqcloud`
   - Asynchronous HTTP catalog, `postcard` tile, and SuperDBC client (`CloudClient`)
-  - URL query deep-link sync, `localStorage` preferences, and plain-HTTP share-link fallback (`BrowserEnv`)
+  - URL query deep-link sync, `localStorage` preferences, and plain-HTTP share-link fallback
   - Release WASM bundle script (`build_web.py`) served by `daqcloud --static-dir`
 - [`daqcli`](daqcli/README.md) - Headless CLI for recorded log parsing and CSV export
 - [`daqcloud`](daqcloud/README.md) - Stateless HTTP backend service over `daqstore`

@@ -23,16 +23,11 @@ log.workspace = true
 wasm-bindgen = "=0.2.128"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = [
-    "CssStyleDeclaration",
     "Document",
     "Element",
     "History",
     "HtmlCanvasElement",
-    "HtmlDocument",
-    "HtmlElement",
-    "HtmlTextAreaElement",
     "Location",
-    "Node",
     "Storage",
     "Window",
 ] }

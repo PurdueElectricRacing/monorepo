@@ -5,60 +5,24 @@ struct ApiErrorBody {
     error: String,
 }
 
-fn build_api_url(base_url: &str, segments: &[&str], query: &[(&str, &str)]) -> String {
-    const DUMMY_ORIGIN: &str = "http://daqweb.local";
-
-    let trimmed = base_url.trim().trim_end_matches('/');
-    let is_relative = trimmed.is_empty() || trimmed.starts_with('/');
-    let seed = if is_relative {
-        format!("{DUMMY_ORIGIN}{trimmed}")
-    } else {
-        trimmed.to_owned()
-    };
-
-    let (mut parsed, strip_dummy) = match url::Url::parse(&seed) {
-        Ok(parsed) => (parsed, is_relative),
-        Err(_) => (
-            url::Url::parse(DUMMY_ORIGIN).expect("valid dummy origin"),
-            true,
-        ),
-    };
-
-    if let Ok(mut path_segments) = parsed.path_segments_mut() {
-        path_segments.pop_if_empty();
-        for segment in segments {
-            path_segments.push(segment);
-        }
-    }
-    if !query.is_empty() {
-        let mut pairs = parsed.query_pairs_mut();
-        for (k, v) in query {
-            pairs.append_pair(k, v);
-        }
-    }
-
-    let full = parsed.to_string();
-    if strip_dummy {
-        full.strip_prefix(DUMMY_ORIGIN).unwrap_or(&full).to_owned()
-    } else {
-        full
-    }
+fn catalog_url(base_url: &str) -> String {
+    format!("{}/api/catalog", base_url.trim_end_matches('/'))
 }
 
-pub fn catalog_url(base_url: &str) -> String {
-    build_api_url(base_url, &["api", "catalog"], &[])
-}
-
-pub fn series_url(base_url: &str, key: &daqcore::query::tile::TileKey) -> String {
-    build_api_url(
-        base_url,
-        &["api", "partitions", &key.partition_id, "series"],
-        &[("signal", &key.signal_key), ("lod", key.lod.as_str())],
+fn series_url(base_url: &str, key: &daqcore::query::tile::TileKey) -> String {
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("signal", &key.signal_key)
+        .append_pair("lod", key.lod.as_str())
+        .finish();
+    format!(
+        "{}/api/partitions/{}/series?{query}",
+        base_url.trim_end_matches('/'),
+        key.partition_id,
     )
 }
 
-pub fn superdbc_url(base_url: &str, sha256: &str) -> String {
-    build_api_url(base_url, &["api", "superdbcs", sha256], &[])
+fn superdbc_url(base_url: &str, sha256: &str) -> String {
+    format!("{}/api/superdbcs/{sha256}", base_url.trim_end_matches('/'))
 }
 
 fn response_bytes(response: Result<ehttp::Response, String>) -> Result<Vec<u8>, String> {
@@ -68,64 +32,13 @@ fn response_bytes(response: Result<ehttp::Response, String>) -> Result<Vec<u8>, 
     }
 
     let detail = serde_json::from_slice::<ApiErrorBody>(&response.bytes)
-        .ok()
-        .map(|body| body.error.trim().to_owned())
-        .filter(|msg| !msg.is_empty())
-        .or_else(|| {
-            let text = String::from_utf8_lossy(&response.bytes).trim().to_owned();
-            (!text.is_empty()).then_some(text)
-        })
-        .or_else(|| {
-            let status_text = response.status_text.trim();
-            (!status_text.is_empty()).then(|| status_text.to_owned())
-        });
-
-    match detail {
-        Some(detail) => Err(format!("HTTP {}: {detail}", response.status)),
-        None => Err(format!("HTTP {}", response.status)),
-    }
-}
-
-pub fn decode_catalog_response(
-    response: Result<ehttp::Response, String>,
-    source: daqviewer::effect::CatalogSource,
-) -> daqviewer::effect::HostEvent {
-    let result = response_bytes(response).and_then(|bytes| {
-        serde_json::from_slice::<daqcore::catalog::CatalogSnapshot>(&bytes)
-            .map_err(|err| format!("invalid catalog JSON: {err}"))
-    });
-    match result {
-        Ok(snapshot) => daqviewer::effect::HostEvent::CatalogLoaded { source, snapshot },
-        Err(error) => daqviewer::effect::HostEvent::CatalogFailed { source, error },
-    }
-}
-
-pub fn decode_series_response(
-    response: Result<ehttp::Response, String>,
-    key: daqcore::query::tile::TileKey,
-) -> daqviewer::effect::HostEvent {
-    let result = response_bytes(response).and_then(|bytes| {
-        daqcore::series::SignalSeries::from_postcard_bytes(&bytes)
-            .map_err(|err| format!("invalid tile postcard: {err}"))
-    });
-    match result {
-        Ok(series) => daqviewer::effect::HostEvent::TileLoaded { key, series },
-        Err(error) => daqviewer::effect::HostEvent::TileFailed { key, error },
-    }
-}
-
-pub fn decode_superdbc_response(
-    response: Result<ehttp::Response, String>,
-    sha256: String,
-) -> daqviewer::effect::HostEvent {
-    let result = response_bytes(response).and_then(|bytes| {
-        daqcore::superdbc::database::Database::from_json_bytes(&bytes)
-            .map(Box::new)
-            .map_err(|err| format!("invalid SuperDBC JSON: {err}"))
-    });
-    match result {
-        Ok(database) => daqviewer::effect::HostEvent::SuperDbcLoaded { sha256, database },
-        Err(error) => daqviewer::effect::HostEvent::SuperDbcFailed { sha256, error },
+        .map(|body| body.error)
+        .unwrap_or_else(|_| String::from_utf8_lossy(&response.bytes).into_owned());
+    let detail = detail.trim();
+    if detail.is_empty() {
+        Err(format!("HTTP {}", response.status))
+    } else {
+        Err(format!("HTTP {}: {detail}", response.status))
     }
 }
 
@@ -144,17 +57,45 @@ impl CloudClient {
 
     pub fn fetch_catalog(&self, source: daqviewer::effect::CatalogSource, ctx: &egui::Context) {
         let url = catalog_url(&self.base_url);
-        self.spawn_get(url, ctx, move |resp| decode_catalog_response(resp, source));
+        self.spawn_get(url, ctx, move |response| {
+            let result = response_bytes(response).and_then(|bytes| {
+                serde_json::from_slice::<daqcore::catalog::CatalogSnapshot>(&bytes)
+                    .map_err(|err| format!("invalid catalog JSON: {err}"))
+            });
+            match result {
+                Ok(snapshot) => daqviewer::effect::HostEvent::CatalogLoaded { source, snapshot },
+                Err(error) => daqviewer::effect::HostEvent::CatalogFailed { source, error },
+            }
+        });
     }
 
     pub fn fetch_tile(&self, key: daqcore::query::tile::TileKey, ctx: &egui::Context) {
         let url = series_url(&self.base_url, &key);
-        self.spawn_get(url, ctx, move |resp| decode_series_response(resp, key));
+        self.spawn_get(url, ctx, move |response| {
+            let result = response_bytes(response).and_then(|bytes| {
+                daqcore::series::SignalSeries::from_postcard_bytes(&bytes)
+                    .map_err(|err| format!("invalid tile postcard: {err}"))
+            });
+            match result {
+                Ok(series) => daqviewer::effect::HostEvent::TileLoaded { key, series },
+                Err(error) => daqviewer::effect::HostEvent::TileFailed { key, error },
+            }
+        });
     }
 
     pub fn fetch_superdbc(&self, sha256: String, ctx: &egui::Context) {
         let url = superdbc_url(&self.base_url, &sha256);
-        self.spawn_get(url, ctx, move |resp| decode_superdbc_response(resp, sha256));
+        self.spawn_get(url, ctx, move |response| {
+            let result = response_bytes(response).and_then(|bytes| {
+                daqcore::superdbc::database::Database::from_json_bytes(&bytes)
+                    .map(Box::new)
+                    .map_err(|err| format!("invalid SuperDBC JSON: {err}"))
+            });
+            match result {
+                Ok(database) => daqviewer::effect::HostEvent::SuperDbcLoaded { sha256, database },
+                Err(error) => daqviewer::effect::HostEvent::SuperDbcFailed { sha256, error },
+            }
+        });
     }
 
     pub fn drain_events(&self) -> impl Iterator<Item = daqviewer::effect::HostEvent> + '_ {

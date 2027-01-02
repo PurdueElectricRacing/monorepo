@@ -57,14 +57,9 @@ impl DeepLink {
         }
     }
 
-    pub fn build_relative_url(&self, pathname: &str) -> String {
-        let path = if pathname.is_empty() { "/" } else { pathname };
-        format!("{path}{}", self.to_query())
-    }
-
-    pub fn build_share_url(&self, origin: &str, pathname: &str) -> String {
-        let trimmed_origin = origin.trim().trim_end_matches('/');
-        format!("{trimmed_origin}{}", self.build_relative_url(pathname))
+    pub fn to_url(&self, base: &str) -> String {
+        let base = if base.is_empty() { "/" } else { base };
+        format!("{base}{}", self.to_query())
     }
 
     pub fn apply_to(
