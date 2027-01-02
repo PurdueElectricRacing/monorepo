@@ -594,21 +594,28 @@ fn show_add_pane_menu(
 ) {
     let toggle_response = ui
         .add(egui::Button::new(egui::RichText::new("+ Pane").small()).right_text("  "))
-        .on_hover_text("Add a visualization pane");
+        .on_hover_text("Add a pane");
     paint_dropdown_arrow(ui, toggle_response.rect, palette.axis_text);
 
     egui::Popup::from_toggle_button_response(&toggle_response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show(|ui| {
-            let mut separated_custom = false;
-            for pane in action::Action::spawnable_panes(custom_panes) {
-                if matches!(pane, pane::Pane::Custom { .. }) && !separated_custom {
-                    ui.separator();
-                    separated_custom = true;
-                }
+            for pane in action::Action::builtin_panes() {
                 if ui.button(pane.title()).clicked() {
                     pending_actions.push(action::Action::AddPane(pane));
                     ui.close();
+                }
+            }
+            if !custom_panes.is_empty() {
+                ui.separator();
+                for &kind in custom_panes {
+                    if ui.button(kind).clicked() {
+                        pending_actions.push(action::Action::AddPane(pane::Pane::Custom {
+                            kind: kind.to_owned(),
+                            id: String::new(),
+                        }));
+                        ui.close();
+                    }
                 }
             }
         });

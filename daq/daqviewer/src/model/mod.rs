@@ -653,9 +653,17 @@ impl ViewerModel {
                     ui.heading("DAQ Viewer");
                     ui.label("Open a pane to start plotting.");
                     ui.add_space(8.0);
-                    for pane in action::Action::spawnable_panes(custom_host.custom_panes()) {
+                    for pane in action::Action::builtin_panes() {
                         if ui.button(format!("+ {}", pane.title())).clicked() {
                             pending_actions.push(action::Action::AddPane(pane));
+                        }
+                    }
+                    for &kind in custom_host.custom_panes() {
+                        if ui.button(format!("+ {kind}")).clicked() {
+                            pending_actions.push(action::Action::AddPane(pane::Pane::Custom {
+                                kind: kind.to_owned(),
+                                id: String::new(),
+                            }));
                         }
                     }
                 });

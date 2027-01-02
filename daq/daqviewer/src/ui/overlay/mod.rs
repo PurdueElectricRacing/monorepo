@@ -135,7 +135,7 @@ fn show_copy_fallback(
                 };
                 if ui.button(download_label).clicked() {
                     pending_actions.push(action::Action::DownloadFile(action::FileDownload {
-                        filename: filename.to_owned(),
+                        filename: trimmed_name.to_owned(),
                         mime: mime.to_owned(),
                         bytes: text.as_bytes().to_vec(),
                     }));
