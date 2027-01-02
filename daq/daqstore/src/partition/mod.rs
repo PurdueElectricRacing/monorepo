@@ -48,10 +48,10 @@ pub enum PartitionError {
 pub fn validate_partition_id(partition_id: &str) -> Result<(), PartitionError> {
     if partition_id.is_empty()
         || partition_id.starts_with('.')
-        || partition_id.contains('/')
-        || partition_id.contains('\\')
         || partition_id.contains("..")
-        || partition_id.bytes().any(|byte| byte.is_ascii_control())
+        || !partition_id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
     {
         return Err(PartitionError::InvalidPartitionId(partition_id.to_owned()));
     }
