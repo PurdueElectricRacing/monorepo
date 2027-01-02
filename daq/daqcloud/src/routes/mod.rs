@@ -2,9 +2,14 @@ mod catalog;
 mod superdbcs;
 mod tiles;
 
-use crate::{error, state};
+use crate::{error, rate_limit, state};
+use std::path;
 
-pub fn router(app_state: state::AppState) -> axum::Router {
+pub fn router(
+    app_state: state::AppState,
+    limiter: rate_limit::RateLimiter,
+    static_dir: Option<&path::Path>,
+) -> axum::Router {
     let api = axum::Router::new()
         .route("/catalog", axum::routing::get(catalog::get_catalog))
         .route(
@@ -15,12 +20,25 @@ pub fn router(app_state: state::AppState) -> axum::Router {
             "/superdbcs/{sha256}",
             axum::routing::get(superdbcs::get_superdbc),
         )
-        .fallback(api_not_found);
+        .route("/", axum::routing::any(api_not_found))
+        .fallback(api_not_found)
+        .layer(axum::middleware::from_fn_with_state(
+            limiter,
+            rate_limit::middleware,
+        ));
 
-    axum::Router::new()
+    let mut app = axum::Router::new()
         .route("/healthz", axum::routing::get(healthz))
         .nest("/api", api)
-        .with_state(app_state)
+        .with_state(app_state);
+
+    if let Some(dir) = static_dir {
+        let files = tower_http::services::ServeDir::new(dir)
+            .fallback(tower_http::services::ServeFile::new(dir.join("index.html")));
+        app = app.fallback_service(files);
+    }
+
+    app.layer(tower_http::compression::CompressionLayer::new().gzip(true))
 }
 
 async fn run_blocking<T, F>(work: F) -> Result<T, error::ApiError>
