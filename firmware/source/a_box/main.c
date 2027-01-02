@@ -156,6 +156,20 @@ PHAL_GPIO_InitConfig_t gpio_config[] = {
     PHAL_PIN_DEFS_FDCAN3_TX_PA15,
 };
 
+typedef struct {
+    GPIO_TypeDef *port;
+    uint8_t pin;
+} bms_led_t;
+
+static const bms_led_t bms_status_leds[] = {
+    {BMS_STATUS_IND_1_PORT, BMS_STATUS_IND_1_PIN},
+    {BMS_STATUS_IND_2_PORT, BMS_STATUS_IND_2_PIN},
+    {BMS_STATUS_IND_3_PORT, BMS_STATUS_IND_3_PIN},
+    {BMS_STATUS_IND_4_PORT, BMS_STATUS_IND_4_PIN},
+    {BMS_STATUS_IND_5_PORT, BMS_STATUS_IND_5_PIN},
+};
+static_assert(sizeof(bms_status_leds) / sizeof(bms_status_leds[0]) == ADBMS_MODULE_COUNT);
+
 adbms_bms_t g_bms = {0};
 
 static constexpr float MIN_V_FOR_BALANCE          = 3.2f;  // hardstop to prevent cell drain
@@ -224,6 +238,13 @@ int main(void) {
     return 0;
 }
 
+static void update_bms_status_leds(const adbms_bms_t *bms) {
+    for (size_t i = 0U; i < countof(bms_status_leds); i++) {
+        bool is_reachable = ADBMS_is_module_reachable(bms, i);
+        PHAL_GPIO_write(bms_status_leds[i].port, bms_status_leds[i].pin, is_reachable);
+    }
+}
+
 static_assert(BMS_VOLTAGES_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_TEMPS_PERIOD_MS == BMS_PERIOD_MS);
 static_assert(BMS_STATUS_PERIOD_MS == BMS_PERIOD_MS);
@@ -236,6 +257,7 @@ void bms_task(void) {
     // ADBMS
     adbms_state_t prev_adbms_state = ADBMS_get_state(&g_bms);
     ADBMS_periodic(&g_bms, MIN_V_FOR_BALANCE, MIN_DELTA_FOR_BALANCE);
+    update_bms_status_leds(&g_bms);
 
     // CAN
     float sum_voltage    = ADBMS_get_sum_voltage(&g_bms);

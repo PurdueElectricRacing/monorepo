@@ -350,6 +350,7 @@ void ADBMS6380_init(adbms6380_t *dev, SPI_InitConfig_t *spi_ccw, SPI_InitConfig_
     dev->spi_ccw        = spi_ccw;
     dev->spi_cw         = spi_cw;
     dev->ccw_chip_count = (uint8_t)ADBMS_CHIP_COUNT;
+    dev->cw_chip_count  = 0U;
     set_cs_high(dev->spi_ccw);
     set_cs_high(dev->spi_cw);
 
@@ -390,10 +391,20 @@ bool ADBMS6380_verify_rega(adbms6380_t *dev) {
     strbuf_clear(&dev->tx_strbuf);
     prepare_command(&dev->tx_strbuf, ADBMS6380_CMD_RDCFGA);
     if (!read_data_with_retries(dev)) {
-        dev->err_rega_pec = true;
+        size_t valid_cw = 0U;
+        for (size_t i = ADBMS_CHIP_COUNT; i > dev->ccw_chip_count; i--) {
+            const uint8_t *chip_data = &dev->rx_buf[(i - 1U) * ADBMS6380_SINGLE_DATA_PKT_SIZE];
+            if (!check_data_pec(chip_data, ADBMS6380_SINGLE_DATA_PKT_SIZE)) {
+                break;
+            }
+            valid_cw++;
+        }
+        dev->cw_chip_count = (uint8_t)valid_cw;
+        dev->err_rega_pec  = true;
         return false;
     }
-    dev->err_rega_pec = false;
+    dev->cw_chip_count = (uint8_t)(ADBMS_CHIP_COUNT - dev->ccw_chip_count);
+    dev->err_rega_pec  = false;
 
     for (size_t i = 0U; i < ADBMS_CHIP_COUNT; i++) {
         const uint8_t *chip_data = &dev->rx_buf[i * ADBMS6380_SINGLE_DATA_PKT_SIZE];
