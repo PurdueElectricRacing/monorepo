@@ -18,16 +18,8 @@ pub struct LoadErrorEntry {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Modal {
-    Notice {
-        title: String,
-        body: String,
-    },
-    CopyFallback {
-        title: String,
-        filename: String,
-        mime: String,
-        text: String,
-    },
+    Notice { title: String, body: String },
+    CopyFallback { title: String, text: String },
     LoadErrors,
 }
 
@@ -40,12 +32,7 @@ impl Modal {
     ) -> bool {
         match self {
             Self::Notice { title, body } => show_notice(ctx, title, body),
-            Self::CopyFallback {
-                title,
-                filename,
-                mime,
-                text,
-            } => show_copy_fallback(ctx, title, filename, mime, text, pending_actions),
+            Self::CopyFallback { title, text } => show_copy_fallback(ctx, title, text),
             Self::LoadErrors => show_load_errors(ctx, load_errors, pending_actions),
         }
     }
@@ -73,14 +60,7 @@ fn show_notice(ctx: &egui::Context, title: &str, body: &str) -> bool {
     closed || close_clicked
 }
 
-fn show_copy_fallback(
-    ctx: &egui::Context,
-    title: &str,
-    filename: &str,
-    mime: &str,
-    text: &str,
-    pending_actions: &mut Vec<action::Action>,
-) -> bool {
+fn show_copy_fallback(ctx: &egui::Context, title: &str, text: &str) -> bool {
     let should_select_all = ctx.data_mut(|data| {
         let prev = data.get_temp::<String>(copy_fallback_selected_id());
         if prev.as_deref() == Some(text) {
@@ -101,9 +81,7 @@ fn show_copy_fallback(
             default_size: COPY_FALLBACK_DEFAULT_SIZE,
         },
         |ui| {
-            ui.label(
-                "Clipboard access is unavailable over plain HTTP. Press Ctrl+C / Cmd+C to copy, or download as a file.",
-            );
+            ui.label("Press Ctrl+C / Cmd+C to copy.");
         },
         |ui| {
             let mut body = text;
@@ -126,24 +104,9 @@ fn show_copy_fallback(
             }
         },
         |ui| {
-            ui.horizontal(|ui| {
-                let trimmed_name = filename.trim();
-                let download_label = if trimmed_name.is_empty() {
-                    "Download".to_owned()
-                } else {
-                    format!("Download {trimmed_name}")
-                };
-                if ui.button(download_label).clicked() {
-                    pending_actions.push(action::Action::DownloadFile(action::FileDownload {
-                        filename: trimmed_name.to_owned(),
-                        mime: mime.to_owned(),
-                        bytes: text.as_bytes().to_vec(),
-                    }));
-                }
-                if ui.button("Close").clicked() {
-                    close_clicked = true;
-                }
-            });
+            if ui.button("Close").clicked() {
+                close_clicked = true;
+            }
         },
     );
     closed || close_clicked

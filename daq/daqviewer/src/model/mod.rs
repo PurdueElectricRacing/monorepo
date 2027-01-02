@@ -441,9 +441,6 @@ impl ViewerModel {
             action::Action::RequestShareLink => {
                 effects.push(effect::Effect::CopyShareUrl);
             }
-            action::Action::DownloadFile(file) => {
-                effects.push(effect::Effect::DownloadFile(file));
-            }
             action::Action::OpenOverlay(modal) => {
                 self.overlay = Some(modal);
                 self.needs_repaint = true;

@@ -1,12 +1,5 @@
 use crate::{pane, panes, ui};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct FileDownload {
-    pub filename: String,
-    pub mime: String,
-    pub bytes: Vec<u8>,
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ChannelSpec {
     pub signal: daqcore::query::SignalRef,
@@ -83,7 +76,6 @@ pub enum Action {
     RemovePane(egui_tiles::TileId),
     RetryFailedFetches,
     RequestShareLink,
-    DownloadFile(FileDownload),
     OpenOverlay(ui::overlay::Modal),
     CloseOverlay,
     SetTheme(ui::theme::Theme),

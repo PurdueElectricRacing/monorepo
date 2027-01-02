@@ -1,5 +1,3 @@
-use crate::action;
-
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
@@ -15,7 +13,6 @@ pub enum Effect {
     FetchSuperDbc(String),
     RefreshCatalog(CatalogSource),
     CopyShareUrl,
-    DownloadFile(action::FileDownload),
 }
 
 /// Asynchronous completions delivered by the host.
