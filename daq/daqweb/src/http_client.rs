@@ -35,6 +35,11 @@ fn response_bytes(response: Result<ehttp::Response, String>) -> Result<Vec<u8>, 
         .map(|body| body.error)
         .unwrap_or_else(|_| String::from_utf8_lossy(&response.bytes).into_owned());
     let detail = detail.trim();
+    let detail = if detail.is_empty() {
+        response.status_text.trim()
+    } else {
+        detail
+    };
     if detail.is_empty() {
         Err(format!("HTTP {}", response.status))
     } else {
