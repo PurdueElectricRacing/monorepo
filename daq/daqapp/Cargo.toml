@@ -1,5 +1,5 @@
 [package]
-name = "daqapp-rust"
+name = "daqapp"
 version = "26.0.0"
 edition.workspace = true
 
