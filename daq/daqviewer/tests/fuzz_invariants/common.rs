@@ -5,9 +5,10 @@ pub fn f32_range(rng: &mut fastrand::Rng, lo: f32, hi: f32) -> f32 {
 }
 
 pub fn random_pane(rng: &mut fastrand::Rng) -> daqviewer::pane::Pane {
-    let mut builtins = daqviewer::action::Action::builtin_panes().into_iter();
-    let idx = rng.usize(0..5);
+    let builtins = daqviewer::action::Action::builtin_panes();
+    let idx = rng.usize(0..=builtins.len());
     builtins
+        .into_iter()
         .nth(idx)
         .unwrap_or_else(|| daqviewer::pane::Pane::Custom {
             kind: "HIL".to_owned(),
