@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>PER — DaqWeb Telemetry Viewer</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        canvas#daqweb_canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        #startup_error {
+            display: none;
+            position: fixed;
+            inset: 0;
+            padding: 2rem;
+            background: #f8fafc;
+            color: #0f172a;
+            white-space: pre-wrap;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="daqweb_canvas" oncontextmenu="return false;"></canvas>
+    <pre id="startup_error"></pre>
+    <script type="module">
+        import init, { start } from '/assets/daqweb.js';
+
+        try {
+            await init({ module_or_path: '/assets/daqweb_bg.wasm' });
+            await start('daqweb_canvas');
+        } catch (err) {
+            console.error('Failed to start daqweb:', err);
+            const banner = document.getElementById('startup_error');
+            banner.style.display = 'block';
+            banner.textContent = `Failed to start DaqWeb:\n${err}`;
+        }
+    </script>
+</body>
+</html>
